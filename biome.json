@@ -7,7 +7,7 @@
       ".pnpmfile.cjs",
       "plugins/*",
       "wsbuild/*",
-      "docs/**/*",
+      "docs/**/*.{ts,vue}",
       "test/**/*",
       "{packages,generators}/*/{src,test}/**/*.ts",
       "!{packages,generators}/*/test/**/@{fixtures,snapshots}/**/*",
