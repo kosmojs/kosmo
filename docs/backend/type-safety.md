@@ -60,7 +60,7 @@ The same rule covers the `response` tuple and the `VRefine` constraint object.
 </span>
 
 Refinements also drive runtime validation - invalid params are rejected before your handler runs.
-[Details&nbsp;›](/validation/params)
+[Details&nbsp;›](/backend/validation/params)
 
 ## Typing Payload and Response
 
@@ -85,7 +85,7 @@ export default defineRoute<"example">(({ POST }) => [
 ```
 
 Both payload and response are validated at runtime, not just at compile time.
-[Details&nbsp;›](/validation/payload)
+[Details&nbsp;›](/backend/validation/payload)
 
 ## Typing State & Context
 

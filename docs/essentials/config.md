@@ -430,8 +430,11 @@ The folder still builds and still runs; it is only left out of typecheck runs.
 
 ## validation
 
-Runtime [validators derived from your types](/validation/intro).
-Only meaningful alongside a `backend` - it validates incoming requests.
+Runtime validators derived from [your&nbsp;types](/validation/intro).
+It validates incoming requests on the [backend](/backend/validation/intro) and
+page params/query on the [frontend](/frontend/validation/intro).
+
+A folder needs `validation` enabled for page validation to be generated.
 
 ```ts
 validation: true
@@ -463,7 +466,7 @@ validation: {
 ```
 
 - **`validationMessages`** is the place for i18n or project wording -
-it changes every message globally, unlike the per-field [custom error messages](/validation/error-handling#custom-error-messages) you set on a handler.
+it changes every message globally, unlike the per-field [custom error messages](/backend/validation/error-handling#custom-error-messages) you set on a handler.
 - **`refineTypeName`** renames `VRefine` if it collides with something in your codebase.
 The name is global and import-free either way. [Details&nbsp;›](/validation/refine)
 - **`settings.useEval: false`** is the option to reach for when a strict Content Security Policy forbids `unsafe-eval`;
@@ -515,7 +518,7 @@ export default defineConfig({
     tanstack: { query: false },
   },
   fetch: false,
-  validation: false,
+  validation: true,
   typecheck: true,
 });
 ```
@@ -549,7 +552,7 @@ export default defineConfig({
     ssg: false,
   },
   fetch: false,
-  validation: false,
+  validation: true,
   typecheck: true,
 });
 ```

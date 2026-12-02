@@ -19,7 +19,7 @@ frontend: { stack: "react", ssg: true }
 
 ## Notes
 
-Implies SSR. Dynamic routes need a `staticParams` export built with `defineStaticParams` from `_/core`.
+Implies SSR. Dynamic routes declare `staticParams` in their `index.ts` with `defineStaticParams` from `_/pages`.
 
 ## Layout
 

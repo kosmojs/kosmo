@@ -63,7 +63,22 @@ export default defineRoute<"users">(({ POST }) => [
 ]);
 ```
 
-[Details&nbsp;›](/validation/intro)
+Page routes use the same model for their own contract - params and query are validated
+before the page renders:
+
+```ts
+export default defineRoute<"users/[id]", [number], {
+  tab?: "profile" | "posts";
+}>();
+```
+
+### Per-Route Error Files
+
+An `error.<ext>` file beside a page handles data-layer failures for that route and its
+descendants - `ValidationError`, `FetchError`, `HTTPError` - while render errors stay with
+the layout's error boundary.
+
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro) · [Backend&nbsp;validation&nbsp;›](/backend/validation/intro)
 
 ## Typed Fetch Clients + OpenAPI
 

@@ -1,0 +1,5 @@
+{{#each routes}}
+declare module "{{ createImport 'lib' 'api' name 'types' }}" {
+  {{text}}
+}
+{{/each}}

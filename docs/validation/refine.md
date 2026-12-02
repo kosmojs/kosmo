@@ -1,6 +1,7 @@
 ---
 title: VRefine for Refinement
-description: Advanced validation constraints with VRefine using JSON Schema keywords.
+description: >-
+    Advanced validation constraints with VRefine using JSON Schema keywords.
     Validate string formats, numeric ranges, array constraints, and custom patterns directly in TypeScript types.
 head:
   - - meta
@@ -95,7 +96,7 @@ VRefine<Record<string, string>, { maxProperties: 20 }>
 VRefine<{ source: string }, { additionalProperties: true }>
 ```
 
-[Undeclared properties&nbsp;›](/validation/payload#undeclared-properties)
+[Undeclared properties&nbsp;›](/backend/validation/payload#undeclared-properties)
 
 ### Any instance type
 
@@ -167,10 +168,11 @@ but get rejected at the query level - turning a clear validation error into a co
 One rule covers every place KosmoJS reads structure out of your type arguments:
 
 ::: tip The rule
-**The wrapping `[]` and `{}` must be written literally. Anything *inside* them can be aliased.**
+**The wrapping `[]` and `{}` must be written literally.**
+Anything *inside* them can be aliased; declared locally or imported.
 :::
 
-That applies to three positions:
+That applies to four positions:
 
 ```ts
 // the VRefine constraint object
@@ -179,9 +181,15 @@ VRefine<string, { pattern: "^[A-Z]{3}$" }>
 // the params refinement tuple
 defineRoute<"users/[id]/[action]", [UserID, UserAction]>
 
-// the response tuple
+// the payload schema (API routes)
+POST<{ json: User }>
+
+// the response tuple (API routes)
 POST<{ response: [200, "json", User] }>
 ```
+
+Page routes use the same tuple rule for params, and an inline object for query.
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro)
 
 In each case the brackets stay where you can see them, while the values inside are free to be named types - local or imported:
 
@@ -194,14 +202,19 @@ type UserID = VRefine<number, { minimum: 1, multipleOf: 1 }>;
 defineRoute<"users/[id]", [UserID]>
 
 type User = { id: number; name: string };
-POST<{ response: [200, "json", User] }>
+POST<{ json: User, response: [200, "json", User] }>
 ```
 
 ```ts
-// ❌ the brackets themselves hidden behind an alias
+// ❌ WRONG: the brackets themselves hidden behind an alias
 type Params = [UserID, UserAction];
 defineRoute<"users/[id]/[action]", Params>
 
+// ❌ WRONG: no brackets at all
+type Schema = { json: User, response: [200, "json", User] };
+POST<Schema>
+
+// ❌ WRONG: response should keep brackets
 type ResponseT = [200, "json", User];
 POST<{ response: ResponseT }>
 ```
@@ -211,19 +224,11 @@ The base type of `VRefine` (its first argument) is unrestricted either way -
 
 ### Why the brackets matter
 
-These positions are read **structurally**, from the source: which tuple slot maps to which route parameter,
+These positions are read **structurally**, from the source:
+which tuple slot maps to which route parameter,
 which slot carries the status code versus the body.
-An alias that hides the brackets gives it an identifier where it expected a shape, and there is nothing to destructure.
-
-That failure is silent, and it differs by position:
-
-| Position | If the brackets are hidden behind an alias |
-|---|---|
-| `params` tuple | the schema does not build - **every** request is rejected with a 400 |
-| `response`&nbsp;tuple | **no schema is built at all** - response validation never runs, and the route gets no [ResponseT](/fetch/type-safety#response-types) entry |
-
-Neither raises a compile error, so nothing points at the alias.
-If a route rejects input you know is valid, or a response you declared is silently not validated, check the brackets first.
+An alias that hides the brackets gives it an identifier where it expected a shape,
+and there is nothing to destructure.
 
 > This is one of the mistakes that typecheck cleanly and fail at runtime.
 <span class="text-nowrap">[Silent Failure Checklist ›](/validation/gotchas)</span>

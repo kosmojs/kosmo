@@ -1,8 +1,12 @@
+declare module "{{ createImport 'libCore' 'ssr' }}" {
+  export const handledErrors: WeakMap<object, true>;
+}
+
 declare module "{{ createImport 'libCore' }}" {
-  import type { RoutePathMethods } from "@kosmojs/core/generators";
+  import type { PageRouteSerialized, RoutePathMethods } from "@kosmojs/core";
   export type LinkProps = [""];
   export const base: string;
-  export const pageRouteMap: Record<string, RoutePathMethods<[]>>;
+  export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
 }
 
 declare module "{{ createImport 'lib' 'app' }}" {
@@ -32,6 +36,27 @@ declare module "{{ createImport 'lib' 'router' }}" {
   export default createRouterFactory<RouteRecordRaw, Promise<App>, {
     server: { loaderData: Record<string, unknown> }
   }>();
+}
+
+declare module "{{ createImport 'lib' 'pages:base' }}" {
+}
+
+declare module "{{ createImport 'lib' 'pages:errors' }}" {
+  export const errorPages: Record<string, unknown>;
+}
+
+declare module "{{ createImport 'lib' 'pages:schemas' }}" {
+  import type { PageValidationSchemas } from "@kosmojs/core";
+  export const validationSchemas: Record<string, PageValidationSchemas | undefined>;
+}
+
+declare module "{{ createImport 'lib' 'pages:types' }}" {
+  export type ParamsMap = Record<string, unknown>;
+  export type QueryMap = Record<string, unknown>;
+}
+
+declare module "{{ createImport 'lib' 'pages' }}" {
+  export * from "#/templates/lib/pages.ts";
 }
 
 declare module "{{ createImport 'libEntry' 'client' }}" {

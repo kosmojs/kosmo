@@ -1,6 +1,7 @@
 ---
 title: Migration Tips
-description: Translation guide for developers moving to KosmoJS from Next.js App Router,
+description: >-
+    Translation guide for developers moving to KosmoJS from Next.js App Router,
     TanStack Start/Router or tRPC - server actions, route groups, parallel routes, loading.tsx,
     revalidateTag, next/image, validateSearch, routeTree.gen.ts and middleware.ts, each mapped
     to its KosmoJS equivalent or explicitly marked as having none.
@@ -38,16 +39,17 @@ structural here instead.
 | optional segment | `{id}` - same concept, [optional param](/routing/params) |
 | `layout.tsx` / `_layout` | `layout.*` in a [route folder](/frontend/layouts) |
 | `not-found.tsx` | `pages/404.*` - a [dedicated](/frontend/error-pages) page for 404 errors |
-| `loading.tsx` / `error.tsx` | your framework's Suspense / error boundary, at [app.*](/frontend/application) |
+| `loading.tsx` | your framework's Suspense / loading UI, at [app.*](/frontend/application) |
+| `error.tsx` | a per-route [`error.<ext>`](/frontend/validation/errors) for data-layer failures, or a layout [error boundary](/frontend/error-boundaries) for render errors |
 | `(group)` route groups | a separate [source folder](/essentials/project-structure#inside-a-source-folder) |
 | `@slot` parallel / `(.)` intercepting | no equivalent - compose in a layout / use modal state |
 | `route.ts` route handlers | [defineRoute](/backend/intro#defining-endpoints) in `api/**/index.ts` |
 | `middleware.ts` | global [api/use.ts](/backend/middleware) per app, or  [cascading use.ts](/backend/cascading-middleware) per subtree |
 | `"use server"` / Server Actions | an API route + its [fetch client](/fetch/intro) |
 | `createServerFn` | ditto |
-| tRPC procedures | route name + HTTP method, [typed](/fetch/type-safety) / [validated](/validation/payload) end to end |
+| tRPC procedures | route name + HTTP method, [typed](/fetch/type-safety) / [validated](/backend/validation/payload) end to end |
 | Zod schemas | TypeScript types - [validators are derived](/validation/intro) |
-| `validateSearch` | not implemented; validate [query](/validation/payload) on the API contract |
+| `validateSearch` | declare the query shape in the page's [`index.ts`](/frontend/validation/query); runtime validation, not a typed `useSearch()` replacement |
 | `routeTree.gen.ts` | nothing to register - filesystem is the [route tree](/routing/intro) |
 | `revalidatePath` / `revalidateTag` / ISR | no equivalent - cache at CDN/proxy, or SSG |
 | `next/image`, `next/font` | no equivalent - bring your own |
@@ -113,11 +115,13 @@ Build it with client-side modal state, or your router's modal patterns.
 
 ### `loading.tsx` / `error.tsx` / `not-found.tsx`
 
-There are **no per-route special files** for loading and error states - they are handled with each
-framework's own primitives rather than a KosmoJS file convention.
-Global loading, Suspense and error boundaries belong at the [app.*](/frontend/layouts#global-layout-via-app-file) level.
+- **`error.tsx`** has a direct counterpart: an [`error.<ext>`](/frontend/validation/errors)
+file in the route folder renders data-layer failures (`ValidationError`, `FetchError`, `HTTPError`)
+for that route and its descendants. Render errors still use each framework's own boundary.
+- **`loading.tsx`** has no per-route file. Use the framework's Suspense or loading UI at the
+layout or [app.*](/frontend/layouts#global-layout-via-app-file) level.
+- **`not-found.tsx`** maps to a single [pages/404.*](/frontend/error-pages) component for unmatched routes.
 
-Not-found **does** have a built-in: a [pages/404.*](/frontend/error-pages) component is rendered for unmatched routes.
 Backend errors are separate and centralize in [api/errors.ts](/backend/error-handling).
 
 ::: tip Suspense is your responsibility
@@ -139,11 +143,21 @@ It remounts only when navigation leaves its subtree.
 There is no proprietary `beforeLoad`-style hook - your framework's primitives are untouched,
 so use React Router's `loader`, Solid Router's `preload`, or Vue Router's navigation guards directly.
 
-Client-side typed/validated **search params are not implemented yet** - it's a considered feature.
-Query params are validated on the *API contract* (the `query` target, with `VRefine` constraints, surfaced through the fetch clients),
-but there is no client-side `validateSearch` typing `useSearch()` on the page route the way TanStack does.
-For now, read search params with your framework's native router.
-[Details&nbsp;›](/validation/payload#validation-targets)
+Page routes validate search params through the third `defineRoute` argument in `pages/**/index.ts`:
+
+```ts
+export default defineRoute<"users", [], {
+  page?: number;
+  sort?: "name" | "created";
+}>();
+```
+
+The values are coerced and checked before the page renders;
+failures reach the nearest [error&nbsp;file](/frontend/validation/errors).
+This is runtime validation, not a typed `useSearch()` -
+the framework's own hook still returns the router's values.
+
+[Details&nbsp;›](/frontend/validation/query)
 
 ## Data fetching
 

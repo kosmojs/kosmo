@@ -924,25 +924,38 @@ Pass a tuple as the second type argument to `defineRoute`;
 each position maps to a param in path order (e.g. `<"users/[id]", [number]>`).
 A request to `/api/users/abc` is rejected with 400 before the handler runs.
 Refinements are positional, not name-based - renaming `[id]` to `[userId]` needs no change here.
-[Details&nbsp;›](/validation/params#params-refinements)
+[Details&nbsp;›](/backend/validation/params#params-refinements)
 
 ### If URL params are strings, how does a `number` param validate?
 KosmoJS coerces the value before validation: type a param as `number` and `"123"` becomes `123`,
 while a non-numeric `"abc"` stays a string and fails the check with a clean 400.
 So you write `number` (or a numeric `VRefine`) and read a real number from `ctx.validated.params`, no manual coercing.
-[Details&nbsp;›](/validation/params#params-refinements)
+[Details&nbsp;›](/backend/validation/params#params-refinements)
 
 ### Why must the params tuple be written inline?
 A pre-defined tuple *alias* loses the structural info needed to emit a schema.
 Individual type aliases used *inside* the inline tuple are fine -
 it's only extracting the whole tuple to a named type that breaks.
-[Details&nbsp;›](/validation/params#params-refinements)
+[Details&nbsp;›](/backend/validation/params#params-refinements)
+
+### How do I validate page params and query?
+Declare the page route's contract in `pages/**/index.ts`:
+
+```ts
+export default defineRoute<"users/[id]", [number], {
+  tab?: "profile" | "posts";
+}>();
+```
+
+Params and query are validated before the page renders, on the server and in the browser.
+Failures throw `ValidationError`; the nearest `error.<ext>` renders it.
+[Frontend validation&nbsp;›](/frontend/validation/intro)
 
 ### What validation targets exist?
 Metadata (any method): `query`, `headers`, `cookies`. Body (POST/PUT/PATCH): `json`, `form`, `raw`.
 `form` covers both URL-encoded and multipart form data (so file uploads go here);
 `raw` accepts plain text, binary data, `Buffer`, `ArrayBuffer`, or `Blob`.
-[Details&nbsp;›](/validation/payload#validation-targets)
+[Details&nbsp;›](/backend/validation/payload#validation-targets)
 
 ### Can validation targets hold numbers?
 Only the `query` target will coerce numbers before validation:
@@ -960,7 +973,7 @@ GET<{ query: { page: number } }>((ctx) => {
 :::
 
 `json` carries numbers natively, no coercion needed.
-[Details&nbsp;›](/validation/payload#validation-targets)
+[Details&nbsp;›](/backend/validation/payload#validation-targets)
 
 ### Can validation targets hold booleans?
 Only the `query` target will coerce booleans before validation - `"true"`/`"false"` become `true`/`false`:
@@ -988,33 +1001,33 @@ POST<{ form: { consented: "true" | "false" | "on" | "off" } }>
 Body targets are mutually exclusive (one per handler - you can't have both `json` and `form`);
 metadata targets can be combined freely. A body target on GET, or two body targets,
 is flagged at dev time and the affected schema is disabled.
-[Details&nbsp;›](/validation/payload#validation-targets)
+[Details&nbsp;›](/backend/validation/payload#validation-targets)
 
 ### How do I handle file uploads?
 Use the `form` body target on a POST/PUT/PATCH handler - it accepts multipart form data,
 so the uploaded file and any accompanying text fields are validated together as one payload.
 Type the file field alongside the metadata fields (e.g. `form: { file: ..., title: string }`),
 and the parsed result is available on `ctx.validated.form` like any other validated body.
-[Details&nbsp;›](/validation/payload#validation-targets)
+[Details&nbsp;›](/backend/validation/payload#validation-targets)
 
 ### How do I validate responses, and why bother?
 The `response` property as a positional tuple: `[status, contentType, Schema]`,
 e.g. `[200, "json", User]`.
 It validates before sending (catching handlers that return incomplete objects
 or drifted DB/third-party shapes) and enables automatic OpenAPI derivation.
-[Details&nbsp;›](/validation/response)
+[Details&nbsp;›](/backend/validation/response)
 
 ### Does response validation run in production?
 Not by default: in production, response validation is disabled by default.
 To enable, set `runtimeValidation: true` on the response target.
 There is no global switch: each handler enables its own response validation.
-[Details&nbsp;›](/validation/response#development-vs-production)
+[Details&nbsp;›](/backend/validation/response#development-vs-production)
 
 ### Can I use referenced types and generics?
 Fully supported - import shared types, use generic wrappers like `Payload<User>`.
 Generics are resolved and every referenced type traced,
 and rebuilds the schema when a shared type changes.
-[Details&nbsp;›](/validation/payload#referenced-types)
+[Details&nbsp;›](/backend/validation/payload#referenced-types)
 
 ### Inline object type vs `Payload<T>` for the `json` target - are they equivalent?
 Yes. An inline literal and a named wrapper (`json: Payload<CreateUser>`) express the same thing -
@@ -1022,7 +1035,7 @@ the validated body schema. Use inline for one-off shapes and a named type to reu
 ~~~ts
 json: { email: VRefine<string,{format:"email"}> }
 ~~~
-[Details&nbsp;›](/validation/payload#referenced-types)
+[Details&nbsp;›](/backend/validation/payload#referenced-types)
 
 ### What is VRefine?
 It adds JSON Schema constraints to the target type - globally available, no import.
@@ -1062,27 +1075,27 @@ gets caught before it ships. `query`, `headers`, `cookies` stay open.
 ~~~ts
 VRefine<{ ... }, { additionalProperties: true }>
 ~~~
-[Details&nbsp;›](/validation/payload#undeclared-properties)
+[Details&nbsp;›](/backend/validation/payload#undeclared-properties)
 
 ### What does a ValidationError expose?
 `target` (which request part failed: `params`/`query`/`headers`/`cookies`/`json`/`form`/`raw`/`response`),
 `errors` (array of `ValidationErrorEntry` with `keyword`/`path`/`message`/`params`/`code`),
 `errorMessage` (all errors as one string), `errorSummary` (e.g. "2 validation errors found across 2 fields"),
 `route`, and `data` (the data that failed).
-[Details&nbsp;›](/validation/error-handling#validationerror-properties)
+[Details&nbsp;›](/backend/validation/error-handling#validationerror-properties)
 
 ### How do I surface field-level form errors?
 Map `error.errors` to `{path, message}` pairs; `target` tells you which request part failed.
 Nested field paths use arrow notation (`customer -> address -> city`) -
 match them with word-boundary regex to avoid false positives.
-[Details&nbsp;›](/validation/error-handling#validationerror-properties)
+[Details&nbsp;›](/backend/validation/error-handling#validationerror-properties)
 
 ### How do I set custom per-field error messages?
 The second type argument to the handler accepts a per-target message set:
 an `error` fallback plus `"error.fieldName"` overrides (dot notation for nested fields,
 e.g. `"error.order.shipping.address"`).
 KosmoJS picks the most specific message; it appears in each entry's `message`.
-[Details&nbsp;›](/validation/error-handling#custom-error-messages)
+[Details&nbsp;›](/backend/validation/error-handling#custom-error-messages)
 
 ### Can I name a type after a built-in?
 Yes - `Event`, `Response`, `Error`, `Record` all work.
@@ -1102,7 +1115,7 @@ response validation only runs in production when set to `true`.
 
 Use sparingly: runtime validation is what catches mismatched DB responses,
 unexpected payloads, and API drift.
-[Details&nbsp;›](/validation/skip-validation)
+[Details&nbsp;›](/backend/validation/skip-validation)
 
 ### Can I replace the default validator with my own?
 Yes - every target is middleware in a reserved slot, so claiming that slot runs your check instead:
@@ -1547,10 +1560,13 @@ Import Preact components directly.
 [Details&nbsp;›](/frontend/mdx#writing-pages)
 
 ### Is `_/use` available in my framework?
-Only in **Vue, Svelte and MDX** folders. React and SolidJS folders get no `_/use` -
-use `react-router` / `@solidjs/router` hooks instead.
-Vue's `_/use` exports `useLoaderData` **only**; Svelte and MDX also export `useRoute`, `useParams`, `useParamsEntries`
-and `useSearchParams`, and MDX adds `useFrontmatter`.
+Yes - every frontend folder gets a `_/use` module.
+All frameworks export the unified `useParams()` and `useSearchParams()`, which return validated, coerced values.
+
+Vue also exports `useLoaderData`; Svelte and MDX also export `useRoute`, `useParamsEntries` and `navigate`,
+and MDX adds `useFrontmatter` and `usePageError`.
+
+Native router hooks remain available for raw values.
 [Details&nbsp;›](/frontend/hooks)
 
 ### How do I access the current route inside a component?
@@ -2110,27 +2126,33 @@ Backend errors are separate - they centralize in `api/errors.ts`.
 [Details&nbsp;›](/frontend/layouts#global-layout-via-app-file)
 
 ### `beforeLoad` / search-param validation hook?
-KosmoJS doesn't add a proprietary `beforeLoad`-style hook - it leaves your framework's
-primitives untouched, so you use the native pattern directly:
+KosmoJS doesn't add a proprietary `beforeLoad`-style hook -
+it leaves your framework's primitives untouched, so you use the native pattern directly:
 
 - React Router's `loader`
 - Solid Router's `preload`
 - Vue's `loader` export for data; Vue Router's navigation guards remain available
 for pre-load checks and redirects
 
-For the data contract itself, search params are validated via the `query` target
-on handlers (with VRefine constraints) and surfaced through the derived,
-client-side-validating fetch clients.
-[Details&nbsp;›](/frontend/data-preload#page-integration)
+For a page route, search params are validated with the third `defineRoute` argument
+in `pages/**/index.ts` - `{ page?: number }` - before the page renders.
+[Details&nbsp;›](/frontend/validation/intro)
 
 ### Typed/validated search params like TanStack search schemas?
-Not implemented yet - it's a considered feature.
-KosmoJS validates query params on the API contract
-(the `query` target gives full types and constraints, surfaced through the fetch clients),
-but there's no router-level `validateSearch` that types `useSearch()` on the *page route*
-the way TanStack does - query typing centers on the API/fetch boundary,
-not page-route search state. For now, read and parse search params with your framework's native router.
-[Details&nbsp;›](/validation/payload#validation-targets)
+Page routes validate search params at runtime, but do not replace the router's typed
+`useSearch()` with a generated hook. Declare the contract in `pages/**/index.ts`:
+
+```ts
+export default defineRoute<"users", [], {
+  page?: number;
+  sort?: "name" | "created";
+}>();
+```
+
+Values are coerced and checked before the page renders; failures reach the nearest
+[error file](/frontend/validation/errors). The framework's own `useSearchParams()` still
+returns the router's values, so convert where the page needs a number.
+[Details&nbsp;›](/frontend/validation/query)
 
 ## Data Fetching
 
@@ -2315,7 +2337,7 @@ Constraints come via `VRefine` (JSON Schema keywords like `minLength`, `pattern`
 for trusted endpoints set `runtimeValidation: false` to keep types only.
 The fetch clients validate with the exact server schemas,
 so client and server stay in sync with nothing to keep aligned by hand.
-[Details&nbsp;›](/validation/skip-validation)
+[Details&nbsp;›](/backend/validation/skip-validation)
 
 ### Can I alias the types used in a `VRefine` constraint, a params tuple or a response tuple?
 The contents, yes. The wrapping brackets, no.

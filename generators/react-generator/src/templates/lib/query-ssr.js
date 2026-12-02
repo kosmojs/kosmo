@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 
-import { store } from "{{ createImport 'libCore' 'ssr' }}";
+import { store } from "{{ createImport 'libCore' 'ssr-store' }}";
 
 export const createQueryClient = (options) => {
   const client = new QueryClient(options);

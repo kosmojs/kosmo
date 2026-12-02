@@ -19,7 +19,6 @@ export type TestGroup = {
 export const aliases: Array<[alias: string, route: keyof typeof apiRoutes]> = [
   ["/api/admin-resources/[tenant]/{type}", "admin/[tenant]/resources/{type}"],
   ["/member/[id]", "user_[id]"],
-  ["/file-manager/{...dir}/[name]", "files/{...dir}/[name]"],
   ["/books/info/{id}", "book{-:id}-info"],
   [
     "/articles/[category]/{...articlePath}",

@@ -54,6 +54,7 @@ export const createApp = async (
     ssrApp,
     withSsrContext,
     errorProvider,
+    handledErrors,
   }: {
     ssrApp: SSRSetup;
     withSsrContext: <T>(
@@ -61,7 +62,14 @@ export const createApp = async (
       render: () => T,
     ) => Promise<T>;
     errorProvider: () => Error | undefined;
+    handledErrors: WeakMap<object, true>;
   } = await import(`${ROOT}/app.js`);
+
+  const isErrorHandled = (error: unknown) => {
+    return Boolean(
+      error && typeof error === "object" && handledErrors.has(error),
+    );
+  };
 
   // Read the client index.html that includes <!--app-html--> placeholder
   const template = await readFile(`${ROOT}/index.html`, "utf8");
@@ -291,7 +299,7 @@ export const createApp = async (
             return ctx.html(csrFallback(ctx, error));
           }
 
-          if (context.error) {
+          if (context.error && !isErrorHandled(context.error)) {
             // nothing written yet, so the render is dropped rather than streamed
             await rendered.html.cancel().catch(() => {});
             return ctx.html(csrFallback(ctx, context.error));
@@ -319,7 +327,10 @@ export const createApp = async (
               await stream.close();
             }
 
-            error ??= context.error;
+            error ??=
+              context.error && !isErrorHandled(context.error)
+                ? context.error
+                : undefined;
 
             if (error) {
               handleError(ctx.req.url, error as never, () => {

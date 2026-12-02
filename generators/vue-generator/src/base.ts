@@ -12,6 +12,10 @@ export type TransformedEntry = {
   name?: string;
   path: string;
   component?: string;
+  /** canonical folder name used by errorPages */
+  errorKey?: string;
+  /** the component is a layout, not a page */
+  layout?: boolean;
   children?: Array<TransformedEntry>;
   // emitted as `strict: false` on the route record
   nonStrict?: boolean;
@@ -115,11 +119,18 @@ export const traverseFactory = () => {
           return [
             createLeaf({
               name: layoutName,
+              errorKey: name,
               path,
               component: layout.id,
+              layout: true,
               children: [
                 // no recursion here - splat params always goes last
-                createLeaf({ name, path: "", component: page.id }),
+                createLeaf({
+                  name,
+                  path: "",
+                  component: page.id,
+                  errorKey: name,
+                }),
               ],
             }),
           ];
@@ -131,7 +142,12 @@ export const traverseFactory = () => {
               // prefix-only entry, no name no component
               path,
               children: [
-                createLeaf({ name, path: "", component: page.id }),
+                createLeaf({
+                  name,
+                  path: "",
+                  component: page.id,
+                  errorKey: name,
+                }),
                 ...traverseEntries(children, name),
               ],
             }),
@@ -142,8 +158,10 @@ export const traverseFactory = () => {
           return [
             createLeaf({
               name: layoutName,
+              errorKey: name,
               path,
               component: layout.id,
+              layout: true,
               children: traverseEntries(children, name),
             }),
           ];
@@ -156,10 +174,17 @@ export const traverseFactory = () => {
         return [
           createLeaf({
             name: layoutName,
+            errorKey: name,
             path,
             component: layout.id,
+            layout: true,
             children: [
-              createLeaf({ name, path: "", component: page.id }),
+              createLeaf({
+                name,
+                path: "",
+                component: page.id,
+                errorKey: name,
+              }),
               ...traverseEntries(children, name),
             ],
           }),
@@ -172,7 +197,12 @@ export const traverseFactory = () => {
             // prefix-only entry, no name no component
             path,
             children: [
-              createLeaf({ name, path: "", component: page.id }),
+              createLeaf({
+                name,
+                path: "",
+                component: page.id,
+                errorKey: name,
+              }),
               ...traverseEntries(children, name),
             ],
           }),
@@ -183,8 +213,10 @@ export const traverseFactory = () => {
         return [
           createLeaf({
             name: layoutName,
+            errorKey: name,
             path,
             component: layout.id,
+            layout: true,
             children: traverseEntries(children, name),
           }),
         ];

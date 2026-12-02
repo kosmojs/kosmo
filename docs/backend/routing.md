@@ -152,6 +152,9 @@ What is specific to the backend is what your handler receives.
 - A splat inside a mixed segment can carry a suffix and later segments,
 as in `products/{...path}.[ext]/details`.
 :::
+
+To [validate&nbsp;params](/backend/validation/params) at runtime, refine them with a tuple,
+one position per parameter,
 <span class="text-nowrap">in path order</span>:
 
 ```ts [api/users/[id]/{action}/index.ts]
@@ -168,7 +171,7 @@ export default defineRoute<"users/[id]/{action}", [
 ```
 
 A request that fails the refinement is rejected before your handler runs.
-[Details&nbsp;›](/validation/params)
+[Details&nbsp;›](/backend/validation/params)
 
 :::info Keep the tuple brackets inline
 The `[]` of the params tuple must be written in the `defineRoute` type arguments.

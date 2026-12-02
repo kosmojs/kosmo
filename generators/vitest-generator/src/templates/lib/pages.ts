@@ -1,7 +1,6 @@
 import { inject } from "vitest";
 
-import type { PageRouteSerialized } from "@kosmojs/core";
-import type { RoutePathMethods } from "@kosmojs/core/generators";
+import type { PageRouteSerialized, RoutePathMethods } from "@kosmojs/core";
 
 import { name, pageRouteMap } from "{{ createImport 'libCore' }}";
 

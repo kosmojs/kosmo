@@ -93,6 +93,10 @@ or anything with arbitrarily nested paths.
 A request to `/docs/guides/deployment/production` gives you
 `params.path` as `["guides", "deployment", "production"]`.
 
+When refining a splat in `defineRoute`, the tuple position describes the **element** type,
+not the array - the array wrapping is automatic.
+Use `number`, not `Array<number>` or `number[]`. [Details&nbsp;›](/backend/validation/params#splat-parameters)
+
 A splat that occupies a **whole segment** must be the **last segment**.
 It consumes every remaining segment, so nothing can follow it:
 

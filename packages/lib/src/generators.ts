@@ -2,6 +2,7 @@ import type {
   ApiRoute,
   GeneratorFactory,
   GeneratorSignature,
+  PageRoute,
   ProjectSettings,
   ResolvedEntry,
   SourceFolder,
@@ -90,7 +91,12 @@ export const createWatchedPageRouteEntriesFilter = (
     if (!eventsOfInterest.includes(event.kind)) {
       return false;
     }
-    return kind === "pageRoute" || kind === "pageFile" || kind === "pageLayout"
+    if (kind === "pageRoute") {
+      return entry.fileFullpath !== event.file
+        ? (entry as PageRoute).referencedFiles?.includes(event.file)
+        : true;
+    }
+    return kind === "pageFile" || kind === "pageLayout" || kind === "pageError"
       ? entry.fileFullpath === event.file
       : false;
   };

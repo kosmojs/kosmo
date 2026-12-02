@@ -16,9 +16,22 @@ export type ComponentLoader = () => Promise<{
  * */
 export const loaderFactory = (opt?: { withPreload?: boolean }) => {
   return (componentLoader: ComponentLoader) => {
-    const preload = async (args: RoutePreloadFuncArgs) => {
-      const { preload } = await componentLoader();
-      return typeof preload === "function" ? preload(args) : undefined;
+    const preload = (args: RoutePreloadFuncArgs) => {
+      const result = (async () => {
+        const { preload } = await componentLoader();
+        return typeof preload === "function" ? preload(args) : undefined;
+      })();
+
+      /**
+       * Solid Router stores the returned promise as the route's `data`
+       * but only observes it when the page reads it.
+       * A page that never reads `data` leaves a rejection unhandled - fatal to the SSR process.
+       * Pre-observing keeps the rejection from escaping here
+       * while the promise keeps rejecting for consumers that do read it (`createAsync`, ...).
+       * */
+      result.catch(() => {});
+
+      return result;
     };
     return opt?.withPreload ? { preload } : {};
   };

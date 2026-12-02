@@ -10,11 +10,11 @@ describe("extractTypeDeclarations", { timeout: 10_000 }, () => {
   const extractDeclarations = (
     f: ParsedSource,
     o?: {
-      importSpecifierResolver?: PathResolver;
+      importPathResolver?: PathResolver;
     },
   ) => {
     return extractTypeDeclarations(f, {
-      importSpecifierResolver: o?.importSpecifierResolver || ((p) => p),
+      importPathResolver: o?.importPathResolver || ((p) => p),
     });
   };
 
@@ -129,7 +129,7 @@ describe("extractTypeDeclarations", { timeout: 10_000 }, () => {
       );
       expect(
         extractDeclarations(sourceFile, {
-          importSpecifierResolver: (path) => `/app/${path}`,
+          importPathResolver: (path) => `/app/${path}`,
         }),
       ).toEqual([
         {
@@ -273,7 +273,7 @@ describe("extractTypeDeclarations", { timeout: 10_000 }, () => {
         `export type { A } from "./a"`,
       );
       const typeDeclarations = extractDeclarations(sourceFile, {
-        importSpecifierResolver: (path) => path.replace(".", ""),
+        importPathResolver: (path) => path.replace(".", ""),
       });
       expect(typeDeclarations).toEqual([
         {

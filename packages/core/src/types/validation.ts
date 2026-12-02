@@ -248,6 +248,24 @@ export type ValidationSchemas<Extend = object> = {
   >;
 };
 
+/**
+ * Runtime schemas derived from a page route's `index.ts`.
+ * Pages validate the values the router hands them - params and query.
+ * */
+export type PageValidationSchema = ValidationSchema & {
+  // props coerced to numbers before validation
+  numericProperties?: Array<string>;
+  // query props coerced to booleans before validation
+  booleanProperties?: Array<string>;
+  // params that arrive as a slash-joined string and must become arrays
+  arrayProperties?: Array<string>;
+};
+
+export type PageValidationSchemas = {
+  params?: PageValidationSchema;
+  query?: PageValidationSchema;
+};
+
 export type ValidationDefinition = {
   method: HTTPMethod;
   runtimeValidation?: boolean | undefined;
@@ -283,3 +301,12 @@ export type ResponseValidationDefinition = Extract<
   ValidationDefinition,
   { target: "response" }
 >;
+
+export type PageValidationDefinition = {
+  target: "query";
+  schema: {
+    id: string;
+    text: string;
+    resolvedType: ResolvedTypeSignature | undefined;
+  };
+};

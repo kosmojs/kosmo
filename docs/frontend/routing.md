@@ -54,27 +54,34 @@ pages/
         └── page.tsx
 ~~~
 
-Three filenames carry meaning inside `pages/`:
+Four filenames carry meaning inside `pages/`:
 
 | File | Role |
 |---|---|
-| `index.ts` | Defines the route. Its folder path is the URL. |
+| `index.ts` | Defines the route. Its folder path is the URL. Also declares params/query validation. |
 | `page.<ext>` | Renders the route. |
 | `layout.<ext>` | Wraps this folder's route and everything beneath it. |
+| `error.<ext>` | Renders operational failures for this route and its descendants. |
 
-Only `index.ts` makes a route. `page.*` and `layout.*` are its assets:
+Only `index.ts` makes a route. `page.*`, `layout.*` and `error.*` are its assets:
 delete the `index.ts` and the folder is no longer a route, whatever else is in it.
 
 Everything else in a route folder - components, styles, types, tests - is yours.
 It is never scanned and never mistaken for a route.
 
-`index.ts` is plain TypeScript in every framework, and it only declares the route:
+`index.ts` is plain TypeScript in every framework, and it only declares the route -
+the URL, and optionally the params and query contract:
 
 ```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
 
-export default defineRoute<"users/[id]">();
+export default defineRoute<"users/[id]", [number], {
+  tab?: "profile" | "posts";
+}>();
 ```
+
+The page's own data loading stays in `page.*`; `index.ts` is the route contract.
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro) · [Error&nbsp;files&nbsp;›](/frontend/validation/errors)
 
 The page and layout extensions depend on the framework the source folder runs.
 
@@ -82,6 +89,7 @@ The page and layout extensions depend on the framework the source folder runs.
 |---|---|---|---|---|---|
 | Page | `page.tsx` | `page.tsx` | `page.vue` | `page.svelte` | `page.mdx` |
 | Layout | `layout.tsx` | `layout.tsx` | `layout.vue` | `layout.svelte` | `layout.mdx` |
+| Error | `error.tsx` | `error.tsx` | `error.vue` | `error.svelte` | `error.mdx` |
 
 A folder ignores other frameworks' files: a Vue folder skips `.tsx`, a React folder skips `.vue` and `.svelte`.
 <span class="text-nowrap">[Full support matrix ›](/essentials/frameworks#frontends)</span>
@@ -134,20 +142,19 @@ The three syntaxes - required `[id]`, optional `{id}`, splat `{...path}` - are t
 | `{id}` | `pages/users/{id}/` | `/users` and `/users/123` |
 | `{...path}` | `pages/docs/{...path}/` | `/docs/any/depth` |
 
-What differs is how a component **reads** them - and that belongs to the framework's router.
+What differs is how a component **reads** them.
+Every framework can use the unified `useParams()` and `useSearchParams()` from [`_/use`](/frontend/hooks) -
+they return the validated, coerced values from `index.ts`.
 
-| | Read params with |
-|---|---|
-| React | `react-router` hooks |
-| SolidJS | `@solidjs/router` |
-| Vue | `vue-router` |
-| Svelte, MDX | `useParams()` from [`_/use`](/frontend/hooks) |
+Each framework's own router hooks remain available when raw values are wanted.
 
-:::info `_/use` does not exist everywhere
-The `_/use` module exists only in Vue, Svelte and MDX folders.
-In React and SolidJS the import does not resolve at all - use the router's own hooks.
-[Details&nbsp;›](/frontend/hooks)
-:::
+| | Validated params | Raw router params |
+|---|---|---|
+| React | `useParams()` from `_/use` | `useParams()` from `react-router` |
+| SolidJS | `useParams()` from `_/use` | `useParams()` from `@solidjs/router` |
+| Vue | `useParams()` from `_/use` | `useRoute().params` |
+| Svelte, MDX | `useParams()` from `_/use` | `useRoute().params` |
+[Details&nbsp;›](/frontend/hooks#useparams)
 
 ### Matching rules
 

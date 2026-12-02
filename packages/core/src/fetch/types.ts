@@ -36,6 +36,11 @@ export type Transport = {
 
 export type Options = {
   prefix?: string;
+  /**
+   * Route name, used only to annotate a thrown FetchError.
+   * The generated client passes it; per-call options ignore it.
+   * */
+  route?: string;
   stringifySearchParams?: typeof stringifySearchParams;
   transport?: Transport | undefined;
   responseMode?: ResponseMode;

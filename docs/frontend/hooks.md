@@ -9,35 +9,92 @@ head:
         useParamsEntries, navigate, vue hooks, svelte hooks, mdx hooks, kosmojs hooks
 ---
 
-`_/use` is a small derived module holding the hooks a page needs that its router doesn't already provide.
+`_/use` is a small derived module holding the hooks a page needs. Every frontend folder gets one.
 
-::: warning It does not exist for every framework
-`_/use` is derived **only for Vue, Svelte and MDX folders**. React and SolidJS folders
-have no `_/use` at all - React Router and Solid Router already cover this ground, so you
-import from them instead.
-An `import { ... } from "_/use"` in a React or SolidJS folder will not resolve.
-:::
+The unified [`useParams`](#useparams) and [`useSearchParams`](#usesearchparams) hooks are available
+for all frameworks and return **validated, coerced** values from the page's `index.ts` contract.
+
+Each framework's own router hooks remain available when raw values are wanted.
 
 ## What each framework provides
 
 | | React | SolidJS | Vue | Svelte | MDX |
 |---|:---:|:---:|:---:|:---:|:---:|
-| `_/use` exists | ❌ | ❌ | ✅ | ✅ | ✅ |
+| `_/use` exists | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `useParams` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `useSearchParams` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `useLoaderData` | – | – | ✅ | ✅ | ✅ |
 | `useRoute` | – | – | – | ✅ | ✅ |
-| `useParams` | – | – | – | ✅ | ✅ |
 | `useParamsEntries` | – | – | – | ✅ | ✅ |
-| `useSearchParams` | – | – | – | ✅ | ✅ |
 | `useFrontmatter` | – | – | – | – | ✅ |
+| `usePageError` | – | – | – | – | ✅ |
 | `navigate` | – | – | – | ✅ | ✅ |
 
-Where a cell is empty, use the framework's own equivalent:
+Raw router access is still one import away:
 
 | Need | React | SolidJS | Vue |
 |---|---|---|---|
 | loader data | `useLoaderData` from `react-router` | `createAsync` from `@solidjs/router` | `useLoaderData` from `_/use` |
-| route params | `useParams` from `react-router` | `useParams` from `@solidjs/router` | `useRoute` from `vue-router` |
-| search params | `useSearchParams` from `react-router` | `useSearchParams` from `@solidjs/router` | `useRoute().query` |
+| raw route params | `useParams` from `react-router` | `useParams` from `@solidjs/router` | `useRoute().params` |
+| raw search params | `useSearchParams` from `react-router` | `useSearchParams` from `@solidjs/router` | `useRoute().query` |
+
+## `useParams`
+
+```ts
+useParams<RouteName>(): ParamsMap[RouteName]
+```
+
+The hook reads the page's `index.ts` params contract, validates the current values,
+and returns them with numeric params coerced - so `[number]` comes back as `number`, not `"123"`.
+
+```tsx
+import { useParams } from "_/use";
+
+const params = useParams<"users/[id]">();
+// read params.id during render
+```
+
+The route name indexes the generated `ParamsMap`; its params type, refinements included,
+is the return type:
+
+```svelte
+<script lang="ts">
+import { useParams } from "_/use";
+
+const { slug } = useParams<"blog/[slug]">();
+</script>
+```
+
+In Solid, read the property at render time (`params.id`).
+Destructuring at setup takes a one-time snapshot,
+and Solid can reuse the page component for same-route navigation.
+
+MDX has no TypeScript type arguments, so an MDX page calls `useParams()` untyped.
+
+The framework's native hook still returns the router's raw values.
+[Params&nbsp;validation&nbsp;›](/frontend/validation/params)
+
+## `useSearchParams`
+
+```ts
+useSearchParams<RouteName>(): QueryMap[RouteName]
+```
+
+Returns the current query as validated, coerced values from the page's
+query type - `number` and `boolean` keys are converted, and undeclared keys pass through
+because the query object is open.
+
+```tsx
+import { useSearchParams } from "_/use";
+
+const query = useSearchParams<"users">();
+// read query.page during render
+```
+
+The route name indexes the generated `QueryMap`. MDX calls it without a type argument.
+
+The framework's native search-param hook still returns raw router values.
+[Query&nbsp;validation&nbsp;›](/frontend/validation/query)
 
 ## `useLoaderData`
 
@@ -104,27 +161,6 @@ const data = useLoaderData("dashboard/layout");   // pages/dashboard/layout.*
 
 [Details&nbsp;›](/frontend/layouts#data-loading-in-layouts)
 
-## `useParams`
-
-```ts
-useParams<RouteName>(): ParamsMap[RouteName]
-```
-
-Svelte and MDX only.
-
-On Svelte, pass the route name as a type argument and the params come back typed for that route -
-required params as values, optional ones possibly `undefined`, a splat as an array or `undefined`.
-
-An MDX page calls `useParams()` with no type argument and gets the same values untyped:
-
-```svelte
-<script lang="ts">
-import { useParams } from "_/use";
-
-const { slug } = useParams<"blog/[slug]">();
-</script>
-```
-
 ## `useRoute`
 
 Returns the whole route context in one object - `name`, `params`, `paramsEntries`,
@@ -158,45 +194,14 @@ Object key order is insertion order in practice, but it is not tied to how the r
 `useParamsEntries` is correct by construction.
 [Details&nbsp;›](/frontend/mdx#loaders-with-route-parameters)
 
-## `useSearchParams`
+## `usePageError`
 
-Returns the current query string as parsed search params, for reading `?page=2&sort=date` on the page side.
-
-> This is *route-level* search state.
-Validating and typing query parameters is a separate concern handled on the API contract,
-through the `query` validation target and the fetch clients.
-[Details&nbsp;›](/validation/payload#validation-targets)
-
-## Hooks in a Layout
-
-A client-side navigation mounts the page anew but keeps shared layouts mounted,
-so a layout must read the route in a way that follows it.
-[Details&nbsp;›](/frontend/link-navigation#client-side-navigation)
-
-**MDX** - nothing to do. A navigation re-renders the layouts it keeps,
-and a hook returns the current route on every render.
-
-**Svelte** - `useRoute`, `useParams` and `useSearchParams` return live views:
-read in markup or in `$derived`, they update when the route changes.
-Destructuring takes a snapshot at init - fine in a page, stale in a layout:
-
-```svelte
-<script lang="ts">
-import { useRoute } from "_/use";
-
-const route = useRoute();
-const { name } = useRoute();   // a snapshot - stale after a navigation
-
-const title = $derived(route.name === "index" ? "Home" : route.name);
-const data = $derived(route.loaderData["dashboard/layout"]);
-</script>
-
-<h1>{title}</h1>
+```ts
+usePageError(): PageErrorProps | undefined
 ```
 
-`useLoaderData` and `useParamsEntries` return snapshots.
-In a layout, read loader data through `useRoute().loaderData` as above -
-layout loaders run again on every navigation.
+MDX only. Reads the error that made the nearest [`error.mdx`](/frontend/validation/errors)
+render: `{ error, reset, params, query }`. Undefined outside an error render.
 
 ## `useFrontmatter`
 
@@ -228,6 +233,43 @@ navigate(
 
 Not a hook - call it from an event handler, an effect, or after an await.
 [Details&nbsp;›](/frontend/link-navigation#navigating-from-code)
+
+## Hooks in a Layout
+
+A client-side navigation keeps shared layouts mounted, so a layout must read the route in a way that follows it.
+Whether the page itself is recreated depends on the framework and the route.
+[Details&nbsp;›](/frontend/link-navigation#client-side-navigation)
+
+**Solid** - `useParams` and `useSearchParams` return live views:
+read `params.id` or `query.page` in markup or another tracked scope.
+Destructuring takes a snapshot at setup.
+Solid also reuses the page component for same-route navigation (`/users/1` -> `/users/2`),
+so read the property at render time even in a page.
+
+**MDX** - nothing to do. A navigation re-renders the layouts it keeps,
+and a hook returns the current route on every render.
+
+**Svelte** - `useRoute`, `useParams` and `useSearchParams` return live views:
+read in markup or in `$derived`, they update when the route changes.
+Destructuring takes a snapshot at init - fine in a page, stale in a layout:
+
+```svelte
+<script lang="ts">
+import { useRoute } from "_/use";
+
+const route = useRoute();
+const { name } = useRoute();   // a snapshot - stale after a navigation
+
+const title = $derived(route.name === "index" ? "Home" : route.name);
+const data = $derived(route.loaderData["dashboard/layout"]);
+</script>
+
+<h1>{title}</h1>
+```
+
+`useLoaderData` and `useParamsEntries` return snapshots.
+In a layout, read loader data through `useRoute().loaderData` as above -
+layout loaders run again on every navigation.
 
 ## Two Rules That Bite
 

@@ -1,0 +1,9 @@
+{{#each errorPages}}
+import {{id}} from "{{ createImport 'pages' file }}";
+{{/each}}
+
+export const errorPages: Record<string, unknown> = {
+{{#each routes}}
+  "{{route}}": {{id}},
+{{/each}}
+};

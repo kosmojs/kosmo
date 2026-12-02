@@ -1,0 +1,51 @@
+import {
+  type ApiRouteSerialized,
+  createRoutePathMethods,
+  type PageRouteSerialized,
+} from "@kosmojs/core";
+
+export const apiRouteMapper = <ParamsT extends readonly unknown[]>(
+  base: string,
+  route: ApiRouteSerialized,
+) => {
+  return { ...route, ...createRoutePathMethods<ParamsT>(base, route) };
+};
+
+export const pageRouteMapper = <ParamsT extends readonly unknown[]>(
+  base: string,
+  route: PageRouteSerialized,
+) => {
+  return { ...route, ...createRoutePathMethods<ParamsT>(base, route) };
+};
+
+import { base, backendBase } from "./config";
+
+export const apiRouteMap = {
+  {{#each apiRoutes}}
+  "{{name}}": apiRouteMapper<[
+    {{#each paramsTupleElements}}
+    {{name}}{{suffix}}: import(
+      "{{ createImport 'lib' 'api' ../name 'types' }}"
+    ).{{../params.id}}["{{name}}"],
+    {{/each}}
+  ]>(
+    backendBase,
+    {{serializeApiRoute .}},
+  ),
+  {{/each}}
+};
+
+export const pageRouteMap = {
+  {{#each pageRoutes}}
+  "{{name}}": pageRouteMapper<[
+    {{#each paramsTupleElements}}
+    {{name}}{{suffix}}: import(
+      "{{ createImport 'lib' 'pages' ../name 'types' }}"
+    ).{{../params.id}}["{{name}}"],
+    {{/each}}
+  ]>(
+    base,
+    {{serializePageRoute .}},
+  ),
+  {{/each}}
+};

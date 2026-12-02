@@ -1,24 +1,47 @@
 ---
 title: Error Pages
-description: The pages/404 component KosmoJS renders for unmatched routes -
-    where it lives per framework, how it is registered as the router's catch-all,
-    and how it behaves under CSR, SSR and SSG, including which HTTP status each one returns.
+description: >-
+    KosmoJS supports two error-page conventions - the global pages/404 catch-all
+    and per-route operational error.* files. Where they live, how they are registered,
+    and how they behave under CSR, SSR and SSG.
 head:
   - - meta
     - name: keywords
       content: 404 page, not found page, custom 404, unmatched route, catch-all route,
         not-found.tsx equivalent, error pages, 404.tsx, 404.vue, 404.svelte, 404.mdx,
+        operational error pages, error.tsx, error.vue, error.svelte, error.mdx,
         ssr 404 status, spa fallback, kosmojs error pages
 ---
 
-An **error page** is a full-page route rendered when a request can't be satisfied.
+KosmoJS supports two kinds of error pages:
 
-It is distinct from an [error boundary](/frontend/error-boundaries),
-which catches a *rendering* error inside an otherwise-working page,
-and from [api/errors.ts](/backend/error-handling), which handles failures on the API side.
+- **A global 404 page** - `pages/404.*` at the root of a source folder,
+rendered by the router's catch-all when no route matches.
+- **A per-route operational error page** - `error.*` next to the route's `index.ts`,
+rendered when the route matched but its data layer failed.
 
-Today there is exactly one error page: **404**. The `pages/<code>.*` shape is deliberate,
-so more can join it later without changing the convention.
+They answer different questions: the 404 handles "there is no such route",
+while an `error.*` file handles "the route exists, but validation, a loader,
+or a fetch call failed before the page could render".
+
+## Operational error pages
+
+A per-route `error.tsx` (or `.vue`, `.svelte`, `.mdx`) sits next to its `index.ts`
+and renders when that route's data layer fails.
+
+It catches only **operational errors** - a `ValidationError` from params or query,
+a `FetchError` from a loader or fetch client, or an explicit `HTTPError` - not rendering bugs.
+
+The nearest error file at or above the failed route wins, so one file can cover a whole subtree.
+It receives `kind`, `error`, `reset`, `params`, and `query`, and renders inside the route's layouts.
+
+Operational error pages are how data-layer failures stay on the page:
+during SSR a handled failure keeps the server-rendered HTML instead of falling back to CSR,
+and during client navigation the same file renders in place of the failed page.
+
+A rendering bug still belongs to an [error&nbsp;boundary](/frontend/error-boundaries).
+
+[Details&nbsp;›](/frontend/validation/errors)
 
 ## The 404 page
 
@@ -134,7 +157,7 @@ return a declared `[404, "json", ...]` response variant, or let it reach [api/er
 Requests under `backend.base` never render a page.
 - **Not a render-error handler.** If a page throws while rendering,
 that is an [error boundary](/frontend/error-boundaries)'s job.
-The 404 page only ever renders because *routing* found nothing.
+- **Not a data-layer failure handler**; that belongs to a per-route [error&nbsp;file](/frontend/validation/errors).
 - **Not `not-found.tsx`.** There is no per-route not-found convention as in Next's App Router -
 one 404 page serves the whole source folder.
 Different folders have their own, which is usually the distinction you actually wanted.

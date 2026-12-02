@@ -811,12 +811,6 @@ export const apiRoutes = {
     { name: "react", version: "18" },
     { name: "react" },
   ],
-  "files/{...dir}/[name]": [
-    // { name: "readme.md" }, // dir empty → files/readme.md
-    { dir: ["docs"], name: "readme.md" }, // files/docs/readme.md
-    // { dir: ["projects", "2024"], name: "plan.pdf" }, // files/projects/2024/plan.pdf
-  ],
-
   // Multiple optional groups after a required parameter within a segment
   "item-[id]{-:color}{.:format}": [
     { id: "42" }, // "/item-42"
@@ -829,13 +823,6 @@ export const apiRoutes = {
   "book{-:id}-info": [
     {}, // "/book-info"
     { id: "123" }, // "/book-123-info"
-  ],
-
-  // Two wildcards separated by a static segment
-  "file-manager/{...before}/static/{...after}": [
-    // { after: ["page"] },
-    { before: ["assets"], after: ["css"] },
-    { before: ["cdn"], after: ["minified", "logo.png"] },
   ],
 
   "locale{-:lang{-:country}}": [

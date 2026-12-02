@@ -20,7 +20,7 @@ describe("resolveRouteSignature", () => {
     const sourceFile = parseSource(fileFullpath, text);
     return resolveRouteSignature(
       { id: routeId, name: routeId, fileFullpath, optionalParams: false },
-      { sourceFile, importSpecifierResolver: (p) => p, ...signatureOpts },
+      { sourceFile, importPathResolver: (p) => p, ...signatureOpts },
     );
   };
 
@@ -109,7 +109,7 @@ describe("resolveRouteSignature", () => {
     const signature = resolveSignature(
       task.id,
       `import type { A } from "./a"; export default defineRoute()`,
-      { importSpecifierResolver: (path) => `/app/${path}` },
+      { importPathResolver: (path) => `/app/${path}` },
     );
     expect(signature.typeDeclarations).toEqual([
       {
@@ -134,7 +134,7 @@ describe("resolveRouteSignature", () => {
           >(),
         ])
       `,
-      { routeId: "snapshot", importSpecifierResolver: (p) => p },
+      { routeId: "snapshot", importPathResolver: (p) => p },
     );
     await expect(JSON.stringify(signature, null, 2)).toMatchFileSnapshot(
       "@snapshots/resolveRouteSignature/full-signature.json",

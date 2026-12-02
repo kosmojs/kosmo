@@ -127,7 +127,7 @@ Each config supplies the correct `jsxImportSource`, path mappings, and core sett
 
 ## What Differs Between Frameworks
 
-Routing, layouts, validation and the fetch clients behave identically everywhere.
+Routing, layouts, [validation](/frontend/validation/intro) and the fetch clients behave identically everywhere.
 Data loading, streaming support, SSG, TanStack Query and the exotic routing syntaxes do not -
 those differences are collected in one table:
 

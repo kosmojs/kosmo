@@ -5,6 +5,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defaults, type ResolvedEntry } from "@kosmojs/core";
 import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
+  createPageErrorPath,
   createPageFilePath,
   createTemplateResolver,
   createWatchedPageRouteEntriesFilter,
@@ -49,7 +50,14 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     for (const resolvedEntry of entries) {
       const { kind, entry } = resolvedEntry;
       const customTemplate = await templateResolver(entry.name);
-      if (kind === "pageLayout") {
+      if (kind === "pageError") {
+        await deploySrcFile(
+          createPageErrorPath(entry, "svelte"),
+          customTemplate.error || templates.srcPageError,
+          { entry },
+          { overwrite },
+        );
+      } else if (kind === "pageLayout") {
         await deploySrcFile(
           entry.fileFullpath,
           customTemplate.layout || templates.srcPageSamplesLayout,
@@ -125,10 +133,7 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
       });
     }
 
-    for (const [file, template] of [
-      ["params.ts", templates.libParams],
-      ["router.ts", templates.libRouter],
-    ]) {
+    for (const [file, template] of [["router.ts", templates.libRouter]]) {
       await deployLibFile(createPath.lib(file), template, {
         routes,
       });

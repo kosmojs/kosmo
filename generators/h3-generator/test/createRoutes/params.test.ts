@@ -16,7 +16,10 @@ describe("createRouterRoutes", () => {
           {
             name: "{...path}",
             pathPattern,
-            params: Object.keys(params),
+            params: Object.keys(params).map((name) => ({
+              name,
+              kind: "splat",
+            })),
             definitionItems: defineRoute(({ GET }) => [
               GET((ctx) => {
                 return ctx.validated.params;
@@ -47,7 +50,10 @@ describe("createRouterRoutes", () => {
           {
             name: "[id]/[name]",
             pathPattern: `/${pathPattern}`,
-            params: Object.keys(params),
+            params: Object.keys(params).map((name) => ({
+              name,
+              kind: "required",
+            })),
             numericProperties: { params: ["id"], query: {} },
             definitionItems: defineRoute(({ GET }) => [
               GET((ctx) => {
@@ -79,7 +85,10 @@ describe("createRouterRoutes", () => {
           {
             name: "{...ids}",
             pathPattern,
-            params: Object.keys(params),
+            params: Object.keys(params).map((name) => ({
+              name,
+              kind: "splat",
+            })),
             numericProperties: { params: ["ids"], query: {} },
             definitionItems: defineRoute(({ GET }) => [
               GET((ctx) => {

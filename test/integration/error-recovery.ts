@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { load } from "cheerio";
@@ -5,7 +6,7 @@ import got from "got";
 import { inject, type TestFunction } from "vitest";
 
 import type { FRONTENDS, ProjectSettings, SourceFolder } from "@kosmojs/core";
-import { render } from "@kosmojs/lib";
+import { pathResolver, render } from "@kosmojs/lib";
 
 import * as templates from "./@fixtures/error-recovery/templates";
 import { setupTestProject } from "./setup";
@@ -35,7 +36,16 @@ const OK_MESSAGE = "recovery-ok-payload";
 const routes = [
   { name: "recover/ok", file: "index", params: {} },
   { name: "recover/fail", file: "index", params: {} },
+  { name: "recover/handled", file: "index", params: {} },
 ];
+
+const pageExtension: Record<keyof typeof FRONTENDS, string> = {
+  react: "tsx",
+  solid: "tsx",
+  vue: "vue",
+  svelte: "svelte",
+  mdx: "mdx",
+};
 
 const apiRoutes = [
   { name: "ok", file: "index" },
@@ -87,6 +97,8 @@ export const createTestGroups = ({
           },
         );
 
+        const { createPath } = pathResolver(project, sourceFolder);
+
         const tests: Array<TestEntry> = [];
 
         const teardown = await bootstrapProject(async () => {
@@ -100,13 +112,21 @@ export const createTestGroups = ({
           const variant = tsq ? "Tsq" : "";
 
           await createPageRoutes(routes, async ({ name }) => {
-            const endpoint = name === "recover/fail" ? "fail" : "ok";
+            const endpoint = name === "recover/ok" ? "ok" : "fail";
             return () =>
               render(templates[`${frontend}Page${variant}` as never], {
                 OK_MESSAGE,
                 endpoint,
               });
           });
+
+          await writeFile(
+            createPath.pages(
+              "recover/handled",
+              `error.${pageExtension[frontend]}`,
+            ),
+            render(templates[`${frontend}Error` as never], {}),
+          );
         });
 
         tests.push([
@@ -143,6 +163,32 @@ export const createTestGroups = ({
           },
         ]);
 
+        /**
+         * A direct loader failure reaches the route's error file, so SSR keeps
+         * its HTML. TanStack Query swallows a prefetch rejection: no error file
+         * renders, and the conservative CSR fallback remains the right answer.
+         * */
+        if (!tsq) {
+          tests.push([
+            "failed SSR fetch with an error file renders it instead of the CSR shell",
+            async ({ expect }) => {
+              const content = await serverHtml(
+                project,
+                sourceFolder,
+                "recover/handled",
+              );
+              const $ = load(content);
+              const scripts = $("script")
+                .map((_, el) => $(el).html() ?? "")
+                .get()
+                .join("\n");
+              expect($('[data-error="handled"]').length).toBe(1);
+              expect($("#app").text()).not.toContain(OK_MESSAGE);
+              expect(scripts).not.toMatch(/ssr failed/i);
+            },
+          ]);
+        }
+
         return { tests, teardown };
       };
 
@@ -156,10 +202,13 @@ export const createTestGroups = ({
   return testGroups;
 };
 
-// Raw server HTML - no browser, no hydration wait.
-// These assertions are purely about what the server returned for an SSR request.
-// On the recovered fail route the server responds 200 with the CSR shell,
-// so the default throw-on-error behavior is fine; retry is off for fast failures.
+/**
+ * Raw server HTML - no browser, no hydration wait.
+ * These assertions are purely about what the server returned for an SSR request.
+ * On the recovered fail route the server responds 200 with the CSR shell,
+ * so the default throw-on-error behavior is fine; retry is off.
+ * The timeout leaves room for the first request to pull in a lazily imported fetch client.
+ * */
 const serverHtml = async (
   project: ProjectSettings,
   sourceFolder: SourceFolder,
@@ -173,6 +222,6 @@ const serverHtml = async (
 
   return got(`http://${project.devHost + join(base, path)}`, {
     retry: { limit: 0 },
-    timeout: { request: 500 },
+    timeout: { request: 2000 },
   }).text();
 };

@@ -1,16 +1,11 @@
+import { FetchError } from "../errors";
 import {
   BODYLESS_STATUSES,
   stringifySearchParams as defaultStringifySearchParams,
   join,
 } from "../generic";
 import { guessResponseMode } from "./base";
-import type {
-  FetchMapper,
-  FetchMethod,
-  HTTPError,
-  HTTPMethod,
-  Options,
-} from "./types";
+import type { FetchMapper, FetchMethod, HTTPMethod, Options } from "./types";
 
 export * from "./base";
 export * from "./types";
@@ -24,7 +19,7 @@ export * from "./types";
  * browser bundles.
  * */
 export default (opts?: Options): FetchMapper => {
-  const { prefix, ...factoryOpts } = { ...opts };
+  const { prefix, route, ...factoryOpts } = { ...opts };
 
   // Factory function that creates HTTP method implementations
   function factory(method: HTTPMethod): FetchMethod {
@@ -127,26 +122,26 @@ export default (opts?: Options): FetchMapper => {
         body: unknown;
         response: Response;
       }) => {
-        // Create enhanced error object for HTTP errors
-        let error = new Error(response.statusText) as HTTPError;
-
         if (response.ok) {
           if (body instanceof Error) {
             // response parsing failed, rethrow
-            error = body as never;
-          } else {
-            return body;
+            throw body;
           }
-        } else {
-          error.body = body as never;
+          return body;
         }
 
-        error.response = response;
-
-        throw error;
+        throw new FetchError({
+          route: route as never,
+          method,
+          url: url + searchParams,
+          status: response.status,
+          statusText: response.statusText,
+          response,
+          body,
+        });
       };
 
-      return transport
+      const request = transport
         ? transport
             .requestHandler(url + searchParams, config as never)
             .then(parseResponse)
@@ -154,6 +149,19 @@ export default (opts?: Options): FetchMapper => {
         : fetch(url + searchParams, config as never)
             .then(parseResponse)
             .then(returnResponse);
+
+      return request.catch((cause) => {
+        if (cause instanceof FetchError) {
+          throw cause;
+        }
+        throw new FetchError({
+          route: route as never,
+          method,
+          url: url + searchParams,
+          status: 0,
+          cause,
+        });
+      });
     };
   }
 

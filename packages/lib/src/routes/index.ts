@@ -10,6 +10,7 @@ import {
   createRouteEntry,
   isApiRoute,
   isApiUse,
+  isPageError,
   isPageFile,
   isPageLayout,
   isPageRoute,
@@ -33,6 +34,7 @@ export const routesFactory = async (
     pageRouteResolver,
     pageFileResolver,
     pageLayoutResolver,
+    pageErrorResolver,
   } = resolverFactory(projectSettings, sourceFolder, cacheFactory);
 
   const resolversFactory = (routeFiles: Array<string>) => {
@@ -60,6 +62,8 @@ export const routesFactory = async (
           resolvers.set(entry.fileFullpath, pageFileResolver(entry));
         } else if (isPageLayout(entry.file)) {
           resolvers.set(entry.fileFullpath, pageLayoutResolver(entry));
+        } else if (isPageError(entry.file)) {
+          resolvers.set(entry.fileFullpath, pageErrorResolver(entry));
         }
       }
     }

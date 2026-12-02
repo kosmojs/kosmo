@@ -39,7 +39,7 @@ and can watch hydration happen.
 - **`CSR` folders** are served as built static assets - hashed filenames, real
 chunk splitting, the `index.html` a static host would serve.
 - **`API` folders** answer from the bundled backend,
-with [response validation off](/validation/response#development-vs-production) unless you
+with [response validation off](/backend/validation/response#development-vs-production) unless you
 asked for it per handler - the production policy, not the dev one.
 
 If a page works in preview, it works when deployed. That is the whole point of the command:

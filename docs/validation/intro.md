@@ -1,7 +1,8 @@
 ---
 title: Runtime Validation
-description: KosmoJS runtype validation automatically converts TypeScript types into JSON Schema
-    with runtime validators. Write types once, get compile-time and runtime safety without schema duplication.
+description: >-
+    KosmoJS runtype validation automatically converts TypeScript types into JSON Schema with runtime validators.
+    Write types once, get compile-time and runtime safety without schema duplication.
 head:
   - - meta
     - name: keywords
@@ -12,15 +13,18 @@ head:
 KosmoJS calls its approach **runtype validation**: your TypeScript types are
 automatically converted into JSON Schema and validated at runtime.
 
-> "Runtype" is a shorthand, not an industry standard you're expected to already know - a *run*time check derived from a *type*.
+::: tip "Runtype" is a shorthand, not an industry standard you're expected to already know
+A *run*time check derived from a *type*.
 If you've used Zod or Yup, this inverts the direction: instead of writing a schema and inferring a type from it,
 you write the type and the schema is derived from it.
+:::
 
 No separate schema language to learn. No schemas drifting out of sync with your types.
-One type definition becomes the source of truth for:
-- runtime validation on the server
-- client-side validation in typed fetch clients
-- OpenAPI 3.1 specification
+<span class="text-nowrap">One type definition</span> becomes the source of truth for:
+- [backend&nbsp;validation](/backend/validation/intro) for API requests
+- [frontend&nbsp;validation](/frontend/validation/intro) for page params and query
+- client-side validation in typed [fetch&nbsp;clients](/fetch/validation)
+- [OpenAPI](/openapi/intro) 3.1 specification
 
 ## Understanding Runtype Validation
 
@@ -51,6 +55,18 @@ so what the client considers valid and what the server accepts are always in syn
 Double validation is not a performance cost - it's a performance gain.
 Invalid requests never reach your server, saving bandwidth and compute.
 Users also get instant feedback instead of waiting for a server response.
+
+## Where Validation Runs
+
+The same derivation pipeline feeds two route surfaces:
+
+- **API routes** validate params, payloads, metadata and responses.
+[Backend validation&nbsp;›](/backend/validation/intro)
+- **Page routes** validate params and query before the page renders.
+[Frontend validation&nbsp;›](/frontend/validation/intro)
+
+The shared pieces - `VRefine`, type resolution, derivation and caching - are documented
+in this section. The target-specific rules live with the routes that use them.
 
 ## How Derivation Works
 

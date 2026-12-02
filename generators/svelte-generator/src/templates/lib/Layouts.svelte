@@ -18,7 +18,7 @@
    * */
   import { setRouteContext, type LayoutsProps } from "./svelte";
 
-  let { app, layouts, page, route }: LayoutsProps = $props();
+  let { app, layouts, page, pageError, route }: LayoutsProps = $props();
 
   setRouteContext(() => route);
 
@@ -34,7 +34,7 @@
   {:else}
     {@const Page = page}
     {#key route}
-      <Page />
+      <Page {...(pageError ?? {})} />
     {/key}
   {/if}
 {/snippet}

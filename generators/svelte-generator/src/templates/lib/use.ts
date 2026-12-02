@@ -1,8 +1,13 @@
+import { validatePage } from "@kosmojs/core";
 import { navigateHref } from "@kosmojs/core/generators";
 
 import { getRouteContext, type Route } from "./svelte";
 
-import type { ParamsMap, paramNames } from "{{ createImport 'lib' 'params' }}";
+import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import type {
+  ParamsMap,
+  QueryMap,
+} from "{{ createImport 'lib' 'pages:types' }}";
 import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
 
 /**
@@ -43,9 +48,17 @@ export function useRoute(): Route {
   return live(() => read());
 }
 
-export function useParams<T extends keyof ParamsMap>(): ParamsMap[T] {
+export function useParams<
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): ParamsMap[T] {
   const read = getRouteContext();
-  return live(() => read().params) as ParamsMap[T];
+  return live(() => {
+    const route = read();
+    return validatePage(validationSchemas[route.name], {
+      params: route.params,
+      query: route.searchParams,
+    }).params;
+  }) as ParamsMap[T];
 }
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
@@ -55,16 +68,24 @@ type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
  * or through `useRoute().paramsEntries` in a layout.
  * */
 export function useParamsEntries<T extends keyof ParamsMap>(): [
-  (typeof paramNames)[T],
-  SameLengthTuple<(typeof paramNames)[T], unknown>,
+  ParamsMap[T],
+  SameLengthTuple<keyof ParamsMap[T], unknown>,
 ] {
   const read = getRouteContext();
   return read().paramsEntries as never;
 }
 
-export function useSearchParams(): Route["searchParams"] {
+export function useSearchParams<
+  T extends keyof QueryMap = keyof QueryMap,
+>(): QueryMap[T] {
   const read = getRouteContext();
-  return live(() => read().searchParams);
+  return live(() => {
+    const route = read();
+    return validatePage(validationSchemas[route.name], {
+      params: route.params,
+      query: route.searchParams,
+    }).query;
+  }) as QueryMap[T];
 }
 
 /**

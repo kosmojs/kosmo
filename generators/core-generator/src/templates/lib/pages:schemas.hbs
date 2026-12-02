@@ -1,0 +1,30 @@
+import type { PageValidationSchemas } from "@kosmojs/core";
+
+import { validationSchemaFactory } from "{{ createImport 'lib' '@typebox' }}";
+
+export const validationSchemas: Record<string, PageValidationSchemas> = {
+{{#each pageRoutes}}
+  "{{name}}": {
+    {{#if paramsSchema}}
+    params: {
+      ...validationSchemaFactory(
+        {{paramsSchema}},
+        { route: "{{name}}", target: "params" },
+      ),
+      numericProperties: {{{paramsNumeric}}},
+      arrayProperties: {{{paramsArray}}},
+    },
+    {{/if}}
+    {{#if querySchema}}
+    query: {
+      ...validationSchemaFactory(
+        {{querySchema}},
+        { route: "{{name}}", target: "query" },
+      ),
+      numericProperties: {{{queryNumeric}}},
+      booleanProperties: {{{queryBoolean}}},
+    },
+    {{/if}}
+  },
+{{/each}}
+};

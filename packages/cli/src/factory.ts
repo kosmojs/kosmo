@@ -213,7 +213,7 @@ export const createSourceFolderConfig = (
         }
       : {}),
     fetch: !options.backend || !options.frontend ? false : true,
-    validation: !options.backend ? false : true,
+    validation: options.backend || options.frontend ? true : false,
     typecheck: true,
     ...configPartial,
   };

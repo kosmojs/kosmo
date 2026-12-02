@@ -1,0 +1,42 @@
+export type ParamsMap = {
+{{#each routes}}
+  "{{name}}": import("{{ createImport 'lib' 'pages' name 'types' }}").{{params.id}};
+{{/each}}
+};
+
+export type StaticParamsMap = {
+  {{#each routes}}
+  "{{name}}": [
+    {{#each paramsTupleElements}}
+    {{name}}{{suffix}}: ParamsMap["{{../name}}"]["{{name}}"],
+    {{/each}}
+  ];
+  {{/each}}
+};
+
+export type QueryMap = {
+{{#each routes}}
+  {{#if query.schema}}
+  "{{name}}": import("{{ createImport 'lib' 'pages' name 'types' }}").{{query.schema.id}} & {
+    [key: string]: unknown;
+  };
+  {{else}}
+  "{{name}}": Record<string, unknown>;
+  {{/if}}
+{{/each}}
+};
+
+{{#if routes.length}}
+export type LinkProps =
+  {{#each routes}}
+  | [
+      "{{name}}",
+      {{#each paramsTupleElements}}
+      {{name}}{{suffix}}: ParamsMap["{{../name}}"]["{{name}}"],
+      {{/each}}
+    ]
+  {{/each}};
+{{else}}
+export type LinkProps = never;
+{{/if}}
+

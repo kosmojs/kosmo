@@ -14,12 +14,15 @@ import {
 } from "vue-router";
 
 import type { RouterFactoryReturn } from "@kosmojs/core";
+import { isOperationalError } from "@kosmojs/core/errors";
 import { createRouterFactory } from "@kosmojs/core/generators";
 
+import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
 import { base } from "{{ createImport 'libCore' }}";
 
 export type RouterWithLoaderData = Router & {
   __loaderData: Record<string, unknown>;
+  __pageError: Record<string, unknown>;
 };
 
 const runLoader = async (
@@ -42,25 +45,37 @@ const runLoader = async (
  * */
 const installLoaderGuard = (router: RouterWithLoaderData) => {
   router.__loaderData = {};
+  router.__pageError = {};
 
   router.beforeResolve(async (to) => {
     const data: RouterWithLoaderData["__loaderData"] = {};
 
+    router.__pageError = {};
+
     for (const { name, meta } of to.matched) {
-      if (!name || typeof name !== "string" || !meta.module) {
+      if (!name || typeof name !== "string" || !meta?.module) {
         continue;
       }
 
-      const { loader } =
-        typeof meta.module === "function" //
-          ? await meta.module()
-          : {};
+      const key = (meta?.errorKey as string | undefined) ?? name;
 
-      if (loader) {
-        await runLoader(name, to, loader as never).then((v) => {
-          // undefined does not survive JSON.stringify, thus null
-          data[name] = v ?? null;
-        });
+      try {
+        const { loader } =
+          typeof meta.module === "function" //
+            ? await meta.module()
+            : {};
+
+        if (loader) {
+          await runLoader(name, to, loader as never).then((v) => {
+            // undefined does not survive JSON.stringify, thus null
+            data[name] = v ?? null;
+          });
+        }
+      } catch (error) {
+        if (!errorPages[key] || !isOperationalError(error)) {
+          throw error;
+        }
+        router.__pageError[key] = error;
       }
     }
 

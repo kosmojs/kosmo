@@ -2,7 +2,7 @@
 import {{id}} from "{{ createImport 'libApi' name 'fetch' }}";
 {{/each}}
 
-export { ValidationError } from "@kosmojs/core/errors";
+export { FetchError, HTTPError, ValidationError } from "@kosmojs/core/errors";
 
 export type ResponseT = {
 {{#each routes}}

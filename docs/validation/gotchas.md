@@ -1,6 +1,7 @@
 ---
 title: Silent Failure Checklist
-description: The three validation mistakes that typecheck cleanly and fail at runtime -
+description: >-
+    The three validation mistakes that typecheck cleanly and fail at runtime -
     non-inline VRefine constraints, float IDs, and non-coercing targets.
 head:
   - - meta
@@ -9,9 +10,8 @@ head:
         multipleOf integer, coercion, debugging validation, always rejects
 ---
 
-Most mistakes in KosmoJS are compile errors. Three are not: they typecheck cleanly and then misbehave at runtime.
-
-They share a shape - each is valid TypeScript that means something narrower once it becomes a runtime check.
+Three validation caveats worth checking when seemingly valid schemas fails -
+schemas typecheck cleanly at compile time, then misbehave at runtime.
 
 **If validation is rejecting data that looks obviously valid, work down this list first.**
 
@@ -26,32 +26,24 @@ themselves that must stay visible.
 
 ```ts
 // ✅ contents aliased, brackets kept
-type Pattern = "^[A-Z]{3}$";
-VRefine<string, { pattern: Pattern }>
+import type { UserAction } from "@/types/users"
 
 type UserID = VRefine<number, { minimum: 1, multipleOf: 1 }>;
-defineRoute<"users/[id]", [UserID]>
+
+defineRoute<"users/[id]/[action]", [UserID, UserAction]>
 ```
 
 ```ts
 // ❌ the brackets themselves behind an alias
 type Params = [UserID, UserAction];
 defineRoute<"users/[id]/[action]", Params>
-
-type ResponseT = [200, "json", User];
-POST<{ response: ResponseT }>
 ```
 
 Both forms typecheck. KosmoJS, though, expected a shape and got an identifier,
-with nothing to destructure - so it fails, silently, and differently per position:
+with nothing to destructure - so it fails, silently.
 
-| Position | If the brackets are hidden |
-|---|---|
-| `params` tuple | schema does not build - **every** request 400s, including valid ones |
-| `response`&nbsp;tuple | **no schema built** - response validation never runs, and the route gets no `ResponseT` entry |
+**Symptom:** a route rejects input you know is good, with no compile error pointing at the alias.
 
-**Symptom:** a route rejects input you know is good, or a response you declared is quietly
-never validated - with no compile error pointing at the alias.
 [Details&nbsp;›](/validation/refine#keep-the-wrapping-brackets-literal)
 
 ## 2. `number` where you meant integer
@@ -68,6 +60,7 @@ VRefine<number, { minimum: 1, multipleOf: 1 }>
 ```
 
 **Symptom:** a DB driver error instead of a validation error.
+
 [Details&nbsp;›](/validation/refine#integers)
 
 ## 3. A non-string type on a target that doesn't coerce
@@ -93,7 +86,7 @@ POST<{ form: { age: string; consented: "true" | "false" | "on" | "off" } }>
 ```
 
 **Symptom:** a form or header field always fails validation no matter what is sent.
-[Details&nbsp;›](/validation/payload#coerced-values)
+[Details&nbsp;›](/backend/validation/payload#coerced-values)
 
 ## Three more that aren't silent, but surprise people
 
@@ -105,8 +98,7 @@ cannot become a schema. KosmoJS warns when it builds the route, naming the route
 and the route's validators throw when they load instead of rejecting every request:
 
 ```txt
-✗ JsonTPOST123 references types that could not be resolved
-  Nowhere
+✗ JsonTPOST123 references types that could not be resolved;
   Validation fails until they are: define or import them in the route, or in a file it imports
   Route: users
 ```
@@ -125,7 +117,7 @@ Omit it and you get none of the three.
 responses are validated in development and test only,
 unless you opt a specific handler in with `runtimeValidation: true`.
 There is no global switch.
-[Details&nbsp;›](/validation/response#development-vs-production)
+[Details&nbsp;›](/backend/validation/response#development-vs-production)
 
 ## When Nothing Above Fits
 

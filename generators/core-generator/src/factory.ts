@@ -1,6 +1,16 @@
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 
-import { defaults, type ResolvedEntry } from "@kosmojs/core";
+import {
+  type ApiRoute,
+  defaults,
+  type PageRoute,
+  type RequestValidationDefinition,
+  type RequestValidationTarget,
+  RequestValidationTargets,
+  type ResolvedEntry,
+  type ResponseValidationDefinition,
+  type ValidationTarget,
+} from "@kosmojs/core";
 import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createAliasPatterns,
@@ -8,6 +18,7 @@ import {
   generateTsconfig,
   pathResolver,
   renderFactory,
+  renderRouteTypeDefinitions,
   renderToFile,
   sortRoutes,
 } from "@kosmojs/lib";
@@ -21,6 +32,13 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
   );
 
   const { frontend, backend, sidecar } = sourceFolder.config;
+
+  const { renderToFile: deployLibFile } = renderFactory({
+    helpers: {
+      ...createImportHelpers({ origin: "lib" }),
+      ...routeRenderHelpers(),
+    },
+  });
 
   const seed = async () => {
     // overwrite only if empty
@@ -40,11 +58,11 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
           {
             extends: `./${defaults.varDir}/${defaults.libDir}/tsconfig.json`,
             exclude: [
-              `./${projectSettings.distDir}/`,
-              `./${defaults.srcDir}/`,
-              `./${defaults.varDir}/`,
-              "./public/",
-            ],
+              projectSettings.distDir,
+              defaults.srcDir,
+              defaults.varDir,
+              "public",
+            ].map((e) => `./${e.replace(/^\/+|\/+$/, "")}/`),
           },
           undefined,
           2,
@@ -169,42 +187,165 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     await generateLibFiles([]);
   };
 
-  const generateLibFiles = async (entries: Array<ResolvedEntry>) => {
-    const { renderToFile } = renderFactory({
-      helpers: {
-        ...createImportHelpers({ origin: "lib" }),
-        ...routeRenderHelpers(),
-      },
-      partials: {
-        routeMapperPartial: templates.libCoreRouteMapperPartial,
-      },
-    });
+  const createParamsTupleElements = ({ params }: ApiRoute | PageRoute) => {
+    return params.schema.map((p, i) => {
+      let suffix = "";
 
+      if (p.kind === "optional") {
+        suffix = "?";
+      } else if (p.kind === "splat") {
+        /**
+         * Optional unless a required param follows,
+         * which a tuple cannot place after an optional element.
+         * Specifically targeting the mixed segments like `products/{...path}.[ext]`
+         * where `path` param is followed by `ext` - a required param.
+         * */
+        const requiredAfter = params.schema
+          .slice(i + 1)
+          .some((e) => e.kind === "required");
+
+        suffix = requiredAfter ? "" : "?";
+      }
+
+      return { name: p.const, suffix };
+    });
+  };
+
+  const generateLibFiles = async (entries: Array<ResolvedEntry>) => {
     const apiRoutes = entries
       .flatMap(({ kind, entry }) => {
-        return kind === "apiRoute" ? [entry] : [];
+        return kind === "apiRoute"
+          ? [
+              {
+                ...entry,
+                paramsTupleElements: createParamsTupleElements(entry),
+              },
+            ]
+          : [];
       })
       .sort(sortRoutes);
 
     const pageRoutes = entries
       .flatMap(({ kind, entry }) => {
-        return kind === "pageRoute" ? [entry] : [];
+        return kind === "pageRoute"
+          ? [
+              {
+                ...entry,
+                paramsTupleElements: createParamsTupleElements(entry),
+              },
+            ]
+          : [];
       })
       .sort(sortRoutes);
 
-    await renderToFile(
+    const pageLayouts = entries
+      .flatMap(({ kind, entry }) => {
+        return kind === "pageLayout" ? [entry] : [];
+      })
+      .sort(sortRoutes);
+
+    /**
+     * Error files are keyed by the route whose component failed.
+     * Layouts get an entry too: a layout-only folder has no page route,
+     * and a layout hook can throw on its own before the page renders.
+     * Layout and page share a name when they sit in the same folder,
+     * so the names are deduped before resolving the nearest error file.
+     * */
+    const errorPages = [
+      ...new Set([
+        ...pageRoutes.map((route) => route.name),
+        ...pageLayouts.map((route) => route.name),
+      ]),
+    ].flatMap((name) => {
+      const [errorFile] = entries
+        .flatMap(({ kind, entry }) => {
+          return kind === "pageError"
+            ? name === entry.name || name.startsWith(`${entry.name}/`)
+              ? [entry]
+              : []
+            : [];
+        })
+        .sort((a, b) => b.name.length - a.name.length);
+      return errorFile ? [{ route: name, errorFile }] : [];
+    });
+
+    await deployLibFile(
+      createPath.lib("pages:errors.ts"),
+      templates.libPagesErrors,
+      {
+        errorPages: [
+          ...new Map(
+            errorPages.map(({ errorFile }) => [errorFile.id, errorFile]),
+          ).values(),
+        ],
+        routes: errorPages.map(({ route, errorFile }) => {
+          return { route, id: errorFile.id };
+        }),
+      },
+    );
+
+    await deployLibFile(
+      createPath.lib("pages:types.ts"),
+      templates.libPagesTypes,
+      {
+        routes: pageRoutes
+          .map((route) => {
+            return {
+              ...route,
+              query: route.validationDefinitions?.find((def) => {
+                return def.target === "query";
+              }),
+            };
+          })
+          .sort(sortRoutes),
+      },
+    );
+
+    await deployLibFile(
+      createPath.lib("pages:base.ts"),
+      templates.libPagesBase,
+      {},
+    );
+
+    await deployLibFile(
+      createPath.lib("pages:modules.d.ts"),
+      templates.libPagesModules,
+      {
+        routes: pageRoutes.map((route) => {
+          return {
+            ...route,
+            text: renderRouteTypeDefinitions(route),
+          };
+        }),
+      },
+    );
+
+    await deployLibFile(
+      createPath.lib("api:modules.d.ts"),
+      templates.libApiModules,
+      {
+        routes: apiRoutes.map((route) => {
+          return {
+            ...route,
+            text: renderRouteTypeDefinitions(route),
+          };
+        }),
+      },
+    );
+
+    await deployLibFile(
       createPath.libCore("routes.ts"),
-      templates.libCoreRouteMapper,
+      templates.libCoreRoutes,
       { apiRoutes, pageRoutes },
     );
 
     for (const [file, template] of [
       ["config.ts", templates.libCoreConfig],
-      ["types.ts", templates.libCoreTypes],
       ["ssr.ts", templates.libCoreSSR],
+      ["ssr-store.ts", templates.libCoreSSRStore],
       ["index.ts", templates.libCoreIndex],
     ]) {
-      await renderToFile(createPath.libCore(file), template, {
+      await deployLibFile(createPath.libCore(file), template, {
         name: sourceFolder.name,
         base: JSON.stringify(frontend?.base ? frontend.base : "/"),
         backendBase: JSON.stringify(backend?.base ? backend.base : "/"),
@@ -216,16 +357,181 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
       });
     }
 
+    await generateSchemas(entries);
+  };
+
+  const generateSchemas = async (entries: Array<ResolvedEntry>) => {
+    const pageRoutes = entries.flatMap(({ kind, entry }) => {
+      if (kind !== "pageRoute") {
+        return [];
+      }
+
+      const hasParams = entry.pathTokens.some((e) => e.kind === "param")
+        ? entry.params.resolvedType
+        : false;
+
+      const [query] = entry.validationDefinitions
+        ? entry.validationDefinitions.flatMap((def) => {
+            return def.target === "query"
+              ? def.schema.resolvedType
+                ? [def]
+                : []
+              : [];
+          })
+        : [undefined];
+
+      return hasParams || query
+        ? [
+            {
+              name: entry.name,
+              paramsSchema: hasParams
+                ? JSON.stringify(entry?.params?.resolvedType?.jsonSchema)
+                : undefined,
+              paramsNumeric: JSON.stringify(
+                entry.params.resolvedType?.numericProperties ?? [],
+              ),
+              paramsArray: JSON.stringify(
+                entry.params.schema
+                  .filter((param) => param.kind === "splat")
+                  .map((param) => param.name),
+              ),
+              querySchema: query?.schema.resolvedType
+                ? JSON.stringify(query.schema.resolvedType.jsonSchema)
+                : undefined,
+              queryNumeric: JSON.stringify(
+                query?.schema.resolvedType?.numericProperties ?? [],
+              ),
+              queryBoolean: JSON.stringify(
+                query?.schema.resolvedType?.booleanProperties ?? [],
+              ),
+            },
+          ]
+        : [];
+    });
+
+    await deployLibFile(
+      createPath.lib("pages:schemas.ts"),
+      templates.libPagesSchemas,
+      { pageRoutes },
+    );
+
     for (const { kind, entry } of entries) {
       if (kind === "apiRoute") {
-        // Generating stub schemas file.
-        // It is required by various generators, e.g. api-generator, fetch-generator.
-        // Specialized generators (e.g. typebox-generator) may override this later.
-        await renderToFile(
-          createPath.libApi(dirname(entry.file), "schemas.ts"),
-          templates.libSchemas,
-          { route: entry },
-          { overwrite: false },
+        const resolvedTypes = [
+          entry.params,
+          ...entry.validationDefinitions.flatMap((def) => {
+            return def.target === "response"
+              ? (def.variants as never)
+              : [def.schema];
+          }),
+        ].flatMap(({ resolvedType }) => {
+          return resolvedType ? [resolvedType] : [];
+        });
+
+        const requestSchemas: Array<{
+          target: RequestValidationTarget;
+          methods: Array<{
+            route: string;
+            method: string;
+            target: RequestValidationTarget;
+            schema: RequestValidationDefinition["schema"];
+            runtimeValidation?: string;
+            customErrors?: string;
+          }>;
+        }> = (
+          [
+            ...new Set(
+              entry.validationDefinitions.flatMap(({ target }) => {
+                return Object.keys(RequestValidationTargets).includes(target)
+                  ? [target]
+                  : [];
+              }),
+            ),
+          ] as Array<RequestValidationTarget>
+        ).map((target) => {
+          return {
+            target,
+            methods: entry.methods.flatMap((method) => {
+              const def = entry.validationDefinitions.find((e) => {
+                return e.method === method ? e.target === target : false;
+              }) as RequestValidationDefinition;
+              return def
+                ? [
+                    {
+                      route: entry.name,
+                      method,
+                      target,
+                      schema: def.schema,
+                      ...(def.runtimeValidation === undefined
+                        ? {}
+                        : {
+                            runtimeValidation: JSON.stringify(
+                              def.runtimeValidation,
+                            ),
+                          }),
+                      ...(def.customErrors === undefined
+                        ? {}
+                        : {
+                            customErrors: JSON.stringify(def.customErrors),
+                          }),
+                    },
+                  ]
+                : [];
+            }),
+          };
+        });
+
+        const responseSchemas: Array<{
+          method: string;
+          variants: Array<
+            ResponseValidationDefinition["variants"][number] & {
+              route: string;
+              target: ValidationTarget;
+              runtimeValidation?: string;
+              customErrors?: string;
+            }
+          >;
+        }> = entry.methods.flatMap((method) => {
+          const def = entry.validationDefinitions.find((e) => {
+            return e.method === method ? e.target === "response" : false;
+          }) as ResponseValidationDefinition;
+          return def
+            ? [
+                {
+                  method,
+                  variants: def.variants.map((variant) => {
+                    return {
+                      route: entry.name,
+                      target: "response",
+                      ...variant,
+                      ...(def.runtimeValidation === undefined
+                        ? {}
+                        : {
+                            runtimeValidation: JSON.stringify(
+                              def.runtimeValidation,
+                            ),
+                          }),
+                      ...(def.customErrors === undefined
+                        ? {}
+                        : { customErrors: JSON.stringify(def.customErrors) }),
+                    };
+                  }),
+                },
+              ]
+            : [];
+        });
+
+        await deployLibFile(
+          createPath.libApi(entry.name, "schemas.ts"),
+          templates.libApiSchemas,
+          {
+            route: entry,
+            resolvedTypes: resolvedTypes.map(({ name, jsonSchema }) => {
+              return { name, jsonSchema: JSON.stringify(jsonSchema) };
+            }),
+            requestSchemas,
+            responseSchemas,
+          },
         );
       }
     }

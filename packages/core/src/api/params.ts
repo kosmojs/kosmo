@@ -34,13 +34,13 @@ export const createParamsNormalizers = <T>(
     normalizeParams: (path: string) => {
       const params = resolveParams(path);
       return Object.fromEntries(
-        routeSource.params.map((param) => {
-          const value = params?.[param];
+        routeSource.params.map(({ name }) => {
+          const value = params?.[name];
 
           if (Array.isArray(value)) {
             return [
-              param,
-              numericProperties.params.includes(param)
+              name,
+              numericProperties.params.includes(name)
                 ? value.map((e) => maybeNumber(e))
                 : value,
             ];
@@ -48,8 +48,8 @@ export const createParamsNormalizers = <T>(
 
           if (value) {
             return [
-              param,
-              numericProperties.params.includes(param)
+              name,
+              numericProperties.params.includes(name)
                 ? maybeNumber(value)
                 : value,
             ];

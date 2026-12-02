@@ -1,15 +1,10 @@
-import { AsyncLocalStorage } from "node:async_hooks";
-
-export type RequestContext = {
-  headers?: HeadersInit;
-  tsqClient?: unknown;
-  error?: unknown;
-};
-
 /**
- * Request-scoped context store.
+ * Operational errors an error file rendered during the current request.
+ *
+ * Shared by the framework error boundaries and the SSR fallback.
+ * A WeakMap releases the entry when the request's error is no longer reachable.
  * */
-export const store = new AsyncLocalStorage<RequestContext>();
+export const handledErrors = new WeakMap<object, true>();
 
 /**
  * Origin used to absolutize the relative URLs the client produces.

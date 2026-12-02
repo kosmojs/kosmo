@@ -8,11 +8,23 @@
   {{/if}}
   {{#if component}}
   {{#if @root.lazyLoad}}
-  component: {{component}},
-  meta: { module: {{component}} },
+  component: defineAsyncComponent(
+    async () => withOperationalErrorGuard(
+      (await {{component}}()).default,
+      "{{name}}",
+      {{#if layout}}false{{else}}true{{/if}},
+      "{{errorKey}}",
+    ),
+  ),
+  meta: { module: {{component}}, errorKey: "{{errorKey}}" },
   {{else}}
-  component: {{component}}.default,
-  meta: { module: async () => {{component}} },
+  component: withOperationalErrorGuard(
+    {{component}}.default,
+    "{{name}}",
+    {{#if layout}}false{{else}}true{{/if}},
+    "{{errorKey}}",
+  ),
+  meta: { module: async () => {{component}}, errorKey: "{{errorKey}}" },
   {{/if}}
   {{/if}}
   {{#if children.length}}

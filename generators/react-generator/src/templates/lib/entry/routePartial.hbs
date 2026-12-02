@@ -9,7 +9,12 @@
   index: true,
   {{/if}}
   {{#if component}}
-  Component: {{component}}_component,
+  Component: withOperationalErrorGuard(
+    {{component}}_component,
+    "{{name}}",
+    {{#if layout}}false{{else}}true{{/if}},
+  ),
+  ErrorBoundary: createOperationalErrorBoundary("{{errorKey}}"),
   ...maybeLoader({{component}}_loader as never),
   {{/if}}
   {{#if children.length}}

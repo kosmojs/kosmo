@@ -3,11 +3,12 @@
 
 export type {{params.id}} = {
   {{#each paramsSchema}}
-  "{{name}}"{{#unless isRequired}}?{{/unless}}: {{#if refinement}}
-    {{refinement.text}},
+  "{{name}}"{{#unless isRequired}}?{{/unless}}:
+  {{#if refinement}}
+    {{#if isSplat}}Array<{{refinement.text}}>{{else}}{{refinement.text}}{{/if}}
   {{else}}
-    {{#if isSplat}}Array<string>{{else}}string{{/if}},
-  {{/if}}
+    {{#if isSplat}}Array<string>{{else}}string{{/if}}
+  {{/if}};
   {{/each}}
 };
 

@@ -2,6 +2,8 @@ import crc from "crc/crc32";
 
 import {
   type ApiRoute,
+  type PageRoute,
+  type PageValidationDefinition,
   RequestValidationTargets,
   type TypeDeclaration,
   type ValidationDefinition,
@@ -31,7 +33,7 @@ export const resolveRouteSignature = (
   route: Pick<ApiRoute, "id" | "name" | "fileFullpath"> &
     Partial<Pick<ApiRoute, "optionalParams">>,
   opts: {
-    importSpecifierResolver: PathResolver;
+    importPathResolver: PathResolver;
     sourceFile?: ParsedSource;
   },
 ) => {
@@ -58,6 +60,83 @@ export const resolveRouteSignature = (
 };
 
 /**
+ * What a page route's `index.ts` declares: its type-level declarations,
+ * the params refinements, and the query validation definition.
+ * Read from the syntax alone - nothing is type checked.
+ * */
+export const resolvePageSignature = (
+  route: Pick<PageRoute, "id" | "name" | "fileFullpath">,
+  opts: {
+    importPathResolver: PathResolver;
+    sourceFile?: ParsedSource;
+  },
+) => {
+  const sourceFile = opts?.sourceFile ?? parseSource(route.fileFullpath);
+
+  const typeDeclarations = extractTypeDeclarations(sourceFile, opts);
+
+  const defaultExport = extractDefaultExport(sourceFile);
+
+  const paramsRefinements = defaultExport
+    ? extractParamsRefinements(defaultExport)
+    : undefined;
+
+  const [, , queryNode] = defaultExport
+    ? extractGenerics(defaultExport.node)
+    : [];
+
+  const validationDefinitions = extractPageValidationDefinitions(
+    route,
+    sourceFile,
+    queryNode,
+  );
+
+  return {
+    typeDeclarations,
+    paramsRefinements,
+    validationDefinitions,
+  };
+};
+
+/**
+ * The third generic of a page `defineRoute` - the URL search params shape.
+ *
+ * Pages validate the values the router hands them: the params tuple refines route params,
+ * and the third argument is the query object.
+ * Everything else (body targets, headers, cookies, responses) belongs to the backend.
+ * */
+export const extractPageValidationDefinitions = (
+  route: Pick<PageRoute, "id" | "name">,
+  sourceFile: ParsedSource,
+  queryNode: AstNode | undefined,
+): Array<PageValidationDefinition> => {
+  if (!queryNode) {
+    return [];
+  }
+
+  if (queryNode.type !== "TSTypeLiteral") {
+    throw new Error(
+      `${route.name}: the page query type must be written inline, e.g. { page?: number }`,
+    );
+  }
+
+  if (!(queryNode.members as Array<AstNode>).length) {
+    return [];
+  }
+
+  return [
+    {
+      target: "query",
+      schema: {
+        id: `QueryTPage${crc(route.id)}`,
+        text: textOf(sourceFile, queryNode),
+        resolvedType: undefined,
+      },
+    },
+  ];
+};
+
+/**
  * Type-level imports, the file's own type aliases, interfaces and enums,
  * and type-level re-exports - grouped in that order.
  * A declaration keeps the comments above it.
@@ -65,9 +144,9 @@ export const resolveRouteSignature = (
 export const extractTypeDeclarations = (
   sourceFile: ParsedSource,
   {
-    importSpecifierResolver,
+    importPathResolver,
   }: {
-    importSpecifierResolver: PathResolver;
+    importPathResolver: PathResolver;
   },
 ): Array<TypeDeclaration> => {
   const { program, source } = sourceFile;
@@ -86,7 +165,7 @@ export const extractTypeDeclarations = (
       continue;
     }
 
-    const path = importSpecifierResolver(node.source.value);
+    const path = importPathResolver(node.source.value);
     const typeOnlyDeclaration = node.importKind === "type";
     const specifiers: Array<AstNode> = node.specifiers;
 
@@ -164,7 +243,7 @@ export const extractTypeDeclarations = (
     }
 
     const path = node.source
-      ? importSpecifierResolver(node.source.value)
+      ? importPathResolver(node.source.value)
       : undefined;
 
     for (const spec of node.specifiers as Array<AstNode>) {

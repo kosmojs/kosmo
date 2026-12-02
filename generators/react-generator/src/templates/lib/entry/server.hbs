@@ -16,7 +16,11 @@ import type {
 
 import { serverRenderFactory } from "@kosmojs/core/generators";
 
-import { loaderFactory } from "../react";
+import {
+  createOperationalErrorBoundary,
+  loaderFactory,
+  withOperationalErrorGuard,
+} from "../react";
 
 {{#each pageEntries}}
 import * as {{id}} from "{{ createImport 'pages' file }}";

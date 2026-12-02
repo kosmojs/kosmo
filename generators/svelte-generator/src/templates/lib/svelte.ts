@@ -1,10 +1,19 @@
 import { type Component, createContext } from "svelte";
 
-import { createPathMatcher, join, parseSearchParams } from "@kosmojs/core";
+import {
+  createPathMatcher,
+  join,
+  type PageErrorProps,
+  parseSearchParams,
+  validatePage,
+} from "@kosmojs/core";
+import { isOperationalError } from "@kosmojs/core/errors";
 import { getNavigationScope } from "@kosmojs/core/generators";
 
-import { paramNames } from "{{ createImport 'lib' 'params' }}";
-import { base } from "{{ createImport 'libCore' }}";
+import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
+import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
+import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
 
 /**
  * The loose component type for anything resolved dynamically from a `.svelte`
@@ -55,6 +64,7 @@ export type LayoutsProps = {
   app: AnyComponent;
   layouts: Array<AnyComponent>;
   page: AnyComponent;
+  pageError?: PageErrorProps | undefined;
   route: Route;
 };
 
@@ -131,13 +141,16 @@ export const createRouter = (
 
       const searchParams = parseSearchParams(url);
 
-      // The routes array is generated pre-sorted by specificity
-      // (static beats required beats optional beats splat, token by token),
-      // the same ordering the SSR server registers routes in -
-      // so the first pattern that matches IS the most specific one, and CSR resolution stays consistent with SSR.
-      // A route with optional parameters matches a range of segment counts,
-      // which is why no segment-count heuristic can disambiguate here.
-      // Lightweight `RegExp.test()` on linear scan - no capture allocation.
+      /**
+       * The routes array is generated pre-sorted by specificity
+       * (static beats required beats optional beats splat, token by token),
+       * the same ordering the SSR server registers routes in -
+       * so the first pattern that matches IS the most specific one,
+       * and CSR resolution stays consistent with SSR.
+       * A route with optional parameters matches a range of segment counts,
+       * which is why no segment-count heuristic can disambiguate here.
+       * Lightweight `RegExp.test()` on linear scan - no capture allocation.
+       * */
       const matchedRoute =
         routes.find(({ regexp }) => {
           return regexp.test(url.pathname);
@@ -149,16 +162,13 @@ export const createRouter = (
 
       const { name } = matchedRoute;
 
-      const routeModule = await withCurrentNavigation(() => {
-        return matchedRoute.loader();
-      });
+      const paramNames = pageRouteMap[name]
+        ? pageRouteMap[name].params.map(({ name }) => name)
+        : [];
 
       const paramsEntries = (
-        Array.isArray(paramNames[name as never])
-          ? [
-              [...paramNames[name as never]],
-              [...paramNames[name as never]].map((key) => params[key]),
-            ]
+        Array.isArray(paramNames)
+          ? [paramNames, paramNames.map((key) => params[key])]
           : [
               // fallback
               Object.keys(params),
@@ -166,21 +176,99 @@ export const createRouter = (
             ]
       ) as never;
 
+      let pageError: PageErrorProps | undefined;
+      let routeModule!: RouteModule;
+
+      try {
+        validatePage(validationSchemas[name], {
+          params,
+          query: searchParams,
+        });
+
+        routeModule = await withCurrentNavigation(() => {
+          return matchedRoute.loader();
+        });
+      } catch (error) {
+        const kind = isOperationalError(error);
+
+        if (!errorPages[name] || !kind) {
+          throw error;
+        }
+
+        if (typeof error === "object" && error) {
+          handledErrors.set(error, true);
+        }
+
+        const cause = (error as { cause?: unknown } | undefined)?.cause;
+
+        if (cause && typeof cause === "object") {
+          handledErrors.set(cause, true);
+        }
+
+        pageError = {
+          kind,
+          error: error as never,
+          reset: () => {
+            if (typeof window !== "undefined") {
+              window.location.reload();
+            }
+          },
+          params,
+          query: searchParams,
+        };
+
+        routeModule = { default: errorPages[name] as never };
+      }
+
       const loaderData: Record<string, unknown> = {};
 
-      loaderData[name] = await withCurrentNavigation(() => {
-        return runLoader(name, () => {
-          return routeModule.loader
-            ? routeModule.loader({
-                name,
-                params,
-                paramsEntries,
-                searchParams,
-                signal,
-              })
-            : undefined; // should not survive serialization if no loader defined
-        });
-      });
+      if (!pageError) {
+        try {
+          loaderData[name] = await withCurrentNavigation(() => {
+            return runLoader(name, () => {
+              return routeModule.loader
+                ? routeModule.loader({
+                    name,
+                    params,
+                    paramsEntries,
+                    searchParams,
+                    signal,
+                  })
+                : undefined; // should not survive serialization if no loader defined
+            });
+          });
+        } catch (error) {
+          const kind = isOperationalError(error);
+
+          if (!errorPages[name] || !kind) {
+            throw error;
+          }
+
+          if (typeof error === "object" && error) {
+            handledErrors.set(error, true);
+          }
+
+          const cause = (error as { cause?: unknown } | undefined)?.cause;
+
+          if (cause && typeof cause === "object") {
+            handledErrors.set(cause, true);
+          }
+
+          pageError = {
+            kind,
+            error: error as never,
+            reset: () => {
+              if (typeof window !== "undefined") {
+                window.location.reload();
+              }
+            },
+            params,
+            query: searchParams,
+          };
+
+          routeModule = { default: errorPages[name] as never };
+        }
+      }
 
       const layouts: Array<AnyComponent> = [];
 
@@ -219,7 +307,13 @@ export const createRouter = (
         // vnode children to reduce over the way `h(layout, { children })` does.
         component: {
           Component: Layouts,
-          props: { app, layouts, page: routeModule.default, route },
+          props: {
+            app,
+            layouts,
+            page: routeModule.default,
+            pageError,
+            route,
+          },
         } satisfies RouteComponent,
         route,
       };

@@ -14,7 +14,7 @@ import type { {{id}} } from "./types";
 
 import { validationSchemas } from "./schemas";
 
-export { ValidationError } from "@kosmojs/core/errors";
+export { FetchError, HTTPError, ValidationError } from "@kosmojs/core/errors";
 
 export { validationSchemas };
 
@@ -42,7 +42,7 @@ const {
   href,
 } = apiRouteMap["{{route.name}}"];
 
-const fetchApi = fetchFactory({ transport });
+const fetchApi = fetchFactory({ transport, route: "{{route.name}}" });
 
 {{#each routeMethods}}
 export const {{method}} = (

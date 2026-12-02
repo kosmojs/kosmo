@@ -5,6 +5,14 @@ import type { IncomingMessage } from "node:http";
 import { parseCookie } from "cookie";
 import { parse, stringify } from "picoquery";
 
+import { createPathBuilder } from "./dispatch";
+import { createHost } from "./fetch";
+import type {
+  ApiRouteSerialized,
+  PageRouteSerialized,
+  RoutePathMethods,
+} from "./types";
+
 // discard body for these status codes
 export const BODYLESS_STATUSES = [101, 103, 204, 205, 304];
 
@@ -66,4 +74,98 @@ export const normalizePath = (path: string) => {
     .replace(/(^[a-z][a-z\d+.-]*:\/\/)|\/{2,}/gi, (_, scheme) => scheme || "/")
     .replace(/\/(?=\{\/)/g, "")
     .replace(/(?<=[^/])\/$/, "");
+};
+
+export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
+  base: string,
+  route: ApiRouteSerialized | PageRouteSerialized,
+): RoutePathMethods<ParamsT> => {
+  const pathBuilder = createPathBuilder(join(base, route.pathPattern));
+
+  const paramsMapper: RoutePathMethods<ParamsT>["paramsMapper"] = (
+    params,
+    opt,
+  ) => {
+    return Array.isArray(params)
+      ? Object.fromEntries(
+          route.params.flatMap(({ name }, i) => {
+            const coerceNumbers = opt?.coerceNumbers
+              ? route.numericProperties.params.includes(name)
+              : false;
+            if (Array.isArray(params[i])) {
+              return [
+                [
+                  name,
+                  coerceNumbers
+                    ? params[i].map((v) => maybeNumber(v))
+                    : params[i].map(String),
+                ],
+              ];
+            }
+            if (params[i] !== undefined) {
+              return [
+                [
+                  name,
+                  coerceNumbers //
+                    ? maybeNumber(params[i])
+                    : String(params[i]),
+                ],
+              ];
+            }
+            return [];
+          }),
+        )
+      : {};
+  };
+
+  const parametrize: RoutePathMethods<ParamsT>["parametrize"] = (params) => {
+    const paramsMap = paramsMapper(params as never);
+    try {
+      /**
+       * optional groups carry their own leading slash ("{/:id}"),
+       * so the compiled output can contain "//",
+       * or be empty for a root optional route with no params;
+       * join() normalizes both, anchored at "/"
+       * */
+      return join("/", pathBuilder(paramsMap));
+    } catch (error) {
+      console.error(`❗ERROR: Failed building path for ${route.name}`);
+      throw error;
+    }
+  };
+
+  const path = ((params, query, opt) => {
+    /**
+     * parametrize() output always starts with base (toPath is compiled with it)
+     * omitted params map to none, see paramsMapper
+     * */
+    const abs = parametrize(params as ParamsT);
+
+    const rel =
+      base === "/" //
+        ? abs
+        : abs.slice(base.length) || "/";
+
+    const path =
+      opt?.prefix === false
+        ? rel
+        : typeof opt?.prefix === "string"
+          ? join(opt.prefix, rel)
+          : abs;
+
+    return query //
+      ? [path, stringifySearchParams(query)].join("?")
+      : path;
+  }) as RoutePathMethods<ParamsT>["path"];
+
+  const href = ((host, ...args) => {
+    return createHost(host) + path(...args);
+  }) as RoutePathMethods<ParamsT>["href"];
+
+  return {
+    paramsMapper,
+    parametrize,
+    path,
+    href,
+  };
 };

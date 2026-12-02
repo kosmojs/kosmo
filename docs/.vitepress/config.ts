@@ -19,6 +19,18 @@ export const redirects = [
   ["/openapi.html", "/openapi/intro.html"],
   // renamed
   ["/validation/naming-conventions.html", "/validation/type-names.html"],
+  // validation split into general, backend and frontend sections
+  ["/validation/params.html", "/backend/validation/params.html"],
+  ["/validation/payload.html", "/backend/validation/payload.html"],
+  ["/validation/response.html", "/backend/validation/response.html"],
+  [
+    "/validation/skip-validation.html",
+    "/backend/validation/skip-validation.html",
+  ],
+  [
+    "/validation/error-handling.html",
+    "/backend/validation/error-handling.html",
+  ],
   // sidecars are added with kosmo folder
   ["/cli/sidecar.html", "/cli/folder.html"],
 ];
@@ -407,6 +419,38 @@ export default defineConfig({
               link: "/backend/type-safety",
             },
             {
+              text: "Validation",
+              collapsed: false,
+              items: [
+                {
+                  text: "Overview",
+                  docFooterText: "Backend Validation",
+                  link: "/backend/validation/intro",
+                },
+                {
+                  text: "Params",
+                  link: "/backend/validation/params",
+                },
+                {
+                  text: "Payloads",
+                  link: "/backend/validation/payload",
+                },
+                {
+                  text: "Responses",
+                  link: "/backend/validation/response",
+                },
+                {
+                  text: "Skip Validation",
+                  link: "/backend/validation/skip-validation",
+                },
+                {
+                  text: "Validation Errors",
+                  docFooterText: "Backend Validation - Errors",
+                  link: "/backend/validation/error-handling",
+                },
+              ],
+            },
+            {
               text: "Middleware",
               collapsed: false,
               link: "/backend/middleware",
@@ -467,6 +511,30 @@ export default defineConfig({
               link: "/frontend/data-preload",
             },
             {
+              text: "Validation",
+              collapsed: false,
+              items: [
+                {
+                  text: "Overview",
+                  docFooterText: "Frontend Validation",
+                  link: "/frontend/validation/intro",
+                },
+                {
+                  text: "Params",
+                  link: "/frontend/validation/params",
+                },
+                {
+                  text: "Query",
+                  link: "/frontend/validation/query",
+                },
+                {
+                  text: "Error Files",
+                  docFooterText: "Frontend Validation - Error Files",
+                  link: "/frontend/validation/errors",
+                },
+              ],
+            },
+            {
               text: "The _/use Hooks",
               docFooterText: "Frontend - _/use Hooks",
               link: "/frontend/hooks",
@@ -520,42 +588,22 @@ export default defineConfig({
               link: "/validation/intro",
             },
             {
-              text: "Params",
-              link: "/validation/params",
-            },
-            {
-              text: "Payloads",
-              link: "/validation/payload",
-            },
-            {
-              text: "Responses",
-              link: "/validation/response",
-            },
-            {
               text: "VRefine for Refinement",
               link: "/validation/refine",
-            },
-            {
-              text: "Skip Validation",
-              link: "/validation/skip-validation",
-            },
-            {
-              text: "Error Handling",
-              link: "/validation/error-handling",
             },
             {
               text: "Type Names",
               link: "/validation/type-names",
             },
             {
-              text: "Silent Failure Checklist",
-              docFooterText: "Validation - Silent Failures",
-              link: "/validation/gotchas",
-            },
-            {
               text: "About Performance",
               docFooterText: "Validation - Performance",
               link: "/validation/performance",
+            },
+            {
+              text: "Silent Failure Checklist",
+              docFooterText: "Validation - Silent Failures",
+              link: "/validation/gotchas",
             },
           ],
         },

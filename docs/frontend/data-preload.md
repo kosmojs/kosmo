@@ -1,7 +1,8 @@
 ---
 title: Data Preloading
-description: Prefetch route data before components render using React Router's
-    loader pattern, SolidJS Router's query/preload, and Vue, Svelte and MDX loader exports.
+description: >-
+    Prefetch route data before components render using React Router's loader pattern,
+    SolidJS Router's query/preload, and Vue, Svelte and MDX loader exports.
     Type-safe data availability derived from API endpoint definitions.
 head:
   - - meta
@@ -15,6 +16,11 @@ Preloading ensures data is ready before a component renders, eliminating
 loading spinners for route-level data and creating seamless navigation
 experiences. Each framework has its own mechanism - all integrate naturally
 with KosmoJS's fetch clients.
+
+If the page declares params or query validation, the check runs before the loader in Svelte and MDX.
+React, Solid and Vue validate when the page renders, so their `loader`/`preload` can start first -
+keep the data hook tolerant of invalid params, or validate inside it if the fetch must not run.
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro)
 
 ## API Endpoint
 

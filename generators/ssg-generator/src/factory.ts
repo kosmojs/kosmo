@@ -33,7 +33,7 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
       ...createImportHelpers({ origin: "lib" }),
       ...routeRenderHelpers(),
       serializeParams(route: PageRoute) {
-        return JSON.stringify(route.params);
+        return JSON.stringify({ schema: route.params.schema });
       },
     },
   });

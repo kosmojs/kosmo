@@ -1,10 +1,15 @@
 import { useContext } from "preact/hooks";
 
+import { validatePage } from "@kosmojs/core";
 import { navigateHref } from "@kosmojs/core/generators";
 
-import { RouterContext } from "./mdx";
+import { PageErrorContext, RouterContext } from "./mdx";
 
-import type { ParamsMap, paramNames } from "{{ createImport 'lib' 'params' }}";
+import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import type {
+  ParamsMap,
+  QueryMap,
+} from "{{ createImport 'lib' 'pages:types' }}";
 import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
 
 /**
@@ -16,21 +21,40 @@ export function useRoute() {
   return structuredClone(useContext(RouterContext));
 }
 
-export function useParams<T extends keyof ParamsMap>(): ParamsMap[T] {
-  return useRoute().params as ParamsMap[T];
+/**
+ * The error that made the nearest `error.mdx` render, if any.
+ * */
+export function usePageError() {
+  return useContext(PageErrorContext);
+}
+
+export function useParams<
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): ParamsMap[T] {
+  const route = useRoute();
+  return validatePage(validationSchemas[route.name], {
+    params: route.params,
+    query: route.searchParams,
+  }).params as ParamsMap[T];
 }
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
 
 export function useParamsEntries<T extends keyof ParamsMap>(): [
-  (typeof paramNames)[T],
-  SameLengthTuple<(typeof paramNames)[T], unknown>,
+  ParamsMap[T],
+  SameLengthTuple<keyof ParamsMap[T], unknown>,
 ] {
   return useRoute().paramsEntries as never;
 }
 
-export function useSearchParams() {
-  return useRoute().searchParams;
+export function useSearchParams<
+  T extends keyof QueryMap = keyof QueryMap,
+>(): QueryMap[T] {
+  const route = useRoute();
+  return validatePage(validationSchemas[route.name], {
+    params: route.params,
+    query: route.searchParams,
+  }).query as QueryMap[T];
 }
 
 /**

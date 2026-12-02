@@ -10,6 +10,6 @@ export default defineConfig({
     test: false,
   },
   fetch: false,
-  validation: false,
+  validation: true,
   typecheck: true,
 });

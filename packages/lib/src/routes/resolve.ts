@@ -1,4 +1,4 @@
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { styleText } from "node:util";
 
 import crc from "crc/crc32";
@@ -18,16 +18,18 @@ import {
 } from "@kosmojs/core";
 
 import { astFactory } from "../ast";
-import { pathResolver } from "../paths";
-import { render, renderToFile } from "../render";
-import * as templates from "../templates";
-import type { ResolverSignature } from "./base";
+import {
+  extractTypesFromValidationDefinitions,
+  type ResolverSignature,
+  renderRouteTypeDefinitions,
+} from "./base";
 
 export const resolverFactory = (
   projectSettings: ProjectSettings,
   sourceFolder: SourceFolder,
   cacheFactory?: RouteResolverCacheFactory,
 ): Record<
+  | "pageErrorResolver"
   | "pageFileResolver"
   | "pageLayoutResolver"
   | "pageRouteResolver"
@@ -42,15 +44,29 @@ export const resolverFactory = (
       ? ({ ...sourceFolder.config.validation } as TypeboxOptions)
       : {};
 
-  const { typeResolverFactory, resolveRouteSignature } = astFactory();
-
   const resolveTypes = generators.some(({ meta }) => meta.resolveTypes);
 
-  const { resolveTypes: typesResolver } = typeResolverFactory(
-    projectSettings,
-    sourceFolder,
-    { refineTypeName },
-  );
+  const {
+    //
+    typeResolverFactory,
+    resolvePageSignature,
+    resolveRouteSignature,
+  } = astFactory();
+
+  const typeResolver = typeResolverFactory(projectSettings, sourceFolder, {
+    refineTypeName,
+  });
+
+  const resolveImportPath = (path: string, relPath: Array<string>) => {
+    return /^\.\.?\//.test(path)
+      ? [
+          defaults.appPrefix,
+          defaults.srcDir,
+          sourceFolder.name,
+          ...relPath,
+        ].join("/")
+      : path;
+  };
 
   return {
     pageFileResolver(entry) {
@@ -79,8 +95,22 @@ export const resolverFactory = (
       return { name, handler };
     },
 
+    pageErrorResolver(entry) {
+      const { name } = entry;
+
+      const handler: ResolverSignature["handler"] = async () => {
+        return {
+          kind: "pageError",
+          entry,
+        };
+      };
+
+      return { name, handler };
+    },
+
     pageRouteResolver(entry) {
       const {
+        //
         id,
         name,
         folder,
@@ -88,31 +118,113 @@ export const resolverFactory = (
         fileFullpath,
         pathTokens,
         pathPattern,
-        honoPattern,
-        h3Pattern,
       } = entry;
 
       const handler: ResolverSignature["handler"] = async () => {
-        const entry: PageRoute = {
+        const paramsSchema = pathTokens.flatMap((e) => {
+          return e.parts.flatMap((p) => {
+            return p.type === "param" ? [p] : [];
+          });
+        });
+
+        const signature = (() => {
+          try {
+            return resolvePageSignature(
+              { id, name, fileFullpath },
+              {
+                importPathResolver(path) {
+                  return resolveImportPath(path, [
+                    defaults.pagesDir,
+                    dirname(file),
+                    path,
+                  ]);
+                },
+              },
+            );
+          } catch (error) {
+            // a file mid-edit; it resolves again once it parses
+            console.warn(
+              styleText(["bold", "red"], "✗ Failed parsing page route"),
+            );
+            console.warn(`  ${(error as Error).message}`);
+            console.warn();
+            return undefined;
+          }
+        })();
+
+        const {
+          typeDeclarations = [],
+          paramsRefinements = [],
+          validationDefinitions = [],
+        } = { ...signature };
+
+        const paramsId = ["ParamsTPage", crc(name)].join("");
+
+        const params: PageRoute["params"] = {
+          id: paramsId,
+          schema: paramsSchema,
+          refinements: paramsRefinements,
+          resolvedType: undefined,
+        };
+
+        const typesFileContent = renderRouteTypeDefinitions({
+          params,
+          typeDeclarations,
+          validationDefinitions,
+        });
+
+        const { resolvedTypes, referencedFiles } = typeResolver.resolveTypes(
+          {
+            // pure informational; file name used to pick the syntax type
+            file: "__virtual_types.ts",
+            source: typesFileContent,
+            route: name,
+          },
+          {
+            names: [
+              paramsId,
+              ...validationDefinitions.map((def) => def.schema.id),
+            ],
+            evaluate: resolveTypes,
+            closedTypes: [],
+          },
+        );
+
+        params.resolvedType = resolvedTypes?.find((e) => {
+          return e.name === paramsId;
+        });
+
+        const resolvedValidationDefinitions = validationDefinitions.map(
+          (def) => {
+            return {
+              ...def,
+              schema: {
+                ...def.schema,
+                resolvedType: resolvedTypes?.find((e) => {
+                  return e.name === def.schema.id;
+                }),
+              },
+            };
+          },
+        );
+
+        const pageRoute: PageRoute = {
           id,
           name,
-          pathTokens,
-          pathPattern,
-          honoPattern,
-          h3Pattern,
-          params: {
-            schema: pathTokens.flatMap((e) => {
-              return e.parts.filter((p) => p.type === "param");
-            }),
-          },
           folder,
           file,
           fileFullpath,
+          pathTokens,
+          pathPattern,
+          params,
+          typeDeclarations,
+          validationDefinitions: resolvedValidationDefinitions,
+          referencedFiles,
         };
 
         return {
           kind: "pageRoute",
-          entry,
+          entry: pageRoute,
         };
       };
 
@@ -177,26 +289,12 @@ export const resolverFactory = (
               return resolveRouteSignature(
                 { id, name, fileFullpath },
                 {
-                  importSpecifierResolver(path) {
-                    if (/^\.\.?\/?/.test(path)) {
-                      return join(
-                        defaults.appPrefix,
-                        defaults.srcDir,
-                        sourceFolder.name,
-                        defaults.apiDir,
-                        dirname(file),
-                        path,
-                      );
-                    }
-                    if (path.startsWith(`${defaults.srcPrefix}/`)) {
-                      return join(
-                        defaults.appPrefix,
-                        defaults.srcDir,
-                        sourceFolder.name,
-                        path.replace(defaults.srcPrefix, ""),
-                      );
-                    }
-                    return path;
+                  importPathResolver(path) {
+                    return resolveImportPath(path, [
+                      defaults.apiDir,
+                      dirname(file),
+                      path,
+                    ]);
                   },
                 },
               );
@@ -213,55 +311,38 @@ export const resolverFactory = (
 
           const {
             typeDeclarations = [],
-            paramsRefinements,
+            paramsRefinements = [],
             methods = [],
             validationDefinitions = [],
           } = { ...signature };
 
-          const validationTypes = validationDefinitions.flatMap<{
-            id: string;
-            text: string;
-          }>((def) => {
-            return def.target === "response"
-              ? def.variants.flatMap(({ id, body }) => {
-                  return body ? [{ id, text: body }] : [];
-                })
-              : [def.schema];
-          });
-
-          const typesFile = pathResolver(
-            projectSettings,
-            sourceFolder,
-          ).createPath.libApi(dirname(file), "types.ts");
+          const validationTypes = extractTypesFromValidationDefinitions(
+            validationDefinitions,
+          );
 
           const params: ApiRoute["params"] = {
             id: ["ParamsT", crc(name)].join(""),
             schema: paramsSchema,
+            refinements: paramsRefinements,
             resolvedType: undefined,
           };
 
-          const typesFileContent = render(templates.typesFile, {
+          const typesFileContent = renderRouteTypeDefinitions({
             params,
-            paramsSchema: paramsSchema.map((param, index) => {
-              return {
-                ...param,
-                isRequired: param.kind === "required",
-                isSplat: param.kind === "splat",
-                refinement: paramsRefinements?.at(index),
-              };
-            }),
             typeDeclarations,
-            validationTypes,
+            validationDefinitions,
           });
 
-          // every file the validation types reach and the JSON Schema each type evaluates to
-          const { resolvedTypes, referencedFiles } = typesResolver(
-            { file: typesFile, source: typesFileContent, route: name },
+          const { resolvedTypes, referencedFiles } = typeResolver.resolveTypes(
+            {
+              // pure informational; file name used to pick the syntax type
+              file: "__virtual_types.ts",
+              source: typesFileContent,
+              route: name,
+            },
             {
               names: [params.id, ...validationTypes.map(({ id }) => id)],
               evaluate: resolveTypes,
-              // a payload that ends up in a database,
-              // and a response that may carry more than it declares,
               // reject undeclared properties
               closedTypes: validationDefinitions.flatMap((def) => {
                 if (def.target === "response") {
@@ -273,10 +354,6 @@ export const resolverFactory = (
               }),
             },
           );
-
-          // types.ts holds the route's own declarations, imports pointing to the source;
-          // required by core generators (like fetch)
-          await renderToFile(typesFile, typesFileContent, {});
 
           params.resolvedType = resolvedTypes?.find(
             (e) => e.name === params.id,

@@ -13,9 +13,11 @@ import { closeSchema, resolvedTypeOf, unresolvedRefs } from "./schema";
 import {
   extractDefaultExport,
   extractGenerics,
+  extractPageValidationDefinitions,
   extractParamsRefinements,
   extractRouteMethods,
   extractTypeDeclarations,
+  resolvePageSignature,
   resolveRouteSignature,
 } from "./signature";
 
@@ -142,9 +144,11 @@ export const astFactory = () => {
   return {
     extractDefaultExport,
     extractGenerics,
+    extractPageValidationDefinitions,
     extractParamsRefinements,
     extractRouteMethods,
     extractTypeDeclarations,
+    resolvePageSignature,
     resolveRouteSignature,
     typeResolverFactory,
   };

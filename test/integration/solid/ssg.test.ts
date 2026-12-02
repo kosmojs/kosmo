@@ -9,7 +9,7 @@ const testGroups = createTestGroups({
   template({ name, paramsVariants }) {
     const staticParams = paramsVariants.length
       ? `
-          import { defineStaticParams } from "${defaults.libPrefix}/core";
+          import { defineStaticParams } from "${defaults.libPrefix}/pages";
           export const staticParams = defineStaticParams<"${name}">(${JSON.stringify(paramsVariants)});
         `
       : "";

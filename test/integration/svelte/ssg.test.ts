@@ -10,7 +10,7 @@ const testGroups = createTestGroups({
     const staticParams = paramsVariants.length
       ? `
           <script module lang="ts">
-          import { defineStaticParams } from "${defaults.libPrefix}/core";
+          import { defineStaticParams } from "${defaults.libPrefix}/pages";
           export const staticParams = defineStaticParams<"${name}">(${JSON.stringify(paramsVariants)});
           </script>
         `

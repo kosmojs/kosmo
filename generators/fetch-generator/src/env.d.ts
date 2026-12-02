@@ -5,7 +5,11 @@ declare module "virtual:kosmo/backend-app" {
 }
 
 declare module "{{ createImport 'libCore' 'ssr' }}" {
-  export const store: AsyncLocalStorage;
+  export const handledErrors: WeakMap<object, true>;
   export const ssrOrigin: string;
   export const redirectCodes: Array<number>;
+}
+
+declare module "{{ createImport 'libCore' 'ssr-store' }}" {
+  export const store: AsyncLocalStorage;
 }

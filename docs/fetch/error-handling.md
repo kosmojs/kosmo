@@ -1,6 +1,7 @@
 ---
 title: Error Handling
-description: Fetch clients always throw on failure, so every failure is catchable.
+description: >-
+    Fetch clients always throw on failure, so every failure is catchable.
     Distinguish ValidationError from network and server errors,
     and handle them with a try-catch or an error boundary at layout or app level.
 head:
@@ -23,7 +24,7 @@ and nothing is silently swallowed.
 Wrap a call in `try/catch` and branch on the error type:
 
 ```ts [pages/example/page.tsx]
-import fetchClients, { ValidationError } from "_/fetch";
+import fetchClients, { FetchError, ValidationError } from "_/fetch";
 
 const useFetch = fetchClients["users/[id]"];
 
@@ -33,9 +34,9 @@ try {
   if (error instanceof ValidationError) {
     // data didn't pass validation - no request was made
     console.error("Invalid data:", error.errorMessage);
-  } else {
-    // network error, or an HTTP error status from the server
-    console.error("Request failed:", error);
+  } else if (error instanceof FetchError) {
+    // HTTP error status, or a transport failure (status 0)
+    console.error("Request failed:", error.status, error.message);
   }
 }
 ```
@@ -46,19 +47,21 @@ Three failure kinds reach that `catch`:
 Thrown before any network request, so nothing was sent.
 Carries the same structured detail as a server-side `ValidationError`,
 so you can surface field-level feedback immediately.
-[Details&nbsp;›](/validation/error-handling)
-- **HTTP error status** - the request was sent and the server responded with a non-2xx status.
-The thrown error carries the response and the parsed error body.
-- **Network / transport failure** - the request never completed
-(DNS failure, connection refused, server down). The original transport error is thrown.
+[Details&nbsp;›](/backend/validation/error-handling)
+- **`FetchError` with a status** - the request was sent and the server responded with a non-2xx status.
+The error carries `status`, `statusText`, `response`, and the parsed `body`.
+- **`FetchError` with `status: 0`** - the request never completed
+(DNS failure, connection refused, server down). The original transport error is the `cause`.
 
 Every failure throws, so a plain `try/catch` around the call catches it. Nothing is swallowed.
+[FetchError fields&nbsp;›](/frontend/validation/errors#fetcherror)
 
 ## Error Boundaries
 
-For anything beyond a single call, you don't want a `try/catch` per call -
-you want one place that catches failures for a whole subtree.
-That is an **error boundary**, mounted at layout level.
+For anything beyond a single call, you don't want a `try/catch` per call.
+A page route can hand data-layer failures to its nearest
+[`error.<ext>`](/frontend/validation/errors) file;
+render errors still belong to an **error boundary** mounted at layout level.
 
 Because the client throws naturally, a fetch failure propagates like any other thrown error
 and the nearest boundary catches it - so one boundary covers every call rendered beneath it.
@@ -208,20 +211,43 @@ failed load should hand off to the same layout-level boundary as everything else
 
 ### Route loaders
 
-A fetch call inside a route `loader` (React Router) or `preload` (Solid) reaches
-the framework's own route-error channel:
-- *React Router* surfaces the error through the route's `errorElement` (read it with `useRouteError`),
-rendered the same on the server render and after hydration.
-- *Solid* surfaces it through the resource so a downstream `<ErrorBoundary>` under `<Suspense>` catches it.
+A fetch call inside a route `loader` (React Router), `preload` (Solid), a Vue guard,
+or the Svelte/MDX router reaches the route's data-error channel.
 
-Handle loader errors with the framework's route-level error UI, not with a `try/catch` inside the loader -
+If the route or an ancestor has an [`error.<ext>`](/frontend/validation/errors) file,
+it renders the `FetchError` there.
+
+Handle loader errors with the route-level error file, not with a `try/catch` inside the loader -
 catching inside the loader hides the failure from the machinery designed to render it.
 
-### Event handlers and mutations
+### Interactive fetches
 
 A fetch call in a click or submit handler (including a TanStack mutation) runs outside render,
-so a render boundary can't see it. Handle these with a local `try/catch` where the call is made,
-and read `mutation.error` for mutation state.
+so a render boundary can't see it.
+
+This is also the one place where an **error page is the wrong tool**:
+it replaces the route - including the form the user was filling in -
+instead of saying that the submit failed.
+
+Catch the failure where the call is made and put the specific error where the user can act on it:
+field-level messages from a `ValidationError` beside the inputs, or a toast for a request-level failure.
+The form, its values, and the rest of the page stay in place.
+
+```tsx
+const submit = async (payload: { email: string; message: string }) => {
+  try {
+    await fetchClients["contact"].POST(payload);
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      setFieldErrors(error.errors);
+      return;
+    }
+    toast.error("Could not send the form. Try again.");
+  }
+};
+```
+
+Read `mutation.error` for mutation state, or handle the call with a local `try/catch` as above.
 
 ## Defense in Depth
 

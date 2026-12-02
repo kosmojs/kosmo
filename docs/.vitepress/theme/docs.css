@@ -692,7 +692,6 @@ body::before {
   align-items: center;
   gap: 9px;
   font-family: var(--kx-font-display);
-  font-size: 15px;
   letter-spacing: -0.005em;
   color: var(--kx-text);
 }

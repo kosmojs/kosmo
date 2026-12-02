@@ -13,6 +13,10 @@ head:
 When a component throws while rendering, an error boundary catches it and shows fallback UI
 instead of letting the failure tear down the surrounding tree.
 
+This page is about **render errors**. Data-layer failures - params or query validation,
+a loader, a fetch client - are handled by a per-route
+[`error.<ext>` file](/frontend/validation/errors) instead.
+
 KosmoJS doesn't ship its own boundary component or wrap your app in one -
 each framework already has this mechanism, and you place it where it belongs:
 in a [layout](/frontend/layouts), so it wraps the routes beneath it.

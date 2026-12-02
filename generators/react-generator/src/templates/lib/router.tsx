@@ -32,7 +32,24 @@ export const createRouters = (
   const handler = createStaticHandler(routeStack, { basename: base });
 
   const clientRouter = async () => {
-    const router = createBrowserRouter(routeStack, { basename: base });
+    /**
+     * React Router serializes loader errors into plain `Error` objects for hydration,
+     * dropping the operational class the error file matches on.
+     * Drop the serialized errors so the client re-runs those loaders
+     * and the boundary receives the original ValidationError/FetchError/HTTPError.
+     * */
+    const hydrationData = (
+      window as unknown as {
+        __staticRouterHydrationData?: Record<string, unknown>;
+      }
+    ).__staticRouterHydrationData;
+
+    const router = createBrowserRouter(routeStack, {
+      basename: base,
+      ...(hydrationData
+        ? { hydrationData: { ...hydrationData, errors: null } }
+        : {}),
+    });
     const component = <RouterProvider router={router} />;
     return { component };
   }

@@ -17,6 +17,12 @@ declare module "{{ createImport 'libCore' }}" {
 }
 
 declare module "{{ createImport 'libCore' 'ssr' }}" {
+  export const handledErrors: WeakMap<object, true>;
+  export const ssrOrigin: string;
+  export const redirectCodes: Array<number>;
+}
+
+declare module "{{ createImport 'libCore' 'ssr-store' }}" {
   import type { AsyncLocalStorage } from "node:async_hooks";
   export type RequestContext = {
     headers?: HeadersInit;
@@ -24,8 +30,6 @@ declare module "{{ createImport 'libCore' 'ssr' }}" {
     error?: unknown;
   };
   export const store: AsyncLocalStorage<RequestContext>;
-  export const ssrOrigin: string;
-  export const redirectCodes: Array<number>;
 }
 
 declare module "{{ createImport 'libEntry' 'server' }}" {

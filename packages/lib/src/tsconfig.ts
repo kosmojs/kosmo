@@ -60,6 +60,7 @@ export const generateTsconfig = (
         "./",
         `${rootDir}/${srcDir}/${sourceFolder}/`,
         `${rootDir}/${varDir}/${libDir}/*.d.ts`,
+        `${rootDir}/${varDir}/${libDir}/${sourceFolder}/*.d.ts`,
       ],
       compilerOptions: {
         ...compilerOptions,

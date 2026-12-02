@@ -1,9 +1,0 @@
-export type ParamsMap = {
-{{#each routes}}"{{name}}": {{serializeParamsLiteral .}};
-{{/each}}
-};
-
-export const paramNames = {
-{{#each routes}}"{{name}}": [ {{#each params.schema}}"{{name}}", {{/each}}],
-{{/each}}
-} as const;

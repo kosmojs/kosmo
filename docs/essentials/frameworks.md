@@ -40,13 +40,16 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 |---|:---:|:---:|:---:|:---:|:---:|
 | Page extension | `.tsx` | `.tsx` | `.vue` | `.svelte` | `.mdx` |
 | Layout file | `layout.tsx` | `layout.tsx` | `layout.vue` | `layout.svelte` | `layout.mdx` |
+| Error file | `error.tsx` | `error.tsx` | `error.vue` | `error.svelte` | `error.mdx` |
+| [Page validation](/frontend/validation/intro) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Renders children with | `<Outlet/>` | `props.children` | `<RouterView/>` | `{@render children()}` | `props.children` |
 | `jsxImportSource` | `react` | `solid-js` | `vue` *(JSX only)* | n/a | `preact` |
 | Data loading export | `loader` | `preload` | `loader` | `loader` | `loader` |
 | Reading loaded data | `useLoaderData` *(react-router)* | `createAsync` | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* |
 | Needs `<Suspense>` | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [Client-side navigation](/frontend/link-navigation#client-side-navigation) | react-router | @solidjs/router | vue-router | Navigation API | Navigation API |
-| [_/use module](/frontend/hooks) | ❌ | ❌ | ⚠️ `useLoaderData` only | ✅ | ✅ |
+| [_/use module](/frontend/hooks) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [`_/use` `useParams` / `useSearchParams`](/frontend/hooks#useparams) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Streaming SSR](/frontend/server-side-render#stream-rendering) | ✅ | ✅ | ✅ | ❌ | ❌ |
 | [SSG](/frontend/static-site-generation) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TanStack Query](/frontend/tanstack-query) | ✅ | ✅ | ✅ | ✅ | ❌ |

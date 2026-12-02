@@ -1835,7 +1835,10 @@
         "in": "path",
         "required": true,
         "schema": {
-          "type": "number"
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
         }
       },
       "files_x_path_ext__2195664104_ParamsT2195664104_ext30643714": {
@@ -2276,10 +2279,13 @@
         "schema": {
           "type": "array",
           "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "maxItems": 10
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
         }
       },
       "index_file_id__3417421951_ParamsT3417421951_id3208210256": {

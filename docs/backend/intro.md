@@ -1,6 +1,7 @@
 ---
 title: Backend Overview
-description: KosmoJS API layer supports Hono, H3 and Koa frameworks, with elegant middleware composition,
+description: >-
+    KosmoJS API layer supports Hono, H3 and Koa frameworks, with elegant middleware composition,
     end-to-end type safety, and flexible route definitions inspired by Sinatra framework.
 head:
   - - meta
@@ -253,7 +254,7 @@ The server prints the prefix table on start; read it when a route lands somewher
 ## Type Safety
 
 Parameters, payloads, and responses are all typed through type arguments -
-the same definitions drive both compile-time checking and runtime validation.
+the same definitions drive both compile-time checking and [runtime&nbsp;validation](/backend/validation/intro).
 No separate schema language, no DSL switching.
 [Details&nbsp;›](/backend/type-safety)
 

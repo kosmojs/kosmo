@@ -1,6 +1,7 @@
 ---
 title: Type Safety
-description: Fetch clients are fully typed - parameters, payload, and response all
+description: >-
+    Fetch clients are fully typed - parameters, payload, and response all
     mirror the backend route. Access response types on the client with the ResponseT map.
 head:
   - - meta
@@ -258,5 +259,5 @@ The type flows from the backend route through the client to wherever you consume
 Change the route's `response` shape and every consumer - loaders, resources, helpers, props -
 updates with it, surfacing mismatches at compile time instead of in production.
 
-See [Fetch Client Integration](/fetch/integration) for the full set of framework patterns,
-and [Response Validation](/validation/response) for declaring the `response` schema on the backend.
+See [Fetch&nbsp;Client&nbsp;Integration](/fetch/integration) for the full set of framework patterns,
+and [Response&nbsp;Validation](/backend/validation/response) for declaring the `response` schema on the backend.

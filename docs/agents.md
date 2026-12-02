@@ -1,6 +1,7 @@
 ---
 title: Notes for LLM Agents
-description: What an LLM agent must check before emitting KosmoJS code - which framework the folder runs,
+description: >-
+    What an LLM agent must check before emitting KosmoJS code - which framework the folder runs,
     who writes the boilerplate, the three validation mistakes that typecheck but fail at runtime,
     middleware placement, and why the dev server never shows the SSR path.
 head:
@@ -61,7 +62,7 @@ it resolves routes with exactly the same code, deterministically, with no watche
 ## The three silent validation failures
 
 These typecheck cleanly and misbehave at runtime. Check them before debugging anything else.
-[Full list&nbsp;›](/validation/gotchas)
+[Full&nbsp;list&nbsp;›](/validation/gotchas)
 
 **1. A wrapping bracket hidden behind an alias.** The params tuple, the response tuple and the
 `VRefine` constraint object must each have their `[]` / `{}` written **inline**:
@@ -82,14 +83,32 @@ otherwise `1000.5` passes validation and fails later at the database, turning a 
 **3. A non-string type on a target that doesn't coerce.** Only `query` coerces **numbers and booleans**;
 route `params` coerce **numbers only**; `headers`, `cookies`, `form` and `raw` never coerce;
 `json` carries real types natively.
-[Details&nbsp;›](/validation/payload#validation-targets)
+[Details&nbsp;›](/backend/validation/payload#validation-targets)
 
 ## Legal validation-target combinations
 
 One body target (`json`, `form` or `raw` - mutually exclusive),
 plus any mix of metadata targets (`query`, `headers`, `cookies`, valid on every method).
 Two body targets, or a body target on a `GET`, is a dev-time error: KosmoJS warns and disables the affected schema.
-[Details&nbsp;›](/validation/payload#validation-targets)
+[Details&nbsp;›](/backend/validation/payload#validation-targets)
+
+## Page validation
+
+A page route's contract lives in `pages/**/index.ts`, not in `page.*`:
+
+```ts
+export default defineRoute<"users/[id]", [number], {
+  tab?: "profile" | "posts";
+}>();
+```
+
+- The second argument is the params tuple, in path order.
+- The third argument **is** the query shape - keys directly, with no `{ query: ... }` wrapper.
+`json`, `form`, `raw`, `headers`, `cookies` and `response` are backend targets with no page equivalent.
+- Both type arguments must stay inline: `[...]` for params, `{ ... }` for query.
+- Validation runs before the page renders and throws `ValidationError`; the nearest
+`error.<ext>` file renders it. A route with no error file propagates as before.
+[Frontend validation&nbsp;›](/frontend/validation/intro) · [Error files&nbsp;›](/frontend/validation/errors)
 
 ## Declare a `response` when the frontend consumes it
 
@@ -116,12 +135,12 @@ The typed [Link](/frontend/link-navigation) takes a tuple of route name then par
 `to={["users/[id]", 123]}` - plus an optional `query` prop.
 TypeScript enforces the param types, so renaming a route folder surfaces an error at every stale `Link`.
 
-`_/use` exists **only in Vue, Svelte and MDX folders**.
-In React and SolidJS it does not resolve at all - use `react-router` / `@solidjs/router` instead.
-Vue exports `useLoaderData` only;
-Svelte and MDX add `useRoute`, `useParams`, `useParamsEntries`, `useSearchParams` and `navigate`,
-and MDX adds `useFrontmatter`. `useLoaderData` returns `T | undefined`,
-and a **layout** must pass its path-qualified name (`useLoaderData("dashboard/layout")`) where a page passes nothing.
+`_/use` exists in **all five frameworks**. `useParams()` and `useSearchParams()` from `_/use`
+are the unified, validated, coerced readers; each framework's native router hooks remain
+available for raw values. Vue exports `useLoaderData`; Svelte and MDX add `useRoute`,
+`useParamsEntries`, `navigate`, and MDX adds `useFrontmatter` and `usePageError`.
+`useLoaderData` returns `T | undefined`, and a **layout** must pass its path-qualified name
+(`useLoaderData("dashboard/layout")`) where a page passes nothing.
 [Details&nbsp;›](/frontend/hooks)
 
 In a Svelte layout, never destructure `useRoute()`, `useParams()` or `useSearchParams()` -

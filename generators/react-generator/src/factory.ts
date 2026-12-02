@@ -3,6 +3,7 @@ import vitePlugin from "@vitejs/plugin-react";
 import { defaults, type ResolvedEntry } from "@kosmojs/core";
 import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
+  createPageErrorPath,
   createPageFilePath,
   createTemplateResolver,
   createWatchedPageRouteEntriesFilter,
@@ -51,7 +52,14 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     for (const resolvedEntry of entries) {
       const { kind, entry } = resolvedEntry;
       const customTemplate = await templateResolver(entry.name);
-      if (kind === "pageLayout") {
+      if (kind === "pageError") {
+        await deploySrcFile(
+          createPageErrorPath(entry, "tsx"),
+          customTemplate.error || templates.srcPageError,
+          { entry },
+          { overwrite },
+        );
+      } else if (kind === "pageLayout") {
         await deploySrcFile(
           entry.fileFullpath,
           customTemplate.layout || templates.srcPageSamplesLayout,
@@ -128,6 +136,7 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
       for (const [file, template] of [
         ["env.d.ts", templates.libEnvD],
         ["react.ts", templates.libReact],
+        ["use.ts", templates.libUse],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],
         ["pageSamples/page.tsx", templates.libPageSamplesPage],

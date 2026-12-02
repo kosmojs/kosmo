@@ -1,21 +1,27 @@
 import { dirname, join, resolve } from "node:path";
-import { styleText } from "node:util";
+import { format, styleText } from "node:util";
 
 import crc from "crc/crc32";
 import picomatch from "picomatch";
 import { glob } from "tinyglobby";
 
 import {
+  type ApiRoute,
   defaults,
+  type PageRoute,
+  type PageValidationDefinition,
   type PathToken,
   type PathTokenParamPart,
   type ProjectSettings,
   type ResolvedEntry,
   type RouteEntry,
   type SourceFolder,
+  type ValidationDefinition,
 } from "@kosmojs/core";
 
 import { pathResolver } from "../paths";
+import { render } from "../render";
+import * as templates from "../templates";
 import {
   createH3Pattern,
   createHonoPattern,
@@ -37,11 +43,16 @@ export const API_USE_PATTERN = `${API_USE_BASENAME}.ts`;
 export const PAGE_ROUTE_BASENAME = "index";
 export const PAGE_ROUTE_PATTERN = `${PAGE_ROUTE_BASENAME}.ts`;
 
+const pageFileFormat = "%s.{tsx,vue,svelte,mdx}";
+
 export const PAGE_FILE_BASENAME = "page";
-export const PAGE_FILE_PATTERN = `${PAGE_FILE_BASENAME}.{tsx,vue,svelte,mdx}`;
+export const PAGE_FILE_PATTERN = format(pageFileFormat, PAGE_FILE_BASENAME);
 
 export const PAGE_LAYOUT_BASENAME = "layout";
-export const PAGE_LAYOUT_PATTERN = `${PAGE_LAYOUT_BASENAME}.{tsx,vue,svelte,mdx}`;
+export const PAGE_LAYOUT_PATTERN = format(pageFileFormat, PAGE_LAYOUT_BASENAME);
+
+export const PAGE_ERROR_BASENAME = "error";
+export const PAGE_ERROR_PATTERN = format(pageFileFormat, PAGE_ERROR_BASENAME);
 
 const ROUTE_FILE_PATTERNS = [
   // match route files in api dir
@@ -54,6 +65,8 @@ const ROUTE_FILE_PATTERNS = [
   `${defaults.pagesDir}/**/${PAGE_FILE_PATTERN}`,
   // match layout files in pages dir
   `${defaults.pagesDir}/**/${PAGE_LAYOUT_PATTERN}`,
+  // match per-route error files in pages dir
+  `${defaults.pagesDir}/**/${PAGE_ERROR_PATTERN}`,
 ];
 
 export const scanRoutes = async (
@@ -74,14 +87,15 @@ export const scanRoutes = async (
       `${defaults.pagesDir}/${PAGE_ROUTE_PATTERN}`,
       `${defaults.pagesDir}/${PAGE_FILE_PATTERN}`,
       `${defaults.pagesDir}/${PAGE_LAYOUT_PATTERN}`,
+      `${defaults.pagesDir}/${PAGE_ERROR_PATTERN}`,
     ],
   });
 
   const routeFiles = new Set(files.filter(isPageRoute));
 
-  // a page file considered only if a sibling index file exists
+  // a page or error file is considered only if a sibling index file exists
   return files.filter((file) => {
-    return isPageFile(file)
+    return isPageFile(file) || isPageError(file)
       ? routeFiles.has(createPageRoutePath({ fileFullpath: file }))
       : true;
   });
@@ -157,6 +171,10 @@ export const isPageLayout = (file: string) => {
   return picomatch.matchBase(file, `**/${PAGE_LAYOUT_PATTERN}`);
 };
 
+export const isPageError = (file: string) => {
+  return picomatch.matchBase(file, `**/${PAGE_ERROR_PATTERN}`);
+};
+
 export const createRouteEntry = (
   projectSettings: ProjectSettings,
   sourceFolder: SourceFolder,
@@ -199,7 +217,7 @@ export const createRouteEntry = (
     error: any
   ) {
     console.error(
-      `❗${styleText("red", "ERROR")}: Failed parsing path for "${styleText("cyan", file)}"`,
+      `${styleText("red", "ERROR")}: Failed parsing path for "${styleText("cyan", file)}"`,
     );
     console.error(error.message);
     return;
@@ -364,4 +382,51 @@ export const createPageFilePath = (
   ext: string,
 ) => {
   return join(dirname(entry.fileFullpath), `${PAGE_FILE_BASENAME}.${ext}`);
+};
+
+export const createPageErrorPath = (
+  entry: Pick<RouteEntry, "fileFullpath">,
+  ext: string,
+) => {
+  return join(dirname(entry.fileFullpath), `${PAGE_ERROR_BASENAME}.${ext}`);
+};
+
+export const extractTypesFromValidationDefinitions = (
+  validationDefinitions: Array<ValidationDefinition | PageValidationDefinition>,
+) => {
+  return validationDefinitions.flatMap<{
+    id: string;
+    text: string;
+  }>((def) => {
+    return def.target === "response"
+      ? def.variants.flatMap(({ id, body }) => {
+          return body ? [{ id, text: body }] : [];
+        })
+      : [def.schema];
+  });
+};
+
+export const renderRouteTypeDefinitions = ({
+  params,
+  typeDeclarations,
+  validationDefinitions = [],
+}: Pick<
+  ApiRoute | PageRoute,
+  "params" | "typeDeclarations" | "validationDefinitions"
+>) => {
+  return render(templates.typesFile, {
+    params,
+    paramsSchema: params.schema.map((param, index) => {
+      return {
+        ...param,
+        isRequired: param.kind === "required",
+        isSplat: param.kind === "splat",
+        refinement: params.refinements.at(index),
+      };
+    }),
+    typeDeclarations,
+    validationTypes: extractTypesFromValidationDefinitions(
+      validationDefinitions,
+    ),
+  });
 };

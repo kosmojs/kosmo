@@ -4,11 +4,8 @@ import type { FetchApp, NodeApp } from "@kosmojs/core";
 import type { HTTPError, Transport } from "@kosmojs/core/fetch";
 import { createDispatch } from "@kosmojs/core/fetch/transport";
 
-import {
-  redirectCodes,
-  ssrOrigin,
-  store,
-} from "{{ createImport 'libCore' 'ssr' }}";
+import { store } from "{{ createImport 'libCore' 'ssr-store' }}";
+import { redirectCodes, ssrOrigin } from "{{ createImport 'libCore' 'ssr' }}";
 
 const maxRedirects = 5;
 

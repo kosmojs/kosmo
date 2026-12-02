@@ -14,6 +14,8 @@ import type {
 
 import { serverRenderFactory } from "@kosmojs/core/generators";
 
+import { withOperationalErrorGuard } from "../PageError";
+
 {{#each pageEntries}}
 import * as {{id}} from "{{ createImport 'pages' file }}";
 {{/each}}

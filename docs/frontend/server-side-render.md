@@ -1,12 +1,13 @@
 ---
 title: Server-Side Rendering
-description: Add SSR capabilities to React, SolidJS, Vue, Svelte and MDX applications using KosmoJS SSR setup.
+description: >-
+    Add SSR capabilities to React, SolidJS, Vue, Svelte and MDX applications using KosmoJS SSR setup.
     String and stream rendering patterns, production builds, and deployment configurations for server-rendered applications.
 head:
   - - meta
     - name: keywords
       content: react ssr, solidjs ssr, vue ssr, svelte ssr, mdx ssr, server rendering, hydration,
-        renderToString, renderToStream, ssr error handling, csr fallback, react router ssr, vue router ssr,
+        renderToString, renderToStream, ssr error handling, csr fallback, react ssr, vue ssr,
         production rendering, stream rendering, ssr redirects, kosmojs ssr
 ---
 
@@ -261,7 +262,7 @@ Each `assets` entry offers several ways to consume the same asset:
 ```ts
 {
   kind: "js" | "css";
-  tag: string;      // ready-to-use <script> / <link>, for direct injection
+  tag: string;      // ready-to-use script / link, for direct injection
   content: string;  // raw contents, for inlining as <style> or inline <script>
   size: number;     // for Content-Length or preload hints
   path?: string;    // asset URL, for building a tag with your own attributes.
@@ -449,20 +450,27 @@ A string-rendered page is produced in full before a single byte leaves the serve
 so a failed fetch aborts the render while the response is still untouched -
 the server falls back to serving the client `index.html` verbatim.
 
+::: tip An [error&nbsp;file](/frontend/validation/errors) consumes the failure first.
+When the route, a layout, or an ancestor has one, the framework renders it
+and the server keeps that HTML instead of falling back.
+The CSR recovery described here applies only when the failure reached no [error&nbsp;file](/frontend/validation/errors).
+:::
+
 The browser receives a clean CSR page: the client entry mounts from scratch,
 fetching is retried in the browser, and any remaining failure surfaces through the error handling
 the page already implements for client-side navigation.
 No configuration is needed - string routes degrade to CSR on their own.
 Streamed routes do too, until [their shell](#streaming-routes-recover-up-to-the-shell) goes out.
 
-The same catch covers a **hard render failure**, not just a failed fetch: if the component tree throws while rendering,
+The same catch covers a **hard render failure**, not just a failed fetch:
+if the component tree throws while rendering,
 the partial output is discarded and the client shell is served in its place.
 
 Server-side error boundaries behave differently in every framework,
 so the fallback deliberately hands the failure to the client,
 where one set of boundaries handles it the way it always does.
 
-#### What it looks like in production
+### What it looks like in production
 
 The server logs the failure and the fallback that followed:
 
@@ -498,6 +506,10 @@ while its status can still change.
 A failure there - a loader's failed fetch, a render that throws before the shell is ready -
 gets the same CSR fallback as a string-rendered route,
 and the same `WARN: SSR failed, fallback to CSR` in the log.
+
+::: tip A fetch handled by an [error&nbsp;file](/frontend/validation/errors) is not a fallback
+The error page is part of the shell, so the route keeps streaming its server-rendered HTML.
+:::
 
 Where the shell ends depends on the framework:
 

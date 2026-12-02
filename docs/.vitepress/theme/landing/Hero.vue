@@ -124,7 +124,7 @@ onMounted(() => {
             Get started <Icon name="arrow" class="arr" />
           </a>
           <a class="btn btn-ghost" href="/features">
-            Take the 60-second tour
+            Notable Features
           </a>
         </div>
 

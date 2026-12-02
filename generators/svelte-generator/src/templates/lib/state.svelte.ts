@@ -22,6 +22,9 @@ export const createLayoutsProps = (initial: LayoutsProps) => {
     get page() {
       return current.page;
     },
+    get pageError() {
+      return current.pageError;
+    },
     get route() {
       return current.route;
     },

@@ -101,7 +101,7 @@ export const createTemplateResolver = (
   return async (pattern: string) => {
     const map: Partial<
       //
-      Record<"index" | "use" | "page" | "layout", string>
+      Record<"index" | "use" | "page" | "layout" | "error", string>
     > = {};
 
     const path = resolver(pattern);
@@ -114,7 +114,7 @@ export const createTemplateResolver = (
       [
         "index",
         ...(scope === "backend" ? ["use"] : []),
-        ...(scope === "frontend" ? ["page", "layout"] : []),
+        ...(scope === "frontend" ? ["page", "layout", "error"] : []),
       ].map((file) => file + ext),
       {
         cwd: createPath.src(path),

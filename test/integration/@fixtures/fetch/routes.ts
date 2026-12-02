@@ -11,15 +11,16 @@ export type PayloadMap = Record<
   } & Partial<Record<HTTPMethod, Array<Record<string, unknown>>>>
 >;
 
-// Minimal route set for exercising the fetch transport (CSR + SSR).
-//
-// The transport must correctly carry each validation target to the server and
-// round-trip it back. Domain semantics are irrelevant here - routes are named
-// by the target(s) they exercise, not by any business meaning.
-//
-// Meta targets (combinable): query, headers, cookies
-// Body targets (mutually exclusive): json, form, raw
-// Orthogonal: params (path), and no-payload GET.
+/**
+ * Minimal route set for exercising the fetch transport (CSR + SSR).
+ *
+ * The transport must correctly carry each validation target to the server and round-trip it back.
+ * Domain semantics are irrelevant here - routes are named by the target(s) they exercise.
+ *
+ * Meta targets (combinable): query, headers, cookies
+ * Body targets (mutually exclusive): json, form, raw
+ * Orthogonal: params (path), and no-payload GET.
+ * */
 
 export const routes = {
   none: {
@@ -110,7 +111,7 @@ export const routes = {
     GET: `{}`,
   },
   "mixed/[id]/{...path}": {
-    paramsRefinements: ["number", "Array<string>"],
+    paramsRefinements: ["number", "string"],
     GET: `{}`,
   },
 } as const;

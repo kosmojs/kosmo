@@ -11,7 +11,11 @@ import type { RouterFactoryReturn } from "@kosmojs/core";
 
 import { clientRenderFactory } from "@kosmojs/core/generators";
 
-import { loaderFactory } from "../react";
+import {
+  createOperationalErrorBoundary,
+  loaderFactory,
+  withOperationalErrorGuard,
+} from "../react";
 
 {{#each pageEntries}}
 const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));

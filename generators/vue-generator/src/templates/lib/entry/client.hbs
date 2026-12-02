@@ -1,6 +1,8 @@
-import type { App } from "vue";
+import { defineAsyncComponent, type App } from "vue";
 import type { RouterFactoryReturn } from "@kosmojs/core";
 import { clientRenderFactory } from "@kosmojs/core/generators";
+
+import { withOperationalErrorGuard } from "../PageError";
 
 {{#each pageEntries}}
 const {{id}} = () => import("{{ createImport 'pages' file }}");

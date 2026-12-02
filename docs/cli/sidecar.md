@@ -1,6 +1,7 @@
 ---
 title: kosmo sidecar has moved
-description: Sidecars are a block of any source folder now,
+description: >-
+    Sidecars are a block of any source folder now,
     added in its kosmo.config.ts or with kosmo folder --sidecar.
 outline: false
 prev: false

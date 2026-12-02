@@ -1,6 +1,11 @@
+import type { FetchError, HTTPError, ValidationError } from "../errors";
+import type { HostOpt } from "../fetch";
 import type { ResolvedTypeSignature } from "./generic";
 import type { ProjectSettings, SourceFolder } from "./project";
-import type { ValidationDefinition } from "./validation";
+import type {
+  PageValidationDefinition,
+  ValidationDefinition,
+} from "./validation";
 
 export type PathTokenStaticPart = {
   type: "static";
@@ -66,6 +71,8 @@ export type ApiRoute = RouteEntry & {
   params: {
     id: string;
     schema: Array<PathTokenParamPart>;
+    // positional refinements, in path order
+    refinements: Array<{ index: number; text: string }>;
     resolvedType: ResolvedTypeSignature | undefined;
   };
   optionalParams: boolean;
@@ -78,22 +85,46 @@ export type ApiRoute = RouteEntry & {
 
 export type ApiUse = RouteEntry;
 
-export type PageRoute = RouteEntry & {
+export type PageRoute = Omit<RouteEntry, "honoPattern" | "h3Pattern"> & {
   params: {
+    // present on resolved page routes; omitted by generators that only need the schema
+    id?: string;
     schema: Array<PathTokenParamPart>;
+    // positional refinements, in path order
+    refinements: Array<{ index: number; text: string }>;
+    resolvedType: ResolvedTypeSignature | undefined;
   };
+  typeDeclarations?: Array<TypeDeclaration>;
+  validationDefinitions?: Array<PageValidationDefinition>;
+  // absolute path to referenced files
+  referencedFiles?: Array<string>;
 };
 
 export type PageFile = RouteEntry;
 
 export type PageLayout = RouteEntry;
 
+export type PageError = RouteEntry;
+
+/**
+ * Props every per-route `error.<ext>` component receives.
+ * `error` is a ValidationError, FetchError or HTTPError.
+ * */
+export type PageErrorProps = {
+  kind: "http" | "fetch" | "validation";
+  error: HTTPError | FetchError | ValidationError;
+  reset?: () => void;
+  params?: Record<string, unknown>;
+  query?: Record<string, unknown>;
+};
+
 export type ResolvedEntry =
   | { kind: "apiRoute"; entry: ApiRoute }
   | { kind: "apiUse"; entry: ApiUse }
   | { kind: "pageRoute"; entry: PageRoute }
   | { kind: "pageFile"; entry: PageFile }
-  | { kind: "pageLayout"; entry: PageLayout };
+  | { kind: "pageLayout"; entry: PageLayout }
+  | { kind: "pageError"; entry: PageError };
 
 export type TypeDeclaration = {
   text: string;
@@ -154,7 +185,7 @@ export type RouteResolverCacheFactory = (
 };
 
 type RouteSerialized = Pick<RouteEntry, "name" | "pathPattern"> & {
-  params: Array<string>;
+  params: Array<Pick<PathTokenParamPart, "kind" | "name">>;
 };
 
 export type ApiRouteSerialized = RouteSerialized & {
@@ -175,4 +206,42 @@ export type ApiRouteSerialized = RouteSerialized & {
   };
 };
 
-export type PageRouteSerialized = RouteSerialized;
+export type PageRouteSerialized = RouteSerialized & {
+  numericProperties: { params: Array<string>; query: Array<string> };
+  booleanProperties: { query: Array<string> };
+};
+
+/**
+ * Arguments of `path`, and of `href` after the host.
+ * Params may be omitted when an empty tuple fits ParamsT,
+ * that is when every param is optional: a route without params,
+ * or one whose params are all optional or splats with nothing required after them.
+ *
+ * One signature rather than overloads: a route map indexed by a union of keys
+ * yields a union of these functions, and TypeScript cannot call a union
+ * whose members carry overloads that differ.
+ * */
+type RoutePathArgs<ParamsT extends readonly unknown[]> = [] extends ParamsT
+  ? [
+      params?: ParamsT,
+      query?: Record<string, unknown>,
+      opt?: { prefix?: boolean | string },
+    ]
+  : [
+      params: ParamsT,
+      query?: Record<string, unknown>,
+      opt?: { prefix?: boolean | string },
+    ];
+
+export type RoutePathMethods<ParamsT extends readonly unknown[]> = {
+  paramsMapper: (
+    params: ParamsT,
+    opt?: { coerceNumbers?: boolean },
+  ) => Record<string, unknown>;
+
+  parametrize: (params: ParamsT) => string;
+
+  path: (...args: RoutePathArgs<ParamsT>) => string;
+
+  href: (host: HostOpt, ...args: RoutePathArgs<ParamsT>) => string;
+};

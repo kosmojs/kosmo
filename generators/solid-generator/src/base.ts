@@ -9,8 +9,13 @@ import type {
 } from "@kosmojs/core";
 
 export type TransformedEntry = {
+  name: string;
   path: string;
   component?: string;
+  /** canonical folder name used by errorPages */
+  errorKey?: string;
+  /** the component is a layout, not a page */
+  layout?: boolean;
   children?: Array<TransformedEntry>;
 };
 
@@ -35,7 +40,7 @@ export const traverseFactory = () => {
     entries: Array<NestedRouteEntry>,
   ): Array<TransformedEntry> => {
     return entries.flatMap(({ page, layout, children }) => {
-      const { pathTokens } = { ...page, ...layout } as RouteEntry;
+      const { name, pathTokens } = { ...page, ...layout } as RouteEntry;
 
       const path = pathFactory(
         pathTokens.map((token) => {
@@ -73,11 +78,14 @@ export const traverseFactory = () => {
         if (page && layout) {
           return [
             {
+              name,
               path,
               component: layout.id,
+              errorKey: name,
+              layout: true,
               children: [
                 // no recursion here - splat params always goes last
-                { path: indexPath, component: page.id },
+                { name, path: indexPath, component: page.id, errorKey: name },
               ],
             },
           ];
@@ -86,10 +94,11 @@ export const traverseFactory = () => {
         if (page) {
           return [
             {
+              name,
               // prefix-only entry, no component
               path,
               children: [
-                { path: indexPath, component: page.id },
+                { name, path: indexPath, component: page.id, errorKey: name },
                 ...traverseEntries(children),
               ],
             },
@@ -99,8 +108,11 @@ export const traverseFactory = () => {
         if (layout) {
           return [
             {
+              name,
               path,
               component: layout.id,
+              errorKey: name,
+              layout: true,
               children: traverseEntries(children),
             },
           ];
@@ -112,10 +124,13 @@ export const traverseFactory = () => {
       if (page && layout) {
         return [
           {
+            name,
             path,
             component: layout.id,
+            errorKey: name,
+            layout: true,
             children: [
-              { path: "/", component: page.id },
+              { name, path: "/", component: page.id, errorKey: name },
               ...traverseEntries(children),
             ],
           },
@@ -125,10 +140,11 @@ export const traverseFactory = () => {
       if (page) {
         return [
           {
+            name,
             // prefix-only entry, no component
             path,
             children: [
-              { path: "/", component: page.id },
+              { name, path: "/", component: page.id, errorKey: name },
               ...traverseEntries(children),
             ],
           },
@@ -138,8 +154,11 @@ export const traverseFactory = () => {
       if (layout) {
         return [
           {
+            name,
             path,
             component: layout.id,
+            errorKey: name,
+            layout: true,
             children: traverseEntries(children),
           },
         ];

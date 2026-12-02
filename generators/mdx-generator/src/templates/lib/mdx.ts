@@ -1,11 +1,20 @@
 import { MDXProvider } from "@mdx-js/preact";
 import { type ComponentType, createContext, h, type VNode } from "preact";
 
-import { createPathMatcher, join, parseSearchParams } from "@kosmojs/core";
+import {
+  createPathMatcher,
+  join,
+  type PageErrorProps,
+  parseSearchParams,
+  validatePage,
+} from "@kosmojs/core";
+import { isOperationalError } from "@kosmojs/core/errors";
 import { getNavigationScope } from "@kosmojs/core/generators";
 
-import { paramNames } from "{{ createImport 'lib' 'params' }}";
-import { base } from "{{ createImport 'libCore' }}";
+import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
+import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
+import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
 
 export type RawRoute = {
   name: string;
@@ -57,6 +66,12 @@ export const RouterContext = createContext<Route>({
 });
 
 export const RouterProvider = RouterContext.Provider;
+
+export const PageErrorContext = createContext<PageErrorProps | undefined>(
+  undefined,
+);
+
+export const PageErrorProvider = PageErrorContext.Provider;
 
 export const createRouter = (
   routes: Array<RawRoute>,
@@ -120,16 +135,13 @@ export const createRouter = (
 
       const { name } = matchedRoute;
 
-      const routeModule = await withCurrentNavigation(() => {
-        return matchedRoute.loader();
-      });
+      const paramNames = pageRouteMap[name]
+        ? pageRouteMap[name].params.map(({ name }) => name)
+        : [];
 
       const paramsEntries = (
-        Array.isArray(paramNames[name as never])
-          ? [
-              [...paramNames[name as never]],
-              [...paramNames[name as never]].map((key) => params[key]),
-            ]
+        Array.isArray(paramNames)
+          ? [paramNames, paramNames.map((key) => params[key])]
           : [
               // fallback
               Object.keys(params),
@@ -137,23 +149,107 @@ export const createRouter = (
             ]
       ) as never;
 
-      const { frontmatter = {} } = routeModule;
+      let pageError: PageErrorProps | undefined;
+      let routeModule!: RouteModule;
+
+      try {
+        validatePage(validationSchemas[name], {
+          params,
+          query: searchParams,
+        });
+
+        routeModule = await withCurrentNavigation(() => {
+          return matchedRoute.loader();
+        });
+      } catch (error) {
+        const kind = isOperationalError(error);
+
+        if (!errorPages[name] || !kind) {
+          throw error;
+        }
+
+        if (typeof error === "object" && error) {
+          handledErrors.set(error, true);
+        }
+
+        const cause = (error as { cause?: unknown } | undefined)?.cause;
+
+        if (cause && typeof cause === "object") {
+          handledErrors.set(cause, true);
+        }
+
+        pageError = {
+          kind,
+          error: error as never,
+          reset: () => {
+            if (typeof window !== "undefined") {
+              window.location.reload();
+            }
+          },
+          params,
+          query: searchParams,
+        };
+
+        routeModule = {
+          default: errorPages[name] as never,
+          frontmatter: {},
+        };
+      }
 
       const loaderData: Record<string, unknown> = {};
 
-      loaderData[name] = await withCurrentNavigation(() => {
-        return runLoader(name, () => {
-          return routeModule.loader
-            ? routeModule.loader({
-                name,
-                params,
-                paramsEntries,
-                searchParams,
-                signal,
-              })
-            : undefined; // should not survive serialization if no loader defined
-        });
-      });
+      if (!pageError) {
+        try {
+          loaderData[name] = await withCurrentNavigation(() => {
+            return runLoader(name, () => {
+              return routeModule.loader
+                ? routeModule.loader({
+                    name,
+                    params,
+                    paramsEntries,
+                    searchParams,
+                    signal,
+                  })
+                : undefined; // should not survive serialization if no loader defined
+            });
+          });
+        } catch (error) {
+          const kind = isOperationalError(error);
+
+          if (!errorPages[name] || !kind) {
+            throw error;
+          }
+
+          if (typeof error === "object" && error) {
+            handledErrors.set(error, true);
+          }
+
+          const cause = (error as { cause?: unknown } | undefined)?.cause;
+
+          if (cause && typeof cause === "object") {
+            handledErrors.set(cause, true);
+          }
+
+          pageError = {
+            kind,
+            error: error as never,
+            reset: () => {
+              if (typeof window !== "undefined") {
+                window.location.reload();
+              }
+            },
+            params,
+            query: searchParams,
+          };
+
+          routeModule = {
+            default: errorPages[name] as never,
+            frontmatter: {},
+          };
+        }
+      }
+
+      const { frontmatter = {} } = routeModule;
 
       const layouts: Array<{
         name: string;
@@ -198,11 +294,20 @@ export const createRouter = (
       // even when only the query changed, as on Svelte.
       renderCount += 1;
 
+      const page = h(routeModule.default, {
+        key: renderCount,
+        ...(pageError ?? {}),
+      } as never);
+
+      const tree = pageError
+        ? h(PageErrorProvider, { value: pageError }, page)
+        : page;
+
       const component = [{ name: "", component: app }, ...layouts].reduce(
         (children, { component }) => {
           return h(component, { children } as never);
         },
-        h(routeModule.default, { key: renderCount }),
+        tree,
       );
 
       return {

@@ -193,10 +193,10 @@ export const resolveFolderGenerators = (
     if (config?.fetch !== false) {
       generators.push(fetchGenerator());
     }
+  }
 
-    if (config?.validation !== false) {
-      generators.push(typeboxGenerator());
-    }
+  if ((backend || frontend) && config?.validation !== false) {
+    generators.push(typeboxGenerator());
   }
 
   if (config?.frontend?.test || config?.backend?.test) {

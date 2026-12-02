@@ -3,4 +3,5 @@
 export * from "./defaults";
 export * from "./dispatch";
 export * from "./generic";
+export * from "./pages";
 export * from "./types";

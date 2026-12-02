@@ -42,7 +42,6 @@ const h3Exclude: Array<string> = [
   "archive{.:format}{-:compression}",
   "app/[name]{-v:version{-:pre}}",
   "search/{query}/{page}",
-  "file-manager/{...before}/static/{...after}",
   "blog/{category}/{...page}",
 ];
 

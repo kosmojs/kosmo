@@ -99,23 +99,24 @@ export const defineConfig = (
     } else {
       generators.push(backendGenerators[stack](backend as never) as never);
     }
+  }
 
-    // validation is relevent only if backend enabled
-    if (validation) {
-      if (validation === true) {
-        generators.push(typeboxGenerator());
-      } else if ("generator" in validation) {
-        generators.push(validation.generator);
-      } else {
-        generators.push(typeboxGenerator(validation as never));
-      }
+  // validation covers request validation on the backend
+  // and route validation (params/query) on the frontend
+  if (validation && (backend || frontend)) {
+    if (validation === true) {
+      generators.push(typeboxGenerator());
+    } else if ("generator" in validation) {
+      generators.push(validation.generator);
+    } else {
+      generators.push(typeboxGenerator(validation as never));
     }
+  }
 
-    if (backend.openapi) {
-      "generator" in backend.openapi
-        ? generators.push(backend.openapi.generator as never)
-        : generators.push(openapiGenerator(backend.openapi as never) as never);
-    }
+  if (backend?.openapi) {
+    "generator" in backend.openapi
+      ? generators.push(backend.openapi.generator as never)
+      : generators.push(openapiGenerator(backend.openapi as never) as never);
   }
 
   // then frontend-related generators

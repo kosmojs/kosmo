@@ -5,6 +5,7 @@ import { build } from "vite";
 
 import type { SSROptions } from "@kosmojs/core";
 import {
+  createHonoPattern,
   createRouteResolver,
   defineGeneratorFactory,
   mergeConfigs,
@@ -53,6 +54,9 @@ export default defineGeneratorFactory<SSROptions>(
                 ? [
                     {
                       ...e.entry,
+                      // page routes carry no backend patterns;
+                      // the SSR server routes with Hono, so derive it here
+                      honoPattern: createHonoPattern(e.entry.pathTokens),
                       renderMode: renderModeResolver(e.entry.name),
                     },
                   ]

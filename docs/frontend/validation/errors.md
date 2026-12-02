@@ -1,0 +1,398 @@
+---
+title: Error Files
+description: >-
+  Per-route error.<ext> files render ValidationError, FetchError and HTTPError for a page,
+  layout and their descendants - props, nearest-ancestor resolution, and framework differences.
+head:
+  - - meta
+    - name: keywords
+      content: error.tsx, error.vue, error.svelte, error.mdx, page errors, ValidationError,
+        FetchError, HTTPError, operational errors, error boundary
+---
+
+An **error file** renders when a page's data layer fails: params or query validation,
+a loader, or a fetch client call. It is not a rendering-error boundary and it is not the
+[404 page](/frontend/error-pages).
+
+A failure must reach the route's render to be caught. Synchronous validation and
+render-time throws do; an asynchronous loader failure is framework-dependent - see
+Framework behavior below.
+
+```txt
+pages/
+  dashboard/
+    index.ts
+    page.tsx
+    error.tsx       <- covers /dashboard and everything below it
+    settings/
+      index.ts
+      page.tsx
+      error.tsx     <- a nearer error file wins for /dashboard/settings
+```
+
+The file is `error.tsx`, `error.vue`, `error.svelte` or `error.mdx`, matching the folder's
+frontend stack. It is seeded when created empty, like `page.*` and `layout.*`.
+
+## Nearest ancestor wins
+
+An error file covers its own route and every descendant. A nested error file replaces the
+parent one for that subtree; files do not stack.
+
+Error files are resolved for layouts too where the framework supports layout-level
+error files. A layout that throws before its page renders uses the nearest error file
+at or above the layout; a descendant page's error file does not cover a layout failure.
+
+An error file is scanned next to an `index.ts`, so a layout-only folder has no error
+file of its own. It inherits the nearest one from an ancestor folder.
+
+If no ancestor has an error file, the failure propagates to the framework's own error path,
+or to the [layout boundary](/frontend/error-boundaries) for render errors.
+
+## What it catches
+
+Only **operational errors**:
+
+| Error | Source |
+|---|---|
+| `ValidationError` | page params/query, or a fetch client's client-side validation |
+| `FetchError` | a fetch client call that returned a non-2xx status or failed in transport |
+| `HTTPError` | an explicitly thrown status/message from application code |
+
+A rejecting loader is not automatically a render error. React Router awaits loaders,
+so a loader throw reaches the route's `ErrorBoundary`. Vue's loader guard awaits
+loaders and records operational failures for the route wrapper. Svelte's and MDX's
+routers catch page loader failures alongside validation. In Solid, `preload` is not awaited
+by the router, so read `props.data` (for example with `createAsync`) to let the error
+file render. Otherwise the rejection is observed but no error page is produced.
+
+A rendering bug is not caught. It continues to the layout's
+[error boundary](/frontend/error-boundaries), so the error file stays a data-layer page,
+not a catch-all fallback.
+
+## Props
+
+Every error file receives the same shape:
+
+```ts
+import type {
+  FetchError,
+  HTTPError,
+  ValidationError,
+} from "@kosmojs/core/errors";
+
+type PageErrorProps = {
+  kind: "validation" | "fetch" | "http";
+  error: ValidationError | FetchError | HTTPError;
+  reset?: () => void;     // retry / revalidate, framework-dependent
+  params?: Record<string, unknown>;
+  query?: Record<string, unknown>;
+};
+```
+
+`error` is a real class instance, so `instanceof` works when you need class-specific
+fields:
+
+```tsx
+import { errorPageFactory } from "_/pages";
+import { FetchError, ValidationError } from "@kosmojs/core/errors";
+
+export default errorPageFactory((props) => {
+  if (props.error instanceof ValidationError) {
+    return <p>{props.error.message}</p>;
+  }
+  if (props.error instanceof FetchError) {
+    return <p>Request failed ({props.error.status})</p>;
+  }
+  return <button onClick={props.reset}>Try again</button>;
+});
+```
+
+`kind` is the category already resolved by the framework: `"validation"`, `"fetch"` or
+`"http"`. Use it when `instanceof` is not reliable - for example when the error crosses a
+bundle boundary, comes from a duplicated copy of `@kosmojs/core`, or you only need the
+category without importing the classes:
+
+```tsx
+import { errorPageFactory } from "_/pages";
+
+export default errorPageFactory((props) => {
+  if (props.kind === "validation") {
+    return <p>{props.error.message}</p>;
+  }
+  if (props.kind === "fetch") {
+    return <p>Request failed</p>;
+  }
+  return <button onClick={props.reset}>Try again</button>;
+});
+```
+
+## ValidationError
+
+Thrown when page params/query or a fetch client's local payload/params fail validation:
+
+```ts
+class ValidationError extends Error {
+  name: `${target}ValidationError`; // paramsValidationError, jsonValidationError, ...
+  target:
+    | "params"
+    | "query"
+    | "json"
+    | "form"
+    | "raw"
+    | "headers"
+    | "cookies"
+    | "response";
+  errors: Array<{
+    keyword: string;   // JSON Schema keyword, e.g. "type"
+    path: string;      // JSON Pointer to the invalid field, e.g. "/id"
+    message: string;   // human-readable field message
+    params?: Record<string, unknown>; // constraint values
+    code?: string;     // optional code for i18n / custom handling
+  }>;
+  message: string;      // same as errorMessage
+  errorMessage: string;
+  errorSummary: string;
+  route: string;
+  data: unknown;        // the value that failed validation
+}
+```
+
+A page failure throws before the page component is created. A fetch client failure
+throws before the request is sent, so `target` names the local target (`json`, `form`,
+...) rather than the server response. `errors` carries field-level detail;
+`errorMessage` is the formatted message and `errorSummary` a short count.
+
+## FetchError
+
+A fetch client throws `FetchError` when a call returns a non-2xx status, fails in
+transport, or returns a body it cannot parse:
+
+```ts
+class FetchError extends Error {
+  route?: string;        // the route name the client called
+  method?: string;       // GET, POST, ...
+  url?: string;          // the URL that was requested
+  status: number;        // 0 when no response was received
+  statusText: string;
+  response?: Response;   // present for an HTTP error
+  body?: unknown;        // the parsed error body
+}
+```
+
+`status` is the HTTP status, or `0` when the transport failed before a response
+arrived. `body` holds the parsed error body when one was available.
+
+## HTTPError
+
+Throw `HTTPError` from application code - a page loader, a render guard, or another
+component - when you want a specific status and message to reach the nearest error
+file:
+
+```ts
+import { HTTPError } from "@kosmojs/core/errors";
+
+throw new HTTPError([503, "Service unavailable"]);
+```
+
+```ts
+class HTTPError extends Error {
+  status: number;
+  message: string;
+}
+```
+
+## Framework behavior
+
+:::tabs key:frontend variant:code
+== React
+```tsx
+// pages/dashboard/error.tsx
+import { errorPageFactory } from "_/pages";
+
+export default errorPageFactory((props) => {
+  if (props.kind === "fetch") {
+    return <p>Request failed</p>;
+  }
+
+  return (
+    <section>
+      <h1>Dashboard unavailable</h1>
+      <p>{props.error.message}</p>
+      <button type="button" onClick={props.reset}>
+        Retry
+      </button>
+    </section>
+  );
+});
+```
+
+The page is wrapped in a generated guard.
+
+`ValidationError` from the page contract is thrown before the page component is created,
+and React Router's route `ErrorBoundary` renders the nearest `error.tsx`.
+
+Layouts get the same boundary, so a layout hook or loader that throws is caught by the layout's error file.
+
+`useParams()`/`useSearchParams()` validate on read, so components that read them are covered by the same page boundary.
+
+Under SSR, React Router serializes a failed loader into a plain error for hydration.
+Kosmo drops those serialized errors on the client and re-runs the failed loaders,
+so the boundary receives the original `ValidationError`, `FetchError` or `HTTPError`
+instead of falling back to React Router's default error page after hydration.
+
+`reset` revalidates the route.
+
+== Solid
+```tsx
+// pages/dashboard/error.tsx
+import { errorPageFactory } from "_/pages";
+
+export default errorPageFactory((props) => {
+  if (props.kind === "fetch") {
+    return <p>Request failed</p>;
+  }
+
+  return (
+    <section>
+      <h1>Dashboard unavailable</h1>
+      <p>{props.error.message}</p>
+      <button type="button" onClick={props.reset}>
+        Retry
+      </button>
+    </section>
+  );
+});
+```
+
+The page is wrapped in a generated guard.
+
+`ValidationError` from the page contract is thrown before the page component is created,
+and the `<ErrorBoundary>` renders the nearest `error.tsx`.
+
+Layouts get the same boundary, so a layout hook that throws is caught by the layout's error file.
+
+`useParams()`/`useSearchParams()` validate on read, so components that read them are covered by the same page boundary.
+
+`reset` resets the boundary.
+
+== Vue
+```vue
+<!-- pages/dashboard/error.vue -->
+<script setup lang="ts">
+import type { PageErrorProps } from "@kosmojs/core";
+
+const props = defineProps<PageErrorProps>();
+</script>
+
+<template>
+  <section>
+    <h1>Dashboard unavailable</h1>
+    <p v-if="props.kind === 'fetch'">Request failed</p>
+    <p v-else v-text="props.error.message"></p>
+    <button v-if="props.reset" type="button" @click="props.reset">
+      Retry
+    </button>
+  </section>
+</template>
+```
+
+The page is wrapped in a generated guard.
+
+`ValidationError` from the page contract is thrown during render,
+and the guard renders the nearest `error.vue`.
+
+Layouts get the same guard, so a layout hook or loader that throws is caught by the layout's error file.
+
+`useParams()`/`useSearchParams()` validate on read.
+
+`reset` clears the recorded error.
+
+== Svelte
+```svelte
+<!-- pages/dashboard/error.svelte -->
+<script lang="ts">
+  import type { PageErrorProps } from "@kosmojs/core";
+
+  let { kind, error, reset }: PageErrorProps = $props();
+  const message = $derived(error.message || "Unknown error occurred");
+</script>
+
+<section>
+  <h1>Dashboard unavailable</h1>
+  {#if kind === "fetch"}
+    <p>Request failed</p>
+  {:else}
+    <p>{message}</p>
+  {/if}
+  {#if reset}
+    <button type="button" onclick={reset}>Retry</button>
+  {/if}
+</section>
+```
+
+The router validates the page contract and runs the page loader in one step.
+
+An operational failure becomes `pageError` and renders the nearest `error.svelte` as the page,
+inside the route's layouts. `useParams()`/`useSearchParams()` validate on read.
+
+`reset` reloads the page.
+
+== MDX
+```mdx
+{/* pages/dashboard/error.mdx */}
+import { usePageError } from "_/use";
+
+export default function DashboardError() {
+  const { error, reset } = usePageError() ?? {};
+
+  return (
+    <section>
+      <h1>Dashboard unavailable</h1>
+      <p>{error?.message || "Unknown error occurred"}</p>
+      {reset ? (
+        <button type="button" onClick={reset}>
+          Retry
+        </button>
+      ) : null}
+    </section>
+  );
+}
+```
+
+The error component is the MDX document itself. Read the failure with `usePageError()`
+from `_/use`; the seeded `error.mdx` uses it to show the message and reset button.
+:::
+
+## SSR and CSR
+
+Validation runs on both sides. Under SSR, the error file renders in the server pass
+where the framework's boundary supports it.
+
+Vue, Solid, Svelte and MDX render it inside the page's layouts, or at the failing layout
+where the framework supports layout-level error files. React Router does not emit
+error-boundary fallback HTML for a render-time failure, so a React validation failure
+falls back to the CSR shell and the error file renders on the client.
+
+An asynchronous loader failure follows the same framework rules:
+
+- Vue's loader guard records operational failures for the route wrapper.
+- Svelte's and MDX's routers record page loader failures alongside validation.
+- In Solid, a rejecting `preload` is rendered only if the page reads `props.data`;
+  otherwise the router observes it without an error page.
+
+A rendering failure still follows the normal
+[SSR&nbsp;recovery&nbsp;rules](/frontend/server-side-render#fetch-errors-and-recovery).
+
+Under CSR the error file renders after the client router resolves the route.
+The HTTP status is whatever the host served for the document - typically `200`;
+error files do not change it.
+
+## Not the same as 404
+
+A `404.*` page handles URLs that match no route.
+It is a single page at the root of `pages/`, serving the whole source folder.
+
+An error file is per-route: it handles a route that matched but failed in its data layer.
+
+Both can exist in the same source folder, but they are not the same kind of file -
+the 404 lives at `pages/404.*`, while `error.*` lives next to the page it covers.
