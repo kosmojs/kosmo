@@ -173,6 +173,27 @@ export const pathTokensFactory = (path: string): Array<PathToken> => {
       ];
     });
 
+  if (tokens.length > 1) {
+    /**
+     * A splat that occupies a whole segment consumes every remaining segment,
+     * so nothing can follow it. A splat inside a mixed segment is different:
+     * the mixed token carries its own suffix, and later segments may follow.
+     * */
+    for (const [i, { kind, parts }] of tokens.entries()) {
+      if (
+        kind === "param" &&
+        parts.length === 1 &&
+        parts[0].type === "param" &&
+        parts[0].kind === "splat" &&
+        tokens[i + 1]
+      ) {
+        throw new Error(
+          `${path}: a splat parameter that occupies a whole segment must be the last segment - nothing can follow {...${parts[0].name}}`,
+        );
+      }
+    }
+  }
+
   // final path should compile, throw otherwise
   compile(tokens.map((e) => e.pattern).join("/"));
 

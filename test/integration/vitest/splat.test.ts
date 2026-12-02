@@ -13,19 +13,14 @@ import { setupTestProject } from "../setup";
 /**
  * Splat routes as the harness clients see them:
  *
- *   docs/{...path}                          a trailing splat
- *   file-manager/{...before}/static/{...after}  splats with nothing required after them
- *   files/{...dir}/[name]                   a splat followed by a required param
+ *   docs/{...path}                          a trailing whole-segment splat
+ *   products/{...path}.[ext]/details        a splat in a mixed segment, followed by another segment
  *
- * A splat with nothing required after it is optional: the client and page.href
- * take no params, and an empty array means the same as leaving the splat out.
- * A required param after a splat still makes params mandatory.
+ * A trailing splat is optional: the client and page.href take no params,
+ * and an empty array means the same as leaving the splat out.
+ * A mixed-segment splat still carries the suffix and later segments of its route.
  * */
-const routes = [
-  "docs/{...path}",
-  "file-manager/{...before}/static/{...after}",
-  "files/{...dir}/[name]",
-];
+const routes = ["docs/{...path}", "products/{...path}.[ext]/details"];
 
 const apiTest = `
   import { expect, test } from "vitest";
@@ -34,8 +29,7 @@ const apiTest = `
   const { clients } = await prepareHarness("docs/{...path}");
 
   const docs = clients["docs/{...path}"];
-  const manager = clients["file-manager/{...before}/static/{...after}"];
-  const files = clients["files/{...dir}/[name]"];
+  const products = clients["products/{...path}.[ext]/details"];
 
   test("a trailing splat takes no params, an empty array, or segments", async () => {
     expect((await docs.GET()).body).toEqual({ params: {} });
@@ -45,19 +39,10 @@ const apiTest = `
     });
   });
 
-  test("splats with nothing required after them are all optional", async () => {
-    expect((await manager.GET()).body).toEqual({ params: {} });
-    expect((await manager.GET([[], ["x"]])).body).toEqual({
-      params: { after: ["x"] },
+  test("a mixed-segment splat carries a suffix and later segments", async () => {
+    expect((await products.GET([["a", "b"], "json"])).body).toEqual({
+      params: { path: ["a", "b"], ext: "json" },
     });
-  });
-
-  test("a required param after a splat keeps params mandatory", async () => {
-    expect((await files.GET([[], "readme.md"])).body).toEqual({
-      params: { name: "readme.md" },
-    });
-    // @ts-expect-error name is required
-    void (() => files.GET([[]]));
   });
 `;
 
@@ -68,8 +53,7 @@ const pagesTest = `
   const { pages } = await prepareHarness("docs/{...path}");
 
   const docs = pages["docs/{...path}"];
-  const manager = pages["file-manager/{...before}/static/{...after}"];
-  const files = pages["files/{...dir}/[name]"];
+  const products = pages["products/{...path}.[ext]/details"];
 
   const pathOf = (href: string) => new URL(href).pathname;
 
@@ -79,18 +63,12 @@ const pagesTest = `
     expect(pathOf(docs.href([["a", "b"]]))).toMatch(/\\/docs\\/a\\/b$/);
   });
 
-  test("splats with nothing required after them are all optional", () => {
-    expect(pathOf(manager.href())).toMatch(/\\/file-manager\\/static$/);
-    expect(manager.href([[], []])).toEqual(manager.href());
-    expect(pathOf(manager.href([[], ["x"]]))).toMatch(
-      /\\/file-manager\\/static\\/x$/,
+  test("a mixed-segment splat carries a suffix and later segments", () => {
+    expect(pathOf(products.href([["a", "b"], "json"]))).toMatch(
+      /\\/products\\/a\\/b\\.json\\/details$/,
     );
-  });
-
-  test("a required param after a splat keeps params mandatory", () => {
-    expect(pathOf(files.href([[], "readme.md"]))).toMatch(/\\/files\\/readme\\.md$/);
-    // @ts-expect-error name is required
-    void (() => files.href());
+    // @ts-expect-error ext is required
+    void (() => products.href([["a", "b"]]));
   });
 `;
 

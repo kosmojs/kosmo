@@ -146,7 +146,12 @@ What is specific to the backend is what your handler receives.
 | `{id}` | the segment, or `undefined` when absent |
 | `{...path}` | an array of segments |
 
-Parameters arrive **validated**, not raw. Refine them with a tuple, one position per parameter,
+::: info Splat params constraints
+- A splat that occupies a whole segment must be the last segment -
+`docs/{...path}/[id]` is not a valid route.
+- A splat inside a mixed segment can carry a suffix and later segments,
+as in `products/{...path}.[ext]/details`.
+:::
 <span class="text-nowrap">in path order</span>:
 
 ```ts [api/users/[id]/{action}/index.ts]

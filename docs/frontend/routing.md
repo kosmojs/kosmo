@@ -154,6 +154,9 @@ In React and SolidJS the import does not resolve at all - use the router's own h
 * **Static beats dynamic.** `users/me` wins over `users/[id]` for `/users/me`.
 * **Optional parameters must not be followed by required ones.**
 `users/{section}/{subsection}` is fine; `users/{optional}/[required]` is not.
+* **A whole-segment splat must be last.** `docs/{...path}` cannot be followed by
+another segment; a splat inside a mixed segment, such as `blog/{...path}.html`,
+can carry a suffix and later segments.
 * **An optional segment before a static one can swallow it.** With `properties/{city}/filters`,
 `/properties/filters` binds `{city}` to `"filters"` and 404s.
 Add an explicit static sibling (`properties/filters/index.ts`) and static priority resolves it.

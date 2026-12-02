@@ -223,3 +223,20 @@ const routeMap: Record<string, RouteEntry> = {
     ],
   },
 };
+
+describe("splat placement", () => {
+  for (const pattern of ["extra", "[id]", "{id}", "book-[id]", "{...rest}"]) {
+    test(`rejects a whole-segment splat followed by more: ${pattern}`, () => {
+      expect(() => pathTokensFactory(`docs/{...path}/${pattern}`)).toThrow(
+        /must be the last segment.+path/,
+      );
+    });
+  }
+
+  test("allows a mixed-segment splat to carry a suffix and later segments", () => {
+    expect(() =>
+      pathTokensFactory("products/{...path}.[ext]/details"),
+    ).not.toThrow();
+    expect(() => pathTokensFactory("blog/{...path}.html")).not.toThrow();
+  });
+});

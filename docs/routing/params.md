@@ -1,6 +1,7 @@
 ---
 title: "Routing: Parameters"
-description: Handle dynamic URL segments with required [id], optional {id} and splat {...path} parameters.
+description: >-
+    Handle dynamic URL segments with required [id], optional {id} and splat {...path} parameters.
     SolidStart-inspired syntax that works identically for API routes and client pages.
 head:
   - - meta
@@ -91,6 +92,23 @@ or anything with arbitrarily nested paths.
 
 A request to `/docs/guides/deployment/production` gives you
 `params.path` as `["guides", "deployment", "production"]`.
+
+A splat that occupies a **whole segment** must be the **last segment**.
+It consumes every remaining segment, so nothing can follow it:
+
+```
+docs/{...path}/extra/index.ts        ❌
+docs/{...path}/[id]/index.ts         ❌
+docs/{...path}/{...rest}/index.ts    ❌
+```
+
+A splat inside a **mixed segment** is different. It can carry a suffix,
+and later segments can follow the mixed segment:
+
+```
+products/{...path}.[ext]/details/index.ts   ✅
+blog/{...path}.html/index.ts                ✅
+```
 
 A splat can also come first, to catch everything under the folder's base:
 

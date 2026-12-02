@@ -1,4 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { resolve } from "node:path";
+
+import { describe, expect, test, vi } from "vitest";
 
 import { createRouteEntry, scanRoutes, sortRoutes } from "@kosmojs/lib";
 
@@ -33,5 +35,25 @@ describe("Routes Resolver", async () => {
     await expect(JSON.stringify(routeEntries, null, 2)).toMatchFileSnapshot(
       "@snapshots/createRouteEntry.json",
     );
+  });
+
+  test("a whole-segment splat followed by another segment is rejected", () => {
+    let errorMessage = "";
+
+    const consoleError = vi.spyOn(console, "error").mockImplementation((e) => {
+      errorMessage = e;
+    });
+
+    try {
+      const entry = createRouteEntry(
+        project,
+        sourceFolder,
+        resolve(project.root, "src/test/pages/docs/{...path}/extra/index.ts"),
+      );
+      expect(entry).toBeUndefined();
+      expect(errorMessage).toMatch(/must be the last segment/);
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 });
