@@ -1,6 +1,7 @@
 import fetchFactory, { payloadResolver, type Options } from "@kosmojs/core/fetch";
 
 import { apiRouteMap } from "{{ createImport 'libCore' }}";
+
 import transport from "virtual:kosmo/fetch-transport";
 
 import {
@@ -8,19 +9,13 @@ import {
   unwrap as defaultUnwrap,
 } from "{{ createImport 'lib' 'unwrap' }}";
 
-{{#each validationTypes}}
-import type { {{id}} } from "./types";
-{{/each}}
-
 import { validationSchemas } from "./schemas";
 
 export { FetchError, HTTPError, ValidationError } from "@kosmojs/core/errors";
 
 export { validationSchemas };
 
-export type ParamsT = [
-  {{serializeParamsTupleElements route}}
-];
+export type ParamsT = import("{{ createImport 'lib' 'api' route.name 'types' }}").{{params.id}};
 
 {{#each payloadTypes}}
 export type {{name}} = {
@@ -31,7 +26,10 @@ export type {{name}} = {
 
 export type ResponseT = {
   {{#each responseTypes}}
-  {{method}}: {{#each types}}{{#unless @first}}|{{/unless}} {{id}}{{/each}};
+  {{method}}:
+  {{#each types}}{{#unless @first}}|{{/unless}}
+  import("{{ createImport 'lib' 'api' @root/route.name 'types' }}").{{id}}
+  {{/each}};
   {{/each}}
 }
 
@@ -49,7 +47,9 @@ export const {{method}} = (
   _params{{#if ../route.optionalParams}}?{{/if}}: MaybeWrapped<ParamsT>,
   _payload?: {
     {{#each payloadTypes}}
-    {{target}}: MaybeWrapped<{{id}}>,
+    {{target}}: MaybeWrapped<
+      import("{{ createImport 'lib' 'api' @root/route.name 'types' }}").{{id}}
+    >,
     {{/each}}
   },
   options?: Options & {
@@ -88,6 +88,7 @@ export const {{method}} = (
   }
   return fetchApi.{{method}}(parametrize(params as never), payload as never, opts as never);
 };
+export type {{method}}Type = typeof {{method}};
 {{/each}}
 
 export default {

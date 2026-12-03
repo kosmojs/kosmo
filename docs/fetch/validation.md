@@ -1,6 +1,7 @@
 ---
 title: Validation
-description: Automatic client-side validation with TypeBox schemas before network requests.
+description: >-
+    Automatic client-side validation with TypeBox schemas before network requests.
     Use check, errors, errorMessage methods for form validation with performance optimization patterns.
 head:
   - - meta
@@ -10,19 +11,29 @@ head:
 ---
 
 Fetch clients validate parameters and payload before making any network request -
-using the exact same schemas as the server. Invalid data throws immediately, no round trip needed.
+<span class="text-nowrap">using the exact same schemas</span> as the server.
+Invalid data throws immediately, <span class="text-nowrap">no round trip needed</span>.
+
+This happens automatically. There is no validation logic to wire up: call the client method
+and validation is already part of the request path.
+
+Schemas only need to be loaded manually when you want to drive your own form validation.
 
 ## Validation Schemas
 
-Beyond automatic fetch validation, each client exposes `validationSchemas` for use directly in your UI -
-ideal for real-time form feedback:
+Fetch clients are loaded lazily per route, and so are their schemas.
+Call `loadValidationSchemas()` before using them for form feedback:
 
 ```ts
-const { validationSchemas } = fetchClients["users"];
+const validationSchemas = await fetchClients["users"].loadValidationSchemas();
 
 validationSchemas.params;      // parameter validation
 validationSchemas.json.POST;   // JSON payload validation for POST
 ```
+
+For real-time field validation, load once when the form mounts
+and keep the resolved schemas in state.
+For submit-only validation, `await` it in the submit handler.
 
 Each schema has four methods:
 

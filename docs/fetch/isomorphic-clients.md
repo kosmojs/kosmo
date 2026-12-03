@@ -161,9 +161,6 @@ pre-rendering goes through every path, and if any of them failed it writes nothi
 
 ## What does not change
 
-- **`path` and `href`** always produce URL strings - they are for links,
-redirects and external references, not requests, so there is nothing to swap.
-[Details&nbsp;›](/fetch/utilities)
 - **Types.** The same `ResponseT` and parameter types apply on both sides;
 nothing about the call signature depends on where it runs.
 - **Your framework's data model.** Loaders, `createAsync`, `useLoaderData` -
@@ -172,4 +169,5 @@ the client is a plain promise-returning function and the framework owns everythi
 
 ---
 
-[Read&nbsp;more](/essentials/why-http) on why the boundary is there and why keeping it does not have to cost a round trip.
+[Read&nbsp;more](/essentials/why-http) on why the boundary is there
+and why keeping it does not have to cost a round trip.

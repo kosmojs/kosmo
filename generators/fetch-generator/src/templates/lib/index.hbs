@@ -1,7 +1,3 @@
-{{#each routes}}
-import {{id}} from "{{ createImport 'libApi' name 'fetch' }}";
-{{/each}}
-
 export { FetchError, HTTPError, ValidationError } from "@kosmojs/core/errors";
 
 export type ResponseT = {
@@ -9,6 +5,26 @@ export type ResponseT = {
   "{{name}}": import("{{ createImport 'libApi' name 'fetch' }}").ResponseT;
 {{/each}}
 }
+
+{{#each routes}}
+const {{id}}: {
+  {{#each routeMethods}}
+  {{method}}: import("{{ createImport 'libApi' ../name 'fetch' }}").{{method}}Type;
+  {{/each}}
+  loadValidationSchemas: () => Promise<import("{{ createImport 'libApi' name 'schemas' }}").ValidationSchemasT>;
+} = {
+  {{#each routeMethods}}
+  {{method}}: async (...args) => {
+    const { {{method}} } = await import("{{ createImport 'libApi' ../name 'fetch' }}");
+    return {{method}}(...args);
+  },
+  {{/each}}
+  loadValidationSchemas: async () => {
+    const { validationSchemas } = await import("{{ createImport 'libApi' name 'schemas' }}");
+    return validationSchemas;
+  },
+}
+{{/each}}
 
 export default {
 {{#each routes}}

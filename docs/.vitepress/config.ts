@@ -33,6 +33,8 @@ export const redirects = [
   ],
   // sidecars are added with kosmo folder
   ["/cli/sidecar.html", "/cli/folder.html"],
+  // fetch utilities moved to routing utilities
+  ["/fetch/utilities.html", "/routing/utilities.html"],
 ];
 
 /*
@@ -394,6 +396,11 @@ export default defineConfig({
               text: "Parameters",
               link: "/routing/params",
             },
+            {
+              text: "URL Utilities",
+              docFooterText: "Routing - URL Utilities",
+              link: "/routing/utilities",
+            },
           ],
         },
         {
@@ -640,11 +647,6 @@ export default defineConfig({
             {
               text: "Error Handling",
               link: "/fetch/error-handling",
-            },
-            {
-              text: "Path Utilities",
-              docFooterText: "Fetch Utilities",
-              link: "/fetch/utilities",
             },
           ],
         },

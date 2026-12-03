@@ -1,7 +1,8 @@
 ---
 title: Fetch Clients
-description: KosmoJS automatically derives fully-typed fetch clients with runtime validation for every API route.
-    End-to-end type safety from frontend to backend with validation schemas and URL utilities.
+description: >-
+    KosmoJS automatically derives fully-typed, lazy fetch clients with runtime validation for every API route.
+    End-to-end type safety from frontend to backend, with per-route validation schemas loaded on demand.
 head:
   - - meta
     - name: keywords
@@ -21,19 +22,19 @@ You import it; you never edit it - `var/lib/` is [regenerated](/essentials/proje
 
 ## What Gets Derived
 
-Each route's client module exports:
+The `_/fetch` map is lazy.
+Each entry is a small wrapper that imports its client on first request,
+so importing `_/fetch` loads no clients and no validation schemas.
 
-🔹 **HTTP method functions** - `GET`, `POST`, `PUT`, etc., accepting parameters and payloads
+Each client in the map exposes:
+
+- **HTTP method functions** - `GET`, `POST`, `PUT`, etc., accepting parameters and payloads
 typed to match your route definition and returning typed response promises.
 [Details&nbsp;›](/fetch/start)
 
-🔹 **`path` and `href` utilities** - construct relative or absolute URLs with proper
-parameter substitution and optional query string support.
-[Details&nbsp;›](/fetch/utilities)
-
-🔹 **`validationSchemas`** - the same schemas used for server-side validation,
-exposed for client-side form validation with `check`, `errors`, `errorMessage`,
-`errorSummary`, and `validate` methods.
+- **`loadValidationSchemas()`** - resolves to the same schemas used for server-side validation,
+for client-side form validation with `check`, `errors`, `errorMessage`, `errorSummary`, and `validate` methods.
+The schemas load on first use - with the route client or through this method.
 [Details&nbsp;›](/fetch/validation)
 
 ## Using the Client
@@ -43,12 +44,13 @@ Import the fetch map and pick the client for your route by path:
 ```ts [pages/example/page.tsx]
 import fetchClients from "_/fetch";
 
-const response = await fetchClients["users/[id]"].GET([123]);
+const { GET } = fetchClients["users/[id]"];
+
+const response = await GET([123]);
 ```
 
-Clients land in the `var/lib/` directory alongside other derived artifacts
-(validation routines, OpenAPI spec). Everything is updated automatically in the background
-as you modify routes during development.
+Clients land in the `var/lib/` directory alongside other derived artifacts (validation routines, OpenAPI spec).
+Everything is updated automatically in the background as you modify routes during development.
 
 ## Isomorphic Clients
 

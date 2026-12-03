@@ -183,7 +183,7 @@ The same client is isomorphic: in-process during SSR, a same-origin request on t
 Do mutations by defining a normal `POST`/`PUT`/`DELETE` route and calling its client.
 Note there is no progressive-enhancement no-JS form submit as a first-class feature,
 and no `useFormState`/`useActionState` equivalent - use your framework's form state plus the client's
-[validationSchemas](/fetch/validation#validation-schemas) for field errors.
+[`loadValidationSchemas()`](/fetch/validation#validation-schemas) for field errors.
 
 ### Can a page read the database directly?
 

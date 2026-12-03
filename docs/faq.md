@@ -1266,7 +1266,11 @@ Invalid data throws immediately, no round trip.
 [Details&nbsp;›](/fetch/validation)
 
 ### What are validationSchemas, and how do I use them in forms?
-Each client exposes `validationSchemas` (`params`, `json.POST`, etc.) for real-time UI feedback.
+Load them per route:
+```ts
+const validationSchemas = await fetchClients["users"].loadValidationSchemas();
+```
+They provide `params`, `json.POST`, etc. for real-time UI feedback.
 Four methods: `check(data)` (cheap boolean, safe per keystroke), `errors(data)`
 (field-level array, only after `check` fails), `errorMessage(data)` (one string),
 `errorSummary(data)` (brief overview). Gate the heavy three behind `check`.
@@ -1282,10 +1286,19 @@ it matters for complex forms validating in real time.
 [Details&nbsp;›](/fetch/validation#per-field-validation-performance)
 
 ### How do I build URLs without making a request?
-`path([123])` -> `/api/users/123`; `path([123], { query: { page: 1 } })` adds a query string;
-`href("https://api.example.com", [123])` builds an absolute URL.
-Multiple params follow path order.
-[Details&nbsp;›](/fetch/utilities)
+```ts
+import { apiRouteMap, pageRouteMap } from "_/core";
+
+apiRouteMap["users/[id]"].path([123]);
+// -> "/api/users/123"
+
+apiRouteMap["users/[id]"].href("https://api.example.com", [123]);
+// -> "https://api.example.com/api/users/123"
+
+pageRouteMap["docs/{...path}"].path([["guide", "intro"]]);
+// -> "/docs/guide/intro"
+```
+[Details&nbsp;›](/routing/utilities)
 
 ### How do I distinguish ValidationError from network errors on the client?
 ~~~ts
@@ -2270,7 +2283,7 @@ Do mutations by defining a normal API route (`POST`/`PUT`/`DELETE`)
 and calling its derived typed client, validated client-side first.
 (There's no progressive-enhancement no-JS form submit as a first-class feature,
 and no `useFormState`/`useActionState` equivalent -
-use your framework's form state plus the client's `validationSchemas` for field errors.)
+use your framework's form state plus the client's `loadValidationSchemas()` result for field errors.)
 [Details&nbsp;›](/fetch/start#method-signatures)
 
 ### End-to-end RPC type safety like tRPC?
