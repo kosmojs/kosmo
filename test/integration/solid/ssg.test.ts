@@ -1,21 +1,11 @@
 import { describe, test } from "vitest";
 
-import { defaults } from "@kosmojs/core";
-
 import { createTestGroups } from "../ssg-factory";
 
 const testGroups = createTestGroups({
   frontend: "solid",
-  template({ name, paramsVariants }) {
-    const staticParams = paramsVariants.length
-      ? `
-          import { defineStaticParams } from "${defaults.libPrefix}/pages";
-          export const staticParams = defineStaticParams<"${name}">(${JSON.stringify(paramsVariants)});
-        `
-      : "";
-
+  template({ name }) {
     return `
-      ${staticParams}
       export default function Page() {
         return <div id="content">{${JSON.stringify(name)}}</div>
       }

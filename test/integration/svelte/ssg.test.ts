@@ -1,24 +1,11 @@
 import { describe, test } from "vitest";
 
-import { defaults } from "@kosmojs/core";
-
 import { createTestGroups } from "../ssg-factory";
 
 const testGroups = createTestGroups({
   frontend: "svelte",
-  template({ name, paramsVariants }) {
-    const staticParams = paramsVariants.length
-      ? `
-          <script module lang="ts">
-          import { defineStaticParams } from "${defaults.libPrefix}/pages";
-          export const staticParams = defineStaticParams<"${name}">(${JSON.stringify(paramsVariants)});
-          </script>
-        `
-      : "";
-
+  template({ name }) {
     return `
-      ${staticParams}
-
       <script lang="ts">
         // template-only component
       </script>

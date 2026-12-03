@@ -2,26 +2,10 @@ import { join } from "node:path";
 
 import { createPathBuilder, type PageRoute } from "@kosmojs/core";
 
-import routes from "{{ createImport 'lib' 'ssg:routes' }}";
+import routes, {
+  type StaticParams,
+} from "{{ createImport 'lib' 'ssg:routes' }}";
 import { base } from "{{ createImport 'libCore' }}";
-
-type StaticParams = Array<Array<string | number | Array<string | number>>>;
-
-/**
- * Where a page declares the parameter sets to pre-render:
- *   - a `staticParams` named export - React/Solid page modules,
- *     a plain `<script>` block in Vue, a `<script module>` block in Svelte
- *   - `staticParams` in MDX frontmatter
- * Each entry is positional, in the route's parameter order.
- * */
-const staticParamsOf = (module: unknown): StaticParams | undefined => {
-  const { staticParams, frontmatter } = (module ?? {}) as {
-    staticParams?: unknown;
-    frontmatter?: { staticParams?: unknown };
-  };
-  const value = staticParams ?? frontmatter?.staticParams;
-  return Array.isArray(value) ? (value as StaticParams) : undefined;
-};
 
 const paramsMapper = (
   params: PageRoute["params"],
@@ -49,10 +33,10 @@ export default Object.entries(routes)
       return [pathPattern.replace(/^index\/?/, "")];
     }
 
-    const staticParams = staticParamsOf(module);
+    const { staticParams } = module;
 
     // a dynamic route without staticParams has nothing to pre-render
-    if (!staticParams) {
+    if (!Array.isArray(staticParams)) {
       return [];
     }
 

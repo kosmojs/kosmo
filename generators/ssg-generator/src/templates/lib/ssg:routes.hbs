@@ -1,12 +1,13 @@
 import type { PageRoute } from "@kosmojs/core";
 
-{{#each files}}
+{{#each routes}}
 import * as {{id}} from "{{ createImport 'pages' file }}";
 {{/each}}
 
+export type StaticParams = Array<Array<string | number | Array<string | number>>>;
+
 type SSGRoute = {
-  // the page module as imported; the shape differs per framework
-  module: unknown;
+  module: { staticParams?: StaticParams };
   pathPattern: string;
   params: PageRoute["params"];
 };

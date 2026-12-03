@@ -1,8 +1,10 @@
+import { writeFile } from "node:fs/promises";
+
 import { load } from "cheerio";
 import type { TestFunction } from "vitest";
 
-import type { FRONTENDS } from "@kosmojs/core";
-import { pathTokensFactory } from "@kosmojs/lib";
+import { defaults, type FRONTENDS } from "@kosmojs/core";
+import { pathResolver, pathTokensFactory } from "@kosmojs/lib";
 
 import { routes } from "./@fixtures/generic/routes";
 import { setupTestProject } from "./setup";
@@ -25,10 +27,25 @@ export type TestGroup = {
 export const createTestGroups = ({
   frontend,
   template,
+  index = ({ name, paramsVariants }) => {
+    return paramsVariants.length
+      ? `
+        import { defineRoute, defineStaticParams } from "${defaults.libPrefix}/pages";
+
+        export const staticParams = defineStaticParams<"${name}">(${JSON.stringify(paramsVariants)});
+
+        export default defineRoute<"${name}">();
+      `
+      : "";
+  },
   renderModes = ["string", "stream"],
 }: {
   frontend: keyof typeof FRONTENDS;
   template: (a: {
+    name: string;
+    paramsVariants: Array<Array<unknown>>;
+  }) => string;
+  index?: (a: {
     name: string;
     paramsVariants: Array<Array<unknown>>;
   }) => string;
@@ -40,6 +57,8 @@ export const createTestGroups = ({
     const createHarness = async () => {
       const {
         //
+        project,
+        sourceFolder,
         bootstrapProject,
         createPageRoutes,
         withPageResponse,
@@ -52,38 +71,55 @@ export const createTestGroups = ({
         },
       );
 
+      const { createPath } = pathResolver(project, sourceFolder);
+
+      const paramsVariantsFor = (name: string) => {
+        const variants = routes.filter((e) => e.name === name);
+
+        if (!variants.length) {
+          return [];
+        }
+
+        const paramsVariants = variants.flatMap(({ params }) => {
+          const values = Object.values(params);
+          return values.length ? [values] : [];
+        });
+
+        if (paramsVariants.length) {
+          const tokens = pathTokensFactory(name);
+          if (
+            !tokens.some(({ parts }) => {
+              return parts.some((part) => {
+                return part.type === "param" ? part.kind === "required" : false;
+              });
+            })
+          ) {
+            // there are params but none required, adding a variant with zero params
+            paramsVariants.push([]);
+          }
+        }
+
+        return paramsVariants;
+      };
+
       const teardown = await bootstrapProject(async () => {
         await createPageRoutes([...routes], async ({ name }) => {
           return () => {
-            const variants = routes.filter((e) => e.name === name);
-            if (!variants.length) {
-              return "";
-            }
-
-            const paramsVariants = variants.flatMap(({ params }) => {
-              const values = Object.values(params);
-              return values.length ? [values] : [];
-            });
-
-            if (paramsVariants.length) {
-              const tokens = pathTokensFactory(name);
-              if (
-                !tokens.some(({ parts }) => {
-                  return parts.some((part) => {
-                    return part.type === "param"
-                      ? part.kind === "required"
-                      : false;
-                  });
-                })
-              ) {
-                // there are params but none required, adding a variant with zero params
-                paramsVariants.push([]);
-              }
-            }
-
-            return template({ name, paramsVariants });
+            return template({ name, paramsVariants: paramsVariantsFor(name) });
           };
         });
+
+        if (index) {
+          for (const name of new Set(routes.map(({ name }) => name))) {
+            const paramsVariants = paramsVariantsFor(name);
+            const source = paramsVariants.length
+              ? index({ name, paramsVariants })
+              : undefined;
+            if (source) {
+              await writeFile(createPath.pages(name, "index.ts"), source);
+            }
+          }
+        }
       });
 
       const tests = routes.map((route) => {

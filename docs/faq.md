@@ -1793,17 +1793,17 @@ A dynamic route **without** `staticParams` is skipped entirely: no file is writt
 [Details&nbsp;›](/frontend/static-site-generation#declaring-staticparams)
 
 ### Where do I declare staticParams?
-Wherever the framework exposes named exports from a page module - the value is the same list of positional parameter sets everywhere:
-```ts
-import { defineStaticParams } from "_/core";
+In the route's `index.ts`, next to `defineRoute` - the same positional parameter sets on every frontend stack:
+```ts [pages/docs/[slug]/index.ts]
+import { defineRoute, defineStaticParams } from "_/pages";
 
-export const staticParams = defineStaticParams<"...">([]);
+export const staticParams = defineStaticParams<"docs/[slug]">([
+  ["getting-started"],
+  ["routing"],
+]);
+
+export default defineRoute<"docs/[slug]">();
 ```
-
-- **Vue** exports `staticParams` from a plain `<script>` block (`<script setup>` can't hold named exports)
-- **Svelte**: the same, in a `<script module>` block
-- **MDX**: a `staticParams` list in the page's frontmatter
-
 [Details&nbsp;›](/frontend/static-site-generation#declaring-staticparams)
 
 ### How do I fetch data for pre-rendered pages?

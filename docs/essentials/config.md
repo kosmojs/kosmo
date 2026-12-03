@@ -159,7 +159,7 @@ ssg: true
 
 Renders routes to static HTML at build time. Requires `ssr: true` -
 the scaffolder turns SSR on for you when you ask for SSG.
-Dynamic routes declare their variants with `staticParams`.
+Dynamic routes declare their variants with `staticParams` in the route's `index.ts`.
 
 ### frontend.tanstack
 

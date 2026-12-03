@@ -47,17 +47,10 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
       })
       .sort(sortRoutes);
 
-    const files = entries.flatMap(({ kind, entry }) => {
-      return kind === "pageFile" ? [entry] : [];
-    });
-
     await deployLibFile(
       createPath.lib("ssg:routes.ts"),
       templates.libSsgRoutes,
-      {
-        routes,
-        files,
-      },
+      { routes },
     );
   };
 

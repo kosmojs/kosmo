@@ -1,8 +1,9 @@
 ---
 title: Static Site Generation
-description: Pre-render React, SolidJS, Vue, Svelte and MDX pages to static HTML at build time with the KosmoJS SSG setup.
-    Declaring staticParams for dynamic routes per framework,
-    building in CI against production data, output layout, and deploying to a static host or CDN.
+description: >-
+    Pre-render React, SolidJS, Vue, Svelte and MDX pages to static HTML at build time with the KosmoJS SSG setup.
+    Declaring staticParams for dynamic routes per framework, building in CI against production data, output layout,
+    and deploying to a static host or CDN.
 head:
   - - meta
     - name: keywords
@@ -41,13 +42,11 @@ a dynamic route without `staticParams` is skipped - no file is written for it.
 `staticParams` is a list of variants, each one positional in the route's parameter order.
 A splat parameter takes an array of segments.
 
-Where the declaration lives depends on how the framework exposes named exports from a page module:
+It lives in the route's `index.ts` - the same contract file that declares `defineRoute` -
+and works identically on every frontend stack:
 
-:::tabs key:frontend variant:code
-== React
-```tsx
-// React: pages/docs/[slug]/page.tsx
-import { defineStaticParams } from "_/core";
+```ts [pages/docs/[slug]/index.ts]
+import { defineRoute, defineStaticParams } from "_/pages";
 
 export const staticParams = defineStaticParams<"docs/[slug]">([
   ["getting-started"],
@@ -55,83 +54,13 @@ export const staticParams = defineStaticParams<"docs/[slug]">([
   ["validation"],
 ]);
 
-export default function DocsPage() { /* ... */ }
+export default defineRoute<"docs/[slug]">();
 ```
-
-== Solid
-```tsx
-// Solid: pages/docs/[slug]/page.tsx
-import { defineStaticParams } from "_/core";
-
-export const staticParams = defineStaticParams<"docs/[slug]">([
-  ["getting-started"],
-  ["routing"],
-  ["validation"],
-]);
-
-export default function DocsPage() { /* ... */ }
-```
-
-== Vue
-```vue
-<!-- Vue: pages/docs/[slug]/page.vue -->
-<script lang="ts">
-// a plain <script> block: <script setup> can not have named exports,
-// and the two blocks coexist in one SFC
-import { defineStaticParams } from "_/core";
-
-export const staticParams = defineStaticParams<"docs/[slug]">([
-  ["getting-started"],
-  ["routing"],
-]);
-</script>
-
-<script setup lang="ts">
-/* ... */
-</script>
-```
-
-== Svelte
-```svelte
-<!-- Svelte: pages/docs/[slug]/page.svelte -->
-<script module lang="ts">
-// module-level script: its exports are the component module's named exports
-import { defineStaticParams } from "_/core";
-
-export const staticParams = defineStaticParams<"docs/[slug]">([
-  ["getting-started"],
-  ["routing"],
-]);
-</script>
-
-<script lang="ts">
-  /* ... */
-</script>
-```
-
-== MDX
-```mdx
----
-title: Documentation
-staticParams:
-  - [getting-started]
-  - [routing]
----
-
-{/* MDX declares staticParams in frontmatter, not as an export */}
-```
-
-:::
 
 Values are stringified into the path, so numbers are fine: `[[1], [2], [42]]` renders `items/1`, `items/2`, `items/42`.
 
 Data loading works as usual - the page's `loader` runs once per variant, with that variant's parameters,
 against the API bundled into the SSR server.
-
-::: tip React Fast Refresh
-A non-component export in a React page file makes Fast Refresh fall back to a full reload for that file during development.
-It is a development-only nuisance, the build is unaffected.
-:::
 
 ## Where to Build
 

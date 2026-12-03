@@ -4,20 +4,8 @@ import { createTestGroups } from "../ssg-factory";
 
 const testGroups = createTestGroups({
   frontend: "mdx",
-  template({ name, paramsVariants }) {
-    const staticParams = paramsVariants.length
-      ? [
-          "---",
-          "staticParams:",
-          ...paramsVariants.map((e) => `  - ${JSON.stringify(e)}`),
-          "---",
-        ].join("\n")
-      : "";
-
-    return `${staticParams}
-
-<div id="content">{${JSON.stringify(name)}}</div>
-`;
+  template({ name }) {
+    return `<div id="content">{${JSON.stringify(name)}}</div>`;
   },
   renderModes: ["string"],
 });
