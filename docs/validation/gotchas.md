@@ -123,8 +123,13 @@ There is no global switch.
 
 Rebuilding is the blunt instrument, and occasionally the right one.
 
-Remove `var/lib/` dir and restart dev server.
+Remove `var/lib/` and restart the dev server.
 
-That forces a full rebuild of every schema - slower on a large project, so it is not part of the normal loop.
+That regenerates the derived code. It does not invalidate the opt-in derivation cache:
+with `cacheDir` set, resolved types are reused.
+Delete that directory too to force a full derivation pass - a few seconds for hundreds of routes,
+not part of the normal loop.
+
 Reach for it when you suspect stale derived output rather than a mistake in your types.
+
 [Details&nbsp;›](/validation/performance#when-it-becomes-noticeable)

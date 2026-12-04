@@ -254,5 +254,5 @@ export const cacheDir = (
     | `backend:${ChassisCommand}`
     | "sidecar",
 ) => {
-  return join(root, defaults.varDir, "vite", name, target);
+  return join(root, defaults.varDir, defaults.viteCacheDir, name, target);
 };

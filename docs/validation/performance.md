@@ -3,7 +3,7 @@ title: About Performance
 description: >-
     Understand KosmoJS validation performance - ahead-of-time compiled schemas
     with a cheap runtime check, syntactic type discovery with oxc,
-    build-time evaluation with TypeBox, per-route caching keyed by every file a route's types reach.
+    build-time evaluation with TypeBox, and optional per-route caching keyed by every file a route's types reach.
 head:
   - - meta
     - name: keywords
@@ -48,16 +48,50 @@ alongside the Vite dev server.
 
 By the time you've saved a file and switched to the browser, the schema is ready.
 
+### Caching
+
+There is **no derivation cache by default**. Every build resolves the types again.
+Resolving hundreds of routes still takes only a few seconds; `cacheDir` removes even that pass.
+
+To reuse resolved types, set the top-level `cacheDir` to a directory relative to the config file:
+
+```ts [src/app/kosmo.config.ts]
+import { defineConfig } from "@kosmojs/dev";
+
+export default defineConfig({
+  // ...
+  cacheDir: "cache",
+});
+```
+
+`cacheDir` is shared by cache-producing features, keyed by cache version and by API/pages scope:
+
+```txt
+cache/
+├── api/
+│   └── users/[id]/typemap.json
+└── pages/
+    └── dashboard/[view]/typemap.json
+```
+
+Each `typemap.json` is tied to the route file and every type file it references.
+When either changes, that route is resolved again.
+
+`cacheDir` is a normal project directory, not a build artifact.
+Commit it: the cache stores relative paths and content hashes,
+so it persists across clones, CI runs and platforms.
+
 ### When It Becomes Noticeable
 
-Full rebuilds happen in a few specific situations:
+Without `cacheDir`, every build is a full derivation pass.
 
-- Deleting the `var/lib/` folder manually
-- KosmoJS releasing an update that bumps the cache version
+With `cacheDir`, a full rebuild happens when:
 
-A full rebuild re-derives every route, so it takes noticeably longer than an incremental one
-on a large project. It is the same category of thing as clearing `node_modules`
-or regenerating a Prisma client - infrequent and expected, not part of the normal edit-test cycle.
+- the cache directory is deleted
+- KosmoJS releases an update that bumps the cache version
+
+A full rebuild re-derives every route, but that is still a few seconds for hundreds of routes.
+It is infrequent and expected, not part of the normal edit-test cycle.
 
 ### Machine Time vs Human Time
 

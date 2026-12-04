@@ -15,9 +15,9 @@ type SSGRoute = {
 const routeMap: Record<string, SSGRoute> = {
 {{#each routes}}
   "{{name}}": {
-    module: {{id}},
+    module: {{id}} as never,
     pathPattern: "{{pathPattern}}",
-    params: {{serializeParams .}},
+    params: {{serializeParams .}} as never,
   },
 {{/each}}
 };

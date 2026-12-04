@@ -6,7 +6,6 @@ export { default as libCoreRoutes } from "#templates/lib/core/routes.hbs";
 export { default as libCoreSSR } from "#templates/lib/core/ssr";
 export { default as libCoreSSRStore } from "#templates/lib/core/ssr-store";
 export { default as libEnvD } from "#templates/lib/env.d";
-export { default as libGitignore } from "#templates/lib/gitignore.hbs";
 export { default as libGlobalD } from "#templates/lib/global.d";
 export { default as libPagesBase } from "#templates/lib/pages:base";
 export { default as libPagesErrors } from "#templates/lib/pages:errors.hbs";

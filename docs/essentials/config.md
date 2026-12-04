@@ -2,12 +2,13 @@
 title: Configuration
 description: >-
     Complete reference for kosmo.config.ts - the frontend, backend and validation blocks,
-    base URLs, stack plugins and vite options, and the project-level settings in package.json.
+    cacheDir, base URLs, stack plugins and vite options, and the project-level settings in package.json.
 head:
   - - meta
     - name: keywords
-      content: kosmo.config.ts, defineConfig, frontend stack, backend stack, base url, devHost,
-        previewHost, distDir, stack plugin, viteConfig, validation, openapi, ssr, ssg, tanstack query
+      content: >-
+        kosmo.config.ts, defineConfig, frontend stack, backend stack, base url, devHost, previewHost,
+        distDir, viteConfig, cacheDir, validation, openapi, ssr, ssg, tanstack query
 ---
 
 Every source folder owns a `kosmo.config.ts`. It is the one file that decides what that folder *is* -
@@ -50,6 +51,7 @@ export default defineConfig({
   fetch: true,
   validation: true,
   typecheck: true,
+  cacheDir: "cache", // optional, shared by cache-producing features
 });
 ```
 
@@ -235,9 +237,11 @@ plugins: [tailwindcss() as never]
 Reach for it when [typecheck](/cli/typecheck) reports TS2321 on a `defineConfig` call; it is not needed otherwise.
 :::
 
-A handful of Vite keys are **not** accepted, because KosmoJS derives them from the source-folder layout:
+A handful of Vite keys are **not** accepted inside `viteConfig`,
+because KosmoJS derives them from the source-folder layout:
 `root`, `base` (the folder's prefixes come from `frontend.base` / `backend.base`),
-`cacheDir`, `mode`, `builder`, `future`, `legacy`.
+`cacheDir` (use the top-level [cacheDir](#cachedir) instead),
+`mode`, `builder`, `future`, `legacy`.
 
 ## backend
 
@@ -427,6 +431,31 @@ a folder mid-migration, anything where a red `tsc` is noise rather than signal.
 It covers the whole folder: a sidecar is checked, or not, along with the pages and API beside it.
 
 The folder still builds and still runs; it is only left out of typecheck runs.
+
+## cacheDir
+
+Optional cache directory, shared by cache-producing features.
+Relative to the config file. There is no cache by default.
+
+```ts
+defineConfig({
+  // ...
+  cacheDir: "cache",
+});
+```
+
+The layout is `<cacheDir>/<api|pages>/<route>/typemap.json`.
+
+```txt
+cache/
+├── api/
+│   └── users/[id]/typemap.json
+└── pages/
+    └── dashboard/[view]/typemap.json
+```
+
+Commit `cacheDir`: entries use relative paths and content hashes,
+so the cache persists across clones, CI runs and platforms.
 
 ## validation
 

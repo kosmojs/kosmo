@@ -18,6 +18,9 @@ export const defaults = {
   fetchDir: "fetch",
   sidecarDir: "sidecar",
 
+  distDir: "dist",
+  viteCacheDir: "vite",
+
   refineTypeName: "VRefine",
 };
 
@@ -40,8 +43,6 @@ export const DEFAULT_PORT = 4556;
 
 export const DEFAULT_PREVIEW_HOST = DEFAULT_HOST;
 export const DEFAULT_PREVIEW_PORT = 4558;
-
-export const DEFAULT_DIST = "dist";
 
 export const DEFAULT_TEST_FILE = "%s.test.ts";
 export const DEFAULT_TEST_PATTERN = "%s.{test,spec}.ts";

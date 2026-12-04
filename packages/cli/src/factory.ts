@@ -290,7 +290,7 @@ const seedSourceFolder = async (
     sourceFolders: [sourceFolder],
     devHost: "",
     previewHost: "",
-    distDir: "/dev/null",
+    distDir: defaults.distDir,
   };
 
   const { createPath } = pathResolver(projectSettings, sourceFolder);

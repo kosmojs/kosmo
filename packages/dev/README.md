@@ -34,8 +34,7 @@ export default defineConfig({
 
 ## Notes
 
-`var/lib/` is generated output. It is gitignored, apart from the derivation cache,
-safe to delete, and rebuilt on the next run -
+`var/lib/` is generated output. It is gitignored, safe to delete, and rebuilt on the next run -
 never edit it or import from it by relative path.
 
 There is no `vite.config.ts` in a KosmoJS project.

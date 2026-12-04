@@ -2,7 +2,6 @@ import { access, constants } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 import {
-  DEFAULT_DIST,
   defaults,
   type ProjectSettings,
   type SourceFolder,
@@ -26,7 +25,7 @@ type CreateImport = Record<
 >;
 
 export const pathResolver = (
-  { root, distDir = DEFAULT_DIST }: ProjectSettings,
+  { root, distDir = defaults.distDir }: ProjectSettings,
   { name }: SourceFolder,
 ): {
   createPath: Record<

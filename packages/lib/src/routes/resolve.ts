@@ -11,23 +11,23 @@ import {
   type PathTokenParamPart,
   type ProjectSettings,
   type RouteEntry,
-  type RouteResolverCacheFactory,
   type SourceFolder,
   type TypeboxOptions,
   type ValidationDefinition,
 } from "@kosmojs/core";
 
 import { astFactory } from "../ast";
+import { pathResolver } from "../paths";
 import {
   extractTypesFromValidationDefinitions,
   type ResolverSignature,
   renderRouteTypeDefinitions,
 } from "./base";
+import { cacheFactory } from "./cache";
 
 export const resolverFactory = (
   projectSettings: ProjectSettings,
   sourceFolder: SourceFolder,
-  cacheFactory?: RouteResolverCacheFactory,
 ): Record<
   | "pageErrorResolver"
   | "pageFileResolver"
@@ -67,6 +67,12 @@ export const resolverFactory = (
         ].join("/")
       : path;
   };
+
+  const { createPath } = pathResolver(projectSettings, sourceFolder);
+
+  const cacheDir = sourceFolder.config.cacheDir
+    ? createPath.src(sourceFolder.config.cacheDir)
+    : undefined;
 
   return {
     pageFileResolver(entry) {
@@ -127,86 +133,117 @@ export const resolverFactory = (
           });
         });
 
-        const signature = (() => {
-          try {
-            return resolvePageSignature(
-              { id, name, fileFullpath },
-              {
-                importPathResolver(path) {
-                  return resolveImportPath(path, [
-                    defaults.pagesDir,
-                    dirname(file),
-                    path,
-                  ]);
+        const cacheStore = cacheDir
+          ? cacheFactory<"pages">({
+              projectRoot: projectSettings.root,
+              cacheDir: resolve(cacheDir, "pages"),
+              route: { id, file, fileFullpath },
+              extraContext: { resolveTypes },
+            })
+          : undefined;
+
+        let cache = cacheStore
+          ? await cacheStore.get({ validate: true })
+          : undefined;
+
+        if (!cache) {
+          const signature = (() => {
+            try {
+              return resolvePageSignature(
+                { id, name, fileFullpath },
+                {
+                  importPathResolver(path) {
+                    return resolveImportPath(path, [
+                      defaults.pagesDir,
+                      dirname(file),
+                      path,
+                    ]);
+                  },
                 },
-              },
-            );
-          } catch (error) {
-            // a file mid-edit; it resolves again once it parses
-            console.warn(
-              styleText(["bold", "red"], "✗ Failed parsing page route"),
-            );
-            console.warn(`  ${(error as Error).message}`);
-            console.warn();
-            return undefined;
-          }
-        })();
+              );
+            } catch (error) {
+              // a file mid-edit; it resolves again once it parses
+              console.warn(
+                styleText(["bold", "red"], "✗ Failed parsing page route"),
+              );
+              console.warn(`  ${(error as Error).message}`);
+              console.warn();
+              return undefined;
+            }
+          })();
 
-        const {
-          typeDeclarations = [],
-          paramsRefinements = [],
-          validationDefinitions = [],
-        } = { ...signature };
+          const {
+            typeDeclarations = [],
+            paramsRefinements = [],
+            validationDefinitions = [],
+          } = { ...signature };
 
-        const paramsId = ["ParamsTPage", crc(name)].join("");
+          const paramsId = ["ParamsTPage", crc(name)].join("");
 
-        const params: PageRoute["params"] = {
-          id: paramsId,
-          schema: paramsSchema,
-          refinements: paramsRefinements,
-          resolvedType: undefined,
-        };
+          const params: PageRoute["params"] = {
+            id: paramsId,
+            schema: paramsSchema,
+            refinements: paramsRefinements,
+            resolvedType: undefined,
+          };
 
-        const typesFileContent = renderRouteTypeDefinitions({
-          params,
-          typeDeclarations,
-          validationDefinitions,
-        });
+          const typesFileContent = renderRouteTypeDefinitions({
+            params,
+            typeDeclarations,
+            validationDefinitions,
+          });
 
-        const { resolvedTypes, referencedFiles } = typeResolver.resolveTypes(
-          {
-            // pure informational; file name used to pick the syntax type
-            file: "__virtual_types.ts",
-            source: typesFileContent,
-            route: name,
-          },
-          {
-            names: [
-              paramsId,
-              ...validationDefinitions.map((def) => def.schema.id),
-            ],
-            evaluate: resolveTypes,
-            closedTypes: [],
-          },
-        );
+          const { resolvedTypes, referencedFiles } = typeResolver.resolveTypes(
+            {
+              // pure informational; file name used to pick the syntax type
+              file: "__virtual_types.ts",
+              source: typesFileContent,
+              route: name,
+            },
+            {
+              names: [
+                paramsId,
+                ...validationDefinitions.map((def) => def.schema.id),
+              ],
+              evaluate: resolveTypes,
+              closedTypes: [],
+            },
+          );
 
-        params.resolvedType = resolvedTypes?.find((e) => {
-          return e.name === paramsId;
-        });
+          params.resolvedType = resolvedTypes?.find((e) => {
+            return e.name === paramsId;
+          });
 
-        const resolvedValidationDefinitions = validationDefinitions.map(
-          (def) => {
-            return {
-              ...def,
-              schema: {
-                ...def.schema,
-                resolvedType: resolvedTypes?.find((e) => {
-                  return e.name === def.schema.id;
-                }),
-              },
-            };
-          },
-        );
+          const cacheInit = {
+            // placeholder hashes; if cacheFactory given,
+            // they are replaced by persistCache
+            hash: 0,
+            referencedFiles: Object.fromEntries(
+              referencedFiles.map((file) => [
+                relative(projectSettings.root, file),
+                0,
+              ]),
+            ),
+            // real values
+            params,
+            typeDeclarations,
+            validationDefinitions: validationDefinitions.map((def) => {
+              return {
+                ...def,
+                schema: {
+                  ...def.schema,
+                  resolvedType: resolvedTypes?.find((e) => {
+                    return e.name === def.schema.id;
+                  }),
+                },
+              };
+            }),
+          };
+
+          cache = cacheStore
+            ? await cacheStore.set({ ...cacheInit, referencedFiles })
+            : cacheInit;
+        }
 
         const pageRoute: PageRoute = {
           id,
@@ -216,10 +253,14 @@ export const resolverFactory = (
           fileFullpath,
           pathTokens,
           pathPattern,
-          params,
-          typeDeclarations,
-          validationDefinitions: resolvedValidationDefinitions,
-          referencedFiles,
+          params: cache.params,
+          typeDeclarations: cache.typeDeclarations || [],
+          validationDefinitions: cache.validationDefinitions || [],
+          referencedFiles: Object.keys(cache.referencedFiles).map(
+            // expand referenced files path,
+            // they are stored as relative in cache
+            (e) => resolve(projectSettings.root, e),
+          ),
         };
 
         return {
@@ -270,13 +311,13 @@ export const resolverFactory = (
           ? paramsSchema.filter((e) => e.kind === "required").length === 0
           : true;
 
-        const cacheStore = cacheFactory
-          ? cacheFactory(
-              projectSettings,
-              sourceFolder,
-              { id, file, fileFullpath },
-              { resolveTypes },
-            )
+        const cacheStore = cacheDir
+          ? cacheFactory<"api">({
+              projectRoot: projectSettings.root,
+              cacheDir: resolve(cacheDir, "api"),
+              route: { id, file, fileFullpath },
+              extraContext: { resolveTypes },
+            })
           : undefined;
 
         let cache = cacheStore
@@ -359,7 +400,7 @@ export const resolverFactory = (
             (e) => e.name === params.id,
           );
 
-          cache = {
+          const cacheInit = {
             // placeholder hashes; if cacheFactory given,
             // they are replaced by persistCache
             hash: 0,
@@ -399,10 +440,9 @@ export const resolverFactory = (
             }),
           };
 
-          if (cacheStore) {
-            const { referencedFiles: _void, ...rest } = cache;
-            cache = await cacheStore.set({ ...rest, referencedFiles });
-          }
+          cache = cacheStore
+            ? await cacheStore.set({ ...cacheInit, referencedFiles })
+            : cacheInit;
         }
 
         const validationDefinitions = cache.validationDefinitions.flatMap(

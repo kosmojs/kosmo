@@ -23,7 +23,7 @@ my-app/
 │   ├── front/            ->   one source folder
 │   └── admin/            ->   another, fully independent
 │
-├── var/lib/              🤖 DERIVED - never edit
+├── var/lib/              🤖 DERIVED - never edit, disposable
 │   ├── tsconfig.json     ->   base config the root tsconfig extends
 │   ├── front/            ->   derived code for src/front
 │   └── admin/            ->   derived code for src/admin
@@ -130,9 +130,8 @@ while the `_/` names you import stay the same:
 ```txt
 var/lib/
 ├── tsconfig.json         -> shared base for the root tsconfig
-├── .gitignore            -> keeps cache.json and types.ts, ignores the rest
 └── front/
-    ├── tsconfig.json     -> this folder's jsxImportSource + path mappings
+    ├── tsconfig.json     -> this folder's path mappings + jsxImportSource
     ├── api.ts            -> _/api          defineRoute, use
     ├── api:factory.ts    -> _/api:factory  appFactory, errorHandlerFactory
     ├── api:dev.ts        -> _/api:dev      devSetup
@@ -143,35 +142,12 @@ var/lib/
     ├── entry/
     │   ├── client.ts     -> _/entry/client
     │   └── server.ts     -> _/entry/server
-    ├── fetch/            -> _/fetch        typed clients + ResponseT
-    └── @api/
-        └── routes.ts     -> the RouteMap
+    └── fetch/            -> _/fetch        typed clients + ResponseT
 ```
 
-::: details `var/lib/` has its own `.gitignore` - don't ignore it from the root
-The root `.gitignore` ignores everything in `var/` except `var/lib/`:
-
-```txt [.gitignore]
-/var/*
-!/var/lib/
-```
-
-`var/lib/` is left to `var/lib/.gitignore`, which handles it more precisely:
-it ignores **everything** except `cache.json` and `types.ts` at any depth.
-
-So derived code is *not* committed - it is a build artifact.
-What is committed is the per-route derivation cache
-(`cache.json`, keyed by content hashes of the route file and its type dependencies),
-so a fresh clone or a CI run doesn't pay for a full rebuild.
-
-Ignoring `var/` or `var/lib/` as a whole from the root would drop that cache,
-and make every clone slow.
-Git never reads a `.gitignore` inside an ignored directory,
-so the exceptions in `var/lib/.gitignore` would stop applying.
-:::
-
-Deleting `var/lib/` is safe but not free: it forces a full rebuild,
-which on a large project takes minutes. [Details&nbsp;›](/validation/performance#when-it-becomes-noticeable)
+**`var/lib/` is disposable.**
+It holds no durable state, so it can be deleted at any time -
+the next build recreates it. Ignore it from git as a build artifact.
 
 ## Path Mappings
 

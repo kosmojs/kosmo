@@ -11,11 +11,18 @@ export type FolderConfig = {
   backend?: BackendOptions;
   sidecar?: SidecarOptions;
   fetch?: boolean | { generator?: GeneratorSignature };
-  validation?:
-    | boolean
-    | TypeboxOptions
-    | { generator?: GeneratorSignature<TypeboxOptions> };
+  validation?: boolean | TypeboxOptions;
   typecheck?: boolean;
+
+  /**
+   * By default no cache used, all types are resolved on every build.
+   * Not an issue on small projects with under 100 routes;
+   * but may start consume some time as many hundreds routes surfaces.
+   * Set `cacheDir` to a git tracked path in your project to reuse resolved types.
+   * Cache automatically updated as routes and/or referenced files changes.
+   * Relative to config file.
+   * */
+  cacheDir?: string;
 };
 
 export type EnvSource = {

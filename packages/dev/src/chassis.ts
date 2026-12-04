@@ -42,7 +42,6 @@ import {
   vitePluginsFactory,
 } from "@kosmojs/lib";
 
-import { cacheFactory } from "./cache";
 import { previewFactory } from "./preview";
 import { linkProgram, serialQueue, withDeadline } from "./reload";
 import { deployRunner, writeFolderManifest } from "./runner";
@@ -865,11 +864,7 @@ const buildSourceFolder = async (
 
   const routesResolver = async () => {
     if (frontend || backend) {
-      const { resolvers } = await routesFactory(
-        projectSettings,
-        sourceFolder,
-        cacheFactory,
-      );
+      const { resolvers } = await routesFactory(projectSettings, sourceFolder);
       return resolveRoutes(sourceFolder, resolvers);
     }
 
@@ -1064,7 +1059,6 @@ const eventFactory = async (
   const { resolvers, resolversFactory } = await routesFactory(
     projectSettings,
     sourceFolder,
-    cacheFactory,
   );
 
   const { createPath } = pathResolver(projectSettings, sourceFolder);

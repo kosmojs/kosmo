@@ -44,13 +44,18 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     // overwrite only if empty
     const overwrite = (c: string) => !c?.trim();
 
-    const { dependencies = {}, devDependencies = {} } = await import(
-      resolve(projectSettings.root, "package.json"),
-      { with: { type: "json" } }
-    ).then((m) => m.default);
+    const {
+      kosmo = {},
+      dependencies = {},
+      devDependencies = {},
+    } = await import(resolve(projectSettings.root, "package.json"), {
+      with: { type: "json" },
+    }).then((m) => m.default);
 
     // handle tsconfig files
     {
+      const { distDir } = { ...defaults, ...projectSettings, ...kosmo };
+
       // deploy a root tsconfig file
       await renderToFile(
         resolve(projectSettings.root, "tsconfig.json"),
@@ -58,11 +63,16 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
           {
             extends: `./${defaults.varDir}/${defaults.libDir}/tsconfig.json`,
             exclude: [
-              projectSettings.distDir,
-              defaults.srcDir,
-              defaults.varDir,
-              "public",
-            ].map((e) => `./${e.replace(/^\/+|\/+$/, "")}/`),
+              `${(/^\.?\.?\//.test(distDir) ? distDir : `./${distDir}`).replace(/\/+$/, "")}/`,
+              `./${defaults.srcDir}/`,
+              // `var/lib/*/*` means anything at least two levels below `var/lib`,
+              // i.e. the contents of `var/lib/<folder-name>/`;
+              // while leaving files directly at `var/lib/` alone.
+              // needed for `var/lib/*.d.ts` files to be included.
+              `./${defaults.varDir}/${defaults.libDir}/*/*`,
+              `./${defaults.varDir}/${defaults.viteCacheDir}/`,
+              "./public/",
+            ],
           },
           undefined,
           2,
@@ -147,14 +157,6 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     ]) {
       await renderToFile(createPath.lib(`../${file}`), template, {});
     }
-
-    // deploy a default gitignore file
-    await renderToFile(
-      createPath.lib("../.gitignore"),
-      templates.libGitignore,
-      {},
-      { overwrite },
-    );
 
     if (frontend) {
       // deploy default index.html file; generators may override as needed

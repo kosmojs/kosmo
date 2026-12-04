@@ -31,4 +31,7 @@ export default defineConfig({
 {{#if config.typecheck}}
   typecheck: {{config.typecheck}},
 {{/if}}
+{{#if config.cacheDir}}
+  cacheDir: {{config.cacheDir}},
+{{/if}}
 });

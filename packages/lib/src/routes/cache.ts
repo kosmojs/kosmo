@@ -1,29 +1,32 @@
 import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import crc from "crc/crc32";
 
 import type {
-  ProjectSettings,
-  RouteResolverCache,
+  ApiRouteResolverCache,
+  PageRouteResolverCache,
   RouteResolverCacheFactory,
 } from "@kosmojs/core";
-import { pathExists, pathResolver, renderToFile } from "@kosmojs/lib";
+import { pathExists, renderToFile } from "@kosmojs/lib";
 
-import self from "../package.json" with { type: "json" };
+/**
+ * Cache version;
+ * used to invalidate stale cache files when cache schema updated
+ * */
+const VERSION = "002";
 
-export const cacheFactory: RouteResolverCacheFactory = (
-  projectSettings: ProjectSettings,
-  sourceFolder,
+export const cacheFactory: RouteResolverCacheFactory = ({
+  projectRoot,
+  cacheDir,
   route,
   extraContext,
-) => {
-  const cacheFile = pathResolver(
-    projectSettings,
-    sourceFolder,
-  ).createPath.libApi(dirname(route.file), "cache.json");
+}) => {
+  const cacheFile = join(cacheDir, dirname(route.file), "typemap.json");
 
-  const validateCache = async (cache: RouteResolverCache) => {
+  const validateCache = async (
+    cache: ApiRouteResolverCache | PageRouteResolverCache,
+  ) => {
     if (!cache?.hash) {
       return;
     }
@@ -45,8 +48,8 @@ export const cacheFactory: RouteResolverCacheFactory = (
     for (const [file, hash] of Object.entries(cache.referencedFiles)) {
       if (
         !identicalHashSum(
-          hash,
-          await generateFileHash(resolve(projectSettings.root, file)),
+          hash as never,
+          await generateFileHash(resolve(projectRoot, file)),
         )
       ) {
         // some referenced file updated
@@ -81,7 +84,7 @@ export const cacheFactory: RouteResolverCacheFactory = (
         referencedFiles[
           // Strip project root to ensure cached paths are relative
           // and portable across environments (CI, local, etc.)
-          file.replace(`${projectSettings.root}/`, "")
+          file.replace(`${projectRoot}/`, "")
         ] = await generateFileHash(file);
       }
 
@@ -99,7 +102,7 @@ export const cacheFactory: RouteResolverCacheFactory = (
         { render: (content) => content },
       );
 
-      return value;
+      return value as never;
     },
   };
 };
@@ -119,7 +122,7 @@ const generateFileHash = async (
     ? crc(
         JSON.stringify({
           ...extraContext,
-          [self.cacheVersion]: fileContent,
+          [VERSION]: fileContent,
         }),
       )
     : 0;

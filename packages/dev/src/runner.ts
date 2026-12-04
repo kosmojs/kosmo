@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { transformWithOxc } from "vite";
 
 import {
-  DEFAULT_DIST,
+  defaults,
   type ProjectSettings,
   type SourceFolder,
   type SourceFolderManifest,
@@ -59,7 +59,7 @@ export const writeFolderManifest = async (
 };
 
 export const runnerPath = ({ root, distDir }: ProjectSettings) => {
-  return resolve(root, distDir || DEFAULT_DIST, "run.js");
+  return resolve(root, distDir || defaults.distDir, "run.js");
 };
 
 /**

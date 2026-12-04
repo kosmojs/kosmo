@@ -2,7 +2,6 @@ import {
   defaults,
   type ProjectSettings,
   type RouteEntry,
-  type RouteResolverCacheFactory,
   type SourceFolder,
 } from "@kosmojs/core";
 
@@ -26,7 +25,6 @@ export * from "./paths";
 export const routesFactory = async (
   projectSettings: ProjectSettings,
   sourceFolder: SourceFolder,
-  cacheFactory?: RouteResolverCacheFactory,
 ) => {
   const {
     apiRouteResolver,
@@ -35,7 +33,7 @@ export const routesFactory = async (
     pageFileResolver,
     pageLayoutResolver,
     pageErrorResolver,
-  } = resolverFactory(projectSettings, sourceFolder, cacheFactory);
+  } = resolverFactory(projectSettings, sourceFolder);
 
   const resolversFactory = (routeFiles: Array<string>) => {
     const resolvers = new Map<

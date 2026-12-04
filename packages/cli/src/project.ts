@@ -6,7 +6,7 @@ import { glob } from "tinyglobby";
 
 import {
   type ChassisCommand,
-  DEFAULT_DIST,
+  defaults,
   type GeneratorSignature,
   type ProjectSettings,
   type SourceFolder,
@@ -148,7 +148,7 @@ export const runChassis = async <C extends ChassisCommand>(
     sourceFolders: [],
     devHost: resolveHostAddress(packageJson.kosmo, "devHost"),
     previewHost: resolveHostAddress(packageJson.kosmo, "previewHost"),
-    distDir: packageJson.kosmo?.distDir || DEFAULT_DIST,
+    distDir: packageJson.kosmo?.distDir || defaults.distDir,
   };
 
   for (const file of configFiles) {

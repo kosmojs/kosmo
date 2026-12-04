@@ -2,11 +2,11 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import {
-  DEFAULT_DIST,
   DEFAULT_HOST,
   DEFAULT_PORT,
   DEFAULT_PREVIEW_HOST,
   DEFAULT_PREVIEW_PORT,
+  defaults,
 } from "@kosmojs/core";
 import { renderToFile, VERSION } from "@kosmojs/lib";
 
@@ -18,7 +18,7 @@ export const createProject = async (
   {
     devHost = [DEFAULT_HOST, DEFAULT_PORT].join(":"),
     previewHost = [DEFAULT_PREVIEW_HOST, DEFAULT_PREVIEW_PORT].join(":"),
-    distDir = DEFAULT_DIST,
+    distDir = defaults.distDir,
     dependencies,
     devDependencies,
   }: {
@@ -76,7 +76,10 @@ export const createProject = async (
   await renderToFile(
     resolve(root, ".gitignore"),
     templates.gitignore,
-    {},
+    {
+      distDir: defaults.distDir,
+      varDir: defaults.varDir,
+    },
     { overwrite: false },
   );
 };

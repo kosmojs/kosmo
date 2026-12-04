@@ -1971,22 +1971,23 @@ which is much harder to read.
 [Details&nbsp;›](/dev-build-run/development-workflow#inspecting-api-routes)
 
 ### How does schema derivation performance scale?
-With type complexity - simple routes are near-instant, deep hierarchies with many dependencies
-take a few seconds. Derivation runs in parallel with the Vite dev server and is cached per file,
-so schemas are recomputed only when the route file or a type dependency changes.
-By the time you switch to the browser, the schema is ready.
-[Details&nbsp;›](/validation/performance)
+It scales with type complexity and route count, but the whole project stays fast:
+resolving hundreds of routes typically takes a few seconds.
 
-### When does a slow full rebuild happen?
-Deleting the `var/lib` folder manually, or a KosmoJS update bumping the cache version.
-On large projects this can take minutes - the same category as clearing `node_modules`
-or regenerating a Prisma client, not part of the normal edit-test cycle.
+There is no cache by default; set `cacheDir` to reuse resolved types across builds.
+With it, schemas are recomputed only when the route file or a type dependency changes.
+[Details&nbsp;›](/validation/performance#caching)
+
+### When does a full rebuild happen?
+Without `cacheDir`, every build resolves all routes again - still a few seconds for hundreds of routes.
+With it, a full derivation pass happens only when the cache directory is deleted,
+or a KosmoJS update bumps the cache version.
 [Details&nbsp;›](/validation/performance#when-it-becomes-noticeable)
 
 ### How does this compare to Zod/Yup on performance vs maintenance?
 Zod/Yup have zero derivation overhead because you hand-write the schemas -
 eliminating derivation time but adding ongoing maintenance and drift risk.
-KosmoJS trades a few seconds of machine time for eliminating that manual work entirely.
+KosmoJS trades a short generation pass for eliminating that manual work entirely.
 [Details&nbsp;›](/validation/performance#machine-time-vs-human-time)
 
 ### Where does derived code live?
@@ -2373,10 +2374,14 @@ which doesn't validate request bodies on its own.
 [Details&nbsp;›](/validation/intro#understanding-runtype-validation)
 
 ### Why is there a codegen/generation step at all?
-Validators are AOT-compiled from types (TanStack users used to instant route typing
-should expect a brief generation pass, cached per file, running alongside Vite).
-A slow full rebuild only happens when you delete `var/lib/` or a cache-version bump occurs -
-akin to regenerating `routeTree.gen.ts` from scratch, but heavier.
+Validators are AOT-compiled from types, but validation is only one consumer of the derivation.
+
+The same pass produces the typed [fetch clients](/fetch/type-safety) in `_/fetch`.
+Their types are written out explicitly, so the editor reads the type directly
+instead of inferring through route handlers, middleware and framework generics.
+That keeps IntelliSense fast and predictable even on large route maps.
+The derived types also feed the [OpenAPI spec](/openapi/intro).
+
 Treat derived code as a build artifact, like the generated route tree.
 [Details&nbsp;›](/validation/performance#machine-time-vs-human-time)
 
@@ -2391,12 +2396,11 @@ And nothing generated is proprietary: `var/lib/` holds ordinary Hono/React/TypeB
 [Details&nbsp;›](/essentials/why-codegen)
 
 ### Is derived code committed to git?
-Mostly no. `var/lib/.gitignore` ignores everything except `cache.json` and `types.ts`,
-so derived output is treated as a build artifact. What *is* committed is the per-route
-derivation cache (`cache.json`, keyed by content hashes of the route and its type dependencies)
-so a fresh clone or CI run skips a full rebuild.
-The root `.gitignore` ignores the rest of `var/` with `/var/*` and `!/var/lib/`.
-Don't ignore `var/` or `var/lib/` as a whole - that would drop the cache and make every clone slow.
+No. `var/` is fully disposable - ignore it, delete it freely, and let the next build recreate it.
+
+The optional derivation cache is separate:
+set `cacheDir` to a directory relative to the config file and commit that directory.
+It stores relative paths and content hashes, so it persists across clones, CI runs and platforms.
 [Details&nbsp;›](/essentials/project-structure#inside-var-lib)
 
 ## Rendering & SSR

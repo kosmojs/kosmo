@@ -106,8 +106,6 @@ export const defineConfig = (
   if (validation && (backend || frontend)) {
     if (validation === true) {
       generators.push(typeboxGenerator());
-    } else if ("generator" in validation) {
-      generators.push(validation.generator);
     } else {
       generators.push(typeboxGenerator(validation as never));
     }

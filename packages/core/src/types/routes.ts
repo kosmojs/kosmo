@@ -1,7 +1,6 @@
 import type { FetchError, HTTPError, ValidationError } from "../errors";
 import type { HostOpt } from "../fetch";
 import type { ResolvedTypeSignature } from "./generic";
-import type { ProjectSettings, SourceFolder } from "./project";
 import type {
   PageValidationDefinition,
   ValidationDefinition,
@@ -87,8 +86,7 @@ export type ApiUse = RouteEntry;
 
 export type PageRoute = Omit<RouteEntry, "honoPattern" | "h3Pattern"> & {
   params: {
-    // present on resolved page routes; omitted by generators that only need the schema
-    id?: string;
+    id: string;
     schema: Array<PathTokenParamPart>;
     // positional refinements, in path order
     refinements: Array<{ index: number; text: string }>;
@@ -157,7 +155,7 @@ export type PathParams = {
   properties: Array<{ name: string; type: string }>;
 };
 
-export type RouteResolverCache = {
+export type ApiRouteResolverCache = {
   hash: number;
   referencedFiles: Record<string, number>;
 } & Pick<
@@ -165,23 +163,31 @@ export type RouteResolverCache = {
   "params" | "methods" | "typeDeclarations" | "validationDefinitions"
 >;
 
-export type RouteResolverCacheFactory = (
-  projectSettings: ProjectSettings,
-  sourceFolder: SourceFolder,
-  route: Pick<ApiRoute, "id" | "file" | "fileFullpath">,
-  extraContext?: object,
-) => {
-  get: (opt?: {
-    validate?: boolean;
-  }) => Promise<RouteResolverCache | undefined>;
+export type PageRouteResolverCache = {
+  hash: number;
+  referencedFiles: Record<string, number>;
+} & Pick<PageRoute, "params" | "typeDeclarations" | "validationDefinitions">;
+
+export type RouteResolverCacheFactory = <
+  T extends "api" | "pages",
+  R = T extends "api" ? ApiRouteResolverCache : PageRouteResolverCache,
+>(o: {
+  // abs path
+  projectRoot: string;
+  // abs path
+  cacheDir: string;
+  route: Pick<ApiRoute, "id" | "file" | "fileFullpath">;
+  extraContext?: object;
+}) => {
+  get: (opt?: { validate?: boolean }) => Promise<R | undefined>;
   // set is taking referencedFiles as an array
   // and transforming into an object;
   // also is adding a hash.
   set: (
-    cache: Omit<RouteResolverCache, "hash" | "referencedFiles"> & {
+    cache: Omit<R, "hash" | "referencedFiles"> & {
       referencedFiles: Array<string>;
     },
-  ) => Promise<RouteResolverCache>;
+  ) => Promise<R>;
 };
 
 type RouteSerialized = Pick<RouteEntry, "name" | "pathPattern"> & {
