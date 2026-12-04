@@ -209,7 +209,7 @@ export const createTestGroups = (backend: Backend) => {
         await createApiRoutes(
           Object.keys(sources).map((name) => ({ name })),
           async ({ name }) => {
-            return () => `
+            return `
               import { defineRoute } from "_/api";
               ${sources[name]}
             `;

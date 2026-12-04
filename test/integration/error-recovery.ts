@@ -34,10 +34,12 @@ export const skip = mode !== "ssr";
 const OK_MESSAGE = "recovery-ok-payload";
 
 const routes = [
-  { name: "recover/ok", file: "index", params: {} },
-  { name: "recover/fail", file: "index", params: {} },
-  { name: "recover/handled", file: "index", params: {} },
-];
+  { name: "recover/ok", file: "page", params: {} },
+  { name: "recover/fail", file: "page", params: {} },
+  { name: "recover/handled", file: "page", params: {} },
+] as const;
+
+const apiRoutes = [{ name: "ok" }, { name: "fail" }];
 
 const pageExtension: Record<keyof typeof FRONTENDS, string> = {
   react: "tsx",
@@ -46,11 +48,6 @@ const pageExtension: Record<keyof typeof FRONTENDS, string> = {
   svelte: "svelte",
   mdx: "mdx",
 };
-
-const apiRoutes = [
-  { name: "ok", file: "index" },
-  { name: "fail", file: "index" },
-];
 
 /**
  * Stream mode falls back the same way, for a failure before the shell.
@@ -83,6 +80,7 @@ export const createTestGroups = ({
           bootstrapProject,
           createApiRoutes,
           createPageRoutes,
+          createPageRouteFiles,
         } = await setupTestProject(
           {
             frontend,
@@ -103,15 +101,16 @@ export const createTestGroups = ({
 
         const teardown = await bootstrapProject(async () => {
           await createApiRoutes(apiRoutes, async ({ name }) => {
-            return () =>
-              render(name === "fail" ? templates.honoFail : templates.honoOk, {
-                OK_MESSAGE,
-              });
+            return render(
+              name === "fail" ? templates.honoFail : templates.honoOk,
+              { OK_MESSAGE },
+            );
           });
 
           const variant = tsq ? "Tsq" : "";
 
-          await createPageRoutes(routes, async ({ name }) => {
+          await createPageRoutes([...routes]);
+          await createPageRouteFiles([...routes], async ({ name }) => {
             const endpoint = name === "recover/ok" ? "ok" : "fail";
             return () =>
               render(templates[`${frontend}Page${variant}` as never], {

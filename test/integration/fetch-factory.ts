@@ -69,6 +69,7 @@ export const createTestGroups = (opt: {
             bootstrapProject,
             createApiRoutes,
             createPageRoutes,
+            createPageRouteFiles,
             withPageContent,
           } = await setupTestProject(
             {
@@ -97,11 +98,9 @@ export const createTestGroups = (opt: {
             );
 
             await createApiRoutes(
-              Object.keys(routes).map((name) => {
-                return { name };
-              }),
-              async ({ name }) => {
-                return () => renderApiFile(backend as never, name as never);
+              Object.keys(routes).map((name) => ({ name })),
+              ({ name }) => {
+                return renderApiFile(backend as never, name as never);
               },
             );
 
@@ -135,8 +134,10 @@ export const createTestGroups = (opt: {
                       crc(route + JSON.stringify([params, payload])),
                     ].join("/");
 
-                    for (const file of ["index", "layout"] as const) {
-                      await createPageRoutes(
+                    await createPageRoutes([{ name: path }]);
+
+                    for (const file of ["page", "layout"] as const) {
+                      await createPageRouteFiles(
                         [{ name: path, file }],
                         async () => {
                           return () => {
@@ -220,7 +221,7 @@ const createTestRunner = ({
       console.log([$("#app").html()]);
     }
 
-    for (const origin of ["index", "layout"]) {
+    for (const origin of ["page", "layout"]) {
       const {
         //
         requestOrigin,
@@ -317,7 +318,7 @@ const renderPageFile = (data: {
   params: string;
   headers: Record<string, unknown> | undefined;
   payload: Record<string, unknown>;
-  file: "index" | "layout";
+  file: "page" | "layout";
 }) => {
   const payload = Object.entries(data.payload).map(([key, val]) => {
     if (key === "form") {
@@ -328,7 +329,7 @@ const renderPageFile = (data: {
   });
 
   const template =
-    data.file === "index" //
+    data.file === "page" //
       ? data.tsq
         ? `${data.frontend}PageTsq`
         : `${data.frontend}Page`

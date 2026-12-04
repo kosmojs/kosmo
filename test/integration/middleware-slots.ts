@@ -86,6 +86,7 @@ export const createTests = async (backend: Backend) => {
     sourceFolder,
     bootstrapProject,
     createApiRoutes,
+    createApiRouteFiles,
     withApiResponse,
   } = await setupTestProject({
     frontend: "random",
@@ -129,33 +130,36 @@ export const createTests = async (backend: Backend) => {
     );
 
     // a cascading use.ts that substitutes edge:auth for its subtree only
-    await createApiRoutes([{ name: "guarded", file: "use" }], async () => {
-      return () => `
-      import { use } from "_/api";
-      export type UseT = {};
-      export default [
-        ${use("subtree:auth", "edge:auth")},
-        ${use("cascading")},
-      ];
-    `;
-    });
-
-    // re-claims every validation slot for its subtree
-    await createApiRoutes([{ name: "overridden", file: "use" }], async () => {
+    await createApiRouteFiles([{ name: "guarded", file: "use" }], async () => {
       return () => `
         import { use } from "_/api";
         export type UseT = {};
         export default [
-          ${VALIDATION_SLOTS.map((slot) => use(slotLabel("cascading", slot), slot)).join(",\n          ")},
+          ${use("subtree:auth", "edge:auth")},
+          ${use("cascading")},
         ];
       `;
     });
+
+    // re-claims every validation slot for its subtree
+    await createApiRouteFiles(
+      [{ name: "overridden", file: "use" }],
+      async () => {
+        return () => `
+          import { use } from "_/api";
+          export type UseT = {};
+          export default [
+            ${VALIDATION_SLOTS.map((slot) => use(slotLabel("cascading", slot), slot)).join(",\n          ")},
+          ];
+        `;
+      },
+    );
 
     /**
      * An override carrying `on` - the slot is resolved before `on` is applied,
      * so the question is what a method outside that list ends up with.
      * */
-    await createApiRoutes([{ name: "scoped", file: "use" }], async () => {
+    await createApiRouteFiles([{ name: "scoped", file: "use" }], async () => {
       return () => `
       import { use } from "_/api";
       export type UseT = {};
@@ -207,12 +211,12 @@ export const createTests = async (backend: Backend) => {
           string,
           string,
         ];
-        return () => `
-        import { defineRoute } from "_/api";
-        export default defineRoute<"${name}">(({ GET, use }) => [
-          ${body},
-        ]);
-      `;
+        return `
+          import { defineRoute } from "_/api";
+          export default defineRoute<"${name}">(({ GET, use }) => [
+            ${body},
+          ]);
+        `;
       },
     );
 
@@ -237,17 +241,17 @@ export const createTests = async (backend: Backend) => {
 
     await createApiRoutes(
       matrix.map(([name]) => ({ name })),
-      async ({ name }) => {
+      ({ name }) => {
         const [, overrides] = matrix.find(([route]) => route === name) as [
           string,
           Array<string>,
         ];
-        return () => `
-        import { defineRoute } from "_/api";
-        export default defineRoute<"${name}", [number]>(({ GET, use }) => [
-          ${[...overrides, handler].join(",\n          ")},
-        ]);
-      `;
+        return `
+          import { defineRoute } from "_/api";
+          export default defineRoute<"${name}", [number]>(({ GET, use }) => [
+            ${[...overrides, handler].join(",\n          ")},
+          ]);
+        `;
       },
     );
   });

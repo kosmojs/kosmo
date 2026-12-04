@@ -1,10 +1,6 @@
 import { resolve } from "node:path";
 
-import {
-  DEFAULT_DIST,
-  type ProjectSettings,
-  type SourceFolder,
-} from "@kosmojs/core";
+import type { ProjectSettings, SourceFolder } from "@kosmojs/core";
 
 import coreGenerator from "@kosmojs/core-generator";
 
@@ -36,12 +32,14 @@ export const sourceFolder: SourceFolder = {
       servers: [],
     }),
   ],
+  envSources: [],
 };
 
 export const project: ProjectSettings = {
+  mode: "test",
   root: resolve(import.meta.dirname, "@fixtures/app"),
   sourceFolders: [sourceFolder],
   devHost: "",
   previewHost: "",
-  distDir: DEFAULT_DIST,
+  distDir: "",
 };

@@ -11,12 +11,14 @@ describe("layouts", async ({ afterAll }) => {
     bootstrapProject,
     withPageContent,
     createPageRoutes,
+    createPageRouteFiles,
   } = await setupTestProject({ frontend: "solid" });
 
   const teardown = await bootstrapProject(async () => {
-    await createPageRoutes([...nestedRoutes], async ({ name, file }) => {
+    await createPageRoutes(nestedRoutes);
+    await createPageRouteFiles(nestedRoutes, async ({ name, file }) => {
       return () => {
-        if (file === "index") {
+        if (file === "page") {
           return `
             export default function Page() {
               return <div>{"${name}"}</div>;
@@ -36,7 +38,7 @@ describe("layouts", async ({ afterAll }) => {
   afterAll(teardown);
 
   for (const { name, params } of nestedRoutes.filter(
-    (e) => e.file === "index",
+    (e) => e.file === "page",
   )) {
     const snapshotName = snapshotNameFor(name, params);
     test(snapshotName, async () => {

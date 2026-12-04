@@ -19,7 +19,7 @@ export type TestGroup = {
   }>;
 };
 
-type Variants = ReadonlyArray<Record<string, string | ReadonlyArray<string>>>;
+type Variants = ReadonlyArray<Record<string, unknown>>;
 
 type Project = {
   name: string;
@@ -137,7 +137,7 @@ export const createTestGroups = (backend: keyof typeof BACKENDS) => {
           Object.keys(routes).map((name) => ({ name })),
           async ({ name }) => {
             const body = `{ route: "${name}", params: ctx.validated.params }`;
-            return () => `
+            return `
               import { defineRoute } from "_/api";
               export default defineRoute(({ GET }) => [
                 GET((ctx) => {

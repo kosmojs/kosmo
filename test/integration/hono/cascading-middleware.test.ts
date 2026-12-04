@@ -8,14 +8,28 @@ describe("cascading middleware", async ({ afterAll }) => {
     //
     bootstrapProject,
     createApiRoutes,
+    createApiRouteFiles,
     withApiResponse,
   } = await setupTestProject({ backend: "hono" });
 
   const teardown = await bootstrapProject(async () => {
-    await createApiRoutes(routes, async ({ name, file }) => {
-      return () => {
-        if (file === "use") {
-          return `
+    for (const route of routes) {
+      if (route.file === "index") {
+        await createApiRoutes(
+          [route],
+          `
+            import { defineRoute } from "_/api";
+            export default defineRoute<"${route.name}">(({ GET }) => [
+              GET(async (ctx) => {
+                return ctx.json([ ...ctx.var.stack, "${route.name}/index" ]);
+              }),
+            ]);
+          `,
+        );
+      } else if (route.file === "use") {
+        await createApiRouteFiles([route], async () => {
+          return () => {
+            return `
               import { use } from "_/api";
               export type UseT = { stack: Array<string> };
               export default [
@@ -23,22 +37,15 @@ describe("cascading middleware", async ({ afterAll }) => {
                   if (!ctx.var.stack) {
                     ctx.set("stack", []);
                   }
-                  ctx.var.stack.push("${name}/use");
+                  ctx.var.stack.push("${route.name}/use");
                   return next();
                 }),
               ];
             `;
-        }
-        return `
-            import { defineRoute } from "_/api";
-            export default defineRoute<"${name}">(({ GET }) => [
-              GET(async (ctx) => {
-                return ctx.json([ ...ctx.var.stack, "${name}/index" ]);
-              }),
-            ]);
-          `;
-      };
-    });
+          };
+        });
+      }
+    }
   });
 
   afterAll(teardown);

@@ -13,7 +13,6 @@ import { inject, type ProvidedContext } from "vitest";
 import { createSourceFolder } from "@kosmojs/cli";
 import {
   BACKENDS,
-  DEFAULT_DIST,
   DEFAULT_HOST,
   DEFAULT_PREVIEW_HOST,
   defaults,
@@ -63,6 +62,7 @@ export const setupTestProject = async (
     // pins the folder base; picked at random from baseVariants when omitted
     base?: string;
     skip?: boolean;
+    cacheDir?: string | undefined;
   },
   folderConfig?: {
     frontend?: Omit<NonNullable<FolderConfig["frontend"]>, "stack" | "base">;
@@ -72,7 +72,7 @@ export const setupTestProject = async (
   const projectName = "app";
   const tempDir = await mkdtemp(resolve(tmpdir(), ".kosmojs-"));
 
-  const { skip, mode = inject("MODE") } = setup;
+  const { skip, mode = inject("MODE"), cacheDir } = setup;
 
   const backend =
     setup.backend === "random"
@@ -118,7 +118,7 @@ export const setupTestProject = async (
     sourceFolders: [sourceFolder],
     devHost: `${host}:${port}`,
     previewHost: `${DEFAULT_PREVIEW_HOST}:${previewPort}`,
-    distDir: DEFAULT_DIST,
+    distDir: "dist",
   };
 
   const { createPath, createImport } = pathResolver(project, sourceFolder);
@@ -153,6 +153,7 @@ export const setupTestProject = async (
       project.root,
       { name: sourceFolder.name, frontend, backend },
       {
+        ...(cacheDir ? { cacheDir } : {}),
         ...(sourceFolder.config.frontend
           ? {
               frontend: {
@@ -254,12 +255,32 @@ export const setupTestProject = async (
     };
   };
 
-  const createApiRoute = async (
+  const createApiRoutes = async (
+    routes: Array<{ name: string }>,
+    template:
+      | string
+      | ((route: { name: string }) => string | Promise<string>) = "",
+  ) => {
+    if (skip) {
+      return;
+    }
+
+    for (const route of routes) {
+      const content =
+        typeof template === "function" //
+          ? await template(route)
+          : template;
+      await mkdir(createPath.api(route.name), { recursive: true });
+      await writeFile(createPath.api(route.name, "index.ts"), content, "utf8");
+    }
+  };
+
+  const createApiRouteFile = async (
     name: string,
-    file: string,
+    file: "use",
     templateFactory?: ApiTemplateFactory,
   ) => {
-    const filePath = createPath.api(`${name}/${file}.ts`);
+    const filePath = createPath.api(name, `${file}.ts`);
 
     await mkdir(dirname(filePath), { recursive: true });
 
@@ -270,28 +291,28 @@ export const setupTestProject = async (
     await writeFile(filePath, templateBuilder());
   };
 
-  const createApiRoutes = async (
-    routes: Array<{ name: string; file?: string }>,
+  const createApiRouteFiles = async (
+    routes: Array<{ name: string; file: "use" }>,
     templateFactory?: ApiTemplateFactory,
   ) => {
     if (skip) {
       return;
     }
-    for (const { name, file = "index" } of routes) {
-      await createApiRoute(name, file, templateFactory);
+    for (const { name, file } of routes) {
+      await createApiRouteFile(name, file, templateFactory);
     }
   };
 
   type PageTemplateFactory = (a: {
     name: string;
-    file: string;
+    file: "page" | "layout" | "error";
     cssFile: string;
     cssText: string;
   }) => Promise<() => string>;
 
-  const createPageRoute = async (
+  const createPageRouteFile = async (
     name: string,
-    file: string,
+    file: "page" | "layout" | "error",
     templateFactory?: PageTemplateFactory,
   ) => {
     const fileExt = frontend
@@ -304,17 +325,13 @@ export const setupTestProject = async (
         }[frontend]
       : "ts";
 
-    // `index` stands for the route itself: its page file rendering it,
-    // and an index.ts declaring it, left blank for the generators to seed
-    const filePath = createPath.pages(
-      `${name}/${file === "index" ? "page" : file}.${fileExt}`,
-    );
-
     const cssFile = `assets/${name}/${file}.css`;
     const cssText = `[id="${crc(name + file)}"]{content:"${name}/${file}"}`;
 
-    await mkdir(dirname(filePath), { recursive: true });
+    await mkdir(createPath.pages(name), { recursive: true });
     await mkdir(dirname(createPath.src(cssFile)), { recursive: true });
+
+    await writeFile(createPath.src(cssFile), cssText, "utf8");
 
     const templateBuilder = templateFactory
       ? await templateFactory({
@@ -325,12 +342,10 @@ export const setupTestProject = async (
         })
       : () => "";
 
-    await writeFile(filePath, templateBuilder());
-    await writeFile(createPath.src(cssFile), cssText, "utf8");
-
-    if (file === "index") {
-      await writeFile(createPath.pages(`${name}/index.ts`), "");
-    }
+    await writeFile(
+      createPath.pages(name, `${file}.${fileExt}`),
+      templateBuilder(),
+    );
   };
 
   type ApiTemplateFactory = (a: {
@@ -339,19 +354,45 @@ export const setupTestProject = async (
   }) => Promise<() => string>;
 
   const createPageRoutes = async (
-    routes: Array<{ name: string; file?: string }>,
+    routes: Array<{ name: string }>,
+    template:
+      | string
+      | ((route: { name: string }) => string | Promise<string>) = "",
+  ) => {
+    if (skip) {
+      return;
+    }
+
+    for (const route of routes) {
+      const content =
+        typeof template === "function" //
+          ? await template(route)
+          : template;
+      await mkdir(createPath.pages(route.name), { recursive: true });
+      await writeFile(
+        createPath.pages(route.name, "index.ts"),
+        content,
+        "utf8",
+      );
+    }
+  };
+
+  const createPageRouteFiles = async (
+    routes: Array<{ name: string; file: "page" | "layout" | "error" }>,
     templateFactory?: PageTemplateFactory,
   ) => {
     if (skip) {
       return;
     }
+
     const created = new Set<string>();
-    for (const { name, file = "index" } of routes) {
+
+    for (const { name, file } of routes) {
       // routes repeat a name once per params variant - one file each is enough;
       // index and layout of the same name are distinct files, so key on both
       const key = `${file}:${name}`;
       if (!created.has(key)) {
-        await createPageRoute(name, file, templateFactory);
+        await createPageRouteFile(name, file, templateFactory);
       }
       created.add(key);
     }
@@ -581,7 +622,9 @@ export const setupTestProject = async (
     sourceFolder,
     bootstrapProject,
     createApiRoutes,
+    createApiRouteFiles,
     createPageRoutes,
+    createPageRouteFiles,
     withPageContent,
     withPageResponse,
     withApiResponse,

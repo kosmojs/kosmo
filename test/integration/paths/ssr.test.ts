@@ -23,12 +23,14 @@ describe("ssr bundle: vue + hono", async ({ afterAll }) => {
 
   const teardown = await project.bootstrapProject(async () => {
     await writeSharedModules(project, "vue");
-    await project.createPageRoutes([{ name: ROUTE }], async () => {
-      return () => pageSources.vue(folder);
-    });
-    await project.createApiRoutes([{ name: ROUTE }], async () => {
-      return () => routeSource(folder);
-    });
+    await project.createPageRoutes([{ name: ROUTE }]);
+    await project.createPageRouteFiles(
+      [{ name: ROUTE, file: "page" }],
+      async () => {
+        return () => pageSources.vue(folder);
+      },
+    );
+    await project.createApiRoutes([{ name: ROUTE }], routeSource(folder));
   });
 
   afterAll(teardown);

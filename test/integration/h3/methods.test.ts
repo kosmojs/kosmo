@@ -25,16 +25,14 @@ for (const method of methods as Array<never>) {
             : [{ name: method }];
         }),
         async ({ name }) => {
-          return () => {
-            return `
-              import { defineRoute } from "_/api";
-              export default defineRoute(({ ${name} }) => [
-                ${name}<{ query: { page?: number } }>((e) => {
-                  return { method: "${name}", page: e.validated.query.page };
-                }),
-              ]);
-            `;
-          };
+          return `
+            import { defineRoute } from "_/api";
+            export default defineRoute(({ ${name} }) => [
+              ${name}<{ query: { page?: number } }>((e) => {
+                return { method: "${name}", page: e.validated.query.page };
+              }),
+            ]);
+          `;
         },
       );
     });

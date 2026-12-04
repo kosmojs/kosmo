@@ -247,10 +247,14 @@ export const createTestGroups = (
           bootstrapProject,
           withPageContent,
           createPageRoutes,
+          createPageRouteFiles,
         } = await setupTestProject({ frontend });
 
         const teardown = await bootstrapProject(async () => {
-          await createPageRoutes([...routes]);
+          await createPageRoutes(routes);
+          await createPageRouteFiles(
+            routes.map((e) => ({ ...e, file: "page" })),
+          );
         });
 
         const tests: Array<TestEntry> = [

@@ -66,12 +66,14 @@ export const createTestGroups = ({
         //
         bootstrapProject,
         createPageRoutes,
+        createPageRouteFiles,
         withPageContent,
       } = await setupTestProject({ frontend, base });
 
       const teardown = await bootstrapProject(async () => {
-        await createPageRoutes(
-          routes.map(({ name }) => ({ name })),
+        await createPageRoutes(routes);
+        await createPageRouteFiles(
+          routes.map(({ name }) => ({ name, file: "page" })),
           async ({ name }) => {
             return () => {
               // empty files are seeded with the default page template

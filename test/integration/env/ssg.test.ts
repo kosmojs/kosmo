@@ -21,7 +21,11 @@ describe("static generation: react", async ({ afterAll }) => {
 
   const teardown = await project.bootstrapProject(async () => {
     await env.writeFiles();
-    await project.createPageRoutes([{ name: ROUTE }], async () => pageSource);
+    await project.createPageRoutes([{ name: ROUTE }]);
+    await project.createPageRouteFiles(
+      [{ name: ROUTE, file: "page" }],
+      async () => pageSource,
+    );
   });
 
   afterAll(async () => {

@@ -25,8 +25,7 @@ for (const method of methods as Array<never>) {
             : [{ name: method }];
         }),
         async ({ name }) => {
-          return () => {
-            return `
+          return `
               import { defineRoute } from "_/api";
               export default defineRoute(({ ${name} }) => [
                 ${name}<{ query: { page?: number } }>((ctx) => {
@@ -34,7 +33,6 @@ for (const method of methods as Array<never>) {
                 }),
               ]);
             `;
-          };
         },
       );
     });

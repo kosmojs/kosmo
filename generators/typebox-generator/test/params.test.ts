@@ -201,7 +201,7 @@ describe("params", () => {
     });
 
     test("pass with valid tokens", () => {
-      for (const path of generatePathCombinations(["a", "b", "c"])) {
+      for (const path of generatePathCombinations([["a", "b", "c"]])) {
         expect(schema?.check({ path })).toEqual(true);
       }
     });

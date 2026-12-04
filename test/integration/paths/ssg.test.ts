@@ -21,9 +21,13 @@ describe("static generation: vue", async ({ afterAll }) => {
 
   const teardown = await project.bootstrapProject(async () => {
     await writeSharedModules(project, "vue");
-    await project.createPageRoutes([{ name: ROUTE }], async () => {
-      return () => pageSources.vue(folder);
-    });
+    await project.createPageRoutes([{ name: ROUTE }]);
+    await project.createPageRouteFiles(
+      [{ name: ROUTE, file: "page" }],
+      async () => {
+        return () => pageSources.vue(folder);
+      },
+    );
   });
 
   afterAll(teardown);

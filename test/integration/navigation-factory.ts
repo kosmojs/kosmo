@@ -15,6 +15,12 @@ export type NavigationTemplates = {
   item: () => string;
 };
 
+const routes = [
+  { name: "nav", file: "layout" },
+  { name: "nav", file: "page" },
+  { name: "nav/[id]", file: "page" },
+] as const;
+
 /**
  * Client-side navigation: layouts persist, pages remount,
  * the document is never reloaded unless asked to.
@@ -30,6 +36,7 @@ export const createNavigationTests = async (
     //
     bootstrapProject,
     createPageRoutes,
+    createPageRouteFiles,
     sourceFolder,
     withBrowserPage,
   } = await setupTestProject({ frontend });
@@ -37,19 +44,17 @@ export const createNavigationTests = async (
   const base = sourceFolder.config.frontend?.base || "/";
 
   const teardown = await bootstrapProject(async () => {
-    await createPageRoutes(
-      [{ name: "nav", file: "layout" }, { name: "nav" }, { name: "nav/[id]" }],
-      async ({ name, file }) => {
-        return () => {
-          if (file === "layout") {
-            return templates.layout();
-          }
-          return name === "nav"
-            ? templates.index({ missingHref: posix.join(base, "nav-missing") })
-            : templates.item();
-        };
-      },
-    );
+    await createPageRoutes([...routes]);
+    await createPageRouteFiles([...routes], async ({ name, file }) => {
+      return () => {
+        if (file === "layout") {
+          return templates.layout();
+        }
+        return name === "nav"
+          ? templates.index({ missingHref: posix.join(base, "nav-missing") })
+          : templates.item();
+      };
+    });
   });
 
   const text = (page: Page, id: string) => {

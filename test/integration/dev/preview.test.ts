@@ -171,9 +171,7 @@ let teardown = async () => {};
 beforeAll(async () => {
   teardown = await project.bootstrapProject(async () => {
     await writeTick(tickSource("1"));
-    await project.createApiRoutes([{ name: ROUTE }], async () => {
-      return () => routeSource;
-    });
+    await project.createApiRoutes([{ name: ROUTE }], routeSource);
   });
 }, 180_000);
 

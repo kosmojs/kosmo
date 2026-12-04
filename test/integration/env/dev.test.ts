@@ -23,8 +23,12 @@ describe("dev server: react + hono", async ({ afterAll }) => {
 
   const teardown = await project.bootstrapProject(async () => {
     await env.writeFiles();
-    await project.createPageRoutes([{ name: ROUTE }], async () => pageSource);
-    await project.createApiRoutes([{ name: ROUTE }], async () => routeSource);
+    await project.createPageRoutes([{ name: ROUTE }]);
+    await project.createPageRouteFiles(
+      [{ name: ROUTE, file: "page" }],
+      async () => pageSource,
+    );
+    await project.createApiRoutes([{ name: ROUTE }], routeSource);
   });
 
   afterAll(async () => {

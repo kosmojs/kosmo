@@ -373,6 +373,7 @@ for (const [name, options, runners] of variants) {
       bootstrapProject,
       createApiRoutes,
       createPageRoutes,
+      createPageRouteFiles,
     } = await setupTestProject(
       {
         backend: "random",
@@ -399,6 +400,9 @@ for (const [name, options, runners] of variants) {
       );
       await createApiRoutes(routes.map((name) => ({ name })));
       await createPageRoutes(routes.map((name) => ({ name })));
+      await createPageRouteFiles(
+        routes.map((name) => ({ name, file: "page" })),
+      );
     });
 
     afterAll(teardown);

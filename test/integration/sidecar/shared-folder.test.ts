@@ -37,22 +37,28 @@ beforeAll(async () => {
       "utf8",
     );
 
-    await project.createApiRoutes([{ name: ROUTE }], async () => {
-      return () => `
+    await project.createApiRoutes(
+      [{ name: ROUTE }],
+      `
         import { defineRoute } from "_/api";
         export default defineRoute<"${ROUTE}">(({ GET }) => [
           GET((ctx) => ctx.json({ marker: "${API_MARKER}" })),
         ]);
-      `;
-    });
+      `,
+    );
 
-    await project.createPageRoutes([{ name: ROUTE }], async () => {
-      return () => `
+    await project.createPageRoutes([{ name: ROUTE }]);
+
+    await project.createPageRouteFiles(
+      [{ name: ROUTE, file: "page" }],
+      async () => {
+        return () => `
         export default function Page() {
           return <div>${PAGE_MARKER}</div>;
         }
       `;
-    });
+      },
+    );
   });
 }, 300_000);
 

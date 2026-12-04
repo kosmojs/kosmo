@@ -5,6 +5,11 @@ import { defaults } from "@kosmojs/core";
 
 import { setupTestProject } from "../setup";
 
+const routes = [
+  { name: "preload", file: "page" },
+  { name: "preload/[id]", file: "page" },
+] as const;
+
 /**
  * A page's `preload` export is run by Solid Router with its own arguments -
  * on render, on client-side navigation and on link hover.
@@ -18,17 +23,17 @@ describe("preload", async ({ afterAll }) => {
     //
     bootstrapProject,
     createPageRoutes,
+    createPageRouteFiles,
     withPageContent,
     withBrowserPage,
   } = await setupTestProject({ frontend: "solid" });
 
   const teardown = await bootstrapProject(async () => {
-    await createPageRoutes(
-      [{ name: "preload" }, { name: "preload/[id]" }],
-      async ({ name }) => {
-        return () => {
-          if (name === "preload") {
-            return `
+    await createPageRoutes([...routes]);
+    await createPageRouteFiles([...routes], async ({ name }) => {
+      return () => {
+        if (name === "preload") {
+          return `
               import Link from "${defaults.srcPrefix}/components/Link";
 
               export default function Page() {
@@ -40,8 +45,8 @@ describe("preload", async ({ afterAll }) => {
                 );
               }
             `;
-          }
-          return `
+        }
+        return `
             import { Suspense } from "solid-js";
             import {
               createAsync,
@@ -67,9 +72,8 @@ describe("preload", async ({ afterAll }) => {
               );
             }
           `;
-        };
-      },
-    );
+      };
+    });
   });
 
   afterAll(teardown);

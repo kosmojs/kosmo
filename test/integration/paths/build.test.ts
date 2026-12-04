@@ -11,9 +11,7 @@ describe("production build: hono", async ({ afterAll }) => {
 
   const teardown = await project.bootstrapProject(async () => {
     await writeSharedModules(project);
-    await project.createApiRoutes([{ name: ROUTE }], async () => {
-      return () => routeSource(folder);
-    });
+    await project.createApiRoutes([{ name: ROUTE }], routeSource(folder));
   });
 
   afterAll(teardown);

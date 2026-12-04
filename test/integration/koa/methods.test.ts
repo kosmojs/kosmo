@@ -24,17 +24,15 @@ for (const method of methods as Array<never>) {
             ? []
             : [{ name: method }];
         }),
-        async ({ name }) => {
-          return () => {
-            return `
-              import { defineRoute } from "_/api";
-              export default defineRoute(({ ${name} }) => [
-                ${name}<{ query: { page?: number } }>((ctx) => {
-                  ctx.body = { method: "${name}", page: ctx.validated.query.page };
-                }),
-              ]);
-            `;
-          };
+        ({ name }) => {
+          return `
+            import { defineRoute } from "_/api";
+            export default defineRoute(({ ${name} }) => [
+              ${name}<{ query: { page?: number } }>((ctx) => {
+                ctx.body = { method: "${name}", page: ctx.validated.query.page };
+              }),
+            ]);
+          `;
         },
       );
     });

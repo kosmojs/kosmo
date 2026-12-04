@@ -136,6 +136,7 @@ for (const ssr of [false, true]) {
       bootstrapProject,
       createApiRoutes,
       createPageRoutes,
+      createPageRouteFiles,
     } = await setupTestProject(
       {
         backend: "koa",
@@ -230,8 +231,8 @@ for (const ssr of [false, true]) {
 
       await createApiRoutes(
         routes.map((name) => ({ name })),
-        async ({ name }) => {
-          return () => `
+        ({ name }) => {
+          return `
           import { defineRoute } from "_/api";
           export default defineRoute<"${name}">(({ GET }) => [
             GET((ctx) => { ctx.body = { route: "${name}" }; }),
@@ -240,14 +241,16 @@ for (const ssr of [false, true]) {
         },
       );
 
-      await createPageRoutes(
-        routes.map((name) => ({ name })),
+      await createPageRoutes(routes.map((name) => ({ name })));
+
+      await createPageRouteFiles(
+        routes.map((name) => ({ name, file: "page" })),
         async ({ name }) => {
           return () => `
-          export default function Page() {
-            return <div>{"${name}"}</div>;
-          };
-        `;
+            export default function Page() {
+              return <div>{"${name}"}</div>;
+            };
+          `;
         },
       );
     });

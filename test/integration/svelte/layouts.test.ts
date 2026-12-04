@@ -11,24 +11,26 @@ describe("layouts", async ({ afterAll }) => {
     bootstrapProject,
     withPageContent,
     createPageRoutes,
+    createPageRouteFiles,
   } = await setupTestProject({ frontend: "svelte" });
 
   const teardown = await bootstrapProject(async () => {
-    await createPageRoutes([...nestedRoutes], async ({ name, file }) => {
+    await createPageRoutes(nestedRoutes);
+    await createPageRouteFiles(nestedRoutes, async ({ name, file }) => {
       return () => {
-        if (file === "index") {
+        if (file === "page") {
           // Route names contain braces (`blog/{category}`, `docs/{...path}`).
           // Svelte parses `{...}` as an expression in both text and quoted attribute values.
           return `<div>{${JSON.stringify(name)}}</div>`;
         }
 
         return `
-            <script lang="ts">
-              import type { Snippet } from "svelte";
-              let { children }: { children: Snippet } = $props();
-            </script>
-            <div data-layout={${JSON.stringify(name)}}>{@render children()}</div>
-          `;
+          <script lang="ts">
+            import type { Snippet } from "svelte";
+            let { children }: { children: Snippet } = $props();
+          </script>
+          <div data-layout={${JSON.stringify(name)}}>{@render children()}</div>
+        `;
       };
     });
   });
@@ -36,7 +38,7 @@ describe("layouts", async ({ afterAll }) => {
   afterAll(teardown);
 
   for (const { name, params } of nestedRoutes.filter(
-    (e) => e.file === "index",
+    (e) => e.file === "page",
   )) {
     const snapshotName = snapshotNameFor(name, params);
     test(snapshotName, async () => {

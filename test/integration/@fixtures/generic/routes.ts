@@ -2,7 +2,13 @@ export type RouteName =
   | (typeof routes)[number]["name"]
   | (typeof nestedRoutes)[number]["name"];
 
-export const routes = [
+export const routes: Array<{
+  name: string,
+  params: Record<string, unknown>;
+  id: string,
+  href: string,
+  label: string,
+}> = [
   // Static routes
   {
     name: "about",
@@ -222,31 +228,35 @@ export const routes = [
     href: "/navigation",
     label: "Navigation",
   },
-] as const;
+]
 
-export const nestedRoutes = [
+export const nestedRoutes: Array<{
+  name: string;
+  file: "page"|"layout";
+  params: Record<string, unknown>;
+}> = [
   // about
-  { name: "about", file: "index", params: {} },
+  { name: "about", file: "page", params: {} },
   { name: "about", file: "layout", params: {} },
-  { name: "about/team", file: "index", params: {} },
+  { name: "about/team", file: "page", params: {} },
   { name: "about/careers", file: "layout", params: {} },
   {
     name: "about/careers/[jobId]",
-    file: "index",
+    file: "page",
     params: { jobId: "job-123" },
   },
 
   // account
   { name: "account", file: "layout", params: {} },
-  { name: "account/profile", file: "index", params: {} },
+  { name: "account/profile", file: "page", params: {} },
 
   // admin
-  { name: "admin", file: "index", params: {} },
+  { name: "admin", file: "page", params: {} },
   { name: "admin", file: "layout", params: {} },
-  { name: "admin/[tenant]", file: "index", params: { tenant: "acme" } },
+  { name: "admin/[tenant]", file: "page", params: { tenant: "acme" } },
   {
     name: "admin/[tenant]/users",
-    file: "index",
+    file: "page",
     params: { tenant: "acme" },
   },
   {
@@ -256,12 +266,12 @@ export const nestedRoutes = [
   },
   {
     name: "admin/[tenant]/users/[userId]",
-    file: "index",
+    file: "page",
     params: { tenant: "acme", userId: "user-456" },
   },
   {
     name: "admin/[tenant]/settings",
-    file: "index",
+    file: "page",
     params: { tenant: "acme" },
   },
   {
@@ -271,17 +281,17 @@ export const nestedRoutes = [
   },
   {
     name: "admin/[tenant]/settings/general",
-    file: "index",
+    file: "page",
     params: { tenant: "acme" },
   },
   {
     name: "admin/[tenant]/settings/permissions",
-    file: "index",
+    file: "page",
     params: { tenant: "acme" },
   },
   {
     name: "admin/[tenant]/resources",
-    file: "index",
+    file: "page",
     params: { tenant: "acme" },
   },
   {
@@ -291,12 +301,12 @@ export const nestedRoutes = [
   },
   {
     name: "admin/[tenant]/resources/{type}",
-    file: "index",
+    file: "page",
     params: { tenant: "acme", type: "posts" },
   },
   {
     name: "admin/[tenant]/resources/{type}",
-    file: "index",
+    file: "page",
     params: { tenant: "acme" },
   },
   {
@@ -306,37 +316,37 @@ export const nestedRoutes = [
   },
   {
     name: "admin/[tenant]/resources/{...path}",
-    file: "index",
+    file: "page",
     params: { tenant: "acme", path: ["edit", "123"] },
   },
 
   // blog
-  { name: "blog", file: "index", params: {} },
+  { name: "blog", file: "page", params: {} },
   { name: "blog", file: "layout", params: {} },
   {
     name: "blog/{category}",
-    file: "index",
+    file: "page",
     params: { category: "tech" },
   },
-  { name: "blog/{category}", file: "index", params: {} },
+  { name: "blog/{category}", file: "page", params: {} },
   {
     name: "blog/{category}/{tag}",
-    file: "index",
+    file: "page",
     params: { category: "dev", tag: "typescript" },
   },
   {
     name: "blog/{category}/{tag}",
-    file: "index",
+    file: "page",
     params: { category: "dev" },
   },
   {
     name: "blog/{category}/{tag}",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
     name: "blog/post/[slug]",
-    file: "index",
+    file: "page",
     params: { slug: "my-article" },
   },
   {
@@ -346,42 +356,42 @@ export const nestedRoutes = [
   },
 
   // contact
-  { name: "contact", file: "index", params: {} },
+  { name: "contact", file: "page", params: {} },
   { name: "contact", file: "layout", params: {} },
 
   // dashboard
-  { name: "dashboard", file: "index", params: {} },
+  { name: "dashboard", file: "page", params: {} },
   { name: "dashboard", file: "layout", params: {} },
   {
     name: "dashboard/[view]",
-    file: "index",
+    file: "page",
     params: { view: "overview" },
   },
   {
     name: "dashboard/analytics",
-    file: "index",
+    file: "page",
     params: {},
   },
-  { name: "dashboard/settings", file: "index", params: {} },
+  { name: "dashboard/settings", file: "page", params: {} },
   { name: "dashboard/settings", file: "layout", params: {} },
   {
     name: "dashboard/settings/profile",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
     name: "dashboard/settings/notifications",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
     name: "dashboard/settings/billing",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
     name: "dashboard/settings/security",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
@@ -391,28 +401,28 @@ export const nestedRoutes = [
   },
 
   // docs
-  { name: "docs", file: "index", params: {} },
+  { name: "docs", file: "page", params: {} },
   { name: "docs", file: "layout", params: {} },
   {
     name: "docs/{...path}",
-    file: "index",
+    file: "page",
     params: { path: ["guide"] },
   },
   {
     name: "docs/{...path}",
-    file: "index",
+    file: "page",
     params: { path: ["guide", "getting-started"] },
   },
 
   // files
   {
     name: "files/{...filePath}",
-    file: "index",
+    file: "page",
     params: { filePath: ["documents"] },
   },
   {
     name: "files/{...filePath}",
-    file: "index",
+    file: "page",
     params: { filePath: ["documents", "report.pdf"] },
   },
   {
@@ -423,8 +433,8 @@ export const nestedRoutes = [
 
   // legal
   { name: "legal", file: "layout", params: {} },
-  { name: "legal/privacy", file: "index", params: {} },
-  { name: "legal/terms", file: "index", params: {} },
+  { name: "legal/privacy", file: "page", params: {} },
+  { name: "legal/terms", file: "page", params: {} },
 
   // news
   {
@@ -434,12 +444,12 @@ export const nestedRoutes = [
   },
   {
     name: "news/[category]/articles/{...articlePath}",
-    file: "index",
+    file: "page",
     params: { category: "world" },
   },
   {
     name: "news/[category]/articles/{...articlePath}",
-    file: "index",
+    file: "page",
     params: { category: "nature", articlePath: ["cruises", "islands"] },
   },
 
@@ -462,7 +472,7 @@ export const nestedRoutes = [
   },
   {
     name: "portal/[clientId]/reports/[reportType]/data/[dataView]",
-    file: "index",
+    file: "page",
     params: { clientId: "client-42", reportType: "sales", dataView: "monthly" },
   },
   {
@@ -472,8 +482,8 @@ export const nestedRoutes = [
   },
 
   // products
-  { name: "products", file: "index", params: {} },
-  { name: "products/[id]", file: "index", params: { id: "prod-789" } },
+  { name: "products", file: "page", params: {} },
+  { name: "products/[id]", file: "page", params: { id: "prod-789" } },
 
   // profile
   {
@@ -488,16 +498,16 @@ export const nestedRoutes = [
   },
   {
     name: "profile/[username]/posts/[postId]/comments/{...thread}",
-    file: "index",
+    file: "page",
     params: { username: "john", postId: "post-123", thread: ["reply", "123"] },
   },
 
   // projects
-  { name: "projects", file: "index", params: {} },
+  { name: "projects", file: "page", params: {} },
   { name: "projects", file: "layout", params: {} },
   {
     name: "projects/[projectId]",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100" },
   },
   {
@@ -507,7 +517,7 @@ export const nestedRoutes = [
   },
   {
     name: "projects/[projectId]/files",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100" },
   },
   {
@@ -517,12 +527,12 @@ export const nestedRoutes = [
   },
   {
     name: "projects/[projectId]/files/{...path}",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100", path: ["docs", "README.md"] },
   },
   {
     name: "projects/[projectId]/tasks",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100" },
   },
   {
@@ -532,7 +542,7 @@ export const nestedRoutes = [
   },
   {
     name: "projects/[projectId]/tasks/[taskId]",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100", taskId: "task-5" },
   },
   {
@@ -542,7 +552,7 @@ export const nestedRoutes = [
   },
   {
     name: "projects/[projectId]/tasks/[taskId]/comments",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100", taskId: "task-5" },
   },
   {
@@ -552,12 +562,12 @@ export const nestedRoutes = [
   },
   {
     name: "projects/[projectId]/tasks/[taskId]/comments/[commentId]",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100", taskId: "task-5", commentId: "comment-8" },
   },
   {
     name: "projects/[projectId]/team",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100" },
   },
   {
@@ -567,39 +577,39 @@ export const nestedRoutes = [
   },
   {
     name: "projects/[projectId]/team/[userId]",
-    file: "index",
+    file: "page",
     params: { projectId: "proj-100", userId: "user-22" },
   },
 
   // search
-  { name: "search", file: "index", params: {} },
+  { name: "search", file: "page", params: {} },
   { name: "search/{query}", file: "layout", params: {} },
-  { name: "search/{query}", file: "index", params: {} },
-  { name: "search/{query}", file: "index", params: { query: "vue" } },
+  { name: "search/{query}", file: "page", params: {} },
+  { name: "search/{query}", file: "page", params: { query: "vue" } },
   {
     name: "search/{query}/{page}",
-    file: "index",
+    file: "page",
     params: { query: "react", page: "2" },
   },
   {
     name: "search/{query}/{page}",
-    file: "index",
+    file: "page",
     params: { query: "solid" },
   },
   {
     name: "search/{query}/{page}",
-    file: "index",
+    file: "page",
     params: {},
   },
 
   // shop
-  { name: "shop", file: "index", params: {} },
+  { name: "shop", file: "page", params: {} },
   { name: "shop", file: "layout", params: {} },
-  { name: "shop/cart", file: "index", params: {} },
+  { name: "shop/cart", file: "page", params: {} },
   { name: "shop/checkout", file: "layout", params: {} },
   {
     name: "shop/checkout/shipping",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
@@ -609,24 +619,24 @@ export const nestedRoutes = [
   },
   {
     name: "shop/checkout/payment",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
     name: "shop/checkout/confirm",
-    file: "index",
+    file: "page",
     params: {},
   },
-  { name: "shop/orders", file: "index", params: {} },
+  { name: "shop/orders", file: "page", params: {} },
   { name: "shop/orders", file: "layout", params: {} },
   {
     name: "shop/orders/[orderId]",
-    file: "index",
+    file: "page",
     params: { orderId: "order-999" },
   },
   {
     name: "shop/product/[id]",
-    file: "index",
+    file: "page",
     params: { id: "prod-555" },
   },
   {
@@ -636,24 +646,24 @@ export const nestedRoutes = [
   },
   {
     name: "shop/product/[id]/reviews",
-    file: "index",
+    file: "page",
     params: { id: "prod-555" },
   },
-  { name: "shop/products", file: "index", params: {} },
+  { name: "shop/products", file: "page", params: {} },
   { name: "shop/products", file: "layout", params: {} },
   {
     name: "shop/products/{category}",
-    file: "index",
+    file: "page",
     params: { category: "electronics" },
   },
   {
     name: "shop/products/{category}",
-    file: "index",
+    file: "page",
     params: {},
   },
   {
     name: "shop/[category]/[productId]",
-    file: "index",
+    file: "page",
     params: { category: "furniture", productId: "chair-77" },
   },
   {
@@ -663,13 +673,13 @@ export const nestedRoutes = [
   },
 
   // signup
-  { name: "signup", file: "index", params: {} },
+  { name: "signup", file: "page", params: {} },
 
   // store
   { name: "store", file: "layout", params: {} },
   {
     name: "store/[category]/filters/{...filters}",
-    file: "index",
+    file: "page",
     params: { category: "books", filters: ["fiction", "science"] },
   },
   {
@@ -679,16 +689,16 @@ export const nestedRoutes = [
   },
   {
     name: "store/[category]/sort/[sortBy]",
-    file: "index",
+    file: "page",
     params: { category: "books", sortBy: "price" },
   },
 
   // users
-  { name: "users", file: "index", params: {} },
+  { name: "users", file: "page", params: {} },
   { name: "users", file: "layout", params: {} },
   {
     name: "users/[username]",
-    file: "index",
+    file: "page",
     params: { username: "alice" },
   },
   {
@@ -698,17 +708,17 @@ export const nestedRoutes = [
   },
   {
     name: "users/[username]/followers",
-    file: "index",
+    file: "page",
     params: { username: "alice" },
   },
   {
     name: "users/[username]/following",
-    file: "index",
+    file: "page",
     params: { username: "alice" },
   },
   {
     name: "users/[username]/posts",
-    file: "index",
+    file: "page",
     params: { username: "alice" },
   },
   {
@@ -718,7 +728,7 @@ export const nestedRoutes = [
   },
   {
     name: "users/[username]/posts/[postId]",
-    file: "index",
+    file: "page",
     params: { username: "alice", postId: "post-44" },
   },
   {
@@ -730,7 +740,7 @@ export const nestedRoutes = [
   // workspace
   {
     name: "workspace/[workspaceId]/analytics",
-    file: "index",
+    file: "page",
     params: { workspaceId: "ws-7" },
   },
   {
@@ -740,7 +750,7 @@ export const nestedRoutes = [
   },
   {
     name: "workspace/[workspaceId]/analytics/[range]",
-    file: "index",
+    file: "page",
     params: { workspaceId: "ws-7", range: "monthly" },
   },
   {
@@ -755,14 +765,14 @@ export const nestedRoutes = [
   },
   {
     name: "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}",
-    file: "index",
+    file: "page",
     params: {
       workspaceId: "ws-7",
       memberId: "member-3",
       permissionPath: ["admin", "manager"],
     },
   },
-] as const;
+]
 
 export const apiRoutes = {
   index: [{}],

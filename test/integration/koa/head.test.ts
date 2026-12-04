@@ -71,7 +71,7 @@ describe("koa: HEAD handlers", async ({ afterAll }) => {
     await createApiRoutes(
       Object.keys(routes).map((name) => ({ name })),
       async ({ name }) => {
-        return () => `
+        return `
           import { defineRoute } from "_/api";
           export default defineRoute(${routes[name]});
         `;

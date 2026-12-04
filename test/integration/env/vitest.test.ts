@@ -40,8 +40,11 @@ describe("vitest harness: react + hono", async ({ afterAll }) => {
 
   const teardown = await project.bootstrapProject(async () => {
     await env.writeFiles();
-    await project.createPageRoutes([{ name: ROUTE }], async () => pageSource);
-    await project.createApiRoutes([{ name: ROUTE }], async () => routeSource);
+    await project.createPageRouteFiles(
+      [{ name: ROUTE, file: "page" }],
+      async () => pageSource,
+    );
+    await project.createApiRoutes([{ name: ROUTE }], routeSource);
     await writeFile(testFiles.api, testSource("backend", expectedBackend));
     await writeFile(testFiles.pages, testSource("frontend", expectedFrontend));
   });

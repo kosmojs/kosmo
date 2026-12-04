@@ -32,7 +32,9 @@ export const createTestGroups = ({
       ? `
         import { defineRoute, defineStaticParams } from "${defaults.libPrefix}/pages";
 
-        export const staticParams = defineStaticParams<"${name}">(${JSON.stringify(paramsVariants)});
+        export const staticParams = defineStaticParams<"${name}">(
+          ${JSON.stringify(paramsVariants)}
+        );
 
         export default defineRoute<"${name}">();
       `
@@ -61,6 +63,7 @@ export const createTestGroups = ({
         sourceFolder,
         bootstrapProject,
         createPageRoutes,
+        createPageRouteFiles,
         withPageResponse,
       } = await setupTestProject(
         { frontend },
@@ -103,11 +106,18 @@ export const createTestGroups = ({
       };
 
       const teardown = await bootstrapProject(async () => {
-        await createPageRoutes([...routes], async ({ name }) => {
-          return () => {
-            return template({ name, paramsVariants: paramsVariantsFor(name) });
-          };
-        });
+        await createPageRoutes(routes);
+        await createPageRouteFiles(
+          routes.map((e) => ({ ...e, file: "page" })),
+          async ({ name }) => {
+            return () => {
+              return template({
+                name,
+                paramsVariants: paramsVariantsFor(name),
+              });
+            };
+          },
+        );
 
         if (index) {
           for (const name of new Set(routes.map(({ name }) => name))) {
@@ -133,7 +143,7 @@ export const createTestGroups = ({
           expect(content).toMatch(route.name);
         };
 
-        const params = Object.values(route.params);
+        const params = Object.values(route.params) as Array<string>;
 
         return {
           route,

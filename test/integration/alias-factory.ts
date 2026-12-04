@@ -63,14 +63,15 @@ export const createTestGroups = (backend: keyof typeof BACKENDS) => {
               : [];
           }),
           async ({ name }) => {
-            return () => {
-              const response = `{ route: "${name}", params: ctx.validated.params }`;
-              const responseSetter = {
-                h3: `return ${response}`,
-                hono: `return ctx.json(${response})`,
-                koa: `ctx.body = ${response}`,
-              }[backend];
-              return `
+            const response = `{ route: "${name}", params: ctx.validated.params }`;
+
+            const responseSetter = {
+              h3: `return ${response}`,
+              hono: `return ctx.json(${response})`,
+              koa: `ctx.body = ${response}`,
+            }[backend];
+
+            return `
                 import { defineRoute } from "_/api";
                 export default defineRoute(({ GET }) => [
                   GET((ctx) => {
@@ -78,7 +79,6 @@ export const createTestGroups = (backend: keyof typeof BACKENDS) => {
                   }),
                 ]);
               `;
-            };
           },
         );
       });

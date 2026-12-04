@@ -6,9 +6,11 @@ import { afterAll, describe, test } from "vitest";
 
 import {
   BACKENDS,
-  DEFAULT_DIST,
   DEFAULT_HOST,
   DEFAULT_PORT,
+  DEFAULT_PREVIEW_HOST,
+  DEFAULT_PREVIEW_PORT,
+  defaults,
   FRONTENDS,
 } from "@kosmojs/core";
 
@@ -57,8 +59,11 @@ describe("should create the project and folders", async () => {
       with: { type: "json" },
     }).then((e) => e.default);
 
-    expect(kosmo.devHost).toEqual([DEFAULT_HOST, DEFAULT_PORT].join(":"));
-    expect(kosmo.distDir).toEqual(DEFAULT_DIST);
+    expect(kosmo).toEqual({
+      devHost: `${DEFAULT_HOST}:${DEFAULT_PORT}`,
+      previewHost: `${DEFAULT_PREVIEW_HOST}:${DEFAULT_PREVIEW_PORT}`,
+      distDir: defaults.distDir,
+    });
   });
 
   for (const { name, frontend, backend, sidecar } of folders) {

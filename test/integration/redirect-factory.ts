@@ -142,11 +142,16 @@ const renderModesFor = (frontend: Frontend) => {
 export const createTestGroups = (frontend: Frontend) => {
   return renderModesFor(frontend).map((renderMode): TestGroup => {
     const createHarness = async () => {
-      const { project, sourceFolder, bootstrapProject, createPageRoutes } =
-        await setupTestProject(
-          { frontend, backend: "hono", skip },
-          { frontend: { ssr: { renderMode } } },
-        );
+      const {
+        project,
+        sourceFolder,
+        bootstrapProject,
+        createPageRoutes,
+        createPageRouteFiles,
+      } = await setupTestProject(
+        { frontend, backend: "hono", skip },
+        { frontend: { ssr: { renderMode } } },
+      );
 
       const base = sourceFolder.config.frontend?.base ?? "/";
       const targetPath = join(base, TARGET_ROUTE);
@@ -158,11 +163,16 @@ export const createTestGroups = (frontend: Frontend) => {
       });
 
       const teardown = await bootstrapProject(async () => {
-        await createPageRoutes([{ name: TARGET_ROUTE }], async () => {
-          return () => targetPages[frontend];
-        });
-        await createPageRoutes(
-          cases.map(({ route }) => ({ name: route })),
+        await createPageRoutes([{ name: TARGET_ROUTE }]);
+        await createPageRouteFiles(
+          [{ name: TARGET_ROUTE, file: "page" }],
+          async () => {
+            return () => targetPages[frontend];
+          },
+        );
+        await createPageRoutes(cases.map(({ route }) => ({ name: route })));
+        await createPageRouteFiles(
+          cases.map(({ route }) => ({ name: route, file: "page" })),
           async ({ name }) => {
             const { way, status } = cases.find((e) => e.route === name) ?? {};
             return () =>

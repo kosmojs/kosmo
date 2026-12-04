@@ -8,7 +8,6 @@ import { createJiti } from "jiti";
 
 import { createSourceFolder } from "@kosmojs/cli";
 import {
-  DEFAULT_DIST,
   DEFAULT_HOST,
   type ProjectSettings,
   type SidecarOptions,
@@ -60,7 +59,7 @@ export const setupSidecarProject = async ({
     sourceFolders: [sourceFolder],
     devHost,
     previewHost: "",
-    distDir: DEFAULT_DIST,
+    distDir: "dist",
   };
 
   const { createPath } = pathResolver(project, sourceFolder);

@@ -1,12 +1,11 @@
 import { resolve } from "node:path";
 
-import {
-  DEFAULT_DIST,
-  type ProjectSettings,
-  type SourceFolder,
-  type ValidationSchema,
-  type ValidationSchemas,
-  type ValidationTarget,
+import type {
+  ProjectSettings,
+  SourceFolder,
+  ValidationSchema,
+  ValidationSchemas,
+  ValidationTarget,
 } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
@@ -34,7 +33,7 @@ export const project: ProjectSettings = {
   sourceFolders: [sourceFolder],
   devHost: "",
   previewHost: "",
-  distDir: DEFAULT_DIST,
+  distDir: "dist",
 };
 
 export const importSchema = async (
@@ -71,7 +70,7 @@ export const importSchema = async (
  * @returns {Array<string[]>} Array of all possible path combinations
  * */
 export const generatePathCombinations = (
-  elements: Array<string>,
+  elements: Array<string | Array<string>>,
 ): Array<string[]> => {
   if (elements.length === 0) {
     return [[]];
@@ -79,7 +78,10 @@ export const generatePathCombinations = (
 
   const results = new Set<string>();
 
-  function permute(arr: string[], current: string[] = []) {
+  function permute(
+    arr: Array<string | string[]>,
+    current: Array<string | string[]> = [],
+  ) {
     // Add all subpaths
     current.forEach((_, index) => {
       if (index > 0) {

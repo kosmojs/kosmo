@@ -3,7 +3,7 @@ import { routes as genericRoutes } from "../generic/routes";
 export type LinkRoute = {
   name: string;
   // keyed in route param order; converted to the Link tuple by the factory
-  params: Record<string, string | ReadonlyArray<string>>;
+  params: Record<string, unknown>;
   query?: Record<string, string>;
   // data-testid of the rendered anchor
   id: string;
@@ -12,7 +12,7 @@ export type LinkRoute = {
   label: string;
 };
 
-export const routes: ReadonlyArray<LinkRoute> = [
+export const routes: Array<LinkRoute> = [
   ...genericRoutes,
 
   // Index page: the pattern compiles to "", so join(base, "") must yield the base itself,

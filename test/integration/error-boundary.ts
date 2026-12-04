@@ -18,9 +18,9 @@ const THROW_MESSAGE = "page exploded on purpose";
 
 const routes = [
   { name: "guarded", file: "layout", params: {} },
-  { name: "guarded/boom", file: "index", params: {} },
-  { name: "guarded/ok", file: "index", params: {} },
-];
+  { name: "guarded/boom", file: "page", params: {} },
+  { name: "guarded/ok", file: "page", params: {} },
+] as const;
 
 export const createHarness = async ({
   frontend,
@@ -32,6 +32,7 @@ export const createHarness = async ({
     sourceFolder,
     bootstrapProject,
     createPageRoutes,
+    createPageRouteFiles,
     withPageContent,
   } = await setupTestProject({
     frontend,
@@ -40,7 +41,8 @@ export const createHarness = async ({
 
   const teardown = await bootstrapProject(async () => {
     const { createPath } = pathResolver(project, sourceFolder);
-    await createPageRoutes(routes, async ({ name, file }) => {
+    await createPageRoutes([...routes]);
+    await createPageRouteFiles([...routes], async ({ name, file }) => {
       const context = {
         BOUNDARY_MESSAGE,
         THROW_MESSAGE,

@@ -8,37 +8,44 @@ describe("cascading middleware", async ({ afterAll }) => {
     //
     bootstrapProject,
     createApiRoutes,
+    createApiRouteFiles,
     withApiResponse,
   } = await setupTestProject({ backend: "h3" });
 
   const teardown = await bootstrapProject(async () => {
-    await createApiRoutes(routes, async ({ name, file }) => {
-      return () => {
-        if (file === "use") {
-          return `
-            import { use } from "_/api";
-            export type UseT = { stack: Array<string> };
-            export default [
-              use<UseT>((event, next) => {
-                if (!event.context.stack) {
-                  event.context.stack = [];
-                }
-                event.context.stack.push("${name}/use");
-                return next();
+    for (const route of routes) {
+      if (route.file === "index") {
+        await createApiRoutes(
+          [route],
+          `
+            import { defineRoute } from "_/api";
+            export default defineRoute<"${route.name}">(({ GET }) => [
+              GET(async (event) => {
+                return [ ...event.context.stack, "${route.name}/index" ];
               }),
-            ];
-          `;
-        }
-        return `
-          import { defineRoute } from "_/api";
-          export default defineRoute<"${name}">(({ GET }) => [
-            GET(async (event) => {
-              return [ ...event.context.stack, "${name}/index" ];
-            }),
-          ]);
-        `;
-      };
-    });
+            ]);
+          `,
+        );
+      } else if (route.file === "use") {
+        await createApiRouteFiles([route], async () => {
+          return () => {
+            return `
+              import { use } from "_/api";
+              export type UseT = { stack: Array<string> };
+              export default [
+                use<UseT>((event, next) => {
+                  if (!event.context.stack) {
+                    event.context.stack = [];
+                  }
+                  event.context.stack.push("${route.name}/use");
+                  return next();
+                }),
+              ];
+            `;
+          };
+        });
+      }
+    }
   });
 
   afterAll(teardown);
