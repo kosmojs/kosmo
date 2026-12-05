@@ -8,7 +8,9 @@ import type {
   PageRouteResolverCache,
   RouteResolverCacheFactory,
 } from "@kosmojs/core";
-import { pathExists, renderToFile } from "@kosmojs/lib";
+
+import { pathExists } from "../paths";
+import { renderToFile } from "../render";
 
 /**
  * Cache version;
