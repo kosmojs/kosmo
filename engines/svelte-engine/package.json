@@ -1,0 +1,31 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/svelte-engine",
+  "version": "0.0.0",
+  "description": "Svelte integration for KosmoJS (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "vite": "^8.3.8"
+  },
+  "devDependencies": {
+    "@tanstack/svelte-query": "^6.4.7",
+    "svelte": "^5.59.1"
+  }
+}

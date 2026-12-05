@@ -2,62 +2,62 @@ import { styleText } from "node:util";
 
 import {
   containsPathTraversalPatterns,
+  type EngineSignature,
   type FolderConfig,
-  type GeneratorSignature,
   type SourceFolder,
 } from "@kosmojs/lib";
 
-import coreGenerator from "@kosmojs/core-generator";
-import fetchGenerator from "@kosmojs/fetch-generator";
-import h3Generator from "@kosmojs/h3-generator";
-import honoGenerator from "@kosmojs/hono-generator";
-import koaGenerator from "@kosmojs/koa-generator";
-import mdxGenerator from "@kosmojs/mdx-generator";
-import openapiGenerator from "@kosmojs/openapi-generator";
-import reactGenerator from "@kosmojs/react-generator";
-import solidGenerator from "@kosmojs/solid-generator";
-import ssgGenerator from "@kosmojs/ssg-generator";
-import ssrGenerator from "@kosmojs/ssr-generator";
-import svelteGenerator from "@kosmojs/svelte-generator";
-import typeboxGenerator from "@kosmojs/typebox-generator";
-import vitestGenerator from "@kosmojs/vitest-generator";
-import vueGenerator from "@kosmojs/vue-generator";
+import coreEngine from "@kosmojs/core-engine";
+import fetchEngine from "@kosmojs/fetch-engine";
+import h3Engine from "@kosmojs/h3-engine";
+import honoEngine from "@kosmojs/hono-engine";
+import koaEngine from "@kosmojs/koa-engine";
+import mdxEngine from "@kosmojs/mdx-engine";
+import openapiEngine from "@kosmojs/openapi-engine";
+import reactEngine from "@kosmojs/react-engine";
+import solidEngine from "@kosmojs/solid-engine";
+import ssgEngine from "@kosmojs/ssg-engine";
+import ssrEngine from "@kosmojs/ssr-engine";
+import svelteEngine from "@kosmojs/svelte-engine";
+import typeboxEngine from "@kosmojs/typebox-engine";
+import vitestEngine from "@kosmojs/vitest-engine";
+import vueEngine from "@kosmojs/vue-engine";
 
 export {
-  coreGenerator,
-  fetchGenerator,
-  h3Generator,
-  honoGenerator,
-  koaGenerator,
-  mdxGenerator,
-  openapiGenerator,
-  reactGenerator,
-  solidGenerator,
-  ssgGenerator,
-  ssrGenerator,
-  svelteGenerator,
-  typeboxGenerator,
-  vitestGenerator,
-  vueGenerator,
+  coreEngine,
+  fetchEngine,
+  h3Engine,
+  honoEngine,
+  koaEngine,
+  mdxEngine,
+  openapiEngine,
+  reactEngine,
+  solidEngine,
+  ssgEngine,
+  ssrEngine,
+  svelteEngine,
+  typeboxEngine,
+  vitestEngine,
+  vueEngine,
 };
 
-const frontendGenerators = {
-  react: reactGenerator,
-  solid: solidGenerator,
-  vue: vueGenerator,
-  svelte: svelteGenerator,
-  mdx: mdxGenerator,
+const frontendEngines = {
+  react: reactEngine,
+  solid: solidEngine,
+  vue: vueEngine,
+  svelte: svelteEngine,
+  mdx: mdxEngine,
 };
 
-const backendGenerators = {
-  hono: honoGenerator,
-  h3: h3Generator,
-  koa: koaGenerator,
+const backendEngines = {
+  hono: honoEngine,
+  h3: h3Engine,
+  koa: koaEngine,
 };
 
 export const defineConfig = (
   origConfig: FolderConfig,
-): Pick<SourceFolder, "config" | "generators"> => {
+): Pick<SourceFolder, "config" | "engines"> => {
   const config = { ...origConfig };
   const { frontend, backend, fetch, validation } = config;
 
@@ -82,22 +82,22 @@ export const defineConfig = (
     }
   }
 
-  const generators: Array<GeneratorSignature> = [];
+  const engines: Array<EngineSignature> = [];
 
-  // core generator should run first
-  generators.push(coreGenerator());
+  // core engine should run first
+  engines.push(coreEngine());
 
-  // then backend-related generators
+  // then backend-related engines
   if (backend) {
     const stack =
       typeof backend.stack === "object" //
         ? backend.stack.name
         : backend.stack;
 
-    if (backend.generator) {
-      generators.push(backend.generator);
+    if (backend.engine) {
+      engines.push(backend.engine);
     } else {
-      generators.push(backendGenerators[stack](backend as never) as never);
+      engines.push(backendEngines[stack](backend as never) as never);
     }
   }
 
@@ -105,69 +105,69 @@ export const defineConfig = (
   // and route validation (params/query) on the frontend
   if (validation && (backend || frontend)) {
     if (validation === true) {
-      generators.push(typeboxGenerator());
+      engines.push(typeboxEngine());
     } else {
-      generators.push(typeboxGenerator(validation as never));
+      engines.push(typeboxEngine(validation as never));
     }
   }
 
   if (backend?.openapi) {
-    "generator" in backend.openapi
-      ? generators.push(backend.openapi.generator as never)
-      : generators.push(openapiGenerator(backend.openapi as never) as never);
+    "engine" in backend.openapi
+      ? engines.push(backend.openapi.engine as never)
+      : engines.push(openapiEngine(backend.openapi as never) as never);
   }
 
-  // then frontend-related generators
+  // then frontend-related engines
   if (frontend) {
     const stack =
       typeof frontend.stack === "object" //
         ? frontend.stack.name
         : frontend.stack;
 
-    // fetch generator should run before frontend
+    // fetch engine should run before frontend
     if (fetch) {
       if (fetch === true) {
-        generators.push(fetchGenerator());
-      } else if (fetch.generator) {
-        generators.push(fetch.generator);
+        engines.push(fetchEngine());
+      } else if (fetch.engine) {
+        engines.push(fetch.engine);
       }
     }
 
-    if (frontend.generator) {
-      generators.push(frontend.generator);
+    if (frontend.engine) {
+      engines.push(frontend.engine);
     } else {
-      generators.push(frontendGenerators[stack](frontend as never) as never);
+      engines.push(frontendEngines[stack](frontend as never) as never);
     }
 
     if (frontend.ssr) {
       if (frontend.ssr === true) {
-        generators.push(ssrGenerator());
-      } else if ("generator" in frontend.ssr) {
-        generators.push(frontend.ssr.generator);
+        engines.push(ssrEngine());
+      } else if ("engine" in frontend.ssr) {
+        engines.push(frontend.ssr.engine);
       } else {
-        generators.push(ssrGenerator(frontend.ssr as never));
+        engines.push(ssrEngine(frontend.ssr as never));
       }
     }
 
     if (frontend.ssg) {
       if (frontend.ssg === true) {
-        generators.push(ssgGenerator());
-      } else if (frontend.ssg.generator) {
-        generators.push(frontend.ssg.generator);
+        engines.push(ssgEngine());
+      } else if (frontend.ssg.engine) {
+        engines.push(frontend.ssg.engine);
       }
     }
   }
 
   if (backend?.test || frontend?.test) {
-    generators.push(vitestGenerator());
-    if (!generators.some((e) => e.meta.slot === "fetch")) {
+    engines.push(vitestEngine());
+    if (!engines.some((e) => e.meta.slot === "fetch")) {
       // backend testing implies fetch clients
-      generators.push(fetchGenerator());
+      engines.push(fetchEngine());
     }
   }
 
   return {
     config,
-    generators,
+    engines,
   };
 };

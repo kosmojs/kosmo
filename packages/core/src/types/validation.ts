@@ -149,7 +149,7 @@ export type ValidationOptions = {
   /**
    * Specifies the request Content-Type for OpenAPI schema generation.
    *
-   * When the validation target is `form`, the OpenAPI generator will include
+   * When the validation target is `form`, the OpenAPI engine will include
    * both `application/x-www-form-urlencoded` and `multipart/form-data` in the
    * request body content types by default. This indicates the handler accepts
    * either format, which may not be accurate for your use case.
@@ -164,7 +164,7 @@ export type ValidationOptmap = {
 };
 
 /**
- * Shape of individual validation errors emitted by generators.
+ * Shape of individual validation errors emitted by engines.
  * */
 export type ValidationErrorEntry = {
   /**

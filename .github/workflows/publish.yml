@@ -8,7 +8,7 @@
 # Renaming this file invalidates every trust record and requires re-running
 # `npm trust revoke` + `npm trust github` across the workspace.
 #
-# Only packages/* is published. The generators are private and ship as part
+# Only packages/* is published. The engines are private and ship as part
 # of the packages that embed them, so they are built but never published.
 #
 # Versioning is manual and local. CI never bumps a version, never writes to
@@ -72,7 +72,7 @@ jobs:
       # so no `.pnpmfile.mjs` hook can rewrite a manifest on the way out.
       #
       # `pnpm pack --recursive` is deliberately not used: it packs private packages too,
-      # so every generator would land in the artifact and become a candidate for staging.
+      # so every engine would land in the artifact and become a candidate for staging.
       # Iterating packages/* and skipping private manifests keeps the set identical to what the publish job expects.
       #
       # --pack-destination resolves relative to the package directory, so the

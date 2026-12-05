@@ -2,8 +2,8 @@
 /packages/*/test/**/@fixtures/**/lib/
 /packages/*/pkg/
 
-/generators/*/test/**/@fixtures/**/lib/
-/generators/*/pkg/
+/engines/*/test/**/@fixtures/**/lib/
+/engines/*/pkg/
 
 /docs/.vitepress/dist/
 /docs/.vitepress/cache/

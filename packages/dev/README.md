@@ -1,6 +1,6 @@
 # @kosmojs/dev
 
-Wires KosmoJS into Vite and runs the generators.
+Wires KosmoJS into Vite and runs the engines.
 
 ## Installation
 
@@ -18,12 +18,12 @@ Watches each source folder and regenerates its `var/lib/` directory as routes,
 middleware and validation types change - the typed fetch clients, the route tables,
 the framework entry points, the `_/` aliases.
 
-It also hosts the generators. Every framework integration ships as a separate
-package under [`generators/`](https://github.com/kosmojs/kosmo/tree/main/generators),
+It also hosts the engines. Every framework integration ships as a separate
+package under [`engines/`](https://github.com/kosmojs/kosmo/tree/main/engines),
 and they arrive as dependencies of this package rather than of your project,
 so a project's `package.json` stays short no matter how many stacks it uses.
 
-Which generators run is decided by `kosmo.config.ts`:
+Which engines run is decided by `kosmo.config.ts`:
 
 ```ts
 export default defineConfig({
@@ -39,7 +39,7 @@ never edit it or import from it by relative path.
 
 There is no `vite.config.ts` in a KosmoJS project.
 Vite's `UserConfig` goes in the `viteConfig` key of the `frontend` and `backend` blocks,
-and the stack plugin is supplied by the generator, so adding it yourself to `viteConfig.plugins` runs the transform twice.
+and the stack plugin is supplied by the engine, so adding it yourself to `viteConfig.plugins` runs the transform twice.
 
 ## Documentation
 

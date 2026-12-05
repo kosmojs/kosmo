@@ -87,7 +87,7 @@ await build({
     // it still runs the id through tryNodeResolve,
     // and during a build the importer is discarded,
     // so resolution happens from this package's root only.
-    // Under pnpm's strict layout a bundled generator's own dependency
+    // Under pnpm's strict layout a bundled engine's own dependency
     // is not resolvable from here, resolution fails, and it gets inlined.
     // Naming the package outright short-circuits that check entirely.
     external,

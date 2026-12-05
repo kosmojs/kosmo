@@ -47,13 +47,13 @@ export const vitePluginsFactory = (
    * A project with custom `paths` beyond these three prefixes should install `vite-tsconfig-paths`;
    * this plugin is internal and intentionally narrow.
    *
-   * The prefix -> dir bases come from `pathResolver`, the same source of truth the tsconfig generator uses,
+   * The prefix -> dir bases come from `pathResolver`, the same source of truth the tsconfig engine uses,
    * so alias resolution here can never drift from the paths that were written into the generated tsconfig.
    * */
   const tsconfigPaths = (): Plugin => {
     /**
      * Candidate extensions for an extensionless specifier, in resolution priority order.
-     * Mirrors the renderable file types the generators emit;
+     * Mirrors the renderable file types the engines emit;
      * a new page type (e.g. `.svelte`) must be added here or its aliased imports won't resolve.
      * */
     const EXTENSIONS = [
@@ -140,7 +140,7 @@ export const vitePluginsFactory = (
    * Every build installs this plugin; but only the SSR bundle installs it with `kind: "ssr"`.
    * Nothing is written, so concurrent processes cannot disturb each other.
    *
-   * Generators declare their modules via `factory.virtualModules()`.
+   * Engines declare their modules via `factory.virtualModules()`.
    * */
   const virtualModules = ({
     kind,
@@ -155,7 +155,7 @@ export const vitePluginsFactory = (
      * */
     const VIRTUAL_PREFIX = "\0";
 
-    const modules = sourceFolder.generators.flatMap(({ factory }) => {
+    const modules = sourceFolder.engines.flatMap(({ factory }) => {
       const { virtualModules } = factory(projectSettings, sourceFolder);
       return virtualModules ? virtualModules(command) : [];
     });

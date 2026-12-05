@@ -24,7 +24,7 @@ const commitPartial = (context, commit) => {
   return body ? `${line}\n\n${body}` : line;
 };
 
-const generator = new ConventionalChangelog()
+const engine = new ConventionalChangelog()
   .readPackage("packages/core/package.json")
   .config(preset)
   .writer({ commitPartial })
@@ -35,7 +35,7 @@ const generator = new ConventionalChangelog()
 
 let release = "";
 
-for await (const chunk of generator.write()) {
+for await (const chunk of engine.write()) {
   release += chunk;
 }
 

@@ -8,7 +8,7 @@ import type {
   ViteConfig,
 } from "@kosmojs/core";
 
-import type { GeneratorSignature } from "./generators/types";
+import type { EngineSignature } from "./engines";
 
 type FrontendStack = keyof typeof FRONTENDS;
 type BackendStack = keyof typeof BACKENDS;
@@ -17,8 +17,8 @@ export type VitestOptions<T extends "backend" | "frontend" | "sidecar"> = {
   // Custom Vite settings to use specifically for testing
   viteConfig?: ViteConfig;
 
-  // Vitest generator to use instead of the default one.
-  generator?: GeneratorSignature;
+  // Vitest engine to use instead of the default one.
+  engine?: EngineSignature;
 } & (T extends "frontend"
   ? {
       /**
@@ -98,12 +98,12 @@ export type VitestOptions<T extends "backend" | "frontend" | "sidecar"> = {
 export type FrontendOptions = {
   stack: FrontendStack | { name: FrontendStack; plugin: PluginOption };
   base: string;
-  ssr?: boolean | SSROptions | { generator?: GeneratorSignature };
-  ssg?: boolean | { generator?: GeneratorSignature };
+  ssr?: boolean | SSROptions | { engine?: EngineSignature };
+  ssg?: boolean | { engine?: EngineSignature };
   tanstack?: { query?: boolean };
   test?: boolean | VitestOptions<"frontend">;
   templates?: Record<string, string>;
-  generator?: GeneratorSignature;
+  engine?: EngineSignature;
   viteConfig?: ViteConfig;
 };
 
@@ -113,7 +113,7 @@ export type BackendOptions = {
 
   test?: boolean | VitestOptions<"backend">;
 
-  openapi?: OpenAPIOptions | { generator?: GeneratorSignature };
+  openapi?: OpenAPIOptions | { engine?: EngineSignature };
 
   /**
    * Maps custom URLs to existing named routes.
@@ -138,7 +138,7 @@ export type BackendOptions = {
   >;
 
   templates?: Record<string, string>;
-  generator?: GeneratorSignature;
+  engine?: EngineSignature;
   viteConfig?: ViteConfig;
 };
 

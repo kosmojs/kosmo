@@ -5,12 +5,12 @@ import { routesFactory } from "@kosmojs/lib";
 import { sourceFolder as baseSourceFolder, project } from "..";
 
 describe("route graph", async () => {
-  // a generator asking for the validation types to be evaluated
+  // a engine asking for the validation types to be evaluated
   const sourceFolder = {
     ...baseSourceFolder,
-    generators: [
+    engines: [
       {
-        ...baseSourceFolder.generators[0],
+        ...baseSourceFolder.engines[0],
         meta: { name: "", resolveTypes: true },
       },
     ],

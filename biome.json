@@ -9,8 +9,8 @@
       "wsbuild/*",
       "docs/**/*.{ts,vue}",
       "test/**/*",
-      "{packages,generators}/*/{src,test}/**/*.ts",
-      "!{packages,generators}/*/test/**/@{fixtures,snapshots}/**/*",
+      "{packages,engines}/*/{src,test}/**/*.ts",
+      "!{packages,engines}/*/test/**/@{fixtures,snapshots}/**/*",
       "!test/**/@{fixtures,snapshots}/**/*"
     ]
   },
@@ -58,8 +58,8 @@
   "overrides": [
     {
       "includes": [
-        "{packages,generators}/*/src/templates/src/**/*",
-        "{packages,generators}/*/**/env.d.ts"
+        "{packages,engines}/*/src/templates/src/**/*",
+        "{packages,engines}/*/**/env.d.ts"
       ],
       "formatter": {
         "enabled": false
@@ -71,7 +71,7 @@
     {
       "includes": [
         "**/test/**/*.ts",
-        "./{packages,generators}/*/src/templates/**/*.ts"
+        "./{packages,engines}/*/src/templates/**/*.ts"
       ],
       "linter": {
         "rules": {
@@ -89,7 +89,7 @@
       "includes": [
         "**/test/**/*.ts",
         "./wsbuild/**/*",
-        "./{packages,generators}/*/src/templates/**/*.ts",
+        "./{packages,engines}/*/src/templates/**/*.ts",
         "./packages/cli/src/**/*.ts",
         "./packages/create/**/*.ts"
       ],
@@ -118,7 +118,7 @@
               [
                 ":PACKAGE:",
                 ":PACKAGE_WITH_PROTOCOL:",
-                "!@kosmojs/*-generator",
+                "!@kosmojs/*-engine",
                 "!#/**"
               ],
               ":BLANK_LINE:",
@@ -126,7 +126,7 @@
               [
                 ":PACKAGE:",
                 ":PACKAGE_WITH_PROTOCOL:",
-                "@kosmojs/*-generator",
+                "@kosmojs/*-engine",
                 "!#/**"
               ],
               ":BLANK_LINE:",

@@ -8,7 +8,7 @@ const exec = promisify(execFile);
 // Workspace packages matching this are bundled into whichever package depends
 // on them rather than externalized. Their own dependencies therefore have to
 // be externalized in their place, and declared by the bundling package.
-export const BUNDLED_RE = /^@kosmojs\/.+-generator$/;
+export const BUNDLED_RE = /^@kosmojs\/.+-engine$/;
 
 const readManifest = async (dir) => {
   try {

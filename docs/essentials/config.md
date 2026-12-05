@@ -463,7 +463,7 @@ Runtime validators derived from [your&nbsp;types](/validation/intro).
 It validates incoming requests on the [backend](/backend/validation/intro) and
 page params/query on the [frontend](/frontend/validation/intro).
 
-A folder needs `validation` enabled for page validation to be generated.
+A folder needs `validation` enabled for page validation to be wired.
 
 ```ts
 validation: true
@@ -589,36 +589,6 @@ export default defineConfig({
 
 > Changing what a folder has - adding `ssr`, a `backend`, `validation` - requires a
 **dev server restart**. The config is read once at startup.
-
-## Bringing your own generator
-
-Each block accepts a `generator` key that replaces the built-in one for that slot.
-This is the escape hatch for a framework or a validator KosmoJS does not ship:
-
-```ts
-frontend: {
-  stack: "react",
-  base: "/",
-  generator: myReactGenerator(),
-  fetch: { generator: myFetchGenerator() },
-  ssr: { generator: mySSRGenerator() },
-},
-backend: {
-  stack: "hono",
-  base: "/api",
-  generator: myHonoGenerator(),
-  openapi: { generator: myOpenapiGenerator() },
-},
-validation: { generator: myValidationGenerator() },
-```
-
-The order generators run in is fixed and does not depend on how you write the config:
-
-```txt
-core  ->  backend  ->  validation  ->  openapi  ->  fetch  ->  frontend  ->  ssr  ->  ssg
-```
-
-`coreGenerator` always runs first and is never listed.
 
 ## Project Settings - package.json
 

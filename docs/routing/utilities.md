@@ -6,12 +6,12 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: url construction, route map, apiRouteMap, pageRouteMap, path utilities,
+      content: >-
+        url construction, route map, apiRouteMap, pageRouteMap, path utilities,
         query parameters, route parameters, href builder, url builder, api urls
 ---
 
-The generated route maps hold the same typed path builders the application uses internally.
-They are synchronous, require no fetch client or schema, and are reached from `_/core`:
+`_/core` contains helpers for building paths and URLs for both backend and frontend routes:
 
 ```ts
 import { apiRouteMap, pageRouteMap } from "_/core";

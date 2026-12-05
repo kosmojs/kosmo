@@ -18,7 +18,7 @@ But two very different things share that one word.
 
 A perfect example of a "codegen" imperfection - the dark side.
 
-Rails scaffolds, SOAP/WSDL stubs, Interface Builder, checked-in protoc output, Swagger client generators -
+Rails scaffolds, SOAP/WSDL stubs, Interface Builder, checked-in protoc output, Swagger-generated clients -
 the story is always the same: you edited the output, something regenerated it, your work vanished.
 So you stopped regenerating, and maintained a second source of truth by hand forever.
 

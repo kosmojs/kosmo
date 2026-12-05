@@ -58,8 +58,8 @@ Positions are optional, but to refine the second param you must supply the first
 
 ## Optional and splat params
 
-`{id}` is optional, and `{...path}` is a splat. The tuple refines the value the router
-produces; the generated schema marks optional params optional.
+`{id}` is optional, and `{...path}` is a splat.
+The tuple refines the value the router produces:
 
 ```ts [pages/blog/{category}/index.ts]
 export default defineRoute<"blog/{category}", [

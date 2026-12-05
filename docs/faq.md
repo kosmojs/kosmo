@@ -187,13 +187,6 @@ Six optional keys: `frontend`, `backend`, `sidecar`, `fetch`, `validation`, `typ
 `validation` is `true` or a TypeBox options object.
 [Details&nbsp;›](/essentials/config#the-shape)
 
-### What do I import in `kosmo.config.ts`?
-`defineConfig` from `@kosmojs/dev`, and nothing else.
-You name a `stack` and flip features on; `defineConfig` assembles the generators for you.
-`@kosmojs/dev` also exports the generators themselves, for the `generator` escape hatch
-that swaps a built-in generator for your own on any block.
-[Details&nbsp;›](/essentials/config#bringing-your-own-generator)
-
 ### Should I add my stack's Vite plugin to `viteConfig.plugins`?
 No - it reaches Vite through `stack`, so listing it in `viteConfig.plugins` runs the transform twice.
 To configure it, construct it yourself and pass it as `plugin`:
@@ -434,15 +427,6 @@ Read the path-to-regexp docs before using it in production.
 e.g. `products/{:category.html}` - matches `/products` and `/products/electronics.html`
 but not `/products/electronics`.
 [Details&nbsp;›](/routing/params#power-syntax)
-
-### Does KosmoJS run its own path-to-regexp routing under the hood?
-No - path-to-regexp is used only at build time to parse your directory structure into route definitions.
-At runtime, those parsed routes are registered with each framework's native router
-exactly as you would register them by hand, so you keep the framework's full native routing:
-Hono's high-performance router on the backend, and React Router / Solid Router / Vue Router
-(with their nested layouts) on the frontend.
-KosmoJS is the chassis, not the engine - the engine is whichever framework you chose.
-[Details&nbsp;›](/routing/intro#native-routing-under-the-hood)
 
 ## Seeded Boilerplate
 
@@ -2153,8 +2137,8 @@ in `pages/**/index.ts` - `{ page?: number }` - before the page renders.
 [Details&nbsp;›](/frontend/validation/intro)
 
 ### Typed/validated search params like TanStack search schemas?
-Page routes validate search params at runtime, but do not replace the router's typed
-`useSearch()` with a generated hook. Declare the contract in `pages/**/index.ts`:
+Page routes validate search params at runtime, but do not replace the router's typed `useSearch()`.
+Declare the contract in `pages/**/index.ts`:
 
 ```ts
 export default defineRoute<"users", [], {
@@ -2163,9 +2147,11 @@ export default defineRoute<"users", [], {
 }>();
 ```
 
-Values are coerced and checked before the page renders; failures reach the nearest
-[error file](/frontend/validation/errors). The framework's own `useSearchParams()` still
-returns the router's values, so convert where the page needs a number.
+Values are coerced and checked before the page renders;
+failures reach the nearest [error file](/frontend/validation/errors).
+
+The framework's own `useSearchParams()` still returns the router's values,
+so convert where the page needs a number.
 [Details&nbsp;›](/frontend/validation/query)
 
 ## Data Fetching

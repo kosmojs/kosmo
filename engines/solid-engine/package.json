@@ -1,0 +1,32 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/solid-engine",
+  "version": "0.0.0",
+  "description": "SolidJS integration for KosmoJS (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts",
+    "test": "vitest --root ../.. --project engines/solid-engine"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^",
+    "vite-plugin-solid": "^2.11.17"
+  },
+  "devDependencies": {
+    "@solidjs/router": "^1.0.3",
+    "@tanstack/solid-query": "^5.108.4",
+    "solid-js": "^1.9.20"
+  }
+}

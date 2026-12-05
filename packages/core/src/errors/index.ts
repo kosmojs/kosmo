@@ -5,7 +5,7 @@ import type {
 } from "../types/validation";
 
 /**
- * Standardized error wrapper used by validation generators.
+ * Standardized error wrapper used by validation engines.
  *
  * Instances of this class are thrown whenever validation fails,
  * carrying both the validation target and the list of validation error details.

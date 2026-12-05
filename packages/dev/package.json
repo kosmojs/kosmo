@@ -44,20 +44,20 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@kosmojs/core-generator": "workspace:^",
-    "@kosmojs/fetch-generator": "workspace:^",
-    "@kosmojs/h3-generator": "workspace:^",
-    "@kosmojs/hono-generator": "workspace:^",
-    "@kosmojs/koa-generator": "workspace:^",
-    "@kosmojs/mdx-generator": "workspace:^",
-    "@kosmojs/openapi-generator": "workspace:^",
-    "@kosmojs/react-generator": "workspace:^",
-    "@kosmojs/solid-generator": "workspace:^",
-    "@kosmojs/ssg-generator": "workspace:^",
-    "@kosmojs/ssr-generator": "workspace:^",
-    "@kosmojs/svelte-generator": "workspace:^",
-    "@kosmojs/typebox-generator": "workspace:^",
-    "@kosmojs/vitest-generator": "workspace:^",
-    "@kosmojs/vue-generator": "workspace:^"
+    "@kosmojs/core-engine": "workspace:^",
+    "@kosmojs/fetch-engine": "workspace:^",
+    "@kosmojs/h3-engine": "workspace:^",
+    "@kosmojs/hono-engine": "workspace:^",
+    "@kosmojs/koa-engine": "workspace:^",
+    "@kosmojs/mdx-engine": "workspace:^",
+    "@kosmojs/openapi-engine": "workspace:^",
+    "@kosmojs/react-engine": "workspace:^",
+    "@kosmojs/solid-engine": "workspace:^",
+    "@kosmojs/ssg-engine": "workspace:^",
+    "@kosmojs/ssr-engine": "workspace:^",
+    "@kosmojs/svelte-engine": "workspace:^",
+    "@kosmojs/typebox-engine": "workspace:^",
+    "@kosmojs/vitest-engine": "workspace:^",
+    "@kosmojs/vue-engine": "workspace:^"
   }
 }

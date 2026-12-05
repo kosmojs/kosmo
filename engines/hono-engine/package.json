@@ -1,0 +1,32 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/hono-engine",
+  "version": "0.0.0",
+  "description": "Hono backend integration for KosmoJS (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts",
+    "test": "vitest --root ../.. --project engines/hono-engine"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^",
+    "crc": "^4.3.2"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.21",
+    "vite": "^8.3.8"
+  }
+}

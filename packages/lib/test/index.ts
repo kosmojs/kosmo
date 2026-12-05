@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
 
-import type { ProjectSettings, SourceFolder } from "@kosmojs/core";
+import type { ProjectSettings, SourceFolder } from "@kosmojs/lib";
 
 export const sourceFolder: SourceFolder = {
   name: "test",
   config: {},
-  generators: [
-    // providing a stub generator with options.resolveTypes
+  engines: [
+    // providing a stub engine with options.resolveTypes
     {
       meta: { name: "" },
       factory() {
@@ -20,9 +20,11 @@ export const sourceFolder: SourceFolder = {
       options: { resolveTypes: true },
     },
   ],
+  envSources: [],
 };
 
 export const project: ProjectSettings = {
+  mode: "test",
   root: resolve(import.meta.dirname, "@fixtures/app"),
   sourceFolders: [sourceFolder],
   devHost: "",

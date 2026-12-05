@@ -1,0 +1,26 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/ssg-engine",
+  "version": "0.0.0",
+  "description": "Static site generation support for KosmoJS source folders (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^",
+    "vite": "^8.3.8"
+  }
+}

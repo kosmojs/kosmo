@@ -1,6 +1,6 @@
 import type { TypeboxOptions } from "@kosmojs/core";
 
-import type { GeneratorSignature } from "./generators/types";
+import type { EngineSignature } from "./engines";
 import type {
   BackendOptions,
   FrontendOptions,
@@ -11,7 +11,7 @@ export type FolderConfig = {
   frontend?: FrontendOptions;
   backend?: BackendOptions;
   sidecar?: SidecarOptions;
-  fetch?: boolean | { generator?: GeneratorSignature };
+  fetch?: boolean | { engine?: EngineSignature };
   validation?: boolean | TypeboxOptions;
   typecheck?: boolean;
 
@@ -37,8 +37,8 @@ export type SourceFolder = {
   name: string;
   // Resolved folder configuration
   config: FolderConfig;
-  // Resolved folder generators
-  generators: Array<GeneratorSignature>;
+  // Resolved folder engines
+  engines: Array<EngineSignature>;
   envSources: Array<EnvSource>;
 };
 

@@ -1,0 +1,36 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/openapi-engine",
+  "version": "0.0.0",
+  "description": "OpenAPI specification generation for KosmoJS backends (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts",
+    "test": "vitest --root ../.. --project engines/openapi-engine"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^",
+    "crc": "^4.3.2",
+    "path-to-regexp": "^8.4.2",
+    "semver": "^7.8.6",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@kosmojs/core-engine": "workspace:^",
+    "@kosmojs/koa-engine": "workspace:^",
+    "@stoplight/spectral-core": "^1.24.1",
+    "@stoplight/spectral-rulesets": "^1.23.1"
+  }
+}

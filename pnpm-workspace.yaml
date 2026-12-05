@@ -8,15 +8,10 @@ publishBranch: main
 pmOnFail: download
 
 minimumReleaseAge: 720
-minimumReleaseAgeExclude:
-  - typebox
-  - tfusion
-  - vite
-  - "@vitejs/*"
 
 packages:
-  - "generators/*"
   - "packages/*"
+  - "engines/*"
   - "wsbuild"
   - "tsconfig"
   - "test"

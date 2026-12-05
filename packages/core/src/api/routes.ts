@@ -38,7 +38,7 @@ type ResolveRoutesOptions<MiddlewareT> = {
 };
 
 /**
- * Registers every route for the methods the generator read from its file,
+ * Registers every route for the methods the engine read from its file,
  * with a single middleware standing in for its chain.
  *
  * Nothing is imported here: the first request to a route imports its file,

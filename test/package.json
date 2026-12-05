@@ -5,7 +5,7 @@
   "scripts": {
     "build": "echo true",
     "test:unit": "pnpm -C .. run test:unit",
-    "test:unit:generators": "pnpm -C .. run test:unit:generators",
+    "test:unit:engines": "pnpm -C .. run test:unit:engines",
     "test:unit:packages": "pnpm -C .. run test:unit:packages",
     "test:integration": "pnpm -C .. run test:integration",
     "test:integration:cli": "pnpm -C .. run test:integration:cli",
@@ -23,7 +23,7 @@
     "@kosmojs/cli": "workspace:^",
     "@kosmojs/core": "workspace:^",
     "@kosmojs/dev": "workspace:^",
-    "@kosmojs/koa-generator": "workspace:^",
+    "@kosmojs/koa-engine": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "cheerio": "^1.2.0",
     "crc": "^4.3.2",

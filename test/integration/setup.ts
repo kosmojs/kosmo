@@ -109,7 +109,7 @@ export const setupTestProject = async (
         ? { backend: { stack: backend, base: posix.join(base, "api") } }
         : {}),
     },
-    generators: [],
+    engines: [],
     envSources: [],
   };
 
@@ -210,8 +210,8 @@ export const setupTestProject = async (
 
     const jiti = createJiti(project.root);
 
-    const { config, generators } = await jiti.import<
-      Pick<SourceFolder, "config" | "generators">
+    const { config, engines } = await jiti.import<
+      Pick<SourceFolder, "config" | "engines">
     >(createPath.src("kosmo.config.ts"), { default: true });
 
     // read env files as the cli does, with the project's mode
@@ -222,7 +222,7 @@ export const setupTestProject = async (
       config,
     });
 
-    const sourceFolders = [{ ...sourceFolder, config, generators, envSources }];
+    const sourceFolders = [{ ...sourceFolder, config, engines, envSources }];
 
     await chassis("build", { ...project, sourceFolders });
 

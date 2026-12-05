@@ -1,0 +1,31 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/h3-engine",
+  "version": "0.0.0",
+  "description": "H3 backend integration for KosmoJS (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts",
+    "test": "vitest --root ../.. --project engines/h3-engine"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^",
+    "crc": "^4.3.2"
+  },
+  "devDependencies": {
+    "h3": "2.0.2",
+    "vite": "^8.3.8"
+  }
+}

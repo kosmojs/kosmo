@@ -95,4 +95,4 @@ nothing is wrapped, shimmed, or reimplemented:
 **KosmoJS is the chassis, not the engine.**
 
 It gives every source folder the same consistent, directory-based way to define routes;
-the engine doing the actual routing is the framework you picked.
+the runtime engine doing the actual routing is the framework you picked.

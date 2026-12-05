@@ -80,11 +80,11 @@ export type RouteMeta = {
 };
 
 /**
- * A route as the generator describes it: everything known without importing its file.
+ * A route as the engine describes it: everything known without importing its file.
  * */
 export type RouteSource<MiddlewareT> = RouteMeta & {
   /**
-   * The methods of the array `defineRoute` returns, read from the file by the generator.
+   * The methods of the array `defineRoute` returns, read from the file by the engine.
    * A route is registered for these, before its file is imported.
    * */
   methods: Array<HTTPMethod>;

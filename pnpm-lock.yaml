@@ -78,7 +78,7 @@ importers:
         specifier: ^3.5.46
         version: 3.5.46(typescript@7.0.2)
 
-  generators/core-generator:
+  engines/core-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -87,7 +87,7 @@ importers:
         specifier: workspace:^
         version: link:../../packages/lib
 
-  generators/fetch-generator:
+  engines/fetch-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -96,7 +96,7 @@ importers:
         specifier: workspace:^
         version: link:../../packages/lib
 
-  generators/h3-generator:
+  engines/h3-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -115,7 +115,7 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  generators/hono-generator:
+  engines/hono-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -137,7 +137,7 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  generators/koa-generator:
+  engines/koa-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -180,7 +180,7 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  generators/mdx-generator:
+  engines/mdx-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -214,7 +214,7 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
 
-  generators/openapi-generator:
+  engines/openapi-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -235,12 +235,12 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
     devDependencies:
-      '@kosmojs/core-generator':
+      '@kosmojs/core-engine':
         specifier: workspace:^
-        version: link:../core-generator
-      '@kosmojs/koa-generator':
+        version: link:../core-engine
+      '@kosmojs/koa-engine':
         specifier: workspace:^
-        version: link:../koa-generator
+        version: link:../koa-engine
       '@stoplight/spectral-core':
         specifier: ^1.24.1
         version: 1.24.1
@@ -248,7 +248,7 @@ importers:
         specifier: ^1.23.1
         version: 1.23.1
 
-  generators/react-generator:
+  engines/react-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -279,7 +279,7 @@ importers:
         specifier: ^8.5.2
         version: 8.5.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  generators/solid-generator:
+  engines/solid-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -301,7 +301,7 @@ importers:
         specifier: ^1.9.20
         version: 1.9.20
 
-  generators/ssg-generator:
+  engines/ssg-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -313,7 +313,7 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  generators/ssr-generator:
+  engines/ssr-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -338,7 +338,7 @@ importers:
         specifier: ^0.2.17
         version: 0.2.17
 
-  generators/svelte-generator:
+  engines/svelte-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -360,7 +360,7 @@ importers:
         specifier: ^5.59.1
         version: 5.59.1
 
-  generators/typebox-generator:
+  engines/typebox-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -375,17 +375,17 @@ importers:
         specifier: ^7.8.6
         version: 7.8.6
     devDependencies:
-      '@kosmojs/core-generator':
+      '@kosmojs/core-engine':
         specifier: workspace:^
-        version: link:../core-generator
-      '@kosmojs/koa-generator':
+        version: link:../core-engine
+      '@kosmojs/koa-engine':
         specifier: workspace:^
-        version: link:../koa-generator
+        version: link:../koa-engine
       typebox:
         specifier: ^1.4.7
         version: 1.4.7
 
-  generators/vitest-generator:
+  engines/vitest-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -404,7 +404,7 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.6)(msw@3.0.7(@types/node@26.6.6)(graphql@16.14.2)(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  generators/vue-generator:
+  engines/vue-engine:
     dependencies:
       '@kosmojs/core':
         specifier: workspace:^
@@ -564,51 +564,51 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
     devDependencies:
-      '@kosmojs/core-generator':
+      '@kosmojs/core-engine':
         specifier: workspace:^
-        version: link:../../generators/core-generator
-      '@kosmojs/fetch-generator':
+        version: link:../../engines/core-engine
+      '@kosmojs/fetch-engine':
         specifier: workspace:^
-        version: link:../../generators/fetch-generator
-      '@kosmojs/h3-generator':
+        version: link:../../engines/fetch-engine
+      '@kosmojs/h3-engine':
         specifier: workspace:^
-        version: link:../../generators/h3-generator
-      '@kosmojs/hono-generator':
+        version: link:../../engines/h3-engine
+      '@kosmojs/hono-engine':
         specifier: workspace:^
-        version: link:../../generators/hono-generator
-      '@kosmojs/koa-generator':
+        version: link:../../engines/hono-engine
+      '@kosmojs/koa-engine':
         specifier: workspace:^
-        version: link:../../generators/koa-generator
-      '@kosmojs/mdx-generator':
+        version: link:../../engines/koa-engine
+      '@kosmojs/mdx-engine':
         specifier: workspace:^
-        version: link:../../generators/mdx-generator
-      '@kosmojs/openapi-generator':
+        version: link:../../engines/mdx-engine
+      '@kosmojs/openapi-engine':
         specifier: workspace:^
-        version: link:../../generators/openapi-generator
-      '@kosmojs/react-generator':
+        version: link:../../engines/openapi-engine
+      '@kosmojs/react-engine':
         specifier: workspace:^
-        version: link:../../generators/react-generator
-      '@kosmojs/solid-generator':
+        version: link:../../engines/react-engine
+      '@kosmojs/solid-engine':
         specifier: workspace:^
-        version: link:../../generators/solid-generator
-      '@kosmojs/ssg-generator':
+        version: link:../../engines/solid-engine
+      '@kosmojs/ssg-engine':
         specifier: workspace:^
-        version: link:../../generators/ssg-generator
-      '@kosmojs/ssr-generator':
+        version: link:../../engines/ssg-engine
+      '@kosmojs/ssr-engine':
         specifier: workspace:^
-        version: link:../../generators/ssr-generator
-      '@kosmojs/svelte-generator':
+        version: link:../../engines/ssr-engine
+      '@kosmojs/svelte-engine':
         specifier: workspace:^
-        version: link:../../generators/svelte-generator
-      '@kosmojs/typebox-generator':
+        version: link:../../engines/svelte-engine
+      '@kosmojs/typebox-engine':
         specifier: workspace:^
-        version: link:../../generators/typebox-generator
-      '@kosmojs/vitest-generator':
+        version: link:../../engines/typebox-engine
+      '@kosmojs/vitest-engine':
         specifier: workspace:^
-        version: link:../../generators/vitest-generator
-      '@kosmojs/vue-generator':
+        version: link:../../engines/vitest-engine
+      '@kosmojs/vue-engine':
         specifier: workspace:^
-        version: link:../../generators/vue-generator
+        version: link:../../engines/vue-engine
 
   packages/lib:
     dependencies:
@@ -698,9 +698,9 @@ importers:
       '@kosmojs/dev':
         specifier: workspace:^
         version: link:../packages/dev
-      '@kosmojs/koa-generator':
+      '@kosmojs/koa-engine':
         specifier: workspace:^
-        version: link:../generators/koa-generator
+        version: link:../engines/koa-engine
       '@kosmojs/lib':
         specifier: workspace:^
         version: link:../packages/lib

@@ -36,14 +36,14 @@ export const resolverFactory = (
   | "apiRouteResolver",
   (entry: RouteEntry) => ResolverSignature
 > => {
-  const { generators } = sourceFolder;
+  const { engines } = sourceFolder;
 
   const { refineTypeName = defaults.refineTypeName } =
     typeof sourceFolder.config.validation === "object"
       ? ({ ...sourceFolder.config.validation } as TypeboxOptions)
       : {};
 
-  const resolveTypes = generators.some(({ meta }) => meta.resolveTypes);
+  const resolveTypes = engines.some(({ meta }) => meta.resolveTypes);
 
   const {
     //

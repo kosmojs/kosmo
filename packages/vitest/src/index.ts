@@ -50,8 +50,8 @@ export const loadConfig = async (
   const mode = typeof values.mode === "string" ? values.mode : "test";
 
   for (const file of configFiles) {
-    const { config, generators } = await jiti.import<
-      Pick<SourceFolder, "config" | "generators">
+    const { config, engines } = await jiti.import<
+      Pick<SourceFolder, "config" | "engines">
     >(file, { default: true });
 
     const name = basename(dirname(file));
@@ -61,7 +61,7 @@ export const loadConfig = async (
     const sourceFolder: SourceFolder = {
       name,
       config,
-      generators,
+      engines,
       envSources,
     };
 
@@ -76,7 +76,7 @@ export const loadConfig = async (
 
     const { createPath } = pathResolver(projectSettings, sourceFolder);
 
-    const generator = generators.find((e) => e.meta.slot === "test");
+    const engine = engines.find((e) => e.meta.slot === "test");
 
     const includePattern = (scope: "backend" | "frontend") => {
       const cfg = config[scope];
@@ -117,8 +117,8 @@ export const loadConfig = async (
             ? config.backend.test.viteConfig
             : undefined,
 
-          // generator config - higher priority
-          generator
+          // engine config - higher priority
+          engine
             ?.factory(projectSettings, sourceFolder)
             .viteConfig?.({ kind: "backend", command }),
 
@@ -151,8 +151,8 @@ export const loadConfig = async (
             ? config.frontend.test.viteConfig
             : undefined,
 
-          // generator config - higher priority
-          generator
+          // engine config - higher priority
+          engine
             ?.factory(projectSettings, sourceFolder)
             .viteConfig?.({ kind: "frontend", command }),
 
@@ -186,8 +186,8 @@ export const loadConfig = async (
             ? config.sidecar.test.viteConfig
             : undefined,
 
-          // generator config - higher priority
-          generator
+          // engine config - higher priority
+          engine
             ?.factory(projectSettings, sourceFolder)
             .viteConfig?.({ kind: "sidecar", command }),
 

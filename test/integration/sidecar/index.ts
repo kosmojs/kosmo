@@ -7,18 +7,16 @@ import { createProject } from "create-kosmo";
 import { createJiti } from "jiti";
 
 import { createSourceFolder } from "@kosmojs/cli";
-import {
-  DEFAULT_HOST,
-  type ProjectSettings,
-  type SidecarOptions,
-  type SourceFolder,
-} from "@kosmojs/core";
+import { DEFAULT_HOST } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
 import {
   findFreePortRange,
+  type ProjectSettings,
   pathResolver,
   render,
   renderToFile,
+  type SidecarOptions,
+  type SourceFolder,
 } from "@kosmojs/lib";
 
 import { env, execFile, installDependencies, pkgsDir } from "..";
@@ -45,7 +43,7 @@ export const setupSidecarProject = async ({
   const sourceFolder: SourceFolder = {
     name,
     config: {},
-    generators: [],
+    engines: [],
     envSources: [],
   };
 
@@ -220,13 +218,13 @@ export const setupSidecarProject = async ({
 
     /** `kosmo serve`, in this process - the same call `kosmo serve` makes. */
     async startDevServer() {
-      const { config, generators } = await jiti.import<
-        Pick<SourceFolder, "config" | "generators">
+      const { config, engines } = await jiti.import<
+        Pick<SourceFolder, "config" | "engines">
       >(createPath.src("kosmo.config.ts"), { default: true });
 
       const { teardown } = await chassis("serve", {
         ...project,
-        sourceFolders: [{ ...sourceFolder, config, generators }],
+        sourceFolders: [{ ...sourceFolder, config, engines }],
       });
 
       closeServer = teardown;

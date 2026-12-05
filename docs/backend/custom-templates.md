@@ -11,7 +11,7 @@ head:
         glob matching, hono templates, h3 templates, koa templates, batch route generation
 ---
 
-Every backend generator accepts a `templates` option.
+The backend engine accepts a `templates` option.
 When you create a new route whose name matches one of your patterns,
 **your** boilerplate is written into it instead of the built-in placeholder.
 

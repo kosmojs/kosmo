@@ -48,30 +48,30 @@ export default defineConfig({
       setupFactory("packages/dev"),
       setupFactory("packages/lib"),
 
-      setupFactory("generators/fetch-generator", {
+      setupFactory("engines/fetch-engine", {
         globalSetup: ["test/setup.global.ts"],
         setupFiles: ["test/setup.ts"],
         globals: true,
       }),
 
-      setupFactory("generators/hono-generator", {
+      setupFactory("engines/hono-engine", {
         setupFiles: ["test/setup.ts"],
       }),
 
-      setupFactory("generators/h3-generator", {
+      setupFactory("engines/h3-engine", {
         setupFiles: ["test/setup.ts"],
       }),
 
-      setupFactory("generators/koa-generator", {
+      setupFactory("engines/koa-engine", {
         setupFiles: ["test/setup.ts"],
       }),
 
-      setupFactory("generators/openapi-generator", {
+      setupFactory("engines/openapi-engine", {
         testTimeout: 60_000,
         globalSetup: ["test/setup.global.ts"],
       }),
 
-      setupFactory("generators/typebox-generator", {
+      setupFactory("engines/typebox-engine", {
         globalSetup: ["test/setup.global.ts"],
         alias: {
           [defaults.appPrefix]: "test/@fixtures/app",
@@ -80,9 +80,9 @@ export default defineConfig({
         },
       }),
 
-      setupFactory("generators/solid-generator"),
-      setupFactory("generators/react-generator"),
-      setupFactory("generators/vue-generator"),
+      setupFactory("engines/solid-engine"),
+      setupFactory("engines/react-engine"),
+      setupFactory("engines/vue-engine"),
 
       setupFactory("integration:cli", {
         testTimeout: 60_000,

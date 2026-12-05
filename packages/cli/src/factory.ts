@@ -22,7 +22,7 @@ import {
   printAnswer,
   prompts,
   readAnswer,
-  resolveFolderGenerators,
+  resolveFolderEngines,
 } from "./base";
 import * as templates from "./templates";
 
@@ -238,15 +238,15 @@ export const createSourceFolder = async (
     "utf8",
   );
 
-  const generators = resolveFolderGenerators(options, config);
+  const engines = resolveFolderEngines(options, config);
 
-  for (const generator of generators) {
+  for (const engine of engines) {
     for (const key of ["dependencies", "devDependencies"] as const) {
       packageJson[key] = {
         ...packageJson[key],
-        ...(typeof generator[key] === "function"
-          ? generator[key](config)
-          : generator[key]),
+        ...(typeof engine[key] === "function"
+          ? engine[key](config)
+          : engine[key]),
       };
     }
   }
@@ -270,12 +270,12 @@ const seedSourceFolder = async (
   options: FolderOptions,
   config: FolderConfig,
 ) => {
-  const generators = resolveFolderGenerators(options, config);
+  const engines = resolveFolderEngines(options, config);
 
   const sourceFolder: SourceFolder = {
     name: options.name,
     config,
-    generators,
+    engines,
     envSources: [],
   };
 
@@ -293,19 +293,19 @@ const seedSourceFolder = async (
   const overwrite = (content: string) => !content?.trim().length;
 
   if (config.frontend) {
-    // create an empty index route; generators seed it, along with its page file
+    // create an empty index route; engines seed it, along with its page file
     const file = createPath.pages(`index/${PAGE_ROUTE_BASENAME}.ts`);
     await renderToFile(file, "", { overwrite });
   }
 
   if (config.backend) {
-    // create an empty index route, backend generator will seed it accordingly
+    // create an empty index route, backend engine will seed it accordingly
     const file = createPath.api(`index/${API_ROUTE_BASENAME}.ts`);
     await renderToFile(file, "", { overwrite });
   }
 
-  for (const generator of generators) {
-    await generator.factory(projectSettings, sourceFolder).seed();
+  for (const engine of engines) {
+    await engine.factory(projectSettings, sourceFolder).seed();
   }
 };
 

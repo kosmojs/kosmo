@@ -6,25 +6,25 @@ import semver from "semver";
 
 import { BACKENDS, FRONTENDS } from "@kosmojs/core";
 import {
-  coreGenerator,
-  fetchGenerator,
-  h3Generator,
-  honoGenerator,
-  koaGenerator,
-  mdxGenerator,
-  reactGenerator,
-  solidGenerator,
-  ssgGenerator,
-  ssrGenerator,
-  svelteGenerator,
-  typeboxGenerator,
-  vitestGenerator,
-  vueGenerator,
+  coreEngine,
+  fetchEngine,
+  h3Engine,
+  honoEngine,
+  koaEngine,
+  mdxEngine,
+  reactEngine,
+  solidEngine,
+  ssgEngine,
+  ssrEngine,
+  svelteEngine,
+  typeboxEngine,
+  vitestEngine,
+  vueEngine,
 } from "@kosmojs/dev";
 import {
   containsPathTraversalPatterns,
+  type EngineSignature,
   type FolderConfig,
-  type GeneratorSignature,
   type KosmoSettings,
 } from "@kosmojs/lib";
 
@@ -143,70 +143,70 @@ export const exitOnError = (validator: () => string | undefined) => {
   }
 };
 
-export const resolveFolderGenerators = (
+export const resolveFolderEngines = (
   options: FolderOptions,
   config: FolderConfig,
 ) => {
   const { frontend, backend } = options;
 
-  const generators: Array<GeneratorSignature> = [
+  const engines: Array<EngineSignature> = [
     // always present and always first
-    coreGenerator(),
+    coreEngine(),
   ];
 
   if (frontend === "solid") {
-    generators.push(solidGenerator());
+    engines.push(solidEngine());
   } else if (frontend === "react") {
-    generators.push(reactGenerator());
+    engines.push(reactEngine());
   } else if (frontend === "vue") {
-    generators.push(vueGenerator());
+    engines.push(vueEngine());
   } else if (frontend === "svelte") {
-    generators.push(svelteGenerator());
+    engines.push(svelteEngine());
   } else if (frontend === "mdx") {
-    generators.push(mdxGenerator());
+    engines.push(mdxEngine());
   } else if (frontend !== undefined) {
     throw new Error(`Unknown frontend: ${frontend}`);
   }
 
   if (backend === "hono") {
-    generators.push(honoGenerator());
+    engines.push(honoEngine());
   } else if (backend === "h3") {
-    generators.push(h3Generator());
+    engines.push(h3Engine());
   } else if (backend === "koa") {
-    generators.push(koaGenerator());
+    engines.push(koaEngine());
   } else if (backend !== undefined) {
     throw new Error(`Unknown backend: ${backend}`);
   }
 
   if (frontend) {
     if (config?.frontend?.ssr !== false) {
-      generators.push(ssrGenerator());
+      engines.push(ssrEngine());
     }
 
     if (config?.frontend?.ssg !== false && config?.frontend?.ssr !== false) {
-      generators.push(ssgGenerator());
+      engines.push(ssgEngine());
     }
   }
 
   if (backend) {
     if (config?.fetch !== false) {
-      generators.push(fetchGenerator());
+      engines.push(fetchEngine());
     }
   }
 
   if ((backend || frontend) && config?.validation !== false) {
-    generators.push(typeboxGenerator());
+    engines.push(typeboxEngine());
   }
 
   if (config?.frontend?.test || config?.backend?.test) {
-    generators.push(vitestGenerator());
-    if (!generators.some((e) => e.meta.slot === "fetch")) {
+    engines.push(vitestEngine());
+    if (!engines.some((e) => e.meta.slot === "fetch")) {
       // backend testing implies fetch clients
-      generators.push(fetchGenerator());
+      engines.push(fetchEngine());
     }
   }
 
-  return generators;
+  return engines;
 };
 
 export const packageManager = async () => {
@@ -234,20 +234,20 @@ export const packageManager = async () => {
 
 export const checkDependencies = async (
   packageJson: PackageJSON,
-  generators: Array<GeneratorSignature>,
+  engines: Array<EngineSignature>,
 ) => {
   const { dependencies = {}, devDependencies = {} } = packageJson;
 
   const missing: Array<[string, string, string]> = [];
   const outdated: Array<[string, string, string]> = [];
 
-  const required = generators.flatMap((generator) => {
+  const required = engines.flatMap((engine) => {
     return (["dependencies", "devDependencies"] as const).flatMap((key) => {
-      return generator[key]
+      return engine[key]
         ? Object.entries(
-            typeof generator[key] === "function"
-              ? (generator[key] as Function)(generator.options)
-              : (generator[key] as object),
+            typeof engine[key] === "function"
+              ? (engine[key] as Function)(engine.options)
+              : (engine[key] as object),
           ).flatMap(([name, v]) => {
             const minVersion = semver.minVersion(v as string)?.version;
             return minVersion ? [[name, minVersion, key]] : [];

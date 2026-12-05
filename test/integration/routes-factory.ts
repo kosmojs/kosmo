@@ -30,7 +30,7 @@ const markerPattern = (marker: string) => {
 
 /**
  * The routes this suite starts from, written before the project builds:
- * - seeded: a blank index.ts alone; generators seed it and its page file;
+ * - seeded: a blank index.ts alone; engines seed it and its page file;
  * - kept: a page file of the user's next to a blank index.ts;
  * - orphan: a page file of the user's with no index.ts, so not a route.
  * The dev server then sees routes added and removed while it runs.

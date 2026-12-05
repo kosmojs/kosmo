@@ -28,7 +28,7 @@ import {
   cacheDir,
   createAliasPatterns,
   createPageRoutePath,
-  type GeneratorFactory,
+  type EngineFactory,
   isPageFile,
   mergeConfigs,
   type ProjectSettings,
@@ -91,19 +91,19 @@ export default async <C extends ChassisCommand>(
 
   // NOTE: seed before anything else, regardless command
   for (const sourceFolder of sourceFolders) {
-    for (const generator of sourceFolder.generators) {
-      if (!generator.meta?.name || typeof generator.factory !== "function") {
+    for (const engine of sourceFolder.engines) {
+      if (!engine.meta?.name || typeof engine.factory !== "function") {
         throw new Error(
-          `${sourceFolder.name}: Unrecognized generator - must be created via defineGenerator()`,
+          `${sourceFolder.name}: Unrecognized engine - must be created via defineEngine()`,
         );
       }
       try {
-        await generator.factory(projectSettings, sourceFolder).seed();
+        await engine.factory(projectSettings, sourceFolder).seed();
       } catch (error) {
         console.error(
           styleText(
             "red",
-            `${sourceFolder.name}: ${generator.meta.name} generator failed to seed`,
+            `${sourceFolder.name}: ${engine.meta.name} engine failed to seed`,
           ),
         );
         throw error;
@@ -249,7 +249,7 @@ export default async <C extends ChassisCommand>(
     if (frontend) {
       // INFO: === start frontend server ===
 
-      const generator = sourceFolder.generators.find(
+      const engine = sourceFolder.engines.find(
         (e) => e.meta.slot === "frontend",
       );
 
@@ -260,8 +260,8 @@ export default async <C extends ChassisCommand>(
           // user-provided config
           frontend?.viteConfig,
 
-          // generator config - will override user-provided config
-          generator
+          // engine config - will override user-provided config
+          engine
             ?.factory(projectSettings, sourceFolder)
             .viteConfig?.({ kind: "frontend", command }),
 
@@ -317,7 +317,7 @@ export default async <C extends ChassisCommand>(
     if (backend) {
       // INFO: === start backend server ===
 
-      const generator = sourceFolder.generators.find(
+      const engine = sourceFolder.engines.find(
         (e) => e.meta.slot === "backend",
       );
 
@@ -351,7 +351,7 @@ export default async <C extends ChassisCommand>(
 
       let program: Program | undefined;
 
-      // whatever generators rewrite for a file event belongs to the program loaded next
+      // whatever engines rewrite for a file event belongs to the program loaded next
       const generate = async ({ type, file }: HotUpdateOptions) => {
         try {
           await eventMap[sourceFolder.name][watcherEvents[type]](file);
@@ -379,14 +379,14 @@ export default async <C extends ChassisCommand>(
           if (this.environment.name === "backend") {
             const loaded = options.modules.length > 0;
             /**
-             * A file the program has not imported is still for generators to see -
+             * A file the program has not imported is still for engines to see -
              * a new route, or any route before the app is built.
              * With a frontend its watcher hands them every event; without one, this does.
              * */
             if (loaded || !frontend) {
               void queue.run(() => generate(options));
             }
-            // behind the generators: a module of the program changed, or its app failed to build
+            // behind the engines: a module of the program changed, or its app failed to build
             if (loaded || program?.failed) {
               void reload();
             }
@@ -402,8 +402,8 @@ export default async <C extends ChassisCommand>(
           // user-provided config - will override defaults
           backend.viteConfig,
 
-          // generator config - will override user-provided config
-          generator
+          // engine config - will override user-provided config
+          engine
             ?.factory(projectSettings, sourceFolder)
             .viteConfig?.({ kind: "backend", command }),
 
@@ -847,10 +847,10 @@ const resolveRoutes = async (
 };
 
 /**
- * Production build of one source folder - generators, client bundle, api bundle,
- * then the generators' post-build steps (ssr, ssg).
+ * Production build of one source folder - engines, client bundle, api bundle,
+ * then the engines' post-build steps (ssr, ssg).
  * Shared by `build` and `preview`: preview is a production build that reruns on change,
- * so generators are told `command: "build"` and the build cache is the same.
+ * so engines are told `command: "build"` and the build cache is the same.
  * */
 const buildSourceFolder = async (
   projectSettings: ProjectSettings,
@@ -872,31 +872,31 @@ const buildSourceFolder = async (
     return [];
   };
 
-  const generators = sourceFolder.generators.map(({ factory }) => {
+  const engines = sourceFolder.engines.map(({ factory }) => {
     return factory(projectSettings, sourceFolder);
   });
 
   /**
    * INFO: Multi-stage build;
    *  1: resolve routes
-   *  2: generators run build hook - blank route files get seeded
-   *  3: resolve routes again, generators run build hook again -
+   *  2: engines run build hook - blank route files get seeded
+   *  3: resolve routes again, engines run build hook again -
    *     seeded files resolve with what was seeded, bundles are built from that
    *  4: vite build frontend/backend/sidecar
-   *  5: generators run postBuild hook
+   *  5: engines run postBuild hook
    * */
 
   {
     const resolvedRoutes = await routesResolver();
-    for (const generator of generators) {
-      await generator.build?.(resolvedRoutes);
+    for (const engine of engines) {
+      await engine.build?.(resolvedRoutes);
     }
   }
 
   const resolvedRoutes = await routesResolver();
 
-  for (const generator of generators) {
-    await generator.build?.(resolvedRoutes);
+  for (const engine of engines) {
+    await engine.build?.(resolvedRoutes);
   }
 
   const vitePlugins = vitePluginsFactory(projectSettings, sourceFolder);
@@ -915,17 +915,15 @@ const buildSourceFolder = async (
   if (frontend) {
     // INFO: === build the frontend ===
 
-    const generator = sourceFolder.generators.find(
-      (e) => e.meta.slot === "frontend",
-    );
+    const engine = sourceFolder.engines.find((e) => e.meta.slot === "frontend");
 
     await build(
       mergeConfigs(
         // user-provided config - lowest priority
         frontend.viteConfig,
 
-        // generator config - higher priority
-        generator
+        // engine config - higher priority
+        engine
           ?.factory(projectSettings, sourceFolder)
           .viteConfig?.({ kind: "frontend", command }),
 
@@ -953,17 +951,15 @@ const buildSourceFolder = async (
   if (backend) {
     // INFO: === build the backend ===
 
-    const generator = sourceFolder.generators.find(
-      (e) => e.meta.slot === "backend",
-    );
+    const engine = sourceFolder.engines.find((e) => e.meta.slot === "backend");
 
     await build(
       mergeConfigs(
         // user-provided config - lowest priority
         backend.viteConfig,
 
-        // generator config - higher priority
-        generator
+        // engine config - higher priority
+        engine
           ?.factory(projectSettings, sourceFolder)
           .viteConfig?.({ kind: "backend", command }),
 
@@ -1045,8 +1041,8 @@ const buildSourceFolder = async (
     );
   }
 
-  for (const generator of generators) {
-    await generator.postBuild?.(resolvedRoutes);
+  for (const engine of engines) {
+    await engine.postBuild?.(resolvedRoutes);
   }
 };
 
@@ -1063,14 +1059,14 @@ const eventFactory = async (
 
   const { createPath } = pathResolver(projectSettings, sourceFolder);
 
-  const generators: Array<{
+  const engines: Array<{
     name: string | undefined;
-    factory: GeneratorFactory;
+    factory: EngineFactory;
   }> = [];
 
-  for (const generator of sourceFolder.generators) {
-    const factory = generator.factory(projectSettings, sourceFolder);
-    generators.push({ name: generator.meta.name, factory });
+  for (const engine of sourceFolder.engines) {
+    const factory = engine.factory(projectSettings, sourceFolder);
+    engines.push({ name: engine.meta.name, factory });
   }
 
   const resolvedRoutes = new Map<
@@ -1078,19 +1074,19 @@ const eventFactory = async (
     ResolvedEntry
   >();
 
-  const runGenerators = async (event?: WatcherEvent) => {
+  const runEngines = async (event?: WatcherEvent) => {
     /**
      * Watch handlers receive the full list of entries
      * and should process only those whose source file or dependencies were updated.
      * */
     const entries = Array.from(resolvedRoutes.values());
 
-    for (const { name, factory } of generators) {
+    for (const { name, factory } of engines) {
       try {
         await factory.watch?.(entries, event);
       } catch (error) {
         console.error(
-          styleText("red", `${sourceFolder.name}: ${name} generator failed`),
+          styleText("red", `${sourceFolder.name}: ${name} engine failed`),
         );
         if (event) {
           console.error(event);
@@ -1131,7 +1127,7 @@ const eventFactory = async (
   }
 
   // NOTE: call only after routes resolved
-  await runGenerators();
+  await runEngines();
 
   return {
     async add(file) {
@@ -1166,7 +1162,7 @@ const eventFactory = async (
       }
 
       if (resolvedEntry) {
-        await runGenerators({ kind: "create", file });
+        await runEngines({ kind: "create", file });
       }
     },
 
@@ -1191,7 +1187,7 @@ const eventFactory = async (
         }
       }
 
-      await runGenerators({ kind: "update", file });
+      await runEngines({ kind: "update", file });
     },
 
     async unlink(file) {
@@ -1216,7 +1212,7 @@ const eventFactory = async (
 
       if (resolved?.kind === "apiRoute") {
         /**
-         * Generators regenerate the files that list all routes,
+         * Engines regenerate the files that list all routes,
          * but nothing rewrites the per-route files of a route that is gone:
          * types, schemas, the fetch client and the derivation cache.
          * */
@@ -1226,7 +1222,7 @@ const eventFactory = async (
         );
       }
 
-      await runGenerators({ kind: "delete", file });
+      await runEngines({ kind: "delete", file });
     },
   };
 };

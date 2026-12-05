@@ -47,7 +47,7 @@ export const createTestGroups = (opt: {
       for (const tsq of tsqModes) {
         if (renderMode === "stream") {
           // mdx has no stream path, and svelte/server exposes only render() -
-          // the svelte generator is string-only SSR (serverRenderFactory<false>)
+          // the svelte engine is string-only SSR (serverRenderFactory<false>)
           if (["mdx", "svelte"].includes(frontend)) {
             continue;
           }

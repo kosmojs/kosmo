@@ -174,8 +174,7 @@ What to keep in mind:
 - **Top-level code in a route file runs on its first request**, not when the server starts.
 Whatever has to happen at start belongs in `api/app.ts` or `api/dev.ts`.
 - **A route is registered for the methods of the array `defineRoute` returns**,
-read from the file when routes are generated:
-`defineRoute(({ GET, POST }) => [GET(...), POST(...)])`.
+read from the file when routes are resolved: `defineRoute(({ GET }) => [ GET(...) ])`.
 A route written any other way has no methods to register: it is reported, and answers `404`.
 - **A route that fails to load fails its own requests** - a file that does not compile,
 an import that does not resolve, a top-level throw. The rest of the API keeps working,

@@ -1,0 +1,23 @@
+import { defineEngine } from "@kosmojs/lib";
+
+import self from "../package.json" with { type: "json" };
+import factory from "./factory";
+
+export default defineEngine({
+  meta: {
+    name: "Koa",
+    slot: "backend",
+    types: ["@types/koa"],
+  },
+  dependencies: {
+    koa: self.devDependencies.koa,
+    "@koa/router": self.devDependencies["@koa/router"],
+    formidable: self.devDependencies.formidable,
+    "raw-body": self.devDependencies["raw-body"],
+  },
+  devDependencies: {
+    "@types/koa": self.devDependencies["@types/koa"],
+    "@types/formidable": self.devDependencies["@types/formidable"],
+  },
+  factory,
+});

@@ -8,7 +8,7 @@ import { type ChassisCommand, defaults } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
 import {
   configFilePattern,
-  type GeneratorSignature,
+  type EngineSignature,
   loadEnvFiles,
   type ProjectSettings,
   pathExists,
@@ -116,7 +116,7 @@ export const scanConfigFiles = async (
 };
 
 /**
- * Load the given source folders - config, generators, env files -
+ * Load the given source folders - config, engines, env files -
  * and hand them to the chassis.
  * */
 export const runChassis = async <C extends ChassisCommand>(
@@ -137,7 +137,7 @@ export const runChassis = async <C extends ChassisCommand>(
 ): ReturnType<typeof chassis<C>> => {
   const configFiles = await scanConfigFiles(root, folderNames);
 
-  const projectGenerators: Array<GeneratorSignature> = [];
+  const projectEngines: Array<EngineSignature> = [];
 
   const settings: ProjectSettings = {
     root,
@@ -149,16 +149,16 @@ export const runChassis = async <C extends ChassisCommand>(
   };
 
   for (const file of configFiles) {
-    const { config, generators, error } = await jiti
-      .import<Pick<SourceFolder, "config" | "generators">>(file, {
+    const { config, engines, error } = await jiti
+      .import<Pick<SourceFolder, "config" | "engines">>(file, {
         default: true,
       })
       .then(
-        ({ config, generators }) => {
-          return { config, generators, error: undefined };
+        ({ config, engines }) => {
+          return { config, engines, error: undefined };
         },
         (error) => {
-          return { config: undefined, generators: undefined, error };
+          return { config: undefined, engines: undefined, error };
         },
       );
 
@@ -176,14 +176,14 @@ export const runChassis = async <C extends ChassisCommand>(
     settings.sourceFolders.push({
       name,
       config,
-      generators,
+      engines,
       envSources,
     });
 
-    projectGenerators.push(...generators);
+    projectEngines.push(...engines);
   }
 
-  await checkDependencies(packageJson, projectGenerators);
+  await checkDependencies(packageJson, projectEngines);
 
   return chassis(command, settings);
 };

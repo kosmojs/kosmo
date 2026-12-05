@@ -1,0 +1,25 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "@kosmojs/core-engine",
+  "version": "0.0.0",
+  "description": "Baseline file generation shared by all KosmoJS engines (internal)",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "files": [
+    "pkg/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "default": "./pkg/index.js"
+    }
+  },
+  "scripts": {
+    "build": "wsbuild src/index.ts"
+  },
+  "dependencies": {
+    "@kosmojs/core": "workspace:^",
+    "@kosmojs/lib": "workspace:^"
+  }
+}
