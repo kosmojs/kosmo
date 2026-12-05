@@ -1,3 +1,53 @@
+## [0.8.0](https://github.com/kosmojs/kosmo/compare/v0.7.6...v0.8.0) (2026-12-05)
+
+### Features
+
+* frontend validation ([bc726ed](https://github.com/kosmojs/kosmo/commit/bc726ed04984e451b48d39a3ff202de6cb1a2dc6))
+
+  Page's params/query are validated before page rendered.
+  Schema defined in page's index.ts; errors rendered by page's error file.
+  Works uniformly in browser and SSR.
+
+### Bug Fixes
+
+* **dev:** fix a potential queue deadlock in chassis ([bc86203](https://github.com/kosmojs/kosmo/commit/bc862038dbaad031ef66680c3851d9b92d461121))
+
+### Code Refactoring
+
+* custom templates takes a path containing template files ([f1c6d97](https://github.com/kosmojs/kosmo/commit/f1c6d972cb111bd688053c17347e25a48a0c9859))
+
+  - templates maps a route pattern to a directory, relative to
+  kosmo.config.ts
+  - frontend: index.tpl, page.tpl, layout.tpl; backend: index.tpl, use.tpl
+  - each file optional, a missing one falls back to the built-in
+  boilerplate
+  - rendered with Handlebars, the route entry itself as context ({{name}})
+  - string and function templates removed
+* index.ts is the new page route identifier ([2d19473](https://github.com/kosmojs/kosmo/commit/2d19473a31957f991172889219ddf62a4637aaf0))
+
+  - pages/**/index.ts defines a route, page.<ext> renders it
+  - index.ts holds defineRoute<"name">() from _/pages, same in every
+  framework
+  - page.<ext> keeps the component, loader/preload and staticParams
+  - MDX takes page.mdx only
+  - empty index.ts or page file is seeded
+* relocate dev helpers from core to lib ([b08ad86](https://github.com/kosmojs/kosmo/commit/b08ad86dcab174b27bb655c6817e9803a5840f8f))
+* rename generators to engines ([8e39c7a](https://github.com/kosmojs/kosmo/commit/8e39c7a1b833cee91d63d6eb8e4c859af168cab4))
+
+### Improvements
+
+* lazy-load fetch clients ([743cbdf](https://github.com/kosmojs/kosmo/commit/743cbdf5f4ad91ac16376e3db54e3b5e10fbc2aa))
+
+  Also validation schemas loaded manually via loadValidationSchemas()
+* provide cacheDir option to store typemap cache in a git-tracked folder ([5718448](https://github.com/kosmojs/kosmo/commit/571844808f65718f2189609c57cfc16c61ab6b35))
+
+  and decouple it from var/lib, which is now fully disposable
+* **routing:** a splat that occupies a whole segment must be the last segment ([b6adefd](https://github.com/kosmojs/kosmo/commit/b6adefd15b7162bc67c607b98a038cba79a756db))
+
+  A splat inside a mixed segment can carry a suffix and later segments, as
+  in `products/{...path}.[ext]/details`.
+* **ssg:** define static params in page's index.ts ([2ea6ebf](https://github.com/kosmojs/kosmo/commit/2ea6ebf3019a296603b4d01ce648ab7857313a56))
+
 ## [0.7.6](https://github.com/kosmojs/kosmo/compare/v0.7.5...v0.7.6) (2026-11-26)
 
 ### ⚠ BREAKING CHANGES
