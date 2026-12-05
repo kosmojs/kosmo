@@ -50,4 +50,4 @@ A name with no declaration the route can reach - a typo, a type from a file that
 a type built from a value with `typeof` - cannot become a schema.
 KosmoJS reports it when the route is built, naming the route and the type,
 and the route's validators refuse to load until it resolves.
-[Details&nbsp;›](/backend/validation/gotchas#a-type-that-does-not-resolve)
+[Details&nbsp;›](/validation/gotchas#a-type-that-does-not-resolve)

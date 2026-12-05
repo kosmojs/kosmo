@@ -426,7 +426,7 @@ What needs the type checker does not resolve: a type built from a value with `ty
 or one a library computes, like an ORM's row type derived from a table.
 Write those shapes out, or describe them with a type of your own.
 A type that does not resolve is reported when the route is built.
-[Details&nbsp;›](/backend/validation/gotchas#a-type-that-does-not-resolve)
+[Details&nbsp;›](/validation/gotchas#a-type-that-does-not-resolve)
 
 ## Overriding the Default
 
