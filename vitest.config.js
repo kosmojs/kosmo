@@ -10,6 +10,7 @@ const setupFactory = (name, { alias, ...setup } = {}) => {
     extends: true,
     test: {
       name,
+      bail: 1,
       alias: {
         ...alias,
         "#": "src",
