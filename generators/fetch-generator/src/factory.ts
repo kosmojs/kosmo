@@ -5,12 +5,12 @@ import type {
   ValidationTarget,
 } from "@kosmojs/core";
 import { HTTPMethods } from "@kosmojs/core/fetch";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createWatchedApiRouteEntriesFilter,
   defineGeneratorFactory,
   pathResolver,
   renderFactory,
+  routeRenderHelpers,
   sortRoutes,
 } from "@kosmojs/lib";
 

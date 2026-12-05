@@ -1,7 +1,6 @@
 import vitePlugin from "@vitejs/plugin-vue";
 
 import { defaults, type ResolvedEntry } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createPageErrorPath,
   createPageFilePath,
@@ -11,6 +10,7 @@ import {
   nestedRoutesFactory,
   pathResolver,
   renderFactory,
+  routeRenderHelpers,
 } from "@kosmojs/lib";
 
 import { randomCongratMessage, traverseFactory } from "./base";
@@ -135,6 +135,7 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     async seed() {
       // deploy global lib files that does not change on routes updates
       for (const [file, template] of [
+        ["base.ts", templates.libBase],
         ["env.d.ts", templates.libEnvD],
         ["PageError.ts", templates.libPageError],
         ["unwrap.ts", templates.libUnwrap],

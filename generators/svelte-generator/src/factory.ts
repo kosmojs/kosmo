@@ -3,7 +3,6 @@ import { posix } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 import { defaults, type ResolvedEntry } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createPageErrorPath,
   createPageFilePath,
@@ -12,6 +11,7 @@ import {
   defineGeneratorFactory,
   pathResolver,
   renderFactory,
+  routeRenderHelpers,
   sortRoutes,
   sortRoutesForResolution,
 } from "@kosmojs/lib";
@@ -157,8 +157,8 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     async seed() {
       // deploy global lib files that does not change when routes updates
       for (const [file, template] of [
+        ["base.ts", templates.libBase],
         ["env.d.ts", templates.libEnvD],
-        ["svelte.ts", templates.libSvelte],
         ["state.svelte.ts", templates.libStateSvelte],
         ["Layouts.svelte", templates.libLayouts],
         ["use.ts", templates.libUse],

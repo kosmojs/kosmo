@@ -8,17 +8,15 @@ import {
 
 import { provideRequestEvent } from "solid-js/web/storage";
 
-import type {
-  RenderToStringWrapper,
-  RenderToStreamWrapper,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "@kosmojs/core";
-
-import { serverRenderFactory } from "@kosmojs/core/generators";
-
 import { withOperationalErrorGuard } from "../PageError";
-import { loaderFactory } from "../solid";
+import {
+  loaderFactory,
+  serverRenderFactory,
+  type RenderToStringWrapper,
+  type RenderToStreamWrapper,
+  type RouterFactoryReturn,
+  type SSRRenderWrapper,
+} from "../base";
 
 {{#each pageEntries}}
 import * as {{id}} from "{{ createImport 'pages' file }}";

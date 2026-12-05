@@ -9,15 +9,14 @@ import {
   defaults,
   type PageRoute,
   type PathTokenParamPart,
-  type ProjectSettings,
   type RouteEntry,
-  type SourceFolder,
   type TypeboxOptions,
   type ValidationDefinition,
 } from "@kosmojs/core";
 
 import { astFactory } from "../ast";
 import { pathResolver } from "../paths";
+import type { ProjectSettings, SourceFolder } from "../project";
 import {
   extractTypesFromValidationDefinitions,
   type ResolverSignature,

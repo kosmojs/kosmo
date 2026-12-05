@@ -4,7 +4,7 @@ import {
   useParams as useRouterParams,
 } from "react-router";
 
-import { parseSearchParams, validatePage } from "@kosmojs/core";
+import { parseSearchParams, validatePage } from "./base";
 
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import type {
@@ -25,7 +25,9 @@ export const normalizeParams = (
   return "*" in params
     ? Object.fromEntries(
         Object.entries(params).map(([key, value], i) => {
-          const param = pageRouteMap[name ?? ""]?.params?.[i];
+          const param = name
+            ? pageRouteMap[name as keyof typeof pageRouteMap]?.params?.[i]
+            : undefined;
           return [
             key === "*" //
               ? param?.kind === "splat"

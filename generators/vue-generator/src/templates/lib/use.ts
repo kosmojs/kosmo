@@ -1,7 +1,6 @@
 import { useRoute, useRouter } from "vue-router";
 
-import { validatePage } from "@kosmojs/core";
-
+import { validatePage } from "./base";
 import type { RouterWithLoaderData } from "./router";
 
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";

@@ -1,13 +1,93 @@
 import type {
   ApiRoute,
+  ApiRouteSerialized,
+  PageRoute,
+  PageRouteSerialized,
+  ResolvedEntry,
+} from "@kosmojs/core";
+
+import type { ProjectSettings, SourceFolder } from "../project";
+import type {
   GeneratorFactory,
   GeneratorSignature,
-  PageRoute,
-  ProjectSettings,
-  ResolvedEntry,
-  SourceFolder,
   WatcherEvent,
-} from "@kosmojs/core";
+} from "./types";
+
+export * from "./types";
+
+export const routeRenderHelpers = () => {
+  return {
+    serializeApiRoute({
+      name,
+      pathPattern,
+      params,
+      validationDefinitions,
+    }: ApiRoute) {
+      return JSON.stringify({
+        name,
+        pathPattern,
+        params: params.schema.map(({ kind, name }) => ({ kind, name })),
+        numericProperties: {
+          params: params.schema.flatMap(({ name }) => {
+            return params.resolvedType?.numericProperties?.includes(name)
+              ? [name]
+              : [];
+          }),
+          query: validationDefinitions.reduce<
+            ApiRouteSerialized["numericProperties"]["query"]
+          >((map, e) => {
+            if (e.target === "query") {
+              map[e.method] = e.schema.resolvedType?.numericProperties || [];
+            }
+            return map;
+          }, {}),
+        },
+        booleanProperties: {
+          query: validationDefinitions.reduce<
+            ApiRouteSerialized["booleanProperties"]["query"]
+          >((map, e) => {
+            if (e.target === "query") {
+              map[e.method] = e.schema.resolvedType?.booleanProperties || [];
+            }
+            return map;
+          }, {}),
+        },
+      } satisfies ApiRouteSerialized);
+    },
+
+    serializePageRoute({
+      name,
+      pathPattern,
+      params,
+      validationDefinitions,
+    }: PageRoute) {
+      return JSON.stringify({
+        name,
+        pathPattern,
+        params: params.schema.map(({ kind, name }) => ({ kind, name })),
+        numericProperties: {
+          params: params.resolvedType?.numericProperties ?? [],
+          query: validationDefinitions
+            ? validationDefinitions?.flatMap(({ target, schema }) => {
+                return target === "query"
+                  ? schema.resolvedType?.numericProperties || []
+                  : [];
+              })
+            : [],
+        },
+        booleanProperties: {
+          query: validationDefinitions
+            ? validationDefinitions?.flatMap(({ target, schema }) => {
+                return target === "query"
+                  ? schema.resolvedType?.booleanProperties || []
+                  : [];
+              })
+            : [],
+        },
+      } satisfies PageRouteSerialized);
+    },
+  };
+};
 
 export const defineGenerator = <O extends object, R extends boolean = false>({
   meta,

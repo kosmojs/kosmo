@@ -6,7 +6,6 @@ import {
   type ResolvedEntry,
   type RouteEntry,
 } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createPathPattern,
   createTemplateResolver,
@@ -15,6 +14,7 @@ import {
   pathResolver,
   pathTokensFactory,
   renderFactory,
+  routeRenderHelpers,
   sortRoutes,
 } from "@kosmojs/lib";
 

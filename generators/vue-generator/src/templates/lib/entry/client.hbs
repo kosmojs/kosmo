@@ -1,7 +1,6 @@
 import { defineAsyncComponent, type App } from "vue";
-import type { RouterFactoryReturn } from "@kosmojs/core";
-import { clientRenderFactory } from "@kosmojs/core/generators";
 
+import { clientRenderFactory, type RouterFactoryReturn } from "../base";
 import { withOperationalErrorGuard } from "../PageError";
 
 {{#each pageEntries}}

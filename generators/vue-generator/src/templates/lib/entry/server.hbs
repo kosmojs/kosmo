@@ -5,15 +5,13 @@ import {
   renderToWebStream,
 } from "vue/server-renderer";
 
-import type {
-  RenderToStringWrapper,
-  RenderToStreamWrapper,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "@kosmojs/core";
-
-import { serverRenderFactory } from "@kosmojs/core/generators";
-
+import {
+  serverRenderFactory,
+  type RenderToStringWrapper,
+  type RenderToStreamWrapper,
+  type RouterFactoryReturn,
+  type SSRRenderWrapper,
+} from "../base";
 import { withOperationalErrorGuard } from "../PageError";
 
 {{#each pageEntries}}

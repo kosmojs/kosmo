@@ -1,5 +1,7 @@
 export * from "./config";
 export * from "./routes";
+{{#if frontend}}
 export type * from "../pages:types";
+{{/if}}
 
 export type Override<A, B> = Omit<A, keyof B> & B;

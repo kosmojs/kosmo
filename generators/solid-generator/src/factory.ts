@@ -1,7 +1,6 @@
 import vitePlugin from "vite-plugin-solid";
 
 import { defaults, type ResolvedEntry } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createPageErrorPath,
   createPageFilePath,
@@ -11,6 +10,7 @@ import {
   nestedRoutesFactory,
   pathResolver,
   renderFactory,
+  routeRenderHelpers,
 } from "@kosmojs/lib";
 
 import { randomCongratMessage, traverseFactory } from "./base";
@@ -144,10 +144,10 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     async seed() {
       // deploy global lib files that does not change on routes updates
       for (const [file, template] of [
+        ["base.ts", templates.libBase],
         ["env.d.ts", templates.libEnvD],
         ["PageError.tsx", templates.libPageError],
         ["use.ts", templates.libUse],
-        ["solid.ts", templates.libSolid],
         ["unwrap.ts", templates.libUnwrap],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],

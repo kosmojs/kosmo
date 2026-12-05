@@ -3,7 +3,6 @@ import { join, resolve } from "node:path";
 
 import { build } from "vite";
 
-import type { SSROptions } from "@kosmojs/core";
 import {
   createHonoPattern,
   createRouteResolver,
@@ -12,6 +11,7 @@ import {
   pathExists,
   pathResolver,
   renderFactory,
+  type SSROptions,
   sortRoutes,
   vitePluginsFactory,
 } from "@kosmojs/lib";

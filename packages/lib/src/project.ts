@@ -1,9 +1,10 @@
-import type { GeneratorSignature } from "./generators";
+import type { TypeboxOptions } from "@kosmojs/core";
+
+import type { GeneratorSignature } from "./generators/types";
 import type {
   BackendOptions,
   FrontendOptions,
   SidecarOptions,
-  TypeboxOptions,
 } from "./integrations";
 
 export type FolderConfig = {

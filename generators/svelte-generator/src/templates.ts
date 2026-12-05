@@ -1,5 +1,6 @@
 export { default as libApp } from "#templates/lib/app/app.svelte";
 export { default as libAppTsq } from "#templates/lib/app/app-tsq.svelte";
+export { default as libBase } from "#templates/lib/base";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";
 export { default as libEnvD } from "#templates/lib/env.d";
@@ -14,7 +15,6 @@ export { default as libQueryCSR } from "#templates/lib/query-csr.js";
 export { default as libQuerySSR } from "#templates/lib/query-ssr.js";
 export { default as libRouter } from "#templates/lib/router";
 export { default as libStateSvelte } from "#templates/lib/state.svelte.ts";
-export { default as libSvelte } from "#templates/lib/svelte";
 export { default as libUse } from "#templates/lib/use";
 export { default as srcApp } from "#templates/src/app.svelte";
 export { default as srcComponentsLink } from "#templates/src/components/Link.svelte";

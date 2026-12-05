@@ -6,9 +6,7 @@ import {
   useRouter,
 } from "vue-router";
 
-import { validatePage } from "@kosmojs/core";
-import { isOperationalError } from "@kosmojs/core/errors";
-
+import { isOperationalError, validatePage } from "./base";
 import type { RouterWithLoaderData } from "./router";
 
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";

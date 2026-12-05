@@ -13,9 +13,11 @@ import {
   type Router,
 } from "vue-router";
 
-import type { RouterFactoryReturn } from "@kosmojs/core";
-import { isOperationalError } from "@kosmojs/core/errors";
-import { createRouterFactory } from "@kosmojs/core/generators";
+import {
+  createRouterFactory,
+  isOperationalError,
+  type RouterFactoryReturn,
+} from "./base";
 
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
 import { base } from "{{ createImport 'libCore' }}";

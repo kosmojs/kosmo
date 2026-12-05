@@ -1,13 +1,9 @@
 import { styleText } from "node:util";
 
-import {
-  defaults,
-  type ProjectSettings,
-  type ResolvedTypeSignature,
-  type SourceFolder,
-} from "@kosmojs/core";
+import { defaults, type ResolvedTypeSignature } from "@kosmojs/core";
 
 import { pathResolver } from "../paths";
+import type { ProjectSettings, SourceFolder } from "../project";
 import { discoveryFactory } from "./discovery";
 import { closeSchema, resolvedTypeOf, unresolvedRefs } from "./schema";
 import {

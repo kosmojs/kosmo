@@ -44,9 +44,9 @@ import {
   DEFAULT_HOST,
   type DispatchEntry,
   MIME_TYPES,
-  type SourceFolderManifest,
   sortByBase,
 } from "@kosmojs/core";
+import type { SourceFolderManifest } from "@kosmojs/lib";
 
 type NodeListener = (req: IncomingMessage, res: ServerResponse) => void;
 

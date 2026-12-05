@@ -11,7 +11,6 @@ import {
   type ResponseValidationDefinition,
   type ValidationTarget,
 } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createAliasPatterns,
   defineGeneratorFactory,
@@ -20,6 +19,7 @@ import {
   renderFactory,
   renderRouteTypeDefinitions,
   renderToFile,
+  routeRenderHelpers,
   sortRoutes,
 } from "@kosmojs/lib";
 
@@ -246,105 +246,104 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
       })
       .sort(sortRoutes);
 
-    /**
-     * Error files are keyed by the route whose component failed.
-     * Layouts get an entry too: a layout-only folder has no page route,
-     * and a layout hook can throw on its own before the page renders.
-     * Layout and page share a name when they sit in the same folder,
-     * so the names are deduped before resolving the nearest error file.
-     * */
-    const errorPages = [
-      ...new Set([
-        ...pageRoutes.map((route) => route.name),
-        ...pageLayouts.map((route) => route.name),
-      ]),
-    ].flatMap((name) => {
-      const [errorFile] = entries
-        .flatMap(({ kind, entry }) => {
-          return kind === "pageError"
-            ? name === entry.name || name.startsWith(`${entry.name}/`)
-              ? [entry]
-              : []
-            : [];
-        })
-        .sort((a, b) => b.name.length - a.name.length);
-      return errorFile ? [{ route: name, errorFile }] : [];
-    });
+    if (frontend) {
+      /**
+       * Error files are keyed by the route whose component failed.
+       * Layouts get an entry too: a layout-only folder has no page route,
+       * and a layout hook can throw on its own before the page renders.
+       * Layout and page share a name when they sit in the same folder,
+       * so the names are deduped before resolving the nearest error file.
+       * */
+      const errorPages = [
+        ...new Set([
+          ...pageRoutes.map((route) => route.name),
+          ...pageLayouts.map((route) => route.name),
+        ]),
+      ].flatMap((name) => {
+        const [errorFile] = entries
+          .flatMap(({ kind, entry }) => {
+            return kind === "pageError"
+              ? name === entry.name || name.startsWith(`${entry.name}/`)
+                ? [entry]
+                : []
+              : [];
+          })
+          .sort((a, b) => b.name.length - a.name.length);
+        return errorFile ? [{ route: name, errorFile }] : [];
+      });
 
-    await deployLibFile(
-      createPath.lib("pages:errors.ts"),
-      templates.libPagesErrors,
-      {
-        errorPages: [
-          ...new Map(
-            errorPages.map(({ errorFile }) => [errorFile.id, errorFile]),
-          ).values(),
-        ],
-        routes: errorPages.map(({ route, errorFile }) => {
-          return { route, id: errorFile.id };
-        }),
-      },
-    );
+      await deployLibFile(
+        createPath.lib("pages:errors.ts"),
+        templates.libPagesErrors,
+        {
+          errorPages: [
+            ...new Map(
+              errorPages.map(({ errorFile }) => [errorFile.id, errorFile]),
+            ).values(),
+          ],
+          routes: errorPages.map(({ route, errorFile }) => {
+            return { route, id: errorFile.id };
+          }),
+        },
+      );
 
-    await deployLibFile(
-      createPath.lib("pages:types.ts"),
-      templates.libPagesTypes,
-      {
-        routes: pageRoutes
-          .map((route) => {
+      await deployLibFile(
+        createPath.lib("pages:types.ts"),
+        templates.libPagesTypes,
+        {
+          routes: pageRoutes
+            .map((route) => {
+              return {
+                ...route,
+                query: route.validationDefinitions?.find((def) => {
+                  return def.target === "query";
+                }),
+              };
+            })
+            .sort(sortRoutes),
+        },
+      );
+
+      await deployLibFile(
+        createPath.lib("pages:base.ts"),
+        templates.libPagesBase,
+        {},
+      );
+
+      await deployLibFile(
+        createPath.lib("pages:modules.d.ts"),
+        templates.libPagesModules,
+        {
+          routes: pageRoutes.map((route) => {
             return {
               ...route,
-              query: route.validationDefinitions?.find((def) => {
-                return def.target === "query";
-              }),
+              text: renderRouteTypeDefinitions(route),
             };
-          })
-          .sort(sortRoutes),
-      },
-    );
+          }),
+        },
+      );
+    }
 
-    await deployLibFile(
-      createPath.lib("pages:base.ts"),
-      templates.libPagesBase,
-      {},
-    );
-
-    await deployLibFile(
-      createPath.lib("pages:modules.d.ts"),
-      templates.libPagesModules,
-      {
-        routes: pageRoutes.map((route) => {
-          return {
-            ...route,
-            text: renderRouteTypeDefinitions(route),
-          };
-        }),
-      },
-    );
-
-    await deployLibFile(
-      createPath.lib("api:modules.d.ts"),
-      templates.libApiModules,
-      {
-        routes: apiRoutes.map((route) => {
-          return {
-            ...route,
-            text: renderRouteTypeDefinitions(route),
-          };
-        }),
-      },
-    );
-
-    await deployLibFile(
-      createPath.libCore("routes.ts"),
-      templates.libCoreRoutes,
-      { apiRoutes, pageRoutes },
-    );
+    if (backend) {
+      await deployLibFile(
+        createPath.lib("api:modules.d.ts"),
+        templates.libApiModules,
+        {
+          routes: apiRoutes.map((route) => {
+            return {
+              ...route,
+              text: renderRouteTypeDefinitions(route),
+            };
+          }),
+        },
+      );
+    }
 
     for (const [file, template] of [
       ["config.ts", templates.libCoreConfig],
       ["ssr.ts", templates.libCoreSSR],
       ["ssr-store.ts", templates.libCoreSSRStore],
+      ["routes.ts", templates.libCoreRoutes],
       ["index.ts", templates.libCoreIndex],
     ]) {
       await deployLibFile(createPath.libCore(file), template, {
@@ -356,10 +355,14 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
         ),
         apiRoutes,
         pageRoutes,
+        frontend,
+        backend,
       });
     }
 
-    await generateSchemas(entries);
+    if (backend || frontend) {
+      await generateSchemas(entries);
+    }
   };
 
   const generateSchemas = async (entries: Array<ResolvedEntry>) => {

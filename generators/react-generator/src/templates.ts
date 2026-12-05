@@ -1,5 +1,6 @@
 export { default as libApp } from "#templates/lib/app";
 export { default as libAppTsq } from "#templates/lib/app-tsq";
+export { default as libBase } from "#templates/lib/base";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryRoutePartial } from "#templates/lib/entry/routePartial.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";
@@ -12,7 +13,6 @@ export { default as libPages } from "#templates/lib/pages";
 export { default as libQuery } from "#templates/lib/query";
 export { default as libQueryCSR } from "#templates/lib/query-csr.js";
 export { default as libQuerySSR } from "#templates/lib/query-ssr.js";
-export { default as libReact } from "#templates/lib/react";
 export { default as libRouter } from "#templates/lib/router";
 export { default as libUse } from "#templates/lib/use";
 export { default as srcApp } from "#templates/src/app";

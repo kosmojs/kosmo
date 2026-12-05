@@ -1,8 +1,8 @@
 export { default as libApp } from "#templates/lib/app";
+export { default as libBase } from "#templates/lib/base";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";
 export { default as libEnvD } from "#templates/lib/env.d";
-export { default as libMdx } from "#templates/lib/mdx";
 export { default as libPageSamples404 } from "#templates/lib/pageSamples/404.hbs";
 export { default as libPageSamplesPage } from "#templates/lib/pageSamples/page.hbs";
 export { default as libPageSamplesStyles } from "#templates/lib/pageSamples/styles.css";

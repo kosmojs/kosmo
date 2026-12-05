@@ -1,12 +1,10 @@
 import { ErrorBoundary, type JSX } from "solid-js";
 import { useLocation, useParams } from "@solidjs/router";
 
-import { parseSearchParams, validatePage } from "@kosmojs/core";
-import { isOperationalError } from "@kosmojs/core/errors";
-
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
+import { isOperationalError, parseSearchParams, validatePage } from "./base";
 
 type PageGuardProps = {
   name: string;

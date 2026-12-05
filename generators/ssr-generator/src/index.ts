@@ -1,5 +1,4 @@
-import type { SSROptions } from "@kosmojs/core";
-import { defineGenerator } from "@kosmojs/lib";
+import { defineGenerator, type SSROptions } from "@kosmojs/lib";
 
 import self from "../package.json" with { type: "json" };
 import factory from "./factory";

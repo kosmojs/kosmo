@@ -4,19 +4,16 @@ import { parseArgs, styleText } from "node:util";
 import type { Jiti } from "jiti";
 import { glob } from "tinyglobby";
 
-import {
-  type ChassisCommand,
-  defaults,
-  type GeneratorSignature,
-  type ProjectSettings,
-  type SourceFolder,
-} from "@kosmojs/core";
+import { type ChassisCommand, defaults } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
 import {
   configFilePattern,
+  type GeneratorSignature,
   loadEnvFiles,
+  type ProjectSettings,
   pathExists,
   resolveHostAddress,
+  type SourceFolder,
 } from "@kosmojs/lib";
 
 import {

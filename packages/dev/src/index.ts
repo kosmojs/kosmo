@@ -1,11 +1,11 @@
 import { styleText } from "node:util";
 
-import type {
-  FolderConfig,
-  GeneratorSignature,
-  SourceFolder,
-} from "@kosmojs/core";
-import { containsPathTraversalPatterns } from "@kosmojs/lib";
+import {
+  containsPathTraversalPatterns,
+  type FolderConfig,
+  type GeneratorSignature,
+  type SourceFolder,
+} from "@kosmojs/lib";
 
 import coreGenerator from "@kosmojs/core-generator";
 import fetchGenerator from "@kosmojs/fetch-generator";

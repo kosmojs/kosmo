@@ -2,12 +2,9 @@ import { resolve } from "node:path";
 
 import type { TestProject } from "vitest/node";
 
-import {
-  defaults,
-  type KosmoSettings,
-  type ProjectSettings,
-} from "@kosmojs/core";
+import { defaults } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
+import type { KosmoSettings, ProjectSettings } from "@kosmojs/lib";
 import {
   findFreePortRange,
   loadEnvFiles,

@@ -1,5 +1,24 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
 
+export type {
+  PageRouteSerialized,
+  PageValidationSchemas,
+  RenderToStreamWrapper,
+  RenderToStringWrapper,
+  RoutePathMethods,
+  RouterFactoryReturn,
+  SSRRenderWrapper,
+} from "@kosmojs/core";
+export { parseSearchParams } from "@kosmojs/core";
+export { isOperationalError } from "@kosmojs/core/errors";
+export {
+  clientRenderFactory,
+  createErrorPageFactory,
+  createRouterFactory,
+  serverRenderFactory,
+  validatePage,
+} from "@kosmojs/core/pages";
+
 export type ComponentLoader = () => Promise<{
   preload?: (args: RoutePreloadFuncArgs) => unknown;
 }>;

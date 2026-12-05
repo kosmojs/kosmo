@@ -1,17 +1,15 @@
 import { hydrate as hydrateOrig, mount as mountOrig, tick } from "svelte";
-import type { RouterFactoryReturn } from "@kosmojs/core";
+
 import {
+  createRoute,
   clientRenderFactory,
   createNavigationListener,
   withNavigationScope,
-} from "@kosmojs/core/generators";
-
-import { createLayoutsProps } from "../state.svelte";
-import {
-  createRoute,
+  type RouterFactoryReturn,
   type LayoutsProps,
   type RouteComponent,
-} from "../svelte";
+} from "../base";
+import { createLayoutsProps } from "../state.svelte";
 
 {{#each files}}
 const {{id}} = () => import("{{ createImport 'pages' file }}");

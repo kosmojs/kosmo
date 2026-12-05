@@ -4,8 +4,11 @@ import { styleText } from "node:util";
 
 import { watch } from "chokidar";
 
-import type { ProjectSettings, SourceFolder } from "@kosmojs/core";
-import { pathResolver } from "@kosmojs/lib";
+import {
+  type ProjectSettings,
+  pathResolver,
+  type SourceFolder,
+} from "@kosmojs/lib";
 
 import {
   deployRunner,

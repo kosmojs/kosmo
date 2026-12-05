@@ -5,7 +5,7 @@ import {
   getNavigationScope,
   navigateHref,
   withNavigationScope,
-} from "../src/generators/navigation";
+} from "../src/pages/navigation";
 
 const ORIGIN = "https://app.test";
 

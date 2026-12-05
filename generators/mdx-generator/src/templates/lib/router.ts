@@ -1,14 +1,13 @@
 import type { ComponentType } from "preact";
 
-import type { RouterFactoryReturn } from "@kosmojs/core";
-import { createRouterFactory } from "@kosmojs/core/generators";
-
 import {
   createRouter,
+  createRouterFactory,
   type RawRoute,
   type Route,
   type RouteComponent,
-} from "./mdx";
+  type RouterFactoryReturn,
+} from "./base";
 
 export const createRouters = (
   routes: Array<RawRoute>,

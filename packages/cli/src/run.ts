@@ -6,8 +6,8 @@ import { styleText } from "node:util";
 
 import type { Jiti } from "jiti";
 
-import { defaults, type SourceFolder } from "@kosmojs/core";
-import { spinnerFactory } from "@kosmojs/lib";
+import { defaults } from "@kosmojs/core";
+import { type SourceFolder, spinnerFactory } from "@kosmojs/lib";
 
 import {
   assertFolderName,

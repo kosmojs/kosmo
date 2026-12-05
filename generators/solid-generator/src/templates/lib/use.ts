@@ -5,7 +5,7 @@ import {
 } from "@solidjs/router";
 import { createMemo } from "solid-js";
 
-import { parseSearchParams, validatePage } from "@kosmojs/core";
+import { parseSearchParams, validatePage } from "./base";
 
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import type {

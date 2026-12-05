@@ -1,5 +1,4 @@
-import type { OpenAPIOptions } from "@kosmojs/core";
-import { defineGenerator } from "@kosmojs/lib";
+import { defineGenerator, type OpenAPIOptions } from "@kosmojs/lib";
 
 import factory from "./factory";
 

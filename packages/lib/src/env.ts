@@ -4,14 +4,10 @@ import { parseEnv, styleText } from "node:util";
 
 import { glob } from "tinyglobby";
 
-import {
-  DEFAULT_ENV_PREFIX,
-  defaults,
-  type EnvSource,
-  type SourceFolder,
-} from "@kosmojs/core";
+import { DEFAULT_ENV_PREFIX, defaults } from "@kosmojs/core";
 
 import { expandEnv } from "./dotenv-expand";
+import type { EnvSource, SourceFolder } from "./project";
 
 export const envFilesFor = (mode: string) => {
   return [".env", ".env.local", `.env.${mode}`, `.env.${mode}.local`];

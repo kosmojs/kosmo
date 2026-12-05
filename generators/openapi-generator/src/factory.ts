@@ -1,8 +1,9 @@
 import YAML from "yaml";
 
-import type { OpenAPIOptions, ResolvedEntry } from "@kosmojs/core";
+import type { ResolvedEntry } from "@kosmojs/core";
 import {
   defineGeneratorFactory,
+  type OpenAPIOptions,
   pathResolver,
   renderToFile,
 } from "@kosmojs/lib";

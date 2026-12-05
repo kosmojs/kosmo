@@ -16,7 +16,7 @@
    * new on every navigation, so it mounts anew even when only the query changed -
    * a page reads its route once, at init.
    * */
-  import { setRouteContext, type LayoutsProps } from "./svelte";
+  import { setRouteContext, type LayoutsProps } from "./base";
 
   let { app, layouts, page, pageError, route }: LayoutsProps = $props();
 

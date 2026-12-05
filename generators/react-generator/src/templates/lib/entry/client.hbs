@@ -1,4 +1,5 @@
 import { lazy, type JSX } from "react";
+import type { RouteObject } from "react-router";
 
 import {
   createRoot,
@@ -7,15 +8,13 @@ import {
   type RootOptions,
 } from "react-dom/client";
 
-import type { RouterFactoryReturn } from "@kosmojs/core";
-
-import { clientRenderFactory } from "@kosmojs/core/generators";
-
 import {
+  clientRenderFactory,
   createOperationalErrorBoundary,
   loaderFactory,
   withOperationalErrorGuard,
-} from "../react";
+  type RouterFactoryReturn,
+} from "../base";
 
 {{#each pageEntries}}
 const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));
@@ -24,7 +23,7 @@ const {{id}}_loader = () => import("{{ createImport 'pages' file }}");
 
 const NotFound = lazy(() => import("{{ createImport 'pages' '404.tsx' }}"));
 
-export const createRoutes = (opt?: { withPreload?: boolean }) => {
+export const createRoutes = (opt?: { withPreload?: boolean }): Array<RouteObject> => {
   const maybeLoader = loaderFactory(opt);
   return [
     {{#each nestedRoutes}}{{> routePartial}},

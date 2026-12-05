@@ -6,15 +6,33 @@ import {
   useSearchParams,
 } from "react-router";
 
-import type { PageErrorProps } from "@kosmojs/core";
-import { parseSearchParams, validatePage } from "@kosmojs/core";
+import { type PageErrorProps, parseSearchParams } from "@kosmojs/core";
 import { isOperationalError } from "@kosmojs/core/errors";
+import { validatePage } from "@kosmojs/core/pages";
 
 import { normalizeParams } from "./use";
 
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
+
+export type {
+  PageRouteSerialized,
+  PageValidationSchemas,
+  RenderToStreamWrapper,
+  RenderToStringWrapper,
+  RoutePathMethods,
+  RouterFactoryReturn,
+  SSRRenderWrapper,
+} from "@kosmojs/core";
+export { parseSearchParams } from "@kosmojs/core";
+export {
+  clientRenderFactory,
+  createErrorPageFactory,
+  createRouterFactory,
+  serverRenderFactory,
+  validatePage,
+} from "@kosmojs/core/pages";
 
 export type ComponentLoader = () => Promise<{
   loader?: (arg: unknown) => Promise<unknown>;

@@ -4,13 +4,7 @@ import * as prompts from "@clack/prompts";
 import { detect, resolveCommand } from "package-manager-detector";
 import semver from "semver";
 
-import {
-  BACKENDS,
-  type FolderConfig,
-  FRONTENDS,
-  type GeneratorSignature,
-  type KosmoSettings,
-} from "@kosmojs/core";
+import { BACKENDS, FRONTENDS } from "@kosmojs/core";
 import {
   coreGenerator,
   fetchGenerator,
@@ -27,7 +21,12 @@ import {
   vitestGenerator,
   vueGenerator,
 } from "@kosmojs/dev";
-import { containsPathTraversalPatterns } from "@kosmojs/lib";
+import {
+  containsPathTraversalPatterns,
+  type FolderConfig,
+  type GeneratorSignature,
+  type KosmoSettings,
+} from "@kosmojs/lib";
 
 export const readAnswer = async <T>(input: Promise<T | symbol>) => {
   const value = await input;

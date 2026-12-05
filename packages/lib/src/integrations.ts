@@ -1,10 +1,14 @@
 import type { PluginOption } from "vite";
 
-import type { BACKENDS, FRONTENDS } from "../defaults";
-import type { GeneratorSignature } from "./generators";
-import type { ViteConfig } from "./generic";
-import type { ApiRoute, PageRoute } from "./routes";
-import type { TypeboxSettings, TypeboxValidationMessages } from "./typebox";
+import type {
+  ApiRoute,
+  BACKENDS,
+  FRONTENDS,
+  PageRoute,
+  ViteConfig,
+} from "@kosmojs/core";
+
+import type { GeneratorSignature } from "./generators/types";
 
 type FrontendStack = keyof typeof FRONTENDS;
 type BackendStack = keyof typeof BACKENDS;
@@ -175,52 +179,6 @@ export type SSROptions = {
    * The "./" is stripped when matching.
    * */
   renderMode?: "string" | "stream" | Record<string, "string" | "stream">;
-};
-
-export type TypeboxOptions = {
-  /**
-   * Optional map of custom messages to override default validation messages.
-   * Allows to customize error text for i18n/l10n or project-specific wording.
-   *
-   * Values are format strings compatible with `node:util.format`,
-   * allowing placeholders like `%s` or `%d` to interpolate parameters.
-   *
-   * @example
-   * validationMessages: {
-   *    STRING_MIN_LENGTH: "must be at least %d character%s long",
-   *    NUMBER_MULTIPLE_OF: "must be a multiple of %s",
-   * }
-   * */
-  validationMessages?: Partial<TypeboxValidationMessages>;
-
-  /**
-   * Path to a file whose **default export** should be a map of type references.
-   * These references are used to extend or complement TypeBox schemas.
-   *
-   * Each exported type should extend `Type.Base` (or another TypeBox type)
-   * and be instantiated in the default export object.
-   *
-   * @example
-   * import Type from "typebox";
-   *
-   * class TDate extends Type.Base<Date> {
-   *   // ... implementation ...
-   * }
-   *
-   * export default {
-   *   Date: new TDate(),
-   * };
-   *
-   * */
-  customTypesImport?: string;
-
-  /**
-   * Name to use for custom runtime validation refinements.
-   * @default "VRefine"
-   * */
-  refineTypeName?: string;
-
-  settings?: TypeboxSettings;
 };
 
 export type OpenAPIOptions = {

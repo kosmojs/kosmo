@@ -1,4 +1,4 @@
-import type { LayoutsProps } from "./svelte";
+import type { LayoutsProps } from "./base";
 
 /**
  * Props of the mounted <Layouts>, swapped as a whole on client-side navigation.

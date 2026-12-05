@@ -1,6 +1,6 @@
 import type { VNode } from "vue";
 
-import { createErrorPageFactory } from "@kosmojs/core";
+import { createErrorPageFactory } from "./base";
 
 export * from "{{ createImport 'lib' 'pages:base' }}";
 

@@ -11,12 +11,10 @@ import {
   DEFAULT_PREVIEW_HOST,
   DEFAULT_PREVIEW_PORT,
   defaults,
-  type KosmoSettings,
-  type ProjectSettings,
-  type SourceFolder,
 } from "@kosmojs/core";
 
 import { pathResolver } from "./paths";
+import type { KosmoSettings, ProjectSettings, SourceFolder } from "./project";
 
 export const mergeConfigs = (
   ...configs: Array<UserConfig | undefined>

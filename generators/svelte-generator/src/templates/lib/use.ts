@@ -1,7 +1,9 @@
-import { validatePage } from "@kosmojs/core";
-import { navigateHref } from "@kosmojs/core/generators";
-
-import { getRouteContext, type Route } from "./svelte";
+import {
+  getRouteContext,
+  navigateHref,
+  type Route,
+  validatePage,
+} from "./base";
 
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import type {
@@ -69,7 +71,7 @@ type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
  * */
 export function useParamsEntries<T extends keyof ParamsMap>(): [
   ParamsMap[T],
-  SameLengthTuple<keyof ParamsMap[T], unknown>,
+  SameLengthTuple<ReadonlyArray<keyof ParamsMap[T]>, unknown>,
 ] {
   const read = getRouteContext();
   return read().paramsEntries as never;

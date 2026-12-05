@@ -3,7 +3,7 @@ declare module "{{ createImport 'libCore' 'ssr' }}" {
 }
 
 declare module "{{ createImport 'libCore' }}" {
-  import type { PageRouteSerialized, RoutePathMethods } from "@kosmojs/core";
+  import type { PageRouteSerialized, RoutePathMethods } from "#/templates/lib/base";
   export type LinkProps = [""];
   export const base: string;
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
@@ -17,8 +17,7 @@ declare module "{{ createImport 'lib' 'app' }}" {
 declare module "{{ createImport 'lib' 'router' }}" {
   import type { JSX, ParentComponent } from "solid-js";
   import type { RouteDefinition } from "@solidjs/router";
-  import type { RouterFactoryReturn } from "@kosmojs/core";
-  import { createRouterFactory } from "@kosmojs/core/generators";
+  import { createRouterFactory, type RouterFactoryReturn } from "#/templates/lib/base";
 
   export const createRouters: (
     routes: Array<RouteDefinition>,
@@ -39,7 +38,7 @@ declare module "{{ createImport 'lib' 'pages:errors' }}" {
 }
 
 declare module "{{ createImport 'lib' 'pages:schemas' }}" {
-  import type { PageValidationSchemas } from "@kosmojs/core";
+  import type { PageValidationSchemas } from "#/templates/lib/base";
   export const validationSchemas: Record<string, PageValidationSchemas | undefined>;
 }
 
@@ -54,8 +53,7 @@ declare module "{{ createImport 'lib' 'pages' }}" {
 
 declare module "{{ createImport 'libEntry' 'client' }}" {
   import type { JSX } from "solid-js";
-  import type { RouterFactoryReturn } from "@kosmojs/core";
-  import { clientRenderFactory } from "@kosmojs/core/generators";
+  import { clientRenderFactory, type RouterFactoryReturn } from "#/templates/lib/base";
 
   export const createRoutes: (opt?: { withPreload?: boolean }) => [];
 
@@ -80,13 +78,12 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
     renderToStream as renderToStreamOrig,
   } from "solid-js/web";
 
-  import type {
-    RenderToStringWrapper,
-    RenderToStreamWrapper,
-    RouterFactoryReturn,
-  } from "@kosmojs/core";
-
-  import { serverRenderFactory } from "@kosmojs/core/generators";
+  import {
+    serverRenderFactory,
+    type RenderToStringWrapper,
+    type RenderToStreamWrapper,
+    type RouterFactoryReturn,
+  } from "#/templates/lib/base";
 
   export const createRoutes: (opt?: { withPreload?: boolean }) => [];
 

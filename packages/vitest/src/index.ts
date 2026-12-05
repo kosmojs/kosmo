@@ -8,17 +8,14 @@ import type {
   UserWorkspaceConfig,
 } from "vitest/config";
 
-import {
-  DEFAULT_TEST_PATTERN,
-  defaults,
-  type ProjectSettings,
-  type SourceFolder,
-} from "@kosmojs/core";
+import { DEFAULT_TEST_PATTERN, defaults } from "@kosmojs/core";
 import {
   configFilePattern,
   loadEnvFiles,
   mergeConfigs,
+  type ProjectSettings,
   pathResolver,
+  type SourceFolder,
   vitePluginsFactory,
 } from "@kosmojs/lib";
 

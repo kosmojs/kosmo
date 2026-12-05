@@ -1,3 +1,49 @@
+export type TypeboxOptions = {
+  /**
+   * Optional map of custom messages to override default validation messages.
+   * Allows to customize error text for i18n/l10n or project-specific wording.
+   *
+   * Values are format strings compatible with `node:util.format`,
+   * allowing placeholders like `%s` or `%d` to interpolate parameters.
+   *
+   * @example
+   * validationMessages: {
+   *    STRING_MIN_LENGTH: "must be at least %d character%s long",
+   *    NUMBER_MULTIPLE_OF: "must be a multiple of %s",
+   * }
+   * */
+  validationMessages?: Partial<TypeboxValidationMessages>;
+
+  /**
+   * Path to a file whose **default export** should be a map of type references.
+   * These references are used to extend or complement TypeBox schemas.
+   *
+   * Each exported type should extend `Type.Base` (or another TypeBox type)
+   * and be instantiated in the default export object.
+   *
+   * @example
+   * import Type from "typebox";
+   *
+   * class TDate extends Type.Base<Date> {
+   *   // ... implementation ...
+   * }
+   *
+   * export default {
+   *   Date: new TDate(),
+   * };
+   *
+   * */
+  customTypesImport?: string;
+
+  /**
+   * Name to use for custom runtime validation refinements.
+   * @default "VRefine"
+   * */
+  refineTypeName?: string;
+
+  settings?: TypeboxSettings;
+};
+
 export type TypeboxSettings = Partial<{
   /**
    * Determines whether types should be instantiated as immutable using `Object.freeze(...)`.

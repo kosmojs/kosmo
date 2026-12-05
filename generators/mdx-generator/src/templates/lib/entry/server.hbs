@@ -1,14 +1,14 @@
 import { renderToString as renderToStringOrig } from "preact-render-to-string";
 
-import type {
-  RenderToStringWrapper,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "@kosmojs/core";
-
-import { serverRenderFactory } from "@kosmojs/core/generators";
-
-import { createRoute, type Route, type RouteComponent } from "../mdx";
+import {
+  createRoute,
+  serverRenderFactory,
+  type Route,
+  type RouteComponent,
+  type RenderToStringWrapper,
+  type RouterFactoryReturn,
+  type SSRRenderWrapper,
+} from "../base";
 
 {{#each files}}
 import * as {{id}} from "{{ createImport 'pages' file }}";

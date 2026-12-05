@@ -1,29 +1,38 @@
-import { type Component, createContext } from "svelte";
+import { MDXProvider } from "@mdx-js/preact";
+import { type ComponentType, createContext, h, type VNode } from "preact";
 
 import {
   createPathMatcher,
   join,
   type PageErrorProps,
   parseSearchParams,
-  validatePage,
 } from "@kosmojs/core";
 import { isOperationalError } from "@kosmojs/core/errors";
-import { getNavigationScope } from "@kosmojs/core/generators";
+import { getNavigationScope, validatePage } from "@kosmojs/core/pages";
 
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
 import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
 
-/**
- * The loose component type for anything resolved dynamically from a `.svelte`
- * module's default export.
- *
- * It must be `any`-propped, not `never`-propped: a `Component<never>` is a
- * function accepting `never`, so - by parameter contravariance - no real
- * component is assignable to it and `<Layout />` fails to typecheck.
- * */
-export type AnyComponent = Component<any, any, any>;
+export type {
+  PageRouteSerialized,
+  PageValidationSchemas,
+  RenderToStringWrapper,
+  RoutePathMethods,
+  RouterFactoryReturn,
+  SSRRenderWrapper,
+} from "@kosmojs/core";
+export {
+  clientRenderFactory,
+  createErrorPageFactory,
+  createNavigationListener,
+  createRouterFactory,
+  navigateHref,
+  serverRenderFactory,
+  validatePage,
+  withNavigationScope,
+} from "@kosmojs/core/pages";
 
 export type RawRoute = {
   name: string;
@@ -43,73 +52,54 @@ type Loader = (
   },
 ) => Promise<unknown> | undefined;
 
-/**
- * `.svelte` modules export their component as `default`; an optional data
- * `loader` comes from a `<script module>` block.
- * */
 type LayoutModule = {
-  default: AnyComponent;
+  default: ComponentType;
   loader?: Loader;
 };
 
 type RouteModule = {
-  default: AnyComponent;
+  default: ComponentType;
+  frontmatter: Route["frontmatter"];
   loader?: Loader;
 };
 
-/**
- * Props of <Layouts>, the fixed root component every route renders through.
- * */
-export type LayoutsProps = {
-  app: AnyComponent;
-  layouts: Array<AnyComponent>;
-  page: AnyComponent;
-  pageError?: PageErrorProps | undefined;
-  route: Route;
-};
-
-/**
- * Preact can prebuild the whole tree and hand back a VNode; Svelte cannot -
- * components are constructors, not values. So the resolved "component" is a
- * (constructor, props) pair and the entry templates feed it to
- * mount()/hydrate()/render().
- * */
-export type RouteComponent = {
-  Component: Component<LayoutsProps>;
-  props: LayoutsProps;
-};
+export type RouteComponent = VNode<{ value: Route }>;
 
 export type Route = {
   name: string;
   params: Record<string, string | Array<string>>;
   paramsEntries: [keys: Array<string>, values: Array<unknown>];
   searchParams: Record<string, unknown>;
+  frontmatter: Record<string, unknown>;
   loaderData: Record<string, unknown>;
 };
 
-/**
- * Route context, the Svelte counterpart to MDX's Preact RouterContext.
- *
- * Holds a getter rather than the value: <Layouts> receives `route` as a prop,
- * and reading a prop into a non-reactive position at init is exactly what
- * Svelte's `state_referenced_locally` check flags.
- * The getter also keeps reads current across client-side navigations,
- * which reuse the mounted <Layouts> and only swap its props.
- *
- * `createContext` returns a typed [get, set] pair and `get` throws when no parent called `set`,
- * so a page rendered outside <Layouts> fails loudly.
- * */
-export const [getRouteContext, setRouteContext] = createContext<() => Route>();
+export const RouterContext = createContext<Route>({
+  name: "",
+  params: {},
+  paramsEntries: [[], []],
+  searchParams: {},
+  frontmatter: {},
+  loaderData: {},
+});
+
+export const RouterProvider = RouterContext.Provider;
+
+export const PageErrorContext = createContext<PageErrorProps | undefined>(
+  undefined,
+);
+
+export const PageErrorProvider = PageErrorContext.Provider;
 
 export const createRouter = (
   routes: Array<RawRoute>,
-  app: AnyComponent,
-  Layouts: Component<LayoutsProps>,
+  app: ComponentType,
+  opt: { components?: Record<string, ComponentType<never>> },
 ) => {
   const catchallRoute = createRoute(
     "NotFound",
     "",
-    () => import("{{ createImport 'pages' '404.svelte' }}"),
+    () => import("{{ createImport 'pages' '404.mdx' }}"),
     [],
   );
 
@@ -121,6 +111,9 @@ export const createRouter = (
       ? window.__KOSMO_HYDRATION_DATA__[key]
       : fetcher();
   };
+
+  // keys the page, so every navigation mounts it anew - see below
+  let renderCount = 0;
 
   return {
     async resolve(urlArg?: URL) {
@@ -141,16 +134,14 @@ export const createRouter = (
 
       const searchParams = parseSearchParams(url);
 
-      /**
-       * The routes array is generated pre-sorted by specificity
-       * (static beats required beats optional beats splat, token by token),
-       * the same ordering the SSR server registers routes in -
-       * so the first pattern that matches IS the most specific one,
-       * and CSR resolution stays consistent with SSR.
-       * A route with optional parameters matches a range of segment counts,
-       * which is why no segment-count heuristic can disambiguate here.
-       * Lightweight `RegExp.test()` on linear scan - no capture allocation.
-       * */
+      // The routes array is generated pre-sorted by specificity
+      // (static beats required beats optional beats splat, token by token),
+      // the same ordering the SSR server registers routes in -
+      // so the first pattern that matches IS the most specific one,
+      // and CSR resolution stays consistent with SSR.
+      // A route with optional parameters matches a range of segment counts,
+      // which is why no segment-count heuristic can disambiguate here.
+      // Lightweight `RegExp.test()` on linear scan - no capture allocation.
       const matchedRoute =
         routes.find(({ regexp }) => {
           return regexp.test(url.pathname);
@@ -160,7 +151,7 @@ export const createRouter = (
         ? matchedRoute.extractParams(url.pathname)
         : {};
 
-      const { name } = matchedRoute;
+      const name = matchedRoute.name as keyof typeof pageRouteMap;
 
       const paramNames = pageRouteMap[name]
         ? pageRouteMap[name].params.map(({ name }) => name)
@@ -217,7 +208,10 @@ export const createRouter = (
           query: searchParams,
         };
 
-        routeModule = { default: errorPages[name] as never };
+        routeModule = {
+          default: errorPages[name] as never,
+          frontmatter: {},
+        };
       }
 
       const loaderData: Record<string, unknown> = {};
@@ -266,24 +260,32 @@ export const createRouter = (
             query: searchParams,
           };
 
-          routeModule = { default: errorPages[name] as never };
+          routeModule = {
+            default: errorPages[name] as never,
+            frontmatter: {},
+          };
         }
       }
 
-      const layouts: Array<AnyComponent> = [];
+      const { frontmatter = {} } = routeModule;
 
-      for (const [layoutName, source] of matchedRoute.layouts || []) {
+      const layouts: Array<{
+        name: string;
+        component: LayoutModule["default"];
+      }> = [];
+
+      for (const [name, source] of matchedRoute.layouts || []) {
         const layoutModule = await withCurrentNavigation(() => source());
 
-        layouts.push(layoutModule.default);
+        layouts.push({ name, component: layoutModule.default });
 
-        const key = `${layoutName}/layout`;
+        const key = `${name}/layout`;
 
         loaderData[key] = await withCurrentNavigation(() => {
           return runLoader(key, () => {
             return layoutModule.loader
               ? layoutModule.loader({
-                  name: layoutName,
+                  name,
                   params,
                   paramsEntries,
                   searchParams,
@@ -299,22 +301,39 @@ export const createRouter = (
         params,
         paramsEntries,
         searchParams,
+        frontmatter,
         loaderData,
       };
 
+      // On client-side navigation the new tree is rendered over the mounted one.
+      // A layout at the same depth in both routes is the same component,
+      // so Preact keeps it mounted, with its state;
+      // the page gets a new key every time, so it mounts anew
+      // even when only the query changed, as on Svelte.
+      renderCount += 1;
+
+      const page = h(routeModule.default, {
+        key: renderCount,
+        ...(pageError ?? {}),
+      } as never);
+
+      const tree = pageError
+        ? h(PageErrorProvider, { value: pageError }, page)
+        : page;
+
+      const component = [{ name: "", component: app }, ...layouts].reduce(
+        (children, { component }) => {
+          return h(component, { children } as never);
+        },
+        tree,
+      );
+
       return {
-        // <Layouts> folds [app, ...layouts] around the page - Svelte has no
-        // vnode children to reduce over the way `h(layout, { children })` does.
-        component: {
-          Component: Layouts,
-          props: {
-            app,
-            layouts,
-            page: routeModule.default,
-            pageError,
-            route,
-          },
-        } satisfies RouteComponent,
+        component: h(
+          RouterProvider,
+          { value: route },
+          h(MDXProvider, opt as never, component),
+        ),
         route,
       };
     },

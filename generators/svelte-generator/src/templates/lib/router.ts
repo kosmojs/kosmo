@@ -1,14 +1,13 @@
-import type { RouterFactoryReturn } from "@kosmojs/core";
-import { createRouterFactory } from "@kosmojs/core/generators";
-
-import Layouts from "./Layouts.svelte";
 import {
   type AnyComponent,
   createRouter,
+  createRouterFactory,
   type RawRoute,
   type Route,
   type RouteComponent,
-} from "./svelte";
+  type RouterFactoryReturn,
+} from "./base";
+import Layouts from "./Layouts.svelte";
 
 export const createRouters = (
   routes: Array<RawRoute>,

@@ -9,10 +9,8 @@ import {
   StaticRouterProvider,
 } from "react-router";
 
-import type { RouterFactoryReturn } from "@kosmojs/core";
-import { createRouterFactory } from "@kosmojs/core/generators";
-
 import { base } from "{{ createImport 'libCore' }}";
+import { createRouterFactory, type RouterFactoryReturn } from "./base";
 
 export const createRouters = (
   routes: Array<RouteObject>,

@@ -4,15 +4,11 @@ import { isAbsolute, join, parse } from "node:path";
 
 import type { Plugin } from "vite";
 
-import type {
-  ChassisCommand,
-  EnvSource,
-  ProjectSettings,
-  SourceFolder,
-} from "@kosmojs/core";
+import type { ChassisCommand } from "@kosmojs/core";
 import { defaults } from "@kosmojs/core";
 
 import { pathResolver } from "./paths";
+import type { EnvSource, ProjectSettings, SourceFolder } from "./project";
 
 export const vitePluginsFactory = (
   projectSettings: ProjectSettings,

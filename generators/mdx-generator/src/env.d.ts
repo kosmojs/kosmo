@@ -3,7 +3,7 @@ declare module "{{ createImport 'libCore' 'ssr' }}" {
 }
 
 declare module "{{ createImport 'libCore' }}" {
-  import type { PageRouteSerialized, RoutePathMethods } from "@kosmojs/core";
+  import type { PageRouteSerialized, RoutePathMethods } from "#/templates/lib/base";
   export type LinkProps = [""];
   export const base: string;
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
@@ -21,7 +21,7 @@ declare module "{{ createImport 'lib' 'pages:errors' }}" {
 }
 
 declare module "{{ createImport 'lib' 'pages:schemas' }}" {
-  import type { PageValidationSchemas } from "@kosmojs/core";
+  import type { PageValidationSchemas } from "#/templates/lib/base";
   export const validationSchemas: Record<string, PageValidationSchemas | undefined>;
 }
 
@@ -32,9 +32,13 @@ declare module "{{ createImport 'lib' 'pages:types' }}" {
 
 declare module "{{ createImport 'lib' 'router' }}" {
   import type { ComponentType } from "preact";
-  import type { RouterFactoryReturn } from "@kosmojs/core";
-  import { createRouterFactory } from "@kosmojs/core/generators";
-  import type { RawRoute, Route, RouteComponent } from "#/templates/lib/mdx";
+  import {
+    createRouterFactory,
+    type RouterFactoryReturn,
+    type RawRoute,
+    type Route,
+    type RouteComponent,
+  } from "#/templates/lib/base";
 
   export const createRouters: (
     routes: Array<RawRoute>,
@@ -57,9 +61,12 @@ declare module "{{ createImport 'lib' 'router' }}" {
 }
 
 declare module "{{ createImport 'libEntry' 'client' }}" {
-  import type { RouterFactoryReturn } from "@kosmojs/core";
-  import { clientRenderFactory } from "@kosmojs/core/generators";
-  import type { RawRoute, RouteComponent } from "#/templates/lib/mdx";
+  import {
+    clientRenderFactory,
+    type RouterFactoryReturn,
+    type RawRoute,
+    type RouteComponent,
+  } from "#/templates/lib/base";
 
   export const createRoutes: () => Array<RawRoute>;
 
@@ -77,9 +84,14 @@ declare module "{{ createImport 'libEntry' 'client' }}" {
 }
 
 declare module "{{ createImport 'libEntry' 'server' }}" {
-  import type { RenderToStringWrapper, RouterFactoryReturn } from "@kosmojs/core";
-  import { serverRenderFactory } from "@kosmojs/core/generators";
-  import type { RawRoute, Route, RouteComponent } from "#/templates/lib/mdx";
+  import {
+    serverRenderFactory,
+    type RenderToStringWrapper,
+    type RouterFactoryReturn,
+    type RawRoute,
+    type Route,
+    type RouteComponent,
+  } from "#/templates/lib/base";
 
   export const createRoutes: () => Array<RawRoute>;
 

@@ -5,7 +5,6 @@ import frontmatterPlugin from "remark-frontmatter";
 import mdxFrontmatterPlugin from "remark-mdx-frontmatter";
 
 import { defaults, type PageRoute, type ResolvedEntry } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   createPageErrorPath,
   createPageFilePath,
@@ -14,6 +13,7 @@ import {
   defineGeneratorFactory,
   pathResolver,
   renderFactory,
+  routeRenderHelpers,
   sortRoutes,
   sortRoutesForResolution,
 } from "@kosmojs/lib";
@@ -180,9 +180,9 @@ export default defineGeneratorFactory((projectSettings, sourceFolder) => {
     async seed() {
       // deploy global lib files that does not change when routes updates
       for (const [file, template] of [
-        ["env.d.ts", templates.libEnvD],
         ["app.ts", templates.libApp],
-        ["mdx.ts", templates.libMdx],
+        ["base.ts", templates.libBase],
+        ["env.d.ts", templates.libEnvD],
         ["use.ts", templates.libUse],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],

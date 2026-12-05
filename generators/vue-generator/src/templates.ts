@@ -1,6 +1,7 @@
 export { default as libApp } from "#templates/lib/app/app";
 export { default as libAppTsq } from "#templates/lib/app/app-tsq";
 export { default as libAppProvider } from "#templates/lib/app/provider.vue";
+export { default as libBase } from "#templates/lib/base";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryRoutePartial } from "#templates/lib/entry/routePartial.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";

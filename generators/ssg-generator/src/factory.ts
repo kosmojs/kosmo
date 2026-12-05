@@ -5,13 +5,13 @@ import { styleText } from "node:util";
 import { build } from "vite";
 
 import type { FetchApp, PageRoute, ResolvedEntry } from "@kosmojs/core";
-import { routeRenderHelpers } from "@kosmojs/core/generators";
 import {
   defineGeneratorFactory,
   mergeConfigs,
   pathExists,
   pathResolver,
   renderFactory,
+  routeRenderHelpers,
   sortRoutes,
   spinnerFactory,
   vitePluginsFactory,

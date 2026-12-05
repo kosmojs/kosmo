@@ -1,12 +1,13 @@
 import { render, hydrate as hydrateOrig } from "preact";
-import type { RouterFactoryReturn } from "@kosmojs/core";
+
 import {
+  createRoute,
   clientRenderFactory,
   createNavigationListener,
   withNavigationScope,
-} from "@kosmojs/core/generators";
-
-import { createRoute, type RouteComponent } from "../mdx";
+  type RouteComponent,
+  type RouterFactoryReturn,
+} from "../base";
 
 {{#each files}}
 const {{id}} = () => import("{{ createImport 'pages' file }}");
