@@ -345,6 +345,13 @@ export default async <C extends ChassisCommand>(
       type Program = {
         setup: DevSetup;
         app?: Promise<DevApp | undefined>;
+        /**
+         * Whether the app promise settled.
+         * A build requested after a reload was already queued runs behind that reload,
+         * and finds the program replaced, so it resolves without a factory run -
+         * waiting for it there would deadlock.
+         * */
+        appSettled?: boolean;
         // the factory threw; the program answers 503 until a file event reloads it
         failed?: boolean;
       };
@@ -484,10 +491,16 @@ export default async <C extends ChassisCommand>(
 
       const closeProgram = async () => {
         const closing = program;
+
         // dropped before its teardown runs, so nothing tears it down a second time
         program = undefined;
-        // settled by now: apps are built through the same queue
-        const app = await closing?.app;
+
+        // An app still queued behind this reload has not run its factory:
+        // the replaced program makes it resolve without one, so do not wait for it.
+        const app = closing?.appSettled //
+          ? await closing.app
+          : undefined;
+
         try {
           await withDeadline(
             async () => app?.teardownHandler?.(),
@@ -544,25 +557,29 @@ export default async <C extends ChassisCommand>(
        * A factory that throws is reported once, not on every request after.
        * */
       const appOf = (current: Program) => {
-        current.app ??= queue.run(async () => {
-          // replaced while waiting for its turn: nothing to build for
-          if (program !== current) {
-            return undefined;
-          }
-          try {
-            return await current.setup.factory();
-          } catch (error) {
-            current.failed = true;
-            console.error(
-              styleText(
-                "red",
-                `${sourceFolder.name}: backend app failed to build`,
-              ),
-            );
-            console.error(error);
-            return undefined;
-          }
-        });
+        current.app ??= queue
+          .run(async () => {
+            // replaced while waiting for its turn: nothing to build for
+            if (program !== current) {
+              return undefined;
+            }
+            try {
+              return await current.setup.factory();
+            } catch (error) {
+              current.failed = true;
+              console.error(
+                styleText(
+                  "red",
+                  `${sourceFolder.name}: backend app failed to build`,
+                ),
+              );
+              console.error(error);
+              return undefined;
+            }
+          })
+          .finally(() => {
+            current.appSettled = true;
+          });
         return current.app;
       };
 
