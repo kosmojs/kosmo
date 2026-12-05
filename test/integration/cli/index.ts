@@ -2,6 +2,8 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
+import { BACKENDS, FRONTENDS } from "@kosmojs/core";
+
 import { env, execFile, pkgsDir } from "..";
 
 export const createBin = resolve(pkgsDir, "create/pkg/cli.js");
@@ -41,3 +43,25 @@ export const run = async (bin: string, args: Array<string>, cwd: string) => {
     };
   }
 };
+
+export const foldersMatrix = [...Object.keys(FRONTENDS), undefined].flatMap(
+  (frontend) => {
+    return [...Object.keys(BACKENDS), undefined].flatMap((backend) => {
+      return [true, false].flatMap((sidecar) => [
+        {
+          name:
+            [
+              frontend,
+              backend,
+              sidecar ? (frontend || backend ? "with-sidecar" : "sidecar") : "",
+            ]
+              .filter(Boolean)
+              .join("-") || "empty",
+          frontend,
+          backend,
+          sidecar,
+        },
+      ]);
+    });
+  },
+);

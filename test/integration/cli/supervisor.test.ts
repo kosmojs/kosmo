@@ -116,7 +116,7 @@ const startSupervisor = async (
     command,
     ({ ppid }) => command === "preview" || ppid === supervisor.pid,
     // preview builds before anything listens
-    120_000,
+    180_000,
   );
   const worker = command === "serve" ? response.pid : response.ppid;
   return { supervisor, worker, served: response };

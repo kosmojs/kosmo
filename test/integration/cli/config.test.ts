@@ -5,16 +5,14 @@ import { format } from "oxfmt";
 import { afterAll, describe, test } from "vitest";
 
 import {
-  BACKENDS,
   DEFAULT_HOST,
   DEFAULT_PORT,
   DEFAULT_PREVIEW_HOST,
   DEFAULT_PREVIEW_PORT,
   defaults,
-  FRONTENDS,
 } from "@kosmojs/core";
 
-import { createBin, createTempDir, kosmoBin, run } from ".";
+import { createBin, createTempDir, foldersMatrix, kosmoBin, run } from ".";
 
 const tempDir = await createTempDir();
 
@@ -22,38 +20,14 @@ afterAll(async () => {
   await rm(tempDir, { recursive: true, force: true });
 });
 
-describe("should create the project and folders", async () => {
+describe("create the project and folders", async () => {
   const projectName = "app";
   const projectRoot = resolve(tempDir, projectName);
 
   await mkdir(tempDir, { recursive: true });
 
-  const folders = [...Object.keys(FRONTENDS), undefined].flatMap((frontend) => {
-    return [...Object.keys(BACKENDS), undefined].flatMap((backend) => {
-      return [true, false].flatMap((sidecar) => [
-        {
-          name:
-            [
-              frontend,
-              backend,
-              sidecar ? (frontend || backend ? "with-sidecar" : "sidecar") : "",
-            ]
-              .filter(Boolean)
-              .join("-") || "empty",
-          frontend,
-          backend,
-          sidecar,
-        },
-      ]);
-    });
-  });
-
   test("create the project", async ({ expect }) => {
-    await run(
-      createBin,
-      ["--name", projectName, "--frontend", Object.keys(FRONTENDS)[0]],
-      tempDir,
-    );
+    await run(createBin, ["--name", projectName, "--sidecar"], tempDir);
 
     const { kosmo } = await import(resolve(projectRoot, "package.json"), {
       with: { type: "json" },
@@ -66,7 +40,7 @@ describe("should create the project and folders", async () => {
     });
   });
 
-  for (const { name, frontend, backend, sidecar } of folders) {
+  for (const { name, frontend, backend, sidecar } of foldersMatrix) {
     test(`create ${name} folder`, async ({ expect }) => {
       // the bin directly rather than the project's folder script:
       // the scaffolded project has no node_modules installed

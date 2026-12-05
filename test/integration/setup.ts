@@ -16,13 +16,17 @@ import {
   DEFAULT_HOST,
   DEFAULT_PREVIEW_HOST,
   defaults,
-  type FolderConfig,
   FRONTENDS,
-  type ProjectSettings,
-  type SourceFolder,
 } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
-import { findFreePortRange, loadEnvFiles, pathResolver } from "@kosmojs/lib";
+import {
+  type FolderConfig,
+  findFreePortRange,
+  loadEnvFiles,
+  type ProjectSettings,
+  pathResolver,
+  type SourceFolder,
+} from "@kosmojs/lib";
 
 import { dependencies } from "../package.json";
 import {
