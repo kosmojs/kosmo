@@ -3,8 +3,7 @@ import { basename, join, posix } from "node:path";
 
 import { describe, expect, test } from "vitest";
 
-import type { VitestOptions } from "@kosmojs/core";
-import { pathResolver } from "@kosmojs/lib";
+import { pathResolver, type VitestOptions } from "@kosmojs/lib";
 
 import { setupTestProject } from "../setup";
 import { routes } from ".";

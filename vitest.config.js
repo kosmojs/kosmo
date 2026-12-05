@@ -139,6 +139,9 @@ export default defineConfig({
 
       setupFactory("integration:dev", {
         include: ["integration/dev/*.test.ts"],
+        // Every file starts dev servers, watchers and builds;
+        // running them in parallel starves the file-watcher and request timeouts.
+        fileParallelism: false,
       }),
     ],
   },

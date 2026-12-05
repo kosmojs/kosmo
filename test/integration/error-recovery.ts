@@ -5,7 +5,8 @@ import { load } from "cheerio";
 import got from "got";
 import { inject, type TestFunction } from "vitest";
 
-import type { FRONTENDS, ProjectSettings, SourceFolder } from "@kosmojs/core";
+import type { FRONTENDS } from "@kosmojs/core";
+import type { ProjectSettings, SourceFolder } from "@kosmojs/lib";
 import { pathResolver, render } from "@kosmojs/lib";
 
 import * as templates from "./@fixtures/error-recovery/templates";

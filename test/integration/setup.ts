@@ -128,7 +128,19 @@ export const setupTestProject = async (
   const { createPath, createImport } = pathResolver(project, sourceFolder);
 
   const cleanup = async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await rm(tempDir, {
+      recursive: true,
+      force: true,
+      /**
+       * A project's own Vite dep optimizer can still be bundling when its server is closed -
+       * Vite does not await an in-flight optimization run -
+       * and its `deps_temp_*` directory is written as this removal walks the same tree.
+       * A file appearing inside a directory being removed surfaces `ENOTEMPTY`;
+       * retrying lets the optimizer finish and the removal succeed.
+       * */
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   };
 
   const bootstrapProject = async (
@@ -591,12 +603,15 @@ export const setupTestProject = async (
       headers,
       json,
       form,
+      timeout,
     }: {
       method?: Method;
       searchParams?: Record<string, string | number>;
       headers?: Record<string, string>;
       json?: unknown;
       form?: Record<string, string>;
+      // per-request override of the harness's 5s default
+      timeout?: number;
     } = {},
   ) => {
     const base = sourceFolder.config.backend?.base;
@@ -614,6 +629,7 @@ export const setupTestProject = async (
         headers: headers ?? {},
         ...(json === undefined ? {} : { json }),
         ...(form === undefined ? {} : { form }),
+        ...(timeout === undefined ? {} : { timeout: { request: timeout } }),
         throwHttpErrors: false,
       },
     );

@@ -30,13 +30,11 @@ const respond: Record<Backend, (body: string) => string> = {
 };
 
 for (const backend of ["hono", "koa", "h3"] as const) {
-  describe(backend, async () => {
-    const logDir = await mkdtemp(resolve(tmpdir(), ".kosmojs-lazy-routes-"));
-    const logFile = resolve(logDir, "routes.log");
-
-    const project = await setupTestProject({ mode: "csr", backend });
-
-    const { createPath } = pathResolver(project.project, project.sourceFolder);
+  describe(backend, () => {
+    let logDir!: string;
+    let logFile!: string;
+    let project!: Awaited<ReturnType<typeof setupTestProject>>;
+    let createPath!: ReturnType<typeof pathResolver>["createPath"];
 
     const header = (name: string) => `
       import { appendFileSync } from "node:fs";
@@ -139,6 +137,13 @@ for (const backend of ["hono", "koa", "h3"] as const) {
     let teardown = async () => {};
 
     beforeAll(async () => {
+      // Set up here, not in the describe callback: suites are registered eagerly,
+      // and three concurrent projects contend for the same CPU and watchers.
+      logDir = await mkdtemp(resolve(tmpdir(), ".kosmojs-lazy-routes-"));
+      logFile = resolve(logDir, "routes.log");
+      project = await setupTestProject({ mode: "csr", backend });
+      ({ createPath } = pathResolver(project.project, project.sourceFolder));
+
       vi.spyOn(console, "error").mockImplementation(
         (...args: Array<unknown>) => {
           reported.push(args.map((arg) => String(arg)).join(" "));
@@ -158,7 +163,9 @@ for (const backend of ["hono", "koa", "h3"] as const) {
 
     afterAll(async () => {
       await teardown();
-      await rm(logDir, { recursive: true, force: true });
+      if (logDir) {
+        await rm(logDir, { recursive: true, force: true });
+      }
       vi.restoreAllMocks();
     });
 
@@ -288,20 +295,26 @@ for (const backend of ["hono", "koa", "h3"] as const) {
         `import "./missing";\n${routeSource("shop/adrift")}`,
       );
 
-      // registered by its methods, so the failure is met by the request that imports it
-      const deadline = Date.now() + 8000;
-      let [status] = await api("shop/adrift", { method: "POST" });
+      // registered by its methods, so the failure is met by the request that imports it.
+      // The request can wait behind a reload while the rest of the dev suite runs,
+      // so it gets a longer timeout than the harness default and the same deadline.
+      const timeout = 20_000;
+      const deadline = Date.now() + timeout;
+
+      let [status] = await api("shop/adrift", { method: "POST", timeout });
+
       while (status !== 500 && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 100));
-        [status] = await api("shop/adrift", { method: "POST" });
+        [status] = await api("shop/adrift", { method: "POST", timeout });
       }
 
       expect(status).toEqual(500);
+
       expect(await api("shop/orders", { method: "POST" })).toEqual([
         200,
         `{"reply":"shop/orders"}`,
       ]);
-    });
+    }, 30_000);
 
     test("and is served once the import is gone", async () => {
       await writeRoute("shop/adrift/index.ts", routeSource("shop/adrift"));
