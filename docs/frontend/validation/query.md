@@ -37,13 +37,13 @@ GET<{ query: { page?: number } }>(async (ctx) => {
 });
 ```
 
-A page route has no target object because params already use the tuple and query is
-the only other thing the router provides.
+A page route has no target object because params already use the tuple
+and query is the only other thing the router provides.
 
 ## Coercion
 
-Query values arrive as strings, or arrays for repeated keys. KosmoJS coerces the
-properties typed as `number` or `boolean` before validating:
+Query values arrive as strings, or arrays for repeated keys.
+KosmoJS coerces the properties typed as `number` or `boolean` before validating:
 
 | Declared | `"2"` | `"true"` | `"abc"` |
 |---|---|---|---|
@@ -51,13 +51,13 @@ properties typed as `number` or `boolean` before validating:
 | `boolean` | fails | `true` | fails |
 | `string` | `"2"` | `"true"` | `"abc"` |
 
-Arrays of numbers and booleans are coerced element by element. A value that does not
-match the expected wire form stays a string and fails cleanly.
+Arrays of numbers and booleans are coerced element by element.
+A value that does not match the expected wire form stays a string and fails cleanly.
 
 ## The object is open
 
-Query objects accept keys you did not declare. Browsers, proxies and analytics add
-parameters; they do not fail the page.
+Query objects accept keys you did not declare.
+Browsers, proxies and analytics add parameters; they do not fail the page.
 
 ```ts
 export default defineRoute<"search", [], {
@@ -66,13 +66,11 @@ export default defineRoute<"search", [], {
 }>();
 ```
 
-`/search?q=router&page=2&utm_source=docs` passes; `q` and `page` are validated,
-`utm_source` is ignored.
+`/search?q=router&page=2&utm_source=docs` passes; `q` and `page` are validated, `utm_source` is ignored.
 
 ## Keep the object inline
 
-The third type argument must be an inline type literal. An alias is rejected when the
-route is parsed:
+The third type argument must be an inline type literal. An alias is rejected when the route is parsed:
 
 ```ts
 // ✅
@@ -85,8 +83,7 @@ type Query = { page?: number };
 export default defineRoute<"users", [], Query>();
 ```
 
-The *values* may be aliases or imported types - it is the outer `{ ... }` that must
-stay inline.
+The *values* may be aliases or imported types - it is the outer `{ ... }` that must stay inline.
 
 ## Reading the values
 

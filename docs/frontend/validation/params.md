@@ -11,8 +11,8 @@ head:
         optional param, splat param, numeric params, frontend validation
 ---
 
-The second type argument to a page's `defineRoute` is a tuple. Each position refines
-the corresponding URL param, in path order.
+The second type argument to a page's `defineRoute` is a tuple.
+Each position refines the corresponding URL param, in path order.
 
 ```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
@@ -94,14 +94,15 @@ export default defineRoute<"docs/versions/{...numbers}", [
 ]>();
 ```
 
-Splat values arrive as an array of segments. Numeric splat elements are coerced when
-the refinement types them as numbers. A splat that is its own segment must be the last
-segment; a splat inside a mixed segment can be followed by a suffix or later segments.
+Splat values arrive as an array of segments.
+Numeric splat elements are coerced when the refinement types them as numbers.
+A splat that is its own segment must be the last segment;
+a splat inside a mixed segment can be followed by a suffix or later segments.
 
 ## Keep the tuple inline
 
-The wrapping `[]` must be written literally in the type arguments. Aliases *inside* the
-tuple are fine; an alias for the tuple itself is not.
+The wrapping `[]` must be written literally in the type arguments.
+Aliases *inside* the tuple are fine; an alias for the tuple itself is not.
 
 ```ts
 // ✅
@@ -113,14 +114,15 @@ type Params = [UserID];
 export default defineRoute<"users/[id]", Params>();
 ```
 
-The second form typechecks, but the schema is not derived and the route's validation
-does not run as declared. This is the same structural rule the backend applies.
+The second form typechecks, but the schema is not derived
+and the route's validation does not run as declared.
+This is the same structural rule the backend applies.
 [VRefine and the bracket rule&nbsp;›](/validation/refine#keep-the-wrapping-brackets-literal)
 
 ## Reading the values
 
-Read validated params with `useParams()` from `_/use` in every framework. It runs the
-page's contract and returns coerced values - a `[number]` param comes back as a number.
+Read validated params with `useParams()` from `_/use` in every framework.
+It runs the page's contract and returns coerced values - a `[number]` param comes back as a number.
 
 ```tsx
 import { useParams } from "_/use";
@@ -130,6 +132,6 @@ const params = useParams<"users/[id]">();
 ```
 
 The framework's own hook still returns raw router values:
-`useParams()` from `react-router`, `@solidjs/router` or `vue-router`, and `useRoute().params`
-in Vue. Use it when the raw strings are what the page wants.
+`useParams()` from `react-router`, `@solidjs/router` or `vue-router`, and `useRoute().params` in Vue.
+Use it when the raw strings are what the page wants.
 [Hooks&nbsp;›](/frontend/hooks#useparams)

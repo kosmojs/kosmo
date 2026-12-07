@@ -11,8 +11,9 @@ head:
         runtime validation, ValidationError, error.tsx, error.vue, error.svelte, error.mdx
 ---
 
-A page route can validate the values its router hands it: the URL params and the
-search params. The contract lives in `pages/**/index.ts`, next to the route declaration.
+A page route can validate the values its router hands it:
+the URL params and the search params.
+The contract lives in `pages/**/index.ts`, next to the route declaration.
 
 ```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
@@ -24,8 +25,8 @@ export default defineRoute<
 >();
 ```
 
-`page.tsx` (or `.vue`, `.svelte`, `.mdx`) renders the route. It does not declare the
-contract - `index.ts` does.
+`page.tsx` (or `.vue`, `.svelte`, `.mdx`) renders the route.
+It does not declare the contract - `index.ts` does.
 
 ## The three type arguments
 
@@ -42,9 +43,10 @@ with `target` set to `params` or `query`; the nearest [error file](/frontend/val
 
 ## Reading the values in a page
 
-`useParams()` and `useSearchParams()` from `_/use` are the unified readers. They run the
-route contract and return coerced values, so `id` is a `number` and `tab` is the declared
-literal union - the framework's own hooks still return raw router values.
+`useParams()` and `useSearchParams()` from `_/use` are the unified readers.
+They run the route contract and return coerced values,
+so `id` is a `number` and `tab` is the declared literal union -
+the framework's own hooks still return raw router values.
 
 :::tabs key:frontend variant:code
 == React
@@ -117,12 +119,12 @@ export const UserPage = () => {
 ```
 :::
 
-In Solid, read `params.id` and `query.tab` at render time. Destructuring at setup takes
-a one-time value, and Solid can reuse the page component for same-route navigation.
+In Solid, read `params.id` and `query.tab` at render time.
+Destructuring at setup takes a one-time value, and Solid can reuse the page component for same-route navigation.
 
-The route name is the type argument in React, Solid, Vue and Svelte:
-`useParams<"users/[id]">()`. MDX has no TypeScript type arguments, so its page calls the
-hook untyped. Every framework can still reach raw router values through its own hook.
+The route name is the type argument in React, Solid, Vue and Svelte: `useParams<"users/[id]">()`.
+MDX has no TypeScript type arguments, so its page calls the hook untyped.
+Every framework can still reach raw router values through its own hook.
 [Hooks reference&nbsp;›](/frontend/hooks#useparams)
 
 ## On failure
@@ -139,9 +141,8 @@ In every framework the contract is checked before the page's data hook (`loader`
 so an invalid URL never starts its fetch.
 The guard then prevents the page component from mounting.
 
-A route without an ancestor `error.<ext>` propagates the failure to the framework's
-existing error path.
-[Error files&nbsp;›](/frontend/validation/errors)
+A route without an ancestor `error.<ext>` propagates the failure to the framework's existing error path.
+[Error&nbsp;files&nbsp;›](/frontend/validation/errors)
 
 ## Runtime behavior
 
@@ -149,8 +150,7 @@ Validation runs on the server and in the browser before the page component is cr
 
 - React, Solid and Vue - the router's loader/`preload` step validates before running the page's own data hook,
 and a route guard validates again around the page, plus `useParams()`/`useSearchParams()`.
-- Svelte and MDX - the router validates before the loader,
-plus `useParams()`/`useSearchParams()` on read.
+- Svelte and MDX - the router validates before the loader, plus `useParams()`/`useSearchParams()` on read.
 
 The page component is not mounted until the values pass.
 
@@ -161,14 +161,13 @@ Values are coerced with the same rules as the backend before checking:
 | params | ✅ coerced | ❌ |
 | query | ✅ coerced | ✅ coerced (`"true"` / `"false"`) |
 
-Page validation is generated when the folder's `validation` option is enabled - the default
-for new folders. With it off, `index.ts` still types the route, but no runtime schema is built.
+Page validation is wired when the folder's `validation` option is enabled - the default for new folders.
+With it off, `index.ts` still types the route, but no runtime schema is built.
 
 ## What pages do not validate
 
-Body targets (`json`, `form`, `raw`), `headers`, `cookies` and `response` belong to the
-API contract. The page's third type argument is always the query shape - there is no
-target object to put those keys in.
+Body targets (`json`, `form`, `raw`), `headers`, `cookies` and `response` belong to the API contract.
+The page's third type argument is always the query shape - there is no target object to put those keys in.
 [Backend validation&nbsp;›](/backend/validation/intro)
 
 ## In this section
