@@ -2,7 +2,7 @@ import type {
   ValidationErrorData,
   ValidationErrorEntry,
   ValidationTarget,
-} from "../types/validation";
+} from "./types";
 
 /**
  * Standardized error wrapper used by validation engines.
@@ -100,7 +100,8 @@ export class FetchError extends Error {
 }
 
 /**
- * Errors the framework can render a page for, as opposed to a rendering bug.
+ * Errors the framework can render an error page for,
+ * as opposed to a rendering bug.
  * */
 export const isOperationalError = (error: unknown) => {
   return error instanceof ValidationError

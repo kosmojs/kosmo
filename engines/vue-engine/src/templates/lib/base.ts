@@ -7,7 +7,7 @@ export type {
   RouterFactoryReturn,
   SSRRenderWrapper,
 } from "@kosmojs/core";
-export { isOperationalError } from "@kosmojs/core/errors";
+export { isOperationalError } from "@kosmojs/core";
 export {
   clientRenderFactory,
   createErrorPageFactory,

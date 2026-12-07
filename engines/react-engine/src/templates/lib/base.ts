@@ -7,8 +7,11 @@ import {
   useSearchParams,
 } from "react-router";
 
-import { type PageErrorProps, parseSearchParams } from "@kosmojs/core";
-import { isOperationalError } from "@kosmojs/core/errors";
+import {
+  isOperationalError,
+  type PageErrorProps,
+  parseSearchParams,
+} from "@kosmojs/core";
 import { validatePage } from "@kosmojs/core/pages";
 
 import { normalizeParams } from "./use";

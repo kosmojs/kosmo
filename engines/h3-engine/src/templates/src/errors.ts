@@ -1,4 +1,4 @@
-import { ValidationError } from "@kosmojs/core/errors";
+import { ValidationError } from "@kosmojs/core";
 import { HTTPError } from "h3";
 
 import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";

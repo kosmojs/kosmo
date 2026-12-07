@@ -1,6 +1,6 @@
 import { type H3Event, HTTPError } from "h3";
 
-import { ValidationError } from "@kosmojs/core/errors";
+import { ValidationError } from "@kosmojs/core";
 
 type ErrorHandler = (
   error: any,

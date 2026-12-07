@@ -14,8 +14,7 @@ export type {
   RouterFactoryReturn,
   SSRRenderWrapper,
 } from "@kosmojs/core";
-export { parseSearchParams } from "@kosmojs/core";
-export { isOperationalError } from "@kosmojs/core/errors";
+export { isOperationalError, parseSearchParams } from "@kosmojs/core";
 export {
   clientRenderFactory,
   createErrorPageFactory,

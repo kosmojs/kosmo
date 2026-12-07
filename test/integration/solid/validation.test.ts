@@ -28,7 +28,7 @@ const testGroups = createTestGroups("solid", {
     if (name === "validation/before-loader") {
       return `
         import type { RoutePreloadFuncArgs } from "@solidjs/router";
-        import { HTTPError } from "@kosmojs/core/errors";
+        import { HTTPError } from "@kosmojs/core";
 
         export const preload = ({ location }: RoutePreloadFuncArgs) => {
           const filter = new URL(location.search, "http://localhost").searchParams.get(

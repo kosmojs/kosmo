@@ -3,11 +3,11 @@ import { type ComponentType, createContext, h, type VNode } from "preact";
 
 import {
   createPathMatcher,
+  isOperationalError,
   join,
   type PageErrorProps,
   parseSearchParams,
 } from "@kosmojs/core";
-import { isOperationalError } from "@kosmojs/core/errors";
 import { getNavigationScope, validatePage } from "@kosmojs/core/pages";
 
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";

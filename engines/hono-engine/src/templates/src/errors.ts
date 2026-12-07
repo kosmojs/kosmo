@@ -1,7 +1,7 @@
 import { accepts } from "hono/accepts";
 import { HTTPException } from "hono/http-exception";
 
-import { ValidationError, HTTPError } from "@kosmojs/core/errors";
+import { ValidationError, HTTPError } from "@kosmojs/core";
 
 import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
 

@@ -43,7 +43,7 @@ They should have got a `401`.
 == Hono
 ```ts
 // Hono: api/use.ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 import { use } from "_/api";
 
@@ -63,7 +63,7 @@ export default [
 == H3
 ```ts
 // H3: api/use.ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 import { use } from "_/api";
 
@@ -83,7 +83,7 @@ export default [
 == Koa
 ```ts
 // Koa: api/use.ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 import { use } from "_/api";
 

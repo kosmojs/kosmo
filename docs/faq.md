@@ -802,7 +802,7 @@ Nothing is KosmoJS-specific about the middleware itself; it's plain Hono/H3/Koa.
 [Details&nbsp;›](/backend/error-handling#default-error-handler)
 
 ### How do I distinguish a ValidationError?
-`error instanceof ValidationError` (from `@kosmojs/core/errors`) -> respond 400 with field detail;
+`error instanceof ValidationError` (from `@kosmojs/core`) -> respond 400 with field detail;
 otherwise use `error.statusCode || 500`.
 [Details&nbsp;›](/backend/error-handling#default-error-handler)
 

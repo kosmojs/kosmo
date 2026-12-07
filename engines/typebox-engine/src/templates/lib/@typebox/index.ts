@@ -7,7 +7,7 @@ import type {
   ValidationSchema,
   ValidationTarget,
 } from "@kosmojs/core";
-import { ValidationError } from "@kosmojs/core/errors";
+import { ValidationError } from "@kosmojs/core";
 
 import { errorHandlerFactory } from "./error-handler";
 import { customTypes, validationMessages } from "./setup";

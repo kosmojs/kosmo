@@ -19,7 +19,6 @@ npm install @kosmojs/core
 | `@kosmojs/core` | shared runtime types and constants |
 | `@kosmojs/core/api` | backend primitives shared by the Hono, H3 and Koa integrations |
 | `@kosmojs/core/fetch` | the runtime behind generated fetch clients |
-| `@kosmojs/core/errors` | `HTTPError`, `ValidationError`, `FetchError` |
 
 In day-to-day work you rarely import from here directly.
 Routes, middleware and fetch clients are reached through the generated `_/` aliases of the source folder you are in -

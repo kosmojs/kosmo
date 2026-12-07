@@ -27,7 +27,7 @@ const testGroups = createTestGroups("svelte", {
     if (name === "validation/before-loader") {
       return `
         <script module lang="ts">
-          import { HTTPError } from "@kosmojs/core/errors";
+          import { HTTPError } from "@kosmojs/core";
 
           export const loader = ({
             searchParams,

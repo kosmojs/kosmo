@@ -20,7 +20,7 @@ Error handling starts with `api/errors.ts` file, customize it at your needs:
 import { accepts } from "hono/accepts";
 import { HTTPException } from "hono/http-exception";
 
-import { ValidationError, HTTPError } from "@kosmojs/core/errors";
+import { ValidationError, HTTPError } from "@kosmojs/core";
 
 import { errorHandlerFactory } from "_/api:factory";
 
@@ -52,7 +52,7 @@ export default errorHandlerFactory(async (error, ctx) => {
 == H3
 ```ts
 // H3: api/errors.ts
-import { ValidationError } from "@kosmojs/core/errors";
+import { ValidationError } from "@kosmojs/core";
 import { HTTPError } from "h3";
 
 import { errorHandlerFactory } from "_/api:factory";
@@ -83,7 +83,7 @@ export default errorHandlerFactory(async (error, event) => {
 == Koa
 ```ts
 // Koa: api/errors.ts
-import { HTTPError, ValidationError } from "@kosmojs/core/errors";
+import { HTTPError, ValidationError } from "@kosmojs/core";
 
 import { errorHandlerFactory } from "_/api:factory";
 
@@ -141,7 +141,7 @@ So don't wrap handler logic in `try`/`catch` just to turn a failure into a respo
 == Hono
 ```ts
 // Hono: api/users/[id]/index.ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
   GET(async (ctx) => {
@@ -159,7 +159,7 @@ export default defineRoute<"users/[id]", [number]>(({ GET }) => [
 == H3
 ```ts
 // H3: api/users/[id]/index.ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
   GET(async (event) => {
@@ -177,7 +177,7 @@ export default defineRoute<"users/[id]", [number]>(({ GET }) => [
 == Koa
 ```ts
 // Koa: api/users/[id]/index.ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
   GET(async (ctx) => {
@@ -213,7 +213,7 @@ and a `ValidationError` caught this way loses its structured `target`/`errors` d
 
 `throw` is also how you signal an *expected* failure. The seeded handler understands several shapes:
 
-- `HTTPError` (from `@kosmojs/core/errors`) - status plus message, in every framework.
+- `HTTPError` (from `@kosmojs/core`) - status plus message, in every framework.
 - Your framework's native error - `HTTPException` (Hono), `HTTPError` (H3), `ctx.throw()`/`ctx.assert()` (Koa).
 - A `[status, message]` tuple - the shorthand the seeded handler destructures first.
 - `ValidationError` - thrown for you by the validation layer; answered with a 400.

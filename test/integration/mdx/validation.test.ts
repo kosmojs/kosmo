@@ -30,7 +30,7 @@ export const ErrorDetails = () => {
 const testGroups = createTestGroups("mdx", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
-      return `import { HTTPError } from "@kosmojs/core/errors";
+      return `import { HTTPError } from "@kosmojs/core";
 
 export const loader = ({ searchParams }) => {
   if (searchParams.filter !== "known") {

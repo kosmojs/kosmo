@@ -30,17 +30,13 @@
       "types": "./pkg/fetch/transport.d.ts",
       "default": "./pkg/fetch/transport.js"
     },
-    "./errors": {
-      "types": "./pkg/errors/index.d.ts",
-      "default": "./pkg/errors/index.js"
-    },
     "./pages": {
       "types": "./pkg/pages/index.d.ts",
       "default": "./pkg/pages/index.js"
     }
   },
   "scripts": {
-    "build": "wsbuild src/index.ts src/api/index.ts src/fetch/index.ts src/fetch/transport.ts src/errors/index.ts src/pages/index.ts",
+    "build": "wsbuild src/index.ts src/api/index.ts src/fetch/index.ts src/fetch/transport.ts src/pages/index.ts",
     "test": "vitest --root ../.. --project packages/core"
   },
   "dependencies": {

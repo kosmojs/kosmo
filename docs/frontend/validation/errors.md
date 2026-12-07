@@ -81,7 +81,7 @@ import type {
   FetchError,
   HTTPError,
   ValidationError,
-} from "@kosmojs/core/errors";
+} from "@kosmojs/core";
 
 type PageErrorProps = {
   kind: "validation" | "fetch" | "http";
@@ -97,7 +97,7 @@ fields:
 
 ```tsx
 import { errorPageFactory } from "_/pages";
-import { FetchError, ValidationError } from "@kosmojs/core/errors";
+import { FetchError, ValidationError } from "@kosmojs/core";
 
 export default errorPageFactory((props) => {
   if (props.error instanceof ValidationError) {
@@ -192,7 +192,7 @@ component - when you want a specific status and message to reach the nearest err
 file:
 
 ```ts
-import { HTTPError } from "@kosmojs/core/errors";
+import { HTTPError } from "@kosmojs/core";
 
 throw new HTTPError([503, "Service unavailable"]);
 ```

@@ -27,7 +27,7 @@ const testGroups = createTestGroups("react", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
       return `
-        import { HTTPError } from "@kosmojs/core/errors";
+        import { HTTPError } from "@kosmojs/core";
 
         export async function loader({ request }: { request: Request }) {
           const filter = new URL(request.url).searchParams.get("filter");
@@ -122,7 +122,7 @@ const testGroups = createTestGroups("react", {
     if (name === "validation/layout-loader") {
       return `
         import { Outlet } from "react-router";
-        import { HTTPError } from "@kosmojs/core/errors";
+        import { HTTPError } from "@kosmojs/core";
 
         export async function loader() {
           throw new HTTPError([503, "layout loader failed"]);
