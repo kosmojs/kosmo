@@ -1,13 +1,13 @@
 ---
 title: Frontend Validation
 description: >-
-  Validate page route params and query before a page renders - declare the contract
-  in pages/**/index.ts, let KosmoJS derive the runtime schema, and render failures
-  with a per-route error file.
+  Validate page route params and query before a page's loader runs - declare the contract
+  in pages/**/index.ts, let KosmoJS derive the runtime schema, and render failures with a per-route error file.
 head:
   - - meta
     - name: keywords
-      content: frontend validation, page validation, params, query, defineRoute,
+      content: >-
+        frontend validation, page validation, params, query, defineRoute,
         runtime validation, ValidationError, error.tsx, error.vue, error.svelte, error.mdx
 ---
 
@@ -35,10 +35,10 @@ contract - `index.ts` does.
 | params tuple | refinements for each URL param, in path order |
 | query type | the URL search params shape, taken directly |
 
-Params and query are validated before the page renders. A failure throws a
-[`ValidationError`](/backend/validation/error-handling#validationerror-properties)
-with `target` set to `params` or `query`; the nearest [error file](/frontend/validation/errors)
-renders it.
+Params and query are validated before the page's loader runs and before it renders,
+so an invalid page never starts its fetch.
+A failure throws a [`ValidationError`](/backend/validation/error-handling#validationerror-properties)
+with `target` set to `params` or `query`; the nearest [error file](/frontend/validation/errors) renders it.
 
 ## Reading the values in a page
 
@@ -135,9 +135,9 @@ Both targets fail before the page mounts, and both use the same error-file machi
 /users/123?tab=posts -> renders page.tsx with id = 123, tab = "posts"
 ```
 
-In React, Solid and Vue, the data hook (`loader`/`preload`) runs before the guard, so
-it may start for an invalid URL. The guard still prevents the page component from
-mounting.
+In every framework the contract is checked before the page's data hook (`loader`/`preload`) runs,
+so an invalid URL never starts its fetch.
+The guard then prevents the page component from mounting.
 
 A route without an ancestor `error.<ext>` propagates the failure to the framework's
 existing error path.
@@ -147,10 +147,10 @@ existing error path.
 
 Validation runs on the server and in the browser before the page component is created:
 
-- React, Solid and Vue - a route guard around the page, plus
-  `useParams()`/`useSearchParams()`. Their data hooks (`loader`/`preload`) are not
-  validation points; they can run before the guard.
-- Svelte and MDX - the router, plus `useParams()`/`useSearchParams()` on read.
+- React, Solid and Vue - the router's loader/`preload` step validates before running the page's own data hook,
+and a route guard validates again around the page, plus `useParams()`/`useSearchParams()`.
+- Svelte and MDX - the router validates before the loader,
+plus `useParams()`/`useSearchParams()` on read.
 
 The page component is not mounted until the values pass.
 

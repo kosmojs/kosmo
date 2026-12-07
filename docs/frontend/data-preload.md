@@ -17,10 +17,9 @@ loading spinners for route-level data and creating seamless navigation
 experiences. Each framework has its own mechanism - all integrate naturally
 with KosmoJS's fetch clients.
 
-If the page declares params or query validation, the check runs before the loader in Svelte and MDX.
-React, Solid and Vue validate when the page renders, so their `loader`/`preload` can start first -
-keep the data hook tolerant of invalid params, or validate inside it if the fetch must not run.
-[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro)
+If the page declares params or query [validation](/frontend/validation/intro),
+the check runs before its loader in every framework.
+A page whose params or query are rejected never runs the loader.
 
 ## API Endpoint
 

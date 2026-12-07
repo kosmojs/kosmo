@@ -24,6 +24,28 @@ const richError = (name: string) => `
 
 const testGroups = createTestGroups("svelte", {
   templateFactory: (name) => {
+    if (name === "validation/before-loader") {
+      return `
+        <script module lang="ts">
+          import { HTTPError } from "@kosmojs/core/errors";
+
+          export const loader = ({
+            searchParams,
+          }: {
+            searchParams: Record<string, unknown>;
+          }) => {
+            if (searchParams.filter !== "known") {
+              throw new HTTPError([400, "loader should not run"]);
+            }
+
+            return null;
+          };
+        </script>
+
+        <div data-page="before-loader"></div>
+      `;
+    }
+
     if (name === "validation/no-hooks") {
       return `<div data-page="no-hooks"></div>`;
     }
@@ -50,7 +72,9 @@ const testGroups = createTestGroups("svelte", {
     `;
   },
   errorTemplateFactory: (name) =>
-    name === "props" ? richError(name) : `<div data-error="${name}"></div>`,
+    ["props", "before-loader"].includes(name)
+      ? richError(name)
+      : `<div data-error="${name}"></div>`,
   layoutTemplateFactory: (name) => {
     if (name === "validation/layout") {
       return `

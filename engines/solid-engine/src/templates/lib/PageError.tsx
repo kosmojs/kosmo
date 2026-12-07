@@ -16,7 +16,8 @@ type PageGuardProps = {
 
 /**
  * Runs the route contract inside the boundary.
- * Validating here makes the failure synchronous during render.
+ * `preload` validates first, so this is the render-time safety net
+ * and the point where the failure becomes synchronous for the boundary.
  * */
 const PageGuard = (props: PageGuardProps) => {
   const location = useLocation();

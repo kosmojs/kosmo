@@ -25,6 +25,26 @@ const richError = (name: string) => `
 
 const testGroups = createTestGroups("react", {
   templateFactory: (name) => {
+    if (name === "validation/before-loader") {
+      return `
+        import { HTTPError } from "@kosmojs/core/errors";
+
+        export async function loader({ request }: { request: Request }) {
+          const filter = new URL(request.url).searchParams.get("filter");
+
+          if (filter !== "known") {
+            throw new HTTPError([400, "loader should not run"]);
+          }
+
+          return null;
+        }
+
+        export default function Page() {
+          return <div data-page="before-loader" />;
+        }
+      `;
+    }
+
     if (name === "validation/no-hooks") {
       return `
         export default function Page() {
@@ -57,7 +77,7 @@ const testGroups = createTestGroups("react", {
     `;
   },
   errorTemplateFactory: (name) =>
-    ["props", "layout-fail", "layout-loader"].includes(name)
+    ["props", "layout-fail", "layout-loader", "before-loader"].includes(name)
       ? richError(name)
       : `
         export default function ErrorPage() {

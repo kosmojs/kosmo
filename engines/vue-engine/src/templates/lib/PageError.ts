@@ -19,9 +19,10 @@ import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
  * Only operational errors (ValidationError, FetchError, HTTPError) are shown;
  * a rendering bug propagates, so it reaches the layout boundary above it.
  *
- * The page contract is validated during render, not in the router guard:
- * the loader guard is data-only, and a synchronous failure here reaches this
- * component's own boundary.
+ * The router's loader guard validates the page contract before the page loader runs
+ * and records the failure on the route.
+ * This wrapper validates again during render as a safety net,
+ * and a synchronous failure here reaches its own boundary.
  * */
 export const withOperationalErrorGuard = (
   Page: unknown,

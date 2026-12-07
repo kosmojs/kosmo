@@ -1,5 +1,10 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
 
+import { parseSearchParams } from "@kosmojs/core";
+import { validatePage } from "@kosmojs/core/pages";
+
+import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+
 export type {
   PageRouteSerialized,
   PageValidationSchemas,
@@ -34,9 +39,26 @@ export type ComponentLoader = () => Promise<{
  * once the page chunk is in.
  * */
 export const loaderFactory = (opt?: { withPreload?: boolean }) => {
-  return (componentLoader: ComponentLoader) => {
+  return (
+    name: string,
+    validate: boolean,
+    componentLoader: ComponentLoader,
+  ) => {
     const preload = (args: RoutePreloadFuncArgs) => {
       const result = (async () => {
+        /**
+         * Validate the route contract before its preload runs,
+         * so a page that rejects its params or query never starts the fetch.
+         * The error still renders through the page guard:
+         * same inputs, same `ValidationError`, synchronously during render.
+         * */
+        if (validate) {
+          validatePage(validationSchemas[name], {
+            params: { ...args.params },
+            query: parseSearchParams(args.location.search),
+          });
+        }
+
         const { preload } = await componentLoader();
         return typeof preload === "function" ? preload(args) : undefined;
       })();

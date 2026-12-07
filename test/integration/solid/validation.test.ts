@@ -25,6 +25,29 @@ const richError = (name: string) => `
 
 const testGroups = createTestGroups("solid", {
   templateFactory: (name) => {
+    if (name === "validation/before-loader") {
+      return `
+        import type { RoutePreloadFuncArgs } from "@solidjs/router";
+        import { HTTPError } from "@kosmojs/core/errors";
+
+        export const preload = ({ location }: RoutePreloadFuncArgs) => {
+          const filter = new URL(location.search, "http://localhost").searchParams.get(
+            "filter",
+          );
+
+          if (filter !== "known") {
+            throw new HTTPError([400, "loader should not run"]);
+          }
+
+          return null;
+        };
+
+        export default function Page() {
+          return <div data-page="before-loader" />;
+        }
+      `;
+    }
+
     if (name === "validation/no-hooks") {
       return `
         export default function Page() {
@@ -57,7 +80,7 @@ const testGroups = createTestGroups("solid", {
     `;
   },
   errorTemplateFactory: (name) =>
-    name === "props" || name === "layout-fail"
+    ["props", "layout-fail", "before-loader"].includes(name)
       ? richError(name)
       : `
         export default function ErrorPage() {

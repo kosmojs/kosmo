@@ -17,9 +17,11 @@ import {
   createRouterFactory,
   isOperationalError,
   type RouterFactoryReturn,
+  validatePage,
 } from "./base";
 
 import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
+import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import { base } from "{{ createImport 'libCore' }}";
 
 export type RouterWithLoaderData = Router & {
@@ -41,9 +43,10 @@ const runLoader = async (
 };
 
 /**
- * Installs a beforeResolve guard that runs the matched chain's loaders
- * (layouts + leaf) before navigation commits, so components read data
- * synchronously at render time - no onServerPrefetch, no Suspense.
+ * Installs a beforeResolve guard that validates each matched route's contract
+ * and then runs its loader (layouts + leaf) before navigation commits,
+ * so a rejected page never fetches and components read data synchronously at render -
+ * no onServerPrefetch, no Suspense.
  * */
 const installLoaderGuard = (router: RouterWithLoaderData) => {
   router.__loaderData = {};
@@ -62,6 +65,19 @@ const installLoaderGuard = (router: RouterWithLoaderData) => {
       const key = (meta?.errorKey as string | undefined) ?? name;
 
       try {
+        /**
+         * Validate the route contract before its loader runs:
+         * a page that rejects its query must not fetch data for it,
+         * and its failure must be the `ValidationError`,
+         * not the `FetchError` of a request the loader should never have made.
+         * */
+        if (meta.validate !== false) {
+          validatePage(validationSchemas[name], {
+            params: to.params as Record<string, unknown>,
+            query: to.query as Record<string, unknown>,
+          });
+        }
+
         const { loader } =
           typeof meta.module === "function" //
             ? await meta.module()

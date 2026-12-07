@@ -16,7 +16,11 @@
       "{{errorKey}}",
     ),
   ),
-  meta: { module: {{component}}, errorKey: "{{errorKey}}" },
+  meta: {
+    module: {{component}},
+    errorKey: "{{errorKey}}",
+    validate: {{#if layout}}false{{else}}true{{/if}},
+  },
   {{else}}
   component: withOperationalErrorGuard(
     {{component}}.default,
@@ -24,7 +28,11 @@
     {{#if layout}}false{{else}}true{{/if}},
     "{{errorKey}}",
   ),
-  meta: { module: async () => {{component}}, errorKey: "{{errorKey}}" },
+  meta: {
+    module: async () => {{component}},
+    errorKey: "{{errorKey}}",
+    validate: {{#if layout}}false{{else}}true{{/if}},
+  },
   {{/if}}
   {{/if}}
   {{#if children.length}}

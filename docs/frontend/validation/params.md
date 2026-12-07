@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: page params, route params, params validation, defineRoute tuple,
+      content: >-
+        page params, route params, params validation, defineRoute tuple,
         optional param, splat param, numeric params, frontend validation
 ---
 
@@ -21,9 +22,9 @@ export default defineRoute<"users/[id]", [
 ]>();
 ```
 
-`pages/users/[id]/page.tsx` renders the page. A request to `/users/abc` throws a
-`ValidationError` before that component mounts; the nearest
-[error file](/frontend/validation/errors) renders it.
+`pages/users/[id]/page.tsx` renders the page.
+A request to `/users/abc` throws a `ValidationError` before the page's loader runs
+and before that component mounts; the nearest [error file](/frontend/validation/errors) renders it.
 
 ## Numeric coercion
 

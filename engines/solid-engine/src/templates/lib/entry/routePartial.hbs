@@ -8,7 +8,11 @@
     {{#if layout}}false{{else}}true{{/if}},
     "{{errorKey}}",
   ),
-  ...maybeLoader({{component}}_loader as never),
+  ...maybeLoader(
+    "{{name}}",
+    {{#if layout}}false{{else}}true{{/if}},
+    {{component}}_loader as never,
+  ),
   {{/if}}
   {{#if children.length}}
   children: [ {{#each children}}{{> routePartial}}, {{/each}}],

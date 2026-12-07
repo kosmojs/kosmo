@@ -30,6 +30,29 @@ const richError = (name: string) => `
 
 const testGroups = createTestGroups("vue", {
   templateFactory: (name) => {
+    if (name === "validation/before-loader") {
+      return `
+        <script lang="ts">
+        import type { RouteLocationNormalized } from "vue-router";
+        import { HTTPError } from "@kosmojs/core/errors";
+
+        export const loader = (route: RouteLocationNormalized) => {
+          if (route.query.filter !== "known") {
+            throw new HTTPError([400, "loader should not run"]);
+          }
+
+          return null;
+        };
+
+        export default {};
+        </script>
+
+        <template>
+          <div data-page="before-loader" />
+        </template>
+      `;
+    }
+
     if (name === "validation/no-hooks") {
       return `
         <template>
@@ -62,7 +85,7 @@ const testGroups = createTestGroups("vue", {
     `;
   },
   errorTemplateFactory: (name) =>
-    ["props", "layout-fail", "layout-loader"].includes(name)
+    ["props", "layout-fail", "layout-loader", "before-loader"].includes(name)
       ? richError(name)
       : `
         <template>

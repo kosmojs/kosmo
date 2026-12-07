@@ -1,5 +1,6 @@
 import { createElement, type ReactNode } from "react";
 import {
+  type LoaderFunctionArgs,
   useParams,
   useRevalidator,
   useRouteError,
@@ -39,8 +40,25 @@ export type ComponentLoader = () => Promise<{
 }>;
 
 export const loaderFactory = (opt?: { withPreload?: boolean }) => {
-  return (componentLoader: ComponentLoader) => {
-    const loader = async (arg: unknown) => {
+  return (
+    name: string,
+    validate: boolean,
+    componentLoader: ComponentLoader,
+  ) => {
+    const loader = async (arg: LoaderFunctionArgs) => {
+      /**
+       * Validate the route contract before its loader runs. A loader fetches data for the page,
+       * so running it with values the page rejects wastes the request and lets its failure win -
+       * a `400` from the API would render as a fetch error though the page itself is invalid.
+       * Thrown from the loader, the `ValidationError` reaches the same `ErrorBoundary` a render-time failure would.
+       * */
+      if (validate) {
+        validatePage(validationSchemas[name], {
+          params: normalizeParams(name, { ...arg.params }),
+          query: parseSearchParams(arg.request.url),
+        });
+      }
+
       const component = await componentLoader();
       /**
        * Return null, not undefined, when a route has no loader.
@@ -68,7 +86,8 @@ type PageGuardProps = {
 
 /**
  * Runs the route contract inside the boundary.
- * Validating here makes the failure synchronous during render.
+ * The loader validates first, so this is the render-time safety net for trees mounted without it;
+ * a failure here still reaches the boundary synchronously.
  * */
 const PageGuard = (props: PageGuardProps) => {
   if (props.validate) {
@@ -83,9 +102,9 @@ const PageGuard = (props: PageGuardProps) => {
 /**
  * Validates the page contract during render, inside the route's ErrorBoundary.
  *
- * The loader is data-only. Validation has to be synchronous
- * so a failure reaches the boundary and renders the nearest `error.<ext>`,
- * instead of rejecting a loader before the page exists.
+ * The generated loader validates before the page's own loader runs, so a rejected page never fetches.
+ * This guard keeps the contract enforced when a page tree is rendered without that loader,
+ * and its synchronous failure still renders the nearest `error.<ext>`.
  * */
 export const withOperationalErrorGuard = (
   Page: any,

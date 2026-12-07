@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: page query, search params, query validation, defineRoute query,
+      content: >-
+        page query, search params, query validation, defineRoute query,
         URLSearchParams, frontend validation, query coercion
 ---
 
@@ -24,7 +25,8 @@ export default defineRoute<"users", [], {
 ```
 
 A request to `/users?page=abc` throws a `ValidationError` with `target: "query"`
-before `page.tsx` renders. A request to `/users?page=2&sort=name` passes.
+before the page's loader runs and before `page.tsx` renders.
+A request to `/users?page=2&sort=name` passes.
 
 Compare with an API route, where the query target is nested under the handler:
 

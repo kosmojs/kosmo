@@ -6,17 +6,14 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: error.tsx, error.vue, error.svelte, error.mdx, page errors, ValidationError,
+      content: >-
+        error.tsx, error.vue, error.svelte, error.mdx, page errors, ValidationError,
         FetchError, HTTPError, operational errors, error boundary
 ---
 
 An **error file** renders when a page's data layer fails: params or query validation,
 a loader, or a fetch client call. It is not a rendering-error boundary and it is not the
 [404 page](/frontend/error-pages).
-
-A failure must reach the route's render to be caught. Synchronous validation and
-render-time throws do; an asynchronous loader failure is framework-dependent - see
-Framework behavior below.
 
 ```txt
 pages/
@@ -32,6 +29,8 @@ pages/
 
 The file is `error.tsx`, `error.vue`, `error.svelte` or `error.mdx`, matching the folder's
 frontend stack. It is seeded when created empty, like `page.*` and `layout.*`.
+
+> Page validation runs before the loader, so an invalid page never runs its loader.
 
 ## Nearest ancestor wins
 
@@ -58,12 +57,16 @@ Only **operational errors**:
 | `FetchError` | a fetch client call that returned a non-2xx status or failed in transport |
 | `HTTPError` | an explicitly thrown status/message from application code |
 
-A rejecting loader is not automatically a render error. React Router awaits loaders,
-so a loader throw reaches the route's `ErrorBoundary`. Vue's loader guard awaits
-loaders and records operational failures for the route wrapper. Svelte's and MDX's
-routers catch page loader failures alongside validation. In Solid, `preload` is not awaited
-by the router, so read `props.data` (for example with `createAsync`) to let the error
-file render. Otherwise the rejection is observed but no error page is produced.
+The page contract is validated before the page's own loader,
+so a `ValidationError` wins over anything that loader would have fetched.
+
+- React Router awaits loaders, so a loader throw reaches the route's `ErrorBoundary`.
+- Vue's loader guard awaits loaders and records operational failures for the route wrapper.
+- Svelte's and MDX's routers catch page loader failures alongside validation.
+- In Solid, `preload` is not awaited by the router, so read `props.data`
+(for example with `createAsync`) to let a loader's own error file render.
+Otherwise the rejection is observed but no error page is produced -
+page contract validation is still caught by the render-time guard.
 
 A rendering bug is not caught. It continues to the layout's
 [error boundary](/frontend/error-boundaries), so the error file stays a data-layer page,
@@ -228,8 +231,8 @@ export default errorPageFactory((props) => {
 
 The page is wrapped in a generated guard.
 
-`ValidationError` from the page contract is thrown before the page component is created,
-and React Router's route `ErrorBoundary` renders the nearest `error.tsx`.
+The page contract is validated in the route loader, before the page's own loader runs.
+A `ValidationError` reaches React Router's route `ErrorBoundary`, which renders the nearest `error.tsx`.
 
 Layouts get the same boundary, so a layout hook or loader that throws is caught by the layout's error file.
 
@@ -266,8 +269,9 @@ export default errorPageFactory((props) => {
 
 The page is wrapped in a generated guard.
 
-`ValidationError` from the page contract is thrown before the page component is created,
-and the `<ErrorBoundary>` renders the nearest `error.tsx`.
+The page contract is validated in the route `preload`, before the page's own `preload` runs,
+and again by the generated guard during render.
+Either way the `<ErrorBoundary>` renders the nearest `error.tsx`.
 
 Layouts get the same boundary, so a layout hook that throws is caught by the layout's error file.
 
@@ -298,8 +302,8 @@ const props = defineProps<PageErrorProps>();
 
 The page is wrapped in a generated guard.
 
-`ValidationError` from the page contract is thrown during render,
-and the guard renders the nearest `error.vue`.
+The page contract is validated in the router's loader guard, before the page's own loader runs.
+A `ValidationError` is recorded on the route, and the guard renders the nearest `error.vue`.
 
 Layouts get the same guard, so a layout hook or loader that throws is caught by the layout's error file.
 
@@ -365,13 +369,16 @@ from `_/use`; the seeded `error.mdx` uses it to show the message and reset butto
 
 ## SSR and CSR
 
-Validation runs on both sides. Under SSR, the error file renders in the server pass
-where the framework's boundary supports it.
+Validation runs on both sides, before the page loader, so an invalid page never starts its fetch.
+Under SSR, the error file renders in the server pass where the framework boundary supports it:
 
-Vue, Solid, Svelte and MDX render it inside the page's layouts, or at the failing layout
-where the framework supports layout-level error files. React Router does not emit
-error-boundary fallback HTML for a render-time failure, so a React validation failure
-falls back to the CSR shell and the error file renders on the client.
+- React Router renders it from the loader error through the route `ErrorBoundary`;
+- Vue, Solid, Svelte and MDX render it inside the page's layouts,
+or at the failing layout where the framework supports layout-level error files.
+
+A failure thrown by a layout during render is different.
+React Router does not emit error-boundary fallback HTML for a render-time failure,
+so that case still falls back to the CSR shell and the error file renders on the client.
 
 An asynchronous loader failure follows the same framework rules:
 
@@ -386,6 +393,17 @@ A rendering failure still follows the normal
 Under CSR the error file renders after the client router resolves the route.
 The HTTP status is whatever the host served for the document - typically `200`;
 error files do not change it.
+
+A page-contract failure is no exception:
+`?filter=bogus` renders the error file in a successful HTTP response, because the document itself rendered.
+If the request must be rejected with a `4xx`, that decision belongs to the API or to a proxy, not to the page.
+
+Validation reports the page's own message, not a message returned by an API call.
+When the page contract rejects a value, the loader does not run,
+so an API error such as `"Unknown filter"` is never fetched.
+
+Make the page contract's message sufficient for the visitor,
+or show details from `error.errors` in the error file.
 
 ## Not the same as 404
 

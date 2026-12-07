@@ -29,6 +29,21 @@ export const ErrorDetails = () => {
 
 const testGroups = createTestGroups("mdx", {
   templateFactory: (name) => {
+    if (name === "validation/before-loader") {
+      return `import { HTTPError } from "@kosmojs/core/errors";
+
+export const loader = ({ searchParams }) => {
+  if (searchParams.filter !== "known") {
+    throw new HTTPError([400, "loader should not run"]);
+  }
+
+  return null;
+};
+
+<div data-page="before-loader" />
+`;
+    }
+
     if (name === "validation/no-hooks") {
       return `<div data-page="no-hooks" />`;
     }
@@ -58,7 +73,9 @@ export const ValidationData = () => {
 `;
   },
   errorTemplateFactory: (name) =>
-    name === "props" ? richError(name) : `<div data-error="${name}" />`,
+    ["props", "before-loader"].includes(name)
+      ? richError(name)
+      : `<div data-error="${name}" />`,
   layoutTemplateFactory: (name) => {
     if (name === "validation/layout") {
       return `<div data-layout="layout">{props.children}</div>`;

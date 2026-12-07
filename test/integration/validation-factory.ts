@@ -101,6 +101,11 @@ const routes: Record<string, RouteSpec> = {
     query: "{ page?: number; active?: boolean }",
     error: "no-hooks",
   },
+  "validation/before-loader": {
+    params: "[]",
+    query: '{ filter?: "known" }',
+    error: "before-loader",
+  },
   "validation/layout": {
     params: "[]",
     query: "{ page?: number }",
@@ -627,6 +632,37 @@ export const createTestGroups = (
       ],
 
       [
+        "page validation runs before the loader",
+        async () => {
+          /**
+           * The loader throws when it runs, so the error page tells which ran first:
+           * `validation` means the contract stopped it,
+           * `http` means it fetched with a query the page rejects and its failure won.
+           * */
+          const attrs = await errorAttrsAt(
+            "validation/before-loader?filter=bogus",
+          );
+
+          expect(attrs.error).toBe("before-loader");
+          expect(attrs.kind).toBe("validation");
+          expect(attrs.message).toContain("filter");
+          expect(attrs.message).not.toContain("loader should not run");
+        },
+      ],
+
+      [
+        "the loader runs when the page contract passes",
+        async () => {
+          const { content } = await withPageContent(
+            "validation/before-loader?filter=known",
+          );
+
+          expect(content).toMatch(/data-page="before-loader"/);
+          expect(content).not.toMatch(errorPattern("before-loader"));
+        },
+      ],
+
+      [
         "a descendant without an error file uses the nearest ancestor",
         async () => {
           const content = await contentAt("validation/123/inherited?page=abc");
@@ -807,6 +843,27 @@ export const createTestGroups = (
           expect(response.statusCode).toBe(200);
         },
       ],
+
+      ...(mode === "ssr"
+        ? ([
+            [
+              "the validation error page is rendered on the server",
+              async () => {
+                /**
+                 * A page-contract failure is caught before the loader, so the
+                 * framework can render the error file in the server pass - it is
+                 * not a hard render failure that degrades to the CSR shell.
+                 * */
+                const { response } = await withPageResponse(
+                  "validation/props/123?page=abc",
+                );
+
+                expect(response.statusCode).toBe(200);
+                expect(response.body).toMatch(errorPattern("props"));
+              },
+            ],
+          ] as Array<TestEntry>)
+        : []),
 
       [
         "the error page reports multiple field errors",
