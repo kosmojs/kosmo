@@ -1,3 +1,17 @@
+## [0.8.2](https://github.com/kosmojs/kosmo/compare/v0.8.1...v0.8.2) (2026-12-07)
+
+### Bug Fixes
+
+* **fetch:** fix clients typing ([f064d88](https://github.com/kosmojs/kosmo/commit/f064d8867a76e2146c817712841ea51bab6d1c4e))
+
+### Code Refactoring
+
+* relocate error classes from core/errors to core ([7a2761f](https://github.com/kosmojs/kosmo/commit/7a2761feb592fddd321c22ae39f5bd439e3eaf84))
+
+### Improvements
+
+* ensure page validation always run before loaders ([b7cc4ef](https://github.com/kosmojs/kosmo/commit/b7cc4ef10580d00aee5741ae9beeb428b8816076))
+
 ## [0.8.1](https://github.com/kosmojs/kosmo/compare/v0.8.0...v0.8.1) (2026-12-05)
 
 ## [0.8.0](https://github.com/kosmojs/kosmo/compare/v0.7.6...v0.8.0) (2026-12-05)
