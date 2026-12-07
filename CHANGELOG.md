@@ -1,3 +1,9 @@
+## [0.8.3](https://github.com/kosmojs/kosmo/compare/v0.8.2...v0.8.3) (2026-12-07)
+
+### Bug Fixes
+
+* **fetch:** fix clients typing ([8851812](https://github.com/kosmojs/kosmo/commit/8851812980ec77f36a4062dbed4b9df358eff6c2))
+
 ## [0.8.2](https://github.com/kosmojs/kosmo/compare/v0.8.1...v0.8.2) (2026-12-07)
 
 ### Bug Fixes
