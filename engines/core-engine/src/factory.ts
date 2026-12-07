@@ -360,7 +360,12 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       });
     }
 
-    if (backend || frontend) {
+    /**
+     * Schemas follow the routes, not the folder config:
+     * engine tests and direct `routesFactory` consumers scan a fixture with `config: {}`,
+     * and its API routes still need their per-route `schemas.ts` files.
+     * */
+    if (backend || frontend || entries.length) {
       await generateSchemas(entries);
     }
   };
