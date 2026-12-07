@@ -20,15 +20,21 @@ export const pageRouteMapper = <ParamsT extends readonly unknown[]>(
 
 import { base, backendBase } from "./config";
 
-export const apiRouteMap = {
+export type ApiParamsMap = {
   {{#each apiRoutes}}
-  "{{name}}": apiRouteMapper<[
+  "{{name}}": [
     {{#each paramsTupleElements}}
     {{name}}{{suffix}}: import(
       "{{ createImport 'lib' 'api' ../name 'types' }}"
     ).{{../params.id}}["{{name}}"],
     {{/each}}
-  ]>(
+  ];
+  {{/each}}
+}
+
+export const apiRouteMap = {
+  {{#each apiRoutes}}
+  "{{name}}": apiRouteMapper<ApiParamsMap["{{name}}"]>(
     backendBase,
     {{serializeApiRoute .}},
   ),

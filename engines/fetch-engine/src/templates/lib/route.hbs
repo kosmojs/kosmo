@@ -1,6 +1,6 @@
 import fetchFactory, { payloadResolver, type Options } from "@kosmojs/core/fetch";
 
-import { apiRouteMap, type StaticParamsMap } from "{{ createImport 'libCore' }}";
+import { apiRouteMap, type ApiParamsMap } from "{{ createImport 'libCore' }}";
 
 import transport from "virtual:kosmo/fetch-transport";
 
@@ -15,7 +15,7 @@ export { FetchError, HTTPError, ValidationError } from "@kosmojs/core";
 
 export { validationSchemas };
 
-export type ParamsT = StaticParamsMap["{{route.name}}"];
+export type ParamsT = ApiParamsMap["{{route.name}}"];
 
 {{#each payloadTypes}}
 export type {{name}} = {
