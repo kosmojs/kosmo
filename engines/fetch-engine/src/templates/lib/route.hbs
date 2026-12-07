@@ -1,6 +1,6 @@
 import fetchFactory, { payloadResolver, type Options } from "@kosmojs/core/fetch";
 
-import { apiRouteMap } from "{{ createImport 'libCore' }}";
+import { apiRouteMap, type StaticParamsMap } from "{{ createImport 'libCore' }}";
 
 import transport from "virtual:kosmo/fetch-transport";
 
@@ -15,7 +15,7 @@ export { FetchError, HTTPError, ValidationError } from "@kosmojs/core/errors";
 
 export { validationSchemas };
 
-export type ParamsT = import("{{ createImport 'lib' 'api' route.name 'types' }}").{{params.id}};
+export type ParamsT = StaticParamsMap["{{route.name}}"];
 
 {{#each payloadTypes}}
 export type {{name}} = {
@@ -36,8 +36,6 @@ export type ResponseT = {
 const {
   paramsMapper,
   parametrize,
-  path,
-  href,
 } = apiRouteMap["{{route.name}}"];
 
 const fetchApi = fetchFactory({ transport, route: "{{route.name}}" });
@@ -65,7 +63,7 @@ export const {{method}} = (
   const { unwrap, ...opts } = { ...options };
   const [params, payload] = [_params, _payload].map((data) => {
     return typeof unwrap === "function" ? unwrap(data) : defaultUnwrap(data);
-  })
+  });
   // validate only on client, skip double validation in SSR mode
   if (!import.meta.env.SSR) {
     if (validationSchemas.params) {
@@ -88,14 +86,8 @@ export const {{method}} = (
   }
   return fetchApi.{{method}}(parametrize(params as never), payload as never, opts as never);
 };
-export type {{method}}Type = typeof {{method}};
 {{/each}}
 
-export default {
-  {{#each routeMethods}}
-  {{method}},
-  {{/each}}
-  path,
-  href,
-  validationSchemas,
-};
+{{#each routeMethods}}
+export type {{method}}Type = typeof {{method}};
+{{/each}}
