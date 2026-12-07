@@ -9,6 +9,10 @@ pmOnFail: download
 
 minimumReleaseAge: 720
 
+minimumReleaseAgeExclude:
+  - "create-kosmo"
+  - "@kosmojs/*"
+
 packages:
   - "packages/*"
   - "engines/*"
