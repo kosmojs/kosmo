@@ -1,3 +1,5 @@
+## [0.8.5](https://github.com/kosmojs/kosmo/compare/v0.8.4...v0.8.5) (2026-12-08)
+
 ## [0.8.4](https://github.com/kosmojs/kosmo/compare/v0.8.3...v0.8.4) (2026-12-08)
 
 ### Bug Fixes
