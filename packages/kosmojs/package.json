@@ -1,7 +1,7 @@
 {
   "type": "module",
   "name": "kosmojs",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "KosmoJS - the composable meta-framework",
   "author": "Slee Woo",
   "license": "MIT",

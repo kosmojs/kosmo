@@ -1,3 +1,9 @@
+## [0.8.4](https://github.com/kosmojs/kosmo/compare/v0.8.3...v0.8.4) (2026-12-08)
+
+### Bug Fixes
+
+* **lib:** fix nodePrefix plugin to not double prefix node: imports ([1c700da](https://github.com/kosmojs/kosmo/commit/1c700da2872a07746239f8907373a5b6056c85e7))
+
 ## [0.8.3](https://github.com/kosmojs/kosmo/compare/v0.8.2...v0.8.3) (2026-12-07)
 
 ### Bug Fixes
