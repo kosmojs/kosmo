@@ -21,8 +21,6 @@ describe("typecheck the root and folders", async () => {
   test("typecheck the root", async ({ expect }) => {
     await run(createBin, ["--name", projectName, "--sidecar"], tempDir);
 
-    await installDependencies(projectRoot);
-
     {
       const {
         default: { dependencies, devDependencies, ...rest },
@@ -51,6 +49,8 @@ describe("typecheck the root and folders", async () => {
         ),
         "utf8",
       );
+
+      await installDependencies(projectRoot);
     }
 
     const { code, stderr } = await run(
