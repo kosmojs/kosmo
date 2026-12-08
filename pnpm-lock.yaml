@@ -787,6 +787,8 @@ importers:
         specifier: workspace:^
         version: link:../../engines/vue-engine
 
+  packages/kosmojs: {}
+
   packages/lib:
     dependencies:
       '@kosmojs/core':

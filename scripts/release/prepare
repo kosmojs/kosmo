@@ -8,6 +8,9 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+# restore README.md symlink
+node ./scripts/release/sync-kosmojs-readme.mjs restore
+
 # `changeset version` rewrites manifests and changelogs across the workspace.
 # Starting from a dirty tree makes the resulting commit impossible to review.
 if [ -n "$(git status --porcelain)" ]; then

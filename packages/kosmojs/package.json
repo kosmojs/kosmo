@@ -1,0 +1,17 @@
+{
+  "type": "module",
+  "name": "kosmojs",
+  "version": "0.8.3",
+  "description": "KosmoJS - the composable meta-framework",
+  "author": "Slee Woo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kosmojs/kosmo.git",
+    "directory": "packages/kosmojs"
+  },
+  "scripts": {
+    "build": "echo true",
+    "prepack": "node ../../scripts/release/sync-kosmojs-readme.mjs"
+  }
+}
