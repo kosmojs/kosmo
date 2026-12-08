@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import { builtinModules } from "node:module";
+import { isBuiltin } from "node:module";
 import { isAbsolute, join, parse } from "node:path";
 
 import type { Plugin } from "vite";
@@ -19,8 +19,8 @@ export const vitePluginsFactory = (
       name: "kosmojs:node-prefix",
       enforce: "pre",
       resolveId(source) {
-        return builtinModules.includes(source)
-          ? { id: `node:${source}`, external: true }
+        return isBuiltin(source)
+          ? { id: `node:${source.replace("node:", "")}`, external: true }
           : undefined;
       },
     };
