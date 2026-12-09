@@ -236,15 +236,24 @@ export type ValidationSchemas<Extend = object> = {
   response?: Record<
     // http method
     string,
-    Array<
-      ValidationSchema &
+    | Array<
+        ValidationSchema &
+          Extend & {
+            status: number;
+            contentType?: string;
+            runtimeValidation?: boolean;
+            customErrors?: ValidationCustomErrors;
+          }
+      >
+    | Array<
+        // for bodyless responses
         Extend & {
           status: number;
           contentType?: string;
           runtimeValidation?: boolean;
           customErrors?: ValidationCustomErrors;
         }
-    >
+      >
   >;
 };
 

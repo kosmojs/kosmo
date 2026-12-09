@@ -37,7 +37,10 @@ const routeSource = (
     path: `/${name}/:id/:name`,
     pathPattern: `/${name}/:id/:name`,
     file: `${name}/[id]/[name]/index.ts`,
-    params: ["id", "name"],
+    params: [
+      { name: "id", kind: "required" },
+      { name: "name", kind: "required" },
+    ],
     numericProperties: { params: ["id"], query: {} },
     booleanProperties: { query: {} },
     cascadingMiddleware: [],

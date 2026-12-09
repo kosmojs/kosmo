@@ -148,7 +148,7 @@ export const createValidationMiddleware = <T>(
           return next();
         }
 
-        // options are same for all variants
+        // options are the same for all variants
         const { runtimeValidation, customErrors } = variants[0];
 
         if (productionBuild) {
@@ -230,16 +230,22 @@ export const createValidationMiddleware = <T>(
               };
             },
             (i) => {
-              if (!schema.check || "body" in response === false) {
-                // no body schema or response is bodyless
+              // a bodyless variant carries no schema to check
+              const bodySchema =
+                "check" in schema && typeof schema.check === "function"
+                  ? (schema as unknown as ValidationSchema)
+                  : undefined;
+
+              if (!bodySchema || "body" in response === false) {
                 return;
               }
-              return schema.check(response.body)
+
+              return bodySchema.check(response.body)
                 ? undefined
                 : {
                     keyword: "Body",
                     path: `Variant #${i}`,
-                    message: schema.errorMessage(response.body),
+                    message: bodySchema.errorMessage(response.body),
                   };
             },
           ];
