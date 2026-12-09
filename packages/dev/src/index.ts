@@ -1,11 +1,11 @@
 import { styleText } from "node:util";
 
-import {
-  containsPathTraversalPatterns,
-  type EngineSignature,
-  type FolderConfig,
-  type SourceFolder,
-} from "@kosmojs/lib";
+import type {
+  EngineSignature,
+  FolderConfig,
+  SourceFolder,
+} from "@kosmojs/core";
+import { containsPathTraversalPatterns } from "@kosmojs/lib";
 
 import coreEngine from "@kosmojs/core-engine";
 import fetchEngine from "@kosmojs/fetch-engine";
@@ -59,7 +59,7 @@ export const defineConfig = (
   origConfig: FolderConfig,
 ): Pick<SourceFolder, "config" | "engines"> => {
   const config = { ...origConfig };
-  const { frontend, backend, fetch, validation } = config;
+  const { frontend, backend, sidecar, fetch, validation } = config;
 
   for (const key of ["frontend", "backend"] as const) {
     if (config[key]) {
@@ -158,7 +158,7 @@ export const defineConfig = (
     }
   }
 
-  if (backend?.test || frontend?.test) {
+  if (backend?.test || frontend?.test || sidecar?.test) {
     engines.push(vitestEngine());
     if (!engines.some((e) => e.meta.slot === "fetch")) {
       // backend testing implies fetch clients

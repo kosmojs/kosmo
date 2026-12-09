@@ -1,9 +1,11 @@
 import { access, constants } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-import { defaults } from "@kosmojs/core";
-
-import type { ProjectSettings, SourceFolder } from "./project";
+import {
+  defaults,
+  type ProjectSettings,
+  type SourceFolder,
+} from "@kosmojs/core";
 
 type Options = { origin: "src" | "lib" };
 

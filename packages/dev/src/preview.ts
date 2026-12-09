@@ -4,11 +4,8 @@ import { styleText } from "node:util";
 
 import { watch } from "chokidar";
 
-import {
-  type ProjectSettings,
-  pathResolver,
-  type SourceFolder,
-} from "@kosmojs/lib";
+import type { ProjectSettings, SourceFolder } from "@kosmojs/core";
+import { pathResolver } from "@kosmojs/lib";
 
 import {
   deployRunner,
@@ -100,7 +97,7 @@ export const previewFactory = async (
 ): Promise<DisposableServerHandles> => {
   const { standalone = true } = { ...opts };
 
-  const { root, previewHost, sourceFolders } = projectSettings;
+  const { root, previewHost, sourceFolders, testEnv } = projectSettings;
 
   const runner = runnerPath(projectSettings);
 

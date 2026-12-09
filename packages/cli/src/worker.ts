@@ -12,16 +12,22 @@ import {
   parseCLIArgs,
   reportError,
   resolveMode,
-  runChassis,
-} from "./project";
+} from "./base";
+import { runFactory } from "./run";
 import { exitWith } from "./supervisor";
 
 const run = async () => {
-  const { values, command, folderNames } = parseCLIArgs(process.argv.slice(2));
+  const args = parseCLIArgs();
 
-  if (command !== "serve" && command !== "preview") {
-    throw new Error(`worker cannot run "${command}" command`);
+  if (args.command !== "serve" && args.command !== "preview") {
+    throw new Error(`worker cannot run "${args.command}" command`);
   }
+
+  const root = process.cwd();
+  const jiti = createJiti(root);
+  const mode = resolveMode(args.command as never, args.values.mode);
+
+  const packageJson = await loadPackageJson(root);
 
   /**
    * Until the command is up, a stop request ends the worker right away:
@@ -44,19 +50,9 @@ const run = async () => {
     exitNow();
   }
 
-  const root = process.cwd();
+  const { runChassis } = runFactory({ root, packageJson, args, jiti });
 
-  const jiti = createJiti(root);
-
-  const { packageJson } = await loadPackageJson(jiti, root);
-
-  const handles = await runChassis(command, {
-    root,
-    jiti,
-    packageJson,
-    folderNames,
-    mode: resolveMode(command, values.mode),
-  });
+  const handles = await runChassis(args.command, mode);
 
   for (const event of startupEvents) {
     process.off(event, exitNow);

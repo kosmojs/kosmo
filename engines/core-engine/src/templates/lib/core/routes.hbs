@@ -39,7 +39,7 @@ export const apiRouteMap = {
     {{serializeApiRoute .}},
   ),
   {{/each}}
-};
+}{{#unless apiRoutes.length}} as Record<string, ReturnType<typeof apiRouteMapper>>{{/unless}};
 
 export const pageRouteMap = {
   {{#each pageRoutes}}
@@ -54,4 +54,4 @@ export const pageRouteMap = {
     {{serializePageRoute .}},
   ),
   {{/each}}
-};
+}{{#unless pageRoutes.length}} as Record<string, ReturnType<typeof pageRouteMapper>>{{/unless}};

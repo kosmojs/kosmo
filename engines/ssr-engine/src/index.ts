@@ -1,4 +1,5 @@
-import { defineEngine, type SSROptions } from "@kosmojs/lib";
+import type { SSROptions } from "@kosmojs/core";
+import { defineEngine } from "@kosmojs/lib";
 
 import self from "../package.json" with { type: "json" };
 import factory from "./factory";

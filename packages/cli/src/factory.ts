@@ -2,17 +2,22 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { styleText } from "node:util";
 
-import { BACKENDS, type DeepPartial, defaults, FRONTENDS } from "@kosmojs/core";
+import {
+  BACKENDS,
+  type DeepPartial,
+  defaults,
+  type FolderConfig,
+  FRONTENDS,
+  type ProjectSettings,
+  type SourceFolder,
+} from "@kosmojs/core";
 import {
   API_ROUTE_BASENAME,
-  type FolderConfig,
   formatCode,
   PAGE_ROUTE_BASENAME,
-  type ProjectSettings,
   pathResolver,
   render,
   renderToFile,
-  type SourceFolder,
 } from "@kosmojs/lib";
 
 import {

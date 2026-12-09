@@ -97,7 +97,10 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     }
   };
 
-  const generateLibFiles = async (entries: Array<ResolvedEntry>) => {
+  const generateLibFiles = async (
+    entries: Array<ResolvedEntry>,
+    overwrite: boolean,
+  ) => {
     const cascadingMiddleware = entries.flatMap(({ kind, entry }) => {
       return kind === "apiUse" ? [entry] : [];
     });
@@ -151,11 +154,16 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     for (const [file, template] of [
       ["@api/routes.ts", templates.libApiRoutes],
     ]) {
-      await deployLibFile(createPath.lib(file), template, {
-        routes: routesWithAliases,
-        cascadingMiddleware,
-        validationEnabled: sourceFolder.config.validation ? true : false,
-      });
+      await deployLibFile(
+        createPath.lib(file),
+        template,
+        {
+          routes: routesWithAliases,
+          cascadingMiddleware,
+          validationEnabled: sourceFolder.config.validation ? true : false,
+        },
+        { overwrite },
+      );
     }
   };
 
@@ -187,6 +195,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ]) {
         await deploySrcFile(createPath.api(file), template, {}, { overwrite });
       }
+
+      await generateLibFiles([], false);
     },
 
     async watch(entries, event) {
@@ -196,12 +206,12 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         entries.filter(createWatchedApiRouteEntriesFilter(event, ["create"])),
       );
 
-      await generateLibFiles(entries);
+      await generateLibFiles(entries, true);
     },
 
     async build(entries) {
       await generateSrcFiles(entries);
-      await generateLibFiles(entries);
+      await generateLibFiles(entries, true);
     },
   };
 });

@@ -1,102 +1,41 @@
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { styleText } from "node:util";
 
 import type { Jiti } from "jiti";
 
-import { defaults } from "@kosmojs/core";
-import { type SourceFolder, spinnerFactory } from "@kosmojs/lib";
+import type { ChassisCommand, EngineSignature } from "@kosmojs/core";
+import chassis from "@kosmojs/dev/chassis";
+import { loadEnvFiles, spinnerFactory } from "@kosmojs/lib";
 
-import {
-  assertFolderName,
-  compareDependencies,
-  type PackageJSON,
-  packageManager,
-  printMessage,
-} from "./base";
-import {
-  createSourceFolder,
-  prepareSourceFolder,
-  readFolderOptions,
-} from "./factory";
 import {
   type CliArgs,
-  resolveMode,
-  runChassis,
+  checkDependencies,
+  loadConfigFile,
+  type PackageJSON,
+  projectSettingsFactory,
   scanConfigFiles,
-} from "./project";
+} from "./base";
 
-/**
- * Commands that do their job and exit, run in the cli process itself.
- * */
-export const runCommand = async ({
+export const runFactory = ({
   root,
-  jiti,
-  packageFile,
   packageJson,
-  args: { values, command, rest, folderNames },
+  args,
+  jiti,
 }: {
   root: string;
-  jiti: Jiti;
-  packageFile: string;
   packageJson: PackageJSON;
   args: CliArgs;
+  jiti: Jiti;
 }) => {
-  const input = Object.keys(values).length ? values : undefined;
-
-  const createFolder = async () => {
-    printMessage(styleText("blue", "› Preparing a new source folder"), "intro");
-
-    const name = await assertFolderName(values.name);
-
-    const options = await readFolderOptions(name, input);
-
-    await prepareSourceFolder(root, name, input);
-
-    await createSourceFolder(root, options);
-
-    // Using readFile cause import() returns cached content
-    const { dependencies, devDependencies } = JSON.parse(
-      await readFile(packageFile, "utf8"),
-    );
-
-    const newDependencies = compareDependencies(packageJson, {
-      dependencies,
-      devDependencies,
-    });
-
-    if (newDependencies.length) {
-      const pm = await packageManager();
-      printMessage(
-        [
-          `💡 ${styleText(["bold", "italic", "red"], "New dependencies added: ")}`,
-          styleText("dim", newDependencies.map(([, pkg]) => pkg).join(", ")),
-          "",
-          `📦 ${styleText(["bold", "blueBright"], "Install them before continue: ")}`,
-          pm.command("install"),
-        ].join("\n"),
-        "note",
-      );
-    }
-
-    printMessage(
-      [
-        styleText(["green"], `✨ Well done!`),
-        styleText(["blue", "bold"], `./${defaults.srcDir}/${options.name}`),
-        "is ready to perform",
-      ].join(" "),
-      "outro",
-    );
-  };
-
   const runTypecheck = async () => {
     const configFiles =
-      folderNames.length || !rest.length //
-        ? await scanConfigFiles(root, folderNames)
+      args.folderNames.length || !args.rest.length
+        ? await scanConfigFiles(root, args.folderNames)
         : [];
 
+    const packageFile = resolve(root, "package.json");
     const require = createRequire(packageFile);
     const pkgFile = require.resolve("typescript/package.json");
 
@@ -118,19 +57,38 @@ export const runCommand = async ({
       return error;
     };
 
+    const mode = "development";
     const projects: Array<[string, boolean]> = [];
 
     for (const file of configFiles) {
-      const { config } = await jiti.import<Pick<SourceFolder, "config">>(file, {
-        default: true,
-      });
+      const { name, config, engines } = await loadConfigFile(file, jiti);
+
+      const projectSettings = projectSettingsFactory(
+        root,
+        packageJson.kosmo,
+        mode,
+      );
+
+      const envSources = await loadEnvFiles({ root, name, mode, config });
+
+      for (const engine of engines) {
+        await engine
+          .factory(projectSettings, {
+            name,
+            config,
+            engines,
+            envSources,
+          })
+          .seed();
+      }
+
       projects.push([
         `${dirname(file.replace(root, "."))}/tsconfig.json`,
         "typecheck" in config ? config.typecheck : true,
       ]);
     }
 
-    if (rest.includes(".") || !rest.length) {
+    if (args.rest.includes(".") || !args.rest.length) {
       projects.push(["./tsconfig.json", true]);
     }
 
@@ -172,21 +130,42 @@ export const runCommand = async ({
     }
   };
 
-  if (command === "folder") {
-    return createFolder();
-  }
+  /**
+   * Load the given source folders - config, engines, env files -
+   * and hand them to the chassis.
+   * */
+  const runChassis = async <C extends ChassisCommand>(
+    command: C,
+    mode: string,
+  ): ReturnType<typeof chassis<C>> => {
+    const configFiles = await scanConfigFiles(root, args.folderNames);
 
-  if (command === "typecheck") {
-    return runTypecheck();
-  }
+    const projectEngines: Array<EngineSignature> = [];
 
-  if (command === "build") {
-    await runChassis(command, {
-      root,
-      jiti,
-      packageJson,
-      folderNames,
-      mode: resolveMode(command, values.mode),
-    });
-  }
+    const settings = projectSettingsFactory(root, packageJson.kosmo, mode);
+
+    for (const file of configFiles) {
+      const { name, config, engines } = await loadConfigFile(file, jiti);
+
+      const envSources = await loadEnvFiles({ root, name, mode, config });
+
+      settings.sourceFolders.push({
+        name,
+        config,
+        engines,
+        envSources,
+      });
+
+      projectEngines.push(...engines);
+    }
+
+    await checkDependencies(packageJson, projectEngines);
+
+    return chassis(command, settings);
+  };
+
+  return {
+    runTypecheck,
+    runChassis,
+  };
 };

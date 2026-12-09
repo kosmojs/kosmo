@@ -12,13 +12,14 @@ import {
   type PageValidationDefinition,
   type PathToken,
   type PathTokenParamPart,
+  type ProjectSettings,
   type ResolvedEntry,
   type RouteEntry,
+  type SourceFolder,
   type ValidationDefinition,
 } from "@kosmojs/core";
 
 import { pathResolver } from "../paths";
-import type { ProjectSettings, SourceFolder } from "../project";
 import { render } from "../render";
 import * as templates from "../templates";
 import {

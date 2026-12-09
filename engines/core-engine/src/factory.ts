@@ -186,34 +186,30 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       }
     }
 
-    await generateLibFiles([]);
+    for (const [file, template] of [
+      ["config.ts", templates.libCoreConfig],
+      ["ssr.ts", templates.libCoreSSR],
+      ["ssr-store.ts", templates.libCoreSSRStore],
+      ["index.ts", templates.libCoreIndex],
+    ] as const) {
+      await deployLibFile(createPath.libCore(file), template, {
+        frontend,
+        name: sourceFolder.name,
+        base: JSON.stringify(frontend?.base ? frontend.base : "/"),
+        backendBase: JSON.stringify(backend?.base ? backend.base : "/"),
+        backendAliasPatterns: JSON.stringify(
+          createAliasPatterns(backend?.alias),
+        ),
+      });
+    }
+
+    await generateLibFiles([], false);
   };
 
-  const createParamsTupleElements = ({ params }: ApiRoute | PageRoute) => {
-    return params.schema.map((p, i) => {
-      let suffix = "";
-
-      if (p.kind === "optional") {
-        suffix = "?";
-      } else if (p.kind === "splat") {
-        /**
-         * Optional unless a required param follows,
-         * which a tuple cannot place after an optional element.
-         * Specifically targeting the mixed segments like `products/{...path}.[ext]`
-         * where `path` param is followed by `ext` - a required param.
-         * */
-        const requiredAfter = params.schema
-          .slice(i + 1)
-          .some((e) => e.kind === "required");
-
-        suffix = requiredAfter ? "" : "?";
-      }
-
-      return { name: p.const, suffix };
-    });
-  };
-
-  const generateLibFiles = async (entries: Array<ResolvedEntry>) => {
+  const generateLibFiles = async (
+    entries: Array<ResolvedEntry>,
+    overwrite: boolean,
+  ) => {
     const apiRoutes = entries
       .flatMap(({ kind, entry }) => {
         return kind === "apiRoute"
@@ -285,6 +281,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             return { route, id: errorFile.id };
           }),
         },
+        { overwrite },
       );
 
       await deployLibFile(
@@ -302,6 +299,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             })
             .sort(sortRoutes),
         },
+        { overwrite },
       );
 
       await deployLibFile(
@@ -321,6 +319,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             };
           }),
         },
+        { overwrite },
       );
     }
 
@@ -336,29 +335,16 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             };
           }),
         },
+        { overwrite },
       );
     }
 
-    for (const [file, template] of [
-      ["config.ts", templates.libCoreConfig],
-      ["ssr.ts", templates.libCoreSSR],
-      ["ssr-store.ts", templates.libCoreSSRStore],
-      ["routes.ts", templates.libCoreRoutes],
-      ["index.ts", templates.libCoreIndex],
-    ]) {
-      await deployLibFile(createPath.libCore(file), template, {
-        name: sourceFolder.name,
-        base: JSON.stringify(frontend?.base ? frontend.base : "/"),
-        backendBase: JSON.stringify(backend?.base ? backend.base : "/"),
-        backendAliasPatterns: JSON.stringify(
-          createAliasPatterns(backend?.alias),
-        ),
-        apiRoutes,
-        pageRoutes,
-        frontend,
-        backend,
-      });
-    }
+    await deployLibFile(
+      createPath.libCore("routes.ts"),
+      templates.libCoreRoutes,
+      { apiRoutes, pageRoutes },
+      { overwrite },
+    );
 
     /**
      * Schemas follow the routes, not the folder config:
@@ -549,8 +535,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
 
   return {
     seed,
-    watch: generateLibFiles,
-    build: generateLibFiles,
+    watch: (entries) => generateLibFiles(entries, true),
+    build: (entries) => generateLibFiles(entries, true),
     virtualModules() {
       const { createImport } = pathResolver(projectSettings, sourceFolder);
       return [
@@ -573,3 +559,27 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     },
   };
 });
+
+const createParamsTupleElements = ({ params }: ApiRoute | PageRoute) => {
+  return params.schema.map((p, i) => {
+    let suffix = "";
+
+    if (p.kind === "optional") {
+      suffix = "?";
+    } else if (p.kind === "splat") {
+      /**
+       * Optional unless a required param follows,
+       * which a tuple cannot place after an optional element.
+       * Specifically targeting the mixed segments like `products/{...path}.[ext]`
+       * where `path` param is followed by `ext` - a required param.
+       * */
+      const requiredAfter = params.schema
+        .slice(i + 1)
+        .some((e) => e.kind === "required");
+
+      suffix = requiredAfter ? "" : "?";
+    }
+
+    return { name: p.const, suffix };
+  });
+};

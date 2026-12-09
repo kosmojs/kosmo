@@ -3,15 +3,13 @@ import { resolve } from "node:path";
 
 import { transformWithOxc } from "vite";
 
-import { defaults } from "@kosmojs/core";
 import {
-  createAliasPatterns,
+  defaults,
   type ProjectSettings,
-  pathResolver,
-  renderToFile,
   type SourceFolder,
   type SourceFolderManifest,
-} from "@kosmojs/lib";
+} from "@kosmojs/core";
+import { createAliasPatterns, pathResolver, renderToFile } from "@kosmojs/lib";
 
 import runTemplate from "#templates/run";
 

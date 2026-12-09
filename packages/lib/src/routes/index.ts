@@ -1,6 +1,10 @@
-import { defaults, type RouteEntry } from "@kosmojs/core";
+import {
+  defaults,
+  type ProjectSettings,
+  type RouteEntry,
+  type SourceFolder,
+} from "@kosmojs/core";
 
-import type { ProjectSettings, SourceFolder } from "../project";
 import {
   createRouteEntry,
   isApiRoute,

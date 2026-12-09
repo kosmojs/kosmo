@@ -1,8 +1,8 @@
 import type { UserConfig } from "vite";
 
-import type { ChassisCommand, ResolvedEntry } from "@kosmojs/core";
-
-import type { FolderConfig, ProjectSettings, SourceFolder } from "../project";
+import type { ChassisCommand } from "./generic";
+import type { FolderConfig, ProjectSettings, SourceFolder } from "./project";
+import type { ResolvedEntry } from "./routes";
 
 export type WatcherEvent = {
   kind: "create" | "update" | "delete";

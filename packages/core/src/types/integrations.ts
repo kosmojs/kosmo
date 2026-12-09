@@ -19,6 +19,25 @@ export type VitestOptions<T extends "backend" | "frontend" | "sidecar"> = {
 
   // Vitest engine to use instead of the default one.
   engine?: EngineSignature;
+
+  /**
+   * Environment variables for the test processes.
+   *
+   * Applied to the test worker and, when the frontend harness serves SSR,
+   * to the server child process as well. Values here override env files;
+   * a variable already exported in the shell wins over both.
+   *
+   * These are runtime values: they are never inlined into the client bundle.
+   * */
+  env?: Record<string, string>;
+
+  /**
+   * Files run before each test file in the worker.
+   *
+   * Relative to the project root. The SSR server is a separate process and
+   * does not run them - use `env` for values it needs.
+   * */
+  setupFiles?: Array<string>;
 } & (T extends "frontend"
   ? {
       /**

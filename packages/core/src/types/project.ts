@@ -1,11 +1,10 @@
-import type { TypeboxOptions } from "@kosmojs/core";
-
 import type { EngineSignature } from "./engines";
 import type {
   BackendOptions,
   FrontendOptions,
   SidecarOptions,
 } from "./integrations";
+import type { TypeboxOptions } from "./typebox";
 
 export type FolderConfig = {
   frontend?: FrontendOptions;
@@ -67,4 +66,10 @@ export type ProjectSettings = {
   root: string;
   mode: string;
   sourceFolders: Array<SourceFolder>;
+  /**
+   * Runtime environment for the test processes, from the side's `test.env`.
+   * The SSR harness passes it to the server child process;
+   * it never reaches the browser bundle.
+   * */
+  testEnv?: Record<string, string>;
 } & Required<KosmoSettings>;

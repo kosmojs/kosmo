@@ -1,4 +1,5 @@
-import { defineEngine, type OpenAPIOptions } from "@kosmojs/lib";
+import type { OpenAPIOptions } from "@kosmojs/core";
+import { defineEngine } from "@kosmojs/lib";
 
 import factory from "./factory";
 

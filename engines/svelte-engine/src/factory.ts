@@ -89,9 +89,17 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     }
   };
 
-  const generateLibFiles = async (entries: Array<ResolvedEntry>) => {
+  const generateLibFiles = async (
+    entries: Array<ResolvedEntry>,
+    overwrite: boolean,
+  ) => {
     // defineRoute for the index.ts of page routes
-    await deployLibFile(createPath.lib("pages.ts"), templates.libPages, {});
+    await deployLibFile(
+      createPath.lib("pages.ts"),
+      templates.libPages,
+      {},
+      { overwrite },
+    );
 
     const routes = entries.flatMap(({ kind, entry }) => {
       return kind === "pageRoute" ? [entry] : [];
@@ -127,16 +135,27 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ["client.ts", templates.libEntryClient],
       ["server.ts", templates.libEntryServer],
     ]) {
-      await deployLibFile(createPath.libEntry(file), template, {
-        files,
-        layouts,
-      });
+      await deployLibFile(
+        createPath.libEntry(file),
+        template,
+        {
+          files,
+          layouts,
+        },
+        { overwrite },
+      );
     }
 
-    for (const [file, template] of [["router.ts", templates.libRouter]]) {
-      await deployLibFile(createPath.lib(file), template, {
-        routes,
-      });
+    for (const [file, template] of [
+      //
+      ["router.ts", templates.libRouter],
+    ]) {
+      await deployLibFile(
+        createPath.lib(file),
+        template,
+        { routes },
+        { overwrite },
+      );
     }
   };
 
@@ -215,6 +234,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
           { overwrite },
         );
       }
+
+      await generateLibFiles([], false);
     },
 
     async watch(entries, event) {
@@ -224,12 +245,12 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         entries.filter(createWatchedPageRouteEntriesFilter(event, ["create"])),
       );
 
-      await generateLibFiles(entries);
+      await generateLibFiles(entries, true);
     },
 
     async build(entries) {
       await generateSrcFiles(entries);
-      await generateLibFiles(entries);
+      await generateLibFiles(entries, true);
     },
 
     virtualModules() {

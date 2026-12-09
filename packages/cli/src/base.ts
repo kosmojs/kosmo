@@ -1,10 +1,23 @@
-import { styleText } from "node:util";
+import { basename, dirname, resolve } from "node:path";
+import { parseArgs, styleText } from "node:util";
 
 import * as prompts from "@clack/prompts";
+import type { Jiti } from "jiti";
 import { detect, resolveCommand } from "package-manager-detector";
 import semver from "semver";
+import { glob } from "tinyglobby";
 
-import { BACKENDS, FRONTENDS } from "@kosmojs/core";
+import {
+  BACKENDS,
+  type ChassisCommand,
+  defaults,
+  type EngineSignature,
+  type FolderConfig,
+  FRONTENDS,
+  type KosmoSettings,
+  type ProjectSettings,
+  type SourceFolder,
+} from "@kosmojs/core";
 import {
   coreEngine,
   fetchEngine,
@@ -22,11 +35,152 @@ import {
   vueEngine,
 } from "@kosmojs/dev";
 import {
+  configFilePattern,
   containsPathTraversalPatterns,
-  type EngineSignature,
-  type FolderConfig,
-  type KosmoSettings,
+  pathExists,
+  resolveHostAddress,
 } from "@kosmojs/lib";
+
+export const COMMANDS = [
+  "folder",
+  "serve",
+  "build",
+  "preview",
+  "typecheck",
+] as const;
+
+export type Command = (typeof COMMANDS)[number];
+export type CliArgs = ReturnType<typeof parseCLIArgs>;
+
+export const parseCLIArgs = (argv: Array<string> = process.argv) => {
+  const args = argv.slice(2);
+
+  const { values, positionals } = parseArgs({
+    args,
+    options: {
+      ...FOLDER_OPTIONS,
+      overwrite: { type: "boolean" },
+      mode: { type: "string", short: "m" },
+      help: { type: "boolean", short: "h" },
+    },
+    strict: true,
+    allowPositionals: true,
+  });
+
+  const [command, ...rest] = positionals as [
+    command: Command,
+    ...rest: Array<string>,
+  ];
+
+  // `.` stands for the project root, only meaningful to typecheck
+  const folderNames = rest.filter((e) => e !== ".");
+
+  return { values, command, rest, folderNames, original: args };
+};
+
+export const assertCommand = (command: string) => {
+  exitOnError(() => {
+    return !COMMANDS.includes(command as Command)
+      ? `Unknown command; use one of ${styleText("blue", COMMANDS.join(", "))}`
+      : undefined;
+  });
+};
+
+// build and preview both default to production; test is not run from the cli
+export const resolveMode = (command: ChassisCommand, mode?: string) => {
+  return mode || (command === "serve" ? "development" : "production");
+};
+
+export const loadPackageJson = async (root: string) => {
+  const packageFile = resolve(root, "package.json");
+
+  const packageJson = (await pathExists(packageFile))
+    ? await import(packageFile, { with: { type: "json" } })
+        .then((e) => e.default)
+        .catch(() => undefined)
+    : undefined;
+
+  exitOnError(() => {
+    return packageJson?.kosmo
+      ? undefined
+      : `package.json does not exist, or it is missing the "kosmo" key`;
+  });
+
+  return packageJson as PackageJSON;
+};
+
+// biome-ignore lint: any
+export const reportError = (error: any) => {
+  console.error(
+    error.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION" //
+      ? error.message
+      : error,
+  );
+  process.exit(1);
+};
+export const scanConfigFiles = async (
+  root: string,
+  folderNames: Array<string>,
+) => {
+  const configFiles = await glob(
+    folderNames.length
+      ? folderNames.map(configFilePattern)
+      : configFilePattern("*"),
+    { cwd: root, absolute: true, deep: 2 },
+  );
+
+  exitOnError(() => {
+    if (folderNames.length) {
+      return folderNames.length !== configFiles.length
+        ? "Some of the given names do not contain a valid KosmoJS source folder"
+        : undefined;
+    }
+    return !configFiles.length //
+      ? "No source folders detected"
+      : undefined;
+  });
+
+  return configFiles;
+};
+
+export const loadConfigFile = async (file: string, jiti: Jiti) => {
+  const name = basename(dirname(file));
+
+  const { config, engines, error } = await jiti
+    .import<Pick<SourceFolder, "config" | "engines">>(file, {
+      default: true,
+    })
+    .then(
+      ({ config, engines }) => {
+        return { config, engines, error: undefined };
+      },
+      (error) => {
+        return { config: undefined, engines: undefined, error };
+      },
+    );
+
+  if (!config || error) {
+    console.error(styleText(["red"], `Failed loading ${file}`));
+    throw new Error(error || "No config defined");
+  }
+
+  return { name, config, engines };
+};
+
+export const projectSettingsFactory = (
+  root: string,
+  kosmo: KosmoSettings | undefined,
+  mode: string,
+): ProjectSettings => {
+  return {
+    root,
+    mode,
+    sourceFolders: [],
+    devHost: resolveHostAddress(kosmo, "devHost"),
+    previewHost: resolveHostAddress(kosmo, "previewHost"),
+    distDir: kosmo?.distDir || defaults.distDir,
+  };
+};
 
 export const readAnswer = async <T>(input: Promise<T | symbol>) => {
   const value = await input;
@@ -34,6 +188,7 @@ export const readAnswer = async <T>(input: Promise<T | symbol>) => {
     prompts.cancel("Cancelled");
     process.exit(0);
   }
+
   return value;
 };
 
