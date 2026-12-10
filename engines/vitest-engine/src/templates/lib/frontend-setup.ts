@@ -2,9 +2,12 @@ import { resolve } from "node:path";
 
 import type { TestProject } from "vitest/node";
 
-import { defaults } from "@kosmojs/core";
+import {
+  defaults,
+  type KosmoSettings,
+  type ProjectSettings,
+} from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
-import type { KosmoSettings, ProjectSettings } from "@kosmojs/lib";
 import {
   findFreePortRange,
   loadEnvFiles,
@@ -35,6 +38,14 @@ export default async (project: TestProject) => {
 
   const envSources = await loadEnvFiles({ root, name, mode, config });
 
+  // Server-side values for the SSR child: unprefixed keys included.
+  const frontendEnv = Object.assign(
+    {},
+    ...envSources
+      .filter((source) => source.scope === "frontend")
+      .map((source) => source.serverEnv ?? source.env),
+  );
+
   const settings: ProjectSettings = {
     mode,
     root: project.config.root,
@@ -42,6 +53,7 @@ export default async (project: TestProject) => {
     devHost: [host, port].join(":"),
     previewHost: "/dev/null",
     distDir: "/dev/null",
+    ...(Object.keys(frontendEnv).length ? { env: frontendEnv } : {}),
   };
 
   const { restart, teardown } = await chassis("test", settings);

@@ -13,8 +13,49 @@ import {
 
 import { expandEnv } from "./dotenv-expand";
 
-export const envFilesFor = (mode: string) => {
+const SCOPES = ["frontend", "backend", "sidecar"] as const;
+
+/**
+ * Keys an env provider has written into `process.env`.
+ * A later load still reads those keys from files,
+ * so one side's provider cannot hide another side's scoped file from the loader.
+ * */
+const globals = globalThis as typeof globalThis & {
+  __kosmoAppliedEnvKeys?: Set<string>;
+};
+
+globals.__kosmoAppliedEnvKeys ??= new Set<string>();
+
+const appliedKeys = globals.__kosmoAppliedEnvKeys;
+
+export const markEnvApplied = (keys: Iterable<string>) => {
+  for (const key of keys) {
+    appliedKeys.add(key);
+  }
+};
+
+const plainEnvFilesFor = (mode: string) => {
   return [".env", ".env.local", `.env.${mode}`, `.env.${mode}.local`];
+};
+
+const scopeEnvFilesFor = (scope: EnvSource["scope"]) => {
+  return [`.env:${scope}`, `.env:${scope}.local`];
+};
+
+const modeScopeEnvFilesFor = (mode: string, scope: EnvSource["scope"]) => {
+  return [`.env.${mode}:${scope}`, `.env.${mode}:${scope}.local`];
+};
+
+/**
+ * Every env file the loader can read for a mode, across all scopes.
+ * Used by the supervisor to watch them for changes.
+ * */
+export const envFilesFor = (mode: string) => {
+  return [
+    ...plainEnvFilesFor(mode),
+    ...SCOPES.flatMap((scope) => scopeEnvFilesFor(scope)),
+    ...SCOPES.flatMap((scope) => modeScopeEnvFilesFor(mode, scope)),
+  ];
 };
 
 /**
@@ -26,11 +67,19 @@ export const envFilesFor = (mode: string) => {
  * As in Vite, all files of a scope are merged first, later files winning,
  * then expanded once, so a reference may point at a key from another file.
  * Keys already set in `process.env` are left out - the real environment wins.
+ * Keys written by an env provider are the exception: they stay readable,
+ * so a scoped file always applies to its side.
  *
- * - frontend: only keys matching `envPrefix` (`VITE_` by default) are kept,
- * since these get inlined into the bundle;
+ * - frontend: `env` keeps only keys matching `envPrefix` (`VITE_` by default),
+ * since these get inlined into the bundle; `serverEnv` keeps every key for the SSR server
+ * and the in-process test API, which must not reach the client.
  * - backend: every key is kept, unless a prefix given.
  * - sidecar: same as backend.
+ *
+ * Files scoped to one side (`:<scope>` and `<mode>:<scope>`) load only for that scope.
+ * Within a directory, scoped files outrank the plain ones,
+ * and mode-scoped files outrank the scope-wide ones.
+ * The source folder's files outrank the project root's, whatever their kind.
  *
  * Nothing is written to `process.env`.
  * */
@@ -81,14 +130,22 @@ export const loadEnvFiles = async ({
       { cwd: root, absolute: true, deep: 2, onlyFiles: true },
     );
 
+    const pick = (dir: string, name: string) => {
+      const file = join(dir, name);
+      return matches.includes(file) ? [file] : [];
+    };
+
+    /**
+     * Location is the primary axis: every file of the source folder
+     * outranks every file of the project root.
+     * Inside one directory, files go from plain to scope-wide to mode-scoped.
+     * */
     const envFiles = lookupDirs.flatMap((dir) => {
-      // files inside source folder takes precedence, regardless mode;
-      // so src/<folder>/.env will override vars set in any project root file,
-      // even .env.[mode]* files
-      return envFilesFor(mode).flatMap((name) => {
-        const file = join(dir, name);
-        return matches.includes(file) ? [file] : [];
-      });
+      return [
+        ...plainEnvFilesFor(mode).flatMap((name) => pick(dir, name)),
+        ...scopeEnvFilesFor(scope).flatMap((name) => pick(dir, name)),
+        ...modeScopeEnvFilesFor(mode, scope).flatMap((name) => pick(dir, name)),
+      ];
     });
 
     const parsedFiles: Array<[string, {}]> = [];
@@ -116,21 +173,49 @@ export const loadEnvFiles = async ({
       Object.assign({}, ...parsedFiles.map(([, p]) => p)),
       // expand into a copy of process.env
       { ...process.env },
+      // provider-applied keys are the loader's, not the shell's
+      { preferParsed: appliedKeys },
     );
 
     for (const [file, parsed] of parsedFiles) {
+      const visible = (key: string) => {
+        return key in process.env === false || appliedKeys.has(key);
+      };
+
+      const matchesPrefix = (key: string) => {
+        return prefixes.length
+          ? prefixes.some((prefix) => key.startsWith(prefix))
+          : true;
+      };
+
       const env = Object.fromEntries(
         Object.keys(parsed).flatMap((key) => {
-          if (key in process.env || !prefixes.length) {
-            return [];
-          }
-          return prefixes.some((prefix) => key.startsWith(prefix))
+          return visible(key) && matchesPrefix(key) //
             ? [[key, merged[key]]]
             : [];
         }),
       );
 
-      envSources.push({ scope, file, env });
+      /**
+       * Server-side values from the frontend's files:
+       * the SSR child and the in-process test API need them,
+       * while `import.meta.env` must not see them.
+       * */
+      const serverEnv =
+        scope === "frontend"
+          ? Object.fromEntries(
+              Object.keys(parsed).flatMap((key) => {
+                return visible(key) ? [[key, merged[key]]] : [];
+              }),
+            )
+          : undefined;
+
+      envSources.push({
+        scope,
+        file,
+        env,
+        ...(serverEnv ? { serverEnv } : {}),
+      });
     }
   }
 

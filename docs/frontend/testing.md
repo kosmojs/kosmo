@@ -87,6 +87,31 @@ describe(route, () => {
 
 The option has no effect on a folder without SSR enabled.
 
+::: tip The server is a separate process
+With `ssr: true` the harness serves the app from a child process.
+The frontend's server-side env values are passed into that process,
+so the test worker and the server see the same values.
+:::
+
+## Test environment
+
+Frontend tests load `.env.test` and `.env.test:frontend`.
+Unprefixed keys are server-side values for the SSR server and the in-process API;
+only `VITE_*` keys reach `import.meta.env`:
+
+~~~txt
+# .env.test:frontend
+DATABASE_URL=file:test-pages.db
+VITE_API_URL=http://localhost:4556/api
+~~~
+
+[Env files&nbsp;›](/essentials/env-files#scoped-files)
+
+::: tip Per-side values belong in env files
+`viteConfig.define` is a compile-time replacement resolved once across the projects of a test run,
+so the last project's value applies to all of them. Use scoped env files for values that differ per side.
+:::
+
 ## The harness
 
 `_/test/pages` exports `prepareHarness`.

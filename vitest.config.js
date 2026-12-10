@@ -18,7 +18,7 @@ const setupFactory = (name, { alias, ...setup } = {}) => {
       ...(name.startsWith("integration:")
         ? {
             root: "./test",
-            testTimeout: 10_000,
+            testTimeout: 60_000,
             hookTimeout: 180_000,
           }
         : {

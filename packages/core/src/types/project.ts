@@ -29,6 +29,11 @@ export type EnvSource = {
   scope: "frontend" | "backend" | "sidecar";
   file: string;
   env: Record<string, string>;
+  /**
+   * Frontend only: every key from the file, not just the `envPrefix` ones.
+   * Read by the SSR server and the in-process test API; never bundled.
+   * */
+  serverEnv?: Record<string, string>;
 };
 
 export type SourceFolder = {
@@ -67,9 +72,8 @@ export type ProjectSettings = {
   mode: string;
   sourceFolders: Array<SourceFolder>;
   /**
-   * Runtime environment for the test processes, from the side's `test.env`.
-   * The SSR harness passes it to the server child process;
-   * it never reaches the browser bundle.
+   * Runtime environment for a server child process.
+   * The test harness sets it from the frontend's server-side env values.
    * */
-  testEnv?: Record<string, string>;
+  env?: Record<string, string>;
 } & Required<KosmoSettings>;

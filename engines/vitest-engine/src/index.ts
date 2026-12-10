@@ -6,6 +6,7 @@ import factory from "./factory";
 export default defineEngine({
   meta: {
     name: "Vitest",
+    slot: "test",
   },
   devDependencies: {
     vitest: self.devDependencies.vitest,

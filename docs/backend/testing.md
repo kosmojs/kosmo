@@ -42,6 +42,25 @@ The one difference is where files land. Backend seeding writes a starter `index.
 
 <!-- @include: ../parts/testing/seed.md -->
 
+## Test environment
+
+Tests load the env files of their mode, so the backend reads `.env.test` and `.env.test:backend`.
+Scoped files win over plain ones, which lets the sides of one project use different databases:
+
+~~~txt
+# .env.test:backend
+DATABASE_URL=file:test-api.db
+~~~
+
+Backend tests run in the Vitest worker, and routes are dispatched in that same process,
+so the test file and every handler see the same values.
+[Env files&nbsp;›](/essentials/env-files#scoped-files)
+
+::: tip Per-side values belong in env files
+`viteConfig.define` is a compile-time replacement resolved once across the projects of a test run,
+so the last project's value applies to all of them. Use scoped env files for values that differ per side.
+:::
+
 ## The harness
 
 `_/test/api` exports `prepareHarness`. Pass it a route name and it returns a client bound to that route.

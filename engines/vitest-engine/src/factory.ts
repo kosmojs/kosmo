@@ -166,8 +166,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     },
 
     async seed() {
-      const { backend, frontend } = sourceFolder.config;
-      if (backend?.test || frontend?.test) {
+      const { backend, frontend, sidecar } = sourceFolder.config;
+
+      if (backend?.test || frontend?.test || sidecar?.test) {
         await deployHarness();
         await renderToFile(
           resolve(projectSettings.root, "vitest.config.ts"),

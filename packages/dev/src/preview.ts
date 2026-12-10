@@ -97,7 +97,7 @@ export const previewFactory = async (
 ): Promise<DisposableServerHandles> => {
   const { standalone = true } = { ...opts };
 
-  const { root, previewHost, sourceFolders, testEnv } = projectSettings;
+  const { root, previewHost, sourceFolders, env } = projectSettings;
 
   const runner = runnerPath(projectSettings);
 
@@ -123,7 +123,11 @@ export const previewFactory = async (
       process.execPath,
       ["--enable-source-maps", runner, "--host", host, "--port", port],
       // the IPC channel is how the runner reports it is listening
-      { cwd: root, stdio: ["inherit", "inherit", "inherit", "ipc"] },
+      {
+        cwd: root,
+        env: env ? { ...process.env, ...env } : process.env,
+        stdio: ["inherit", "inherit", "inherit", "ipc"],
+      },
     );
 
     proc.on("exit", (code, signal) => {

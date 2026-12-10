@@ -104,18 +104,22 @@ const expandValue = (
 /**
  * Expand references in `parsed`, in its key order, against `processEnv`.
  *
- * A key set in `processEnv` keeps that value instead of the file's.
+ * A key set in `processEnv` keeps that value instead of the file's,
+ * unless it is listed in `preferParsed` - the values a loader has already applied.
  * A reference resolves against `processEnv`, then against keys expanded before it -
  * so, as in Vite, a key referenced before its own line has been expanded resolves empty.
  * */
 export const expandEnv = (
   parsed: Record<string, string>,
   processEnv: Env,
+  options?: { preferParsed?: Set<string> },
 ): Record<string, string> => {
   const runningParsed: Record<string, string> = {};
 
   for (const [key, origin] of Object.entries(parsed)) {
-    const preset = processEnv[key];
+    const preset = options?.preferParsed?.has(key)
+      ? undefined
+      : processEnv[key];
 
     const value =
       preset && preset !== origin

@@ -12,6 +12,7 @@ import type {
 } from "@kosmojs/core";
 import { defaults } from "@kosmojs/core";
 
+import { markEnvApplied } from "./env";
 import { pathResolver } from "./paths";
 
 export const vitePluginsFactory = (
@@ -204,6 +205,7 @@ export const vitePluginsFactory = (
               for (const [key, val] of Object.entries(source.env)) {
                 // loadEnvFiles already filtered existing keys
                 process.env[key] = val;
+                markEnvApplied([key]);
               }
             }
           }

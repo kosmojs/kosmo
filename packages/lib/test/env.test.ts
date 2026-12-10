@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import type { EnvSource, SourceFolder } from "@kosmojs/core";
 
 import { expandEnv } from "../src/dotenv-expand";
-import { loadEnvFiles } from "../src/env";
+import { loadEnvFiles, markEnvApplied } from "../src/env";
 
 const NAME = "front";
 
@@ -104,6 +104,65 @@ describe("loadEnvFiles", () => {
     expect(process.env.KOSMO_T_REAL).toBe("real");
     expect(process.env.KOSMO_T_NEW).toBeUndefined();
     expect(process.env.KOSMO_T_URL).toBeUndefined();
+  });
+
+  test("a provider-applied key stays readable and the file wins", async () => {
+    const key = "KOSMO_T_APPLIED";
+    process.env[key] = "provider";
+    touched.add(key);
+    markEnvApplied([key]);
+
+    const root = fixture({ ".env.test:backend": `${key}=file\n` });
+
+    const backend = merged(
+      await load(root, {
+        mode: "test",
+        config: { backend: { stack: "koa", base: "/" } },
+      }),
+      "backend",
+    );
+
+    expect(backend).toEqual({ [key]: "file" });
+  });
+
+  test("scope-wide files outrank plain, mode-scoped outrank scope-wide", async () => {
+    const root = fixture({
+      ".env.development": "KOSMO_T_ORDER=plain\nONLY_PLAIN=p\n",
+      ".env:backend": "KOSMO_T_ORDER=scope\nSCOPE_ONLY=s\n",
+      ".env.development:backend": "KOSMO_T_ORDER=mode-scope\n",
+    });
+
+    expect(merged(await load(root), "backend")).toEqual({
+      KOSMO_T_ORDER: "mode-scope",
+      ONLY_PLAIN: "p",
+      SCOPE_ONLY: "s",
+    });
+  });
+
+  test("a folder plain file outranks a root scoped file", async () => {
+    const root = fixture({
+      ".env:backend": "KOSMO_T_SCOPE=root-scope\n",
+      [`src/${NAME}/.env`]: "KOSMO_T_SCOPE=folder-plain\n",
+    });
+
+    expect(merged(await load(root), "backend")).toEqual({
+      KOSMO_T_SCOPE: "folder-plain",
+    });
+  });
+
+  test("frontend serverEnv keeps unprefixed keys out of import.meta.env", async () => {
+    const root = fixture({
+      ".env:frontend": "VITE_PUBLIC=pub\nKOSMO_T_SERVER=server\n",
+    });
+
+    const sources = await load(root);
+    const frontend = sources.find((s) => s.scope === "frontend");
+
+    expect(merged(sources, "frontend")).toEqual({ VITE_PUBLIC: "pub" });
+    expect(frontend?.serverEnv).toEqual({
+      VITE_PUBLIC: "pub",
+      KOSMO_T_SERVER: "server",
+    });
   });
 
   test("$(...) is a literal, never a command", async () => {

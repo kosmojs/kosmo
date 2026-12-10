@@ -8,14 +8,17 @@ import type {
   UserWorkspaceConfig,
 } from "vitest/config";
 
-import { DEFAULT_TEST_PATTERN, defaults } from "@kosmojs/core";
+import {
+  DEFAULT_TEST_PATTERN,
+  defaults,
+  type ProjectSettings,
+  type SourceFolder,
+} from "@kosmojs/core";
 import {
   configFilePattern,
   loadEnvFiles,
   mergeConfigs,
-  type ProjectSettings,
   pathResolver,
-  type SourceFolder,
   vitePluginsFactory,
 } from "@kosmojs/lib";
 
@@ -76,7 +79,29 @@ export const loadConfig = async (
 
     const { createPath } = pathResolver(projectSettings, sourceFolder);
 
-    const engine = engines.find((e) => e.meta.slot === "test");
+    const testEngine = engines.find(({ meta }) => meta.slot === "test");
+    const testFactory = testEngine?.factory(projectSettings, sourceFolder);
+
+    // Only the test engine seeds here:
+    // it (re)writes the harness and never touches core route output.
+    // Every other engine comes from the last seed.
+    await testFactory?.seed();
+
+    // Env files are the only source of test configuration.
+    // The frontend's serverEnv carries keys that must not reach `import.meta.env`.
+    const envFor = (scope: SourceFolder["envSources"][number]["scope"]) => {
+      return Object.assign(
+        {},
+        ...sourceFolder.envSources.flatMap((source) => {
+          if (source.scope !== scope) {
+            return [];
+          }
+          return source.scope === "frontend"
+            ? [source.serverEnv || source.env]
+            : [source.env];
+        }),
+      );
+    };
 
     const includePattern = (scope: "backend" | "frontend") => {
       const cfg = config[scope];
@@ -118,9 +143,7 @@ export const loadConfig = async (
             : undefined,
 
           // engine config - higher priority
-          engine
-            ?.factory(projectSettings, sourceFolder)
-            .viteConfig?.({ kind: "backend", command }),
+          testFactory?.viteConfig?.({ kind: "backend", command }),
 
           // main config - highest priority
           {
@@ -134,6 +157,7 @@ export const loadConfig = async (
               name: `${sourceFolder.name}:api`,
               root,
               include: [includePattern("backend")],
+              env: envFor("backend"),
             },
           },
         ),
@@ -152,9 +176,7 @@ export const loadConfig = async (
             : undefined,
 
           // engine config - higher priority
-          engine
-            ?.factory(projectSettings, sourceFolder)
-            .viteConfig?.({ kind: "frontend", command }),
+          testFactory?.viteConfig?.({ kind: "frontend", command }),
 
           // main config - highest priority
           {
@@ -169,6 +191,7 @@ export const loadConfig = async (
               root,
               include: [includePattern("frontend")],
               globalSetup: [createPath.lib("test/frontend-setup.ts")],
+              env: envFor("frontend"),
             },
           },
         ),
@@ -187,9 +210,7 @@ export const loadConfig = async (
             : undefined,
 
           // engine config - higher priority
-          engine
-            ?.factory(projectSettings, sourceFolder)
-            .viteConfig?.({ kind: "sidecar", command }),
+          testFactory?.viteConfig?.({ kind: "sidecar", command }),
 
           // main config - highest priority
           {
@@ -211,6 +232,7 @@ export const loadConfig = async (
                   format(DEFAULT_TEST_PATTERN, "*"),
                 ),
               ],
+              env: envFor("sidecar"),
             },
           },
         ),

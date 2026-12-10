@@ -1,11 +1,13 @@
 ---
 title: Env Files
-description: Env files loaded the Vite way, per source folder and per side -
+description: >-
+    Env files loaded the Vite way, per source folder and per side -
     .env, .env.local, .env.[mode], envDir, envPrefix, --mode, and why production loads none.
 head:
   - - meta
     - name: keywords
-      content: env files, dotenv, .env, .env.local, envDir, envPrefix, import.meta.env,
+      content: >-
+        env files, dotenv, .env, .env.local, envDir, envPrefix, import.meta.env,
         process.env, vite mode, --mode, twelve-factor
 ---
 
@@ -18,8 +20,32 @@ the same files, in the same order, with `envDir` and `envPrefix` working as they
 | `.env.local` | always, meant to stay on your machine |
 | `.env.[mode]` | in the given [mode](#modes) |
 | `.env.[mode].local` | in the given mode, meant to stay on your machine |
+| `.env:[scope]` | for that side only, in every mode |
+| `.env:[scope].local` | same, meant to stay on your machine |
+| `.env.[mode]:[scope]` | in the given mode, for that side only |
+| `.env.[mode]:[scope].local` | same, meant to stay on your machine |
 
-Later files win: `.env.[mode].local` over `.env.[mode]`, over `.env.local`, over `.env`.
+`[scope]` is `frontend`, `backend` or `sidecar`.
+
+Within one directory, later files win, and scoped files outrank plain ones:
+
+```txt
+.env
+  < .env.local
+  < .env.[mode]
+  < .env.[mode].local
+  < .env:[scope]
+  < .env:[scope].local
+  < .env.[mode]:[scope]
+  < .env.[mode]:[scope].local
+```
+
+Location is the outer axis: every file in the source folder outranks every file
+in the project root, whatever its kind.
+
+::: info POSIX filenames
+The `:` separator is not valid on Windows. Scoped env files are for POSIX platforms.
+:::
 
 Keep `.local` files out of git by adding `*.local` to your `.gitignore`.
 
@@ -40,7 +66,9 @@ my-app/
         └── kosmo.config.ts
 ```
 
-A folder's files win over the root's, even over a root `.env.[mode]`.
+Every file in the source folder wins over every file in the project root,
+whatever its kind: a folder `.env` beats a root `.env.test:backend`.
+Specificity applies inside one directory.
 
 So the root holds what every folder shares, and a folder holds only what it overrides.
 
@@ -55,6 +83,9 @@ because they end up in the browser bundle:
 ```ts
 const api = import.meta.env.VITE_API_URL;
 ```
+
+The frontend's SSR server and the in-process test API also read the unprefixed keys from the same files;
+those values stay on the server and never enter the bundle.
 
 **Backend** and **sidecar** values arrive in `process.env`,
 so routes and libraries read them as they would anywhere else.
@@ -76,6 +107,41 @@ export default defineConfig({
 The dev server runs every source folder in one process, so they share one `process.env`.
 A backend key that two folders set differently ends up with one value.
 Keep such keys at the root, or give each folder its own name for them.
+
+## Scoped files
+
+A mode file can be scoped to one side with a `:[scope]` suffix:
+
+```txt
+.env:backend
+.env:frontend
+.env:sidecar
+
+.env.test:backend
+.env.test:frontend
+.env.test:sidecar
+```
+
+`.env:[scope]` applies in every mode; `.env.[mode]:[scope]` only in that mode
+and outranks the scope-wide file.
+
+A scoped file loads only for its side, and outranks the plain files in the
+same directory - so the test suites of two sides can point at different
+databases while sharing the rest of the environment:
+
+```txt
+# .env.test
+APP_ENV=test
+
+# .env.test:backend
+DATABASE_URL=file:test-api.db
+
+# .env.test:frontend
+DATABASE_URL=file:test-pages.db
+```
+
+The frontend's server-side values (`DATABASE_URL` above) reach its SSR server
+and in-process test API; only `VITE_*` keys reach `import.meta.env`.
 
 ## envDir
 

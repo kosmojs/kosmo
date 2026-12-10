@@ -1,4 +1,3 @@
-/.envrc
 /packages/*/test/**/@fixtures/**/lib/
 /packages/*/pkg/
 
@@ -9,7 +8,11 @@
 /docs/.vitepress/cache/
 /docs/.vitepress/.temp/
 
-/.tmuxinator*
+.envrc
+.tmuxinator*
 
 # ignore var dir any level depth
 var/
+
+# dependency installs, at any depth
+node_modules/
