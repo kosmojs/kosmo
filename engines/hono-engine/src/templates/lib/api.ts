@@ -15,6 +15,8 @@ import {
 import type { BodyparserOptions } from "./@api/parsers";
 import type { RouteMap } from "./@api/routes";
 
+export { HTTPError, ValidationError } from "@kosmojs/core";
+
 export interface DefaultVariables {}
 export interface DefaultBindings {}
 export interface UseSlots extends DefaultUseSlots {}

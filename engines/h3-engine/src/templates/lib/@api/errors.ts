@@ -1,6 +1,6 @@
-import { type H3Event, HTTPError } from "h3";
+import { type H3Event, HTTPError as H3HTTPError } from "h3";
 
-import { ValidationError } from "@kosmojs/core";
+import { HTTPError, ValidationError } from "@kosmojs/core";
 
 type ErrorHandler = (
   error: any,
@@ -10,15 +10,16 @@ type ErrorHandler = (
 export type ErrorHandlerFactory = (handler: ErrorHandler) => ErrorHandler;
 
 export const errorHandlerFactory: ErrorHandlerFactory = (handler) => {
-  // H3 wraps errors in its own HTTPError with the original error as `cause`
+  // H3 wraps thrown values in its own HTTPError with the original error as `cause`.
+  // Unwrap the errors KosmoJS classifies so the seeded handler can use the framework-neutral HTTPError.
+  // Native H3 errors and anything else pass through.
   return (error, event) => {
-    return handler(
-      error instanceof HTTPError
-        ? error.cause instanceof ValidationError
-          ? error.cause
-          : error
-        : error,
-      event,
-    );
+    if (error instanceof H3HTTPError) {
+      const { cause } = error;
+      if (cause instanceof ValidationError || cause instanceof HTTPError) {
+        return handler(cause, event);
+      }
+    }
+    return handler(error, event);
   };
 };

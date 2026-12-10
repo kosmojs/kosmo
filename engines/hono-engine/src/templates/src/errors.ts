@@ -1,8 +1,7 @@
 import { accepts } from "hono/accepts";
 import { HTTPException } from "hono/http-exception";
 
-import { ValidationError, HTTPError } from "@kosmojs/core";
-
+import { HTTPError, ValidationError } from "{{ createImport 'libApi' }}";
 import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
 
 export default errorHandlerFactory(async (error, ctx) => {
@@ -11,9 +10,8 @@ export default errorHandlerFactory(async (error, ctx) => {
     return error.getResponse();
   }
 
-  const [status, message] = Array.isArray(error)
-    ? error
-    : error instanceof HTTPError
+  const [status, message] =
+    error instanceof HTTPError
       ? [error.status, error.message]
       : error instanceof ValidationError
         ? [400, `${error.target}: ${error.errorMessage}`]

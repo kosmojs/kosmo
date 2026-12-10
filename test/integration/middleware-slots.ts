@@ -15,8 +15,7 @@ type Backend = keyof typeof BACKENDS;
  * goes through the framework-agnostic KosmoJS API.
  *
  * Denying short-circuits by sending a response rather than throwing:
- * the seeded `api/errors.ts` files do not agree on how a thrown value becomes a status,
- * and that difference is not what these tests are about.
+ * these tests are about slot composition, not error classification.
  * */
 const dialects: Record<
   Backend,

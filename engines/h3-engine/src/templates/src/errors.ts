@@ -1,12 +1,9 @@
-import { ValidationError } from "@kosmojs/core";
-import { HTTPError } from "h3";
-
+import { HTTPError, ValidationError } from "{{ createImport 'libApi' }}";
 import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
 
 export default errorHandlerFactory(async (error, event) => {
-  const [status, message = "Unknown error occurred"] = Array.isArray(error)
-    ? error
-    : error instanceof HTTPError
+  const [status, message = "Unknown error occurred"] =
+    error instanceof HTTPError
       ? [error.status, error.message]
       : error instanceof ValidationError
         ? [400, `${error.target}: ${error.errorMessage}`]

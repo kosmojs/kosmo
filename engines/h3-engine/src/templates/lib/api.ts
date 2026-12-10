@@ -14,6 +14,8 @@ import {
 
 import type { RouteMap } from "./@api/routes";
 
+export { HTTPError, ValidationError } from "@kosmojs/core";
+
 export interface DefaultContext extends H3EventContext {}
 export interface UseSlots extends DefaultUseSlots {}
 

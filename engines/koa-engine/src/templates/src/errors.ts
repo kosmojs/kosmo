@@ -1,14 +1,12 @@
-import { HTTPError, ValidationError } from "@kosmojs/core";
-
+import { HTTPError, ValidationError } from "{{ createImport 'libApi' }}";
 import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
 
 export default errorHandlerFactory(async (ctx, next) => {
   try {
     await next();
   } catch (error: any) {
-    const [status, message] = Array.isArray(error)
-      ? error
-      : error instanceof HTTPError
+    const [status, message] =
+      error instanceof HTTPError
         ? [error.status, error.message]
         : error instanceof ValidationError
           ? [400, `${error.target}: ${error.errorMessage}`]
