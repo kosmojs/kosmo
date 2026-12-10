@@ -1,3 +1,38 @@
+## [0.8.6](https://github.com/kosmojs/kosmo/compare/v0.8.5...v0.8.6) (2026-12-10)
+
+### Features
+
+* scoped env files ([cffb225](https://github.com/kosmojs/kosmo/commit/cffb22590bacbde66c5d0dce93c126ec93ec5f98))
+
+  Env files can now be scoped with `:[scope]`, where scope is `frontend`,
+  `backend` or `sidecar`:
+
+  ```txt
+  .env                  every side, every mode
+  .env.local
+  .env.[mode]
+  .env.[mode].local
+  .env:[scope]          that side, every mode
+  .env:[scope].local
+  .env.[mode]:[scope]   that side, one mode
+  .env.[mode]:[scope].local
+  ```
+
+### Bug Fixes
+
+* **api:** fix bodyless responses ([075ca39](https://github.com/kosmojs/kosmo/commit/075ca39ae422e87cdff6d16d3a9a2997b0d0cf27))
+
+  The response tuple no longer assumes every variant carries a schema.
+  Status-only variants - `[204]`, `[304]`, `[409]` - are accepted in the
+  types, and response validation skips the body check for them instead of
+  failing to compile.
+
+### Improvements
+
+* run engines seed routine before typecheck ([b6be19f](https://github.com/kosmojs/kosmo/commit/b6be19f749abd29976c61d7687cbfab973ccfc00))
+
+  also relocate repo-wide types into core package
+
 ## [0.8.5](https://github.com/kosmojs/kosmo/compare/v0.8.4...v0.8.5) (2026-12-08)
 
 ## [0.8.4](https://github.com/kosmojs/kosmo/compare/v0.8.3...v0.8.4) (2026-12-08)
