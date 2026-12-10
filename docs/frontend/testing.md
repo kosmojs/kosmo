@@ -138,6 +138,46 @@ describe(route, () => {
 - `route` - the route name you passed in
 - `base` - the origin the harness is serving from
 
+## API setup with the backend harness
+
+A frontend test in a folder that also has a backend can import the API harness from `_/test/api`
+and use the clients it returns.
+
+There is no URL and no network - the calls dispatch into the backend app in-process,
+exactly like the [backend harness](/backend/testing#the-harness).
+
+~~~ts
+import { prepareHarness as prepareApiHarness } from "_/test/api";
+import { prepareHarness } from "_/test/pages";
+
+const { clients } = await prepareApiHarness("todos");
+const { page } = await prepareHarness("index");
+
+const todos = clients["todos"];
+const todo = clients["todos/[id]"];
+
+const { body } = await todos.POST([], { json: { title: "Write the docs" } });
+await todo.PATCH([body.id], { json: { completed: true } });
+
+const html = await fetch(page.href()).then((response) => response.text());
+~~~
+
+The clients are keyed by route name,
+and their call shape matches the app's [fetch clients](/fetch/start): params first, payload second.
+
+In a test they return `{ body, response }` instead of throwing, so a non-2xx response is inspectable.
+
+::: tip Seeded data and the SSR server
+With [`test.ssr`](#the-ssr-option) the page is served from a child process,
+while these API clients run in the test worker.
+A file-backed database configured in `.env.test:frontend` is loaded by both,
+so setup writes are visible to the rendered page.
+An in-memory database would give the worker and the server separate stores.
+:::
+
+Only the page request itself uses `fetch` - or a browser driver -
+because the page harness hands you a real URL on the disposable server.
+
 ## Navigating with `page.href()`
 
 `href()` is the usual way in. It returns an absolute URL on the harness's origin, typed against the route's own params:

@@ -1,12 +1,14 @@
 ---
 title: Cascading Middleware
-description: Organize middleware hierarchically using use.ts files that wrap route subtrees.
+description: >-
+    Organize middleware hierarchically using use.ts files that wrap route subtrees.
     Apply authentication, logging, and custom parsers to folders and their descendants
     without cluttering individual route definitions.
 head:
   - - meta
     - name: keywords
-      content: use.ts files, middleware organization, hierarchical middleware,
+      content: >-
+        use.ts files, middleware organization, hierarchical middleware,
         automatic middleware, middleware composition, authentication middleware
 ---
 
@@ -79,9 +81,7 @@ every route underneath should know about it without importing or declaring anyth
 == Hono
 ```ts
 // Hono: api/users/use.ts
-import { HTTPException } from "hono/http-exception";
-
-import { use } from "_/api";
+import { HTTPError, use } from "_/api";
 
 export type UseT = {
   user: { id: number; role: "admin" | "user" };
@@ -91,7 +91,7 @@ export default [
   use<UseT>(async (ctx, next) => {
     const token = ctx.req.header("authorization")?.replace("Bearer ", "");
     // validate before adding to context - UseT promises this property exists
-    if (!token) throw new HTTPException(401, { message: "Authentication required" });
+    if (!token) throw new HTTPError([401, "Authentication required"]);
     ctx.set("user", await verifyToken(token));
     return next();
   })
@@ -101,9 +101,7 @@ export default [
 == H3
 ```ts
 // H3: api/users/use.ts
-import { HTTPError } from "h3";
-
-import { use } from "_/api";
+import { HTTPError, use } from "_/api";
 
 export type UseT = {
   user: { id: number; role: "admin" | "user" };
@@ -113,7 +111,7 @@ export default [
   use<UseT>(async (event, next) => {
     const token = event.req.headers.get("authorization")?.replace("Bearer ", "");
     // validate before adding to context - UseT promises this property exists
-    if (!token) throw new HTTPError({ status: 401, message: "Authentication required" });
+    if (!token) throw new HTTPError([401, "Authentication required"]);
     event.context.user = await verifyToken(token);
     return next();
   })
@@ -123,7 +121,7 @@ export default [
 == Koa
 ```ts
 // Koa: api/users/use.ts
-import { use } from "_/api";
+import { HTTPError, use } from "_/api";
 
 export type UseT = {
   user: { id: number; role: "admin" | "user" };
@@ -133,7 +131,7 @@ export default [
   use<UseT>(async (ctx, next) => {
     const token = ctx.headers.authorization?.replace("Bearer ", "");
     // validate before adding to state - UseT promises this property exists
-    ctx.assert(token, 401, "Authentication required");
+    if (!token) throw new HTTPError([401, "Authentication required"]);
     ctx.state.user = await verifyToken(token);
     return next();
   })
@@ -147,7 +145,7 @@ no imports, no type arguments on `defineRoute`:
 :::tabs key:backend variant:code
 == Hono
 ```ts
-// Hono: api/admin/use.ts
+// Hono: api/admin/dashboard/index.ts
 export default defineRoute<"admin/dashboard">(({ GET }) => [
   GET(async (ctx) => {
     const user = ctx.get("user");  // typed as { id: number; role: "admin" | "user" }
@@ -157,7 +155,7 @@ export default defineRoute<"admin/dashboard">(({ GET }) => [
 
 == H3
 ```ts
-// H3: api/admin/use.ts
+// H3: api/admin/dashboard/index.ts
 export default defineRoute<"admin/dashboard">(({ GET }) => [
   GET(async (event) => {
     const { user } = event.context;  // typed as { id: number; role: "admin" | "user" }
@@ -167,7 +165,7 @@ export default defineRoute<"admin/dashboard">(({ GET }) => [
 
 == Koa
 ```ts
-// Koa: api/admin/use.ts
+// Koa: api/admin/dashboard/index.ts
 export default defineRoute<"admin/dashboard">(({ GET }) => [
   GET(async (ctx) => {
     const { user } = ctx.state;  // typed as { id: number; role: "admin" | "user" }

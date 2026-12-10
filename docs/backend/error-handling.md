@@ -1,11 +1,13 @@
 ---
 title: Error Handling
-description: Handle errors gracefully in KosmoJS with customizable error handlers for Hono, H3 and Koa.
+description: >-
+    Handle errors gracefully in KosmoJS with customizable error handlers for Hono, H3 and Koa.
     Learn about default error handling, route-level overrides, and framework differences.
 head:
   - - meta
     - name: keywords
-      content: error handling, hono errors, h3 errors, koa errors, ValidationError, HTTPException,
+      content: >-
+        error handling, hono errors, h3 errors, koa errors, ValidationError, HTTPException,
         error handler slot, custom error handler, error logging
 ---
 
@@ -20,8 +22,7 @@ Error handling starts with `api/errors.ts` file, customize it at your needs:
 import { accepts } from "hono/accepts";
 import { HTTPException } from "hono/http-exception";
 
-import { ValidationError, HTTPError } from "@kosmojs/core";
-
+import { HTTPError, ValidationError } from "_/api";
 import { errorHandlerFactory } from "_/api:factory";
 
 export default errorHandlerFactory(async (error, ctx) => {
@@ -29,9 +30,8 @@ export default errorHandlerFactory(async (error, ctx) => {
     return error.getResponse();
   }
 
-  const [status, message] = Array.isArray(error)
-    ? error
-    : error instanceof HTTPError
+  const [status, message] =
+    error instanceof HTTPError
       ? [error.status, error.message]
       : error instanceof ValidationError
         ? [400, `${error.target}: ${error.errorMessage}`]
@@ -52,15 +52,12 @@ export default errorHandlerFactory(async (error, ctx) => {
 == H3
 ```ts
 // H3: api/errors.ts
-import { ValidationError } from "@kosmojs/core";
-import { HTTPError } from "h3";
-
+import { HTTPError, ValidationError } from "_/api";
 import { errorHandlerFactory } from "_/api:factory";
 
 export default errorHandlerFactory(async (error, event) => {
-  const [status, message = "Unknown error occurred"] = Array.isArray(error)
-    ? error
-    : error instanceof HTTPError
+  const [status, message = "Unknown error occurred"] =
+    error instanceof HTTPError
       ? [error.status, error.message]
       : error instanceof ValidationError
         ? [400, `${error.target}: ${error.errorMessage}`]
@@ -83,17 +80,15 @@ export default errorHandlerFactory(async (error, event) => {
 == Koa
 ```ts
 // Koa: api/errors.ts
-import { HTTPError, ValidationError } from "@kosmojs/core";
-
+import { HTTPError, ValidationError } from "_/api";
 import { errorHandlerFactory } from "_/api:factory";
 
 export default errorHandlerFactory(async (ctx, next) => {
   try {
     await next();
   } catch (error: any) {
-    const [status, message] = Array.isArray(error)
-      ? error
-      : error instanceof HTTPError
+    const [status, message] =
+      error instanceof HTTPError
         ? [error.status, error.message]
         : error instanceof ValidationError
           ? [400, `${error.target}: ${error.errorMessage}`]
@@ -124,6 +119,11 @@ It's a regular file - customize it freely. It is then wired into `api/app.ts`:
 | **H3** | `app.use(onError(errorHandler))` captures any thrown error; returns a `Response`, plain object or string. Branch inside `errorHandler` based on `event.url` or other properties. |
 | **Koa** | `defaultErrorHandler` is a middleware that wraps `await next()` in a `try`/`catch` and set `ctx.status`/`ctx.body` when errors thrown. |
 
+H3 wraps thrown values in its own `HTTPError`.
+`errorHandlerFactory` unwraps a `ValidationError` or KosmoJS `HTTPError` before calling your handler,
+so the seeded handler can classify the framework-neutral error.
+Native H3 `HTTPError` still works through the fallback.
+
 ---
 
 #### Summary
@@ -141,7 +141,7 @@ So don't wrap handler logic in `try`/`catch` just to turn a failure into a respo
 == Hono
 ```ts
 // Hono: api/users/[id]/index.ts
-import { HTTPError } from "@kosmojs/core";
+import { defineRoute, HTTPError } from "_/api";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
   GET(async (ctx) => {
@@ -159,7 +159,7 @@ export default defineRoute<"users/[id]", [number]>(({ GET }) => [
 == H3
 ```ts
 // H3: api/users/[id]/index.ts
-import { HTTPError } from "@kosmojs/core";
+import { defineRoute, HTTPError } from "_/api";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
   GET(async (event) => {
@@ -177,7 +177,7 @@ export default defineRoute<"users/[id]", [number]>(({ GET }) => [
 == Koa
 ```ts
 // Koa: api/users/[id]/index.ts
-import { HTTPError } from "@kosmojs/core";
+import { defineRoute, HTTPError } from "_/api";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
   GET(async (ctx) => {
@@ -211,11 +211,12 @@ A per-route `catch` costs you three things: the response shape drifts from every
 whatever logging/reporting you added to `api/errors.ts` never sees the failure,
 and a `ValidationError` caught this way loses its structured `target`/`errors` detail.
 
-`throw` is also how you signal an *expected* failure. The seeded handler understands several shapes:
+`throw` is also how you signal an *expected* failure. The seeded handler understands these shapes:
 
 - `HTTPError` (from `@kosmojs/core`) - status plus message, in every framework.
+The seeded `errors.ts` files use this one. `_/api` re-exports `HTTPError` and `ValidationError`,
+so a route can import them alongside `defineRoute`.
 - Your framework's native error - `HTTPException` (Hono), `HTTPError` (H3), `ctx.throw()`/`ctx.assert()` (Koa).
-- A `[status, message]` tuple - the shorthand the seeded handler destructures first.
 - `ValidationError` - thrown for you by the validation layer; answered with a 400.
 - Anything else - `error.statusCode || 500`.
 

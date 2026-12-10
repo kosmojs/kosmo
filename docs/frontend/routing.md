@@ -7,7 +7,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: react routing, solidjs routing, vue routing, svelte routing, mdx routing,
+      content: >-
+        react routing, solidjs routing, vue routing, svelte routing, mdx routing,
         lazy components, loader integration, preload function, route parameters,
         code splitting, dynamic imports, nested routes, layout components,
         route hierarchy, outlet pattern, router view, kosmojs routing
@@ -192,7 +193,7 @@ Layouts wrap groups of pages with shared UI - navigation, sidebars, auth shells 
 A request to `/dashboard/settings` renders, outermost first:
 
 ```txt
-pages/layout.tsx                       (if present)
+app.tsx                                (global wrapper)
   pages/dashboard/layout.tsx
     pages/dashboard/settings/layout.tsx
       pages/dashboard/settings/page.tsx
@@ -200,6 +201,9 @@ pages/layout.tsx                       (if present)
 
 Layouts stack outward-in and cannot be escaped by child routes.
 Moving a folder moves the layouts it inherits with it - the structure is the wiring.
+
+A `layout.*` at the root of `pages/` is not picked up: the global wrapper is the source folder's `app.*` file.
+[Details&nbsp;›](/frontend/layouts#global-layout-via-app-file)
 
 A layout renders its children with whatever the framework uses for it:
 

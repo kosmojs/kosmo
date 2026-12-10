@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: route parameters, dynamic routes, url parameters, required parameters,
+      content: >-
+        route parameters, dynamic routes, url parameters, required parameters,
         optional parameters, splat parameters, bracket notation, path segments
 ---
 
@@ -114,7 +115,7 @@ products/{...path}.[ext]/details/index.ts   ✅
 blog/{...path}.html/index.ts                ✅
 ```
 
-A splat can also come first, to catch everything under the folder's base:
+A splat can also be the **only** segment, catching everything under the folder's base:
 
 ```
 {...path}/index.ts   -> /

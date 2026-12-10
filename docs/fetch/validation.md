@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: client validation, form validation, typebox, validation schemas, check method,
+      content: >-
+        client validation, form validation, typebox, validation schemas, check method,
         validation errors, nested field validation, performance optimization, real-time validation
 ---
 
@@ -35,14 +36,16 @@ For real-time field validation, load once when the form mounts
 and keep the resolved schemas in state.
 For submit-only validation, `await` it in the submit handler.
 
-Each schema has four methods:
+Each schema has following methods:
 
 - **`check(data)`** - fast boolean check, safe to call on every keystroke
 - **`errors(data)`** - returns `Array<ValidationErrorEntry>` with field-level detail; only call after `check` returns false
 - **`errorMessage(data)`** - all errors as a single readable string
 - **`errorSummary(data)`** - brief overview, e.g. `"2 validation errors found across 2 fields"`
+- **`validate(data)`** - throws a `ValidationError` when the data fails, instead of returning a boolean
 
 `check` is cheap. `errors`, `errorMessage`, and `errorSummary` are heavier - gate them behind `check`.
+`validate` runs `check` and collects the details only on failure.
 
 ## Field Paths
 

@@ -464,6 +464,7 @@ It validates incoming requests on the [backend](/backend/validation/intro) and
 page params/query on the [frontend](/frontend/validation/intro).
 
 A folder needs `validation` enabled for page validation to be wired.
+It is off when the key is omitted; `create kosmo` and `kosmo folder` write `validation: true` into every folder they scaffold.
 
 ```ts
 validation: true
@@ -587,8 +588,9 @@ export default defineConfig({
 ```
 :::
 
-> Changing what a folder has - adding `ssr`, a `backend`, `validation` - requires a
-**dev server restart**. The config is read once at startup.
+> Changing what a folder has - adding `ssr`, a `backend`, `validation` - requires a **dev server restart**.
+The config is read once per process; saving `kosmo.config.ts` restarts the dev server automatically.
+A new source folder, or a file imported by the config, still needs a manual restart.
 
 ## Project Settings - package.json
 

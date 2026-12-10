@@ -589,9 +589,11 @@ All three frameworks support setting status codes and headers as well
 It captures any error thrown in handlers; returns a `Response`.
 - *H3*: Uses `app.use(onError(errorHandler))` as the global error handler.
 It captures any error thrown in handlers; returns a `Response`, plain object or string.
-- *Koa*: Errors bubble up through `await next()`. Koa emits an `error` event (for logging),
-but doesn't send a response automatically. Use `app.on("error", errorHandler)` to react on `error` event.
-Use `try`/`catch` around `await next()` in middleware to set `ctx.status`/`ctx.body`.
+- *Koa*: Errors bubble up through `await next()`. Koa emits an `error` event for logging,
+but does not send a response automatically.
+KosmoJS's default `api/errors.ts` is a middleware that wraps `await next()` in `try`/`catch`
+and sets `ctx.status`/`ctx.body`; `api/app.ts` registers it with `app.use(defaultErrorHandler)`.
+`app.on("error", ...)` is for logging only - it does not write the response.
 
 [Details&nbsp;›](/backend/error-handling)
 

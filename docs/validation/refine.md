@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: VRefine, type refinement, json schema constraints, validation rules,
+      content: >-
+        VRefine, type refinement, json schema constraints, validation rules,
         string validation, numeric validation, pattern matching, format validation
 ---
 
@@ -172,7 +173,7 @@ One rule covers every place KosmoJS reads structure out of your type arguments:
 Anything *inside* them can be aliased; declared locally or imported.
 :::
 
-That applies to four positions:
+That applies to four positions - and to the page query object:
 
 ```ts
 // the VRefine constraint object

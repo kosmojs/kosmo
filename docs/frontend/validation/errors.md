@@ -300,10 +300,28 @@ The page contract is validated in the router's loader guard, before the page's o
 A `ValidationError` is recorded on the route, and the guard renders the nearest `error.vue`.
 
 Layouts get the same guard, so a layout hook or loader that throws is caught by the layout's error file.
-
 `useParams()`/`useSearchParams()` validate on read.
-
 `reset` clears the recorded error.
+
+### Imported prop types and TypeScript 7
+`defineProps<PageErrorProps>()` needs Vue's SFC compiler to read the imported type
+through TypeScript's compiler API. With `typescript@7` that API is unavailable
+and the build fails with `No fs option provided to compileScript...`.
+Until this is fixed upstream, use TypeScript 5.x, or declare the props type locally:
+
+```vue
+<script setup lang="ts">
+type PageErrorProps = {
+  kind: "validation" | "fetch" | "http";
+  error: { message?: string };
+  reset?: () => void;
+  params?: Record<string, unknown>;
+  query?: Record<string, unknown>;
+};
+
+const props = defineProps<PageErrorProps>();
+</script>
+```
 
 == Svelte
 ```svelte

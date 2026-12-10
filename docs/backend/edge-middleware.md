@@ -1,11 +1,13 @@
 ---
 title: Edge Middleware
-description: The first middleware a matched route runs - any use() entry under an edge-prefixed slot,
+description: >-
+    The first middleware a matched route runs - any use() entry under an edge-prefixed slot,
     at any level, ahead of validation, so authentication answers 401 before a schema can answer 400.
 head:
   - - meta
     - name: keywords
-      content: edge middleware, api/app.ts, hono middleware, h3 middleware, koa middleware,
+      content: >-
+        edge middleware, api/app.ts, hono middleware, h3 middleware, koa middleware,
         auth before validation, 401 vs 400, edge slot, route edge, app middleware
 ---
 
@@ -43,9 +45,7 @@ They should have got a `401`.
 == Hono
 ```ts
 // Hono: api/use.ts
-import { HTTPError } from "@kosmojs/core";
-
-import { use } from "_/api";
+import { HTTPError, use } from "_/api";
 
 export default [
   use(async (ctx, next) => {
@@ -63,9 +63,7 @@ export default [
 == H3
 ```ts
 // H3: api/use.ts
-import { HTTPError } from "@kosmojs/core";
-
-import { use } from "_/api";
+import { HTTPError, use } from "_/api";
 
 export default [
   use(async (event, next) => {
@@ -83,9 +81,7 @@ export default [
 == Koa
 ```ts
 // Koa: api/use.ts
-import { HTTPError } from "@kosmojs/core";
-
-import { use } from "_/api";
+import { HTTPError, use } from "_/api";
 
 export default [
   use(async (ctx, next) => {

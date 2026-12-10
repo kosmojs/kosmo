@@ -1,11 +1,13 @@
 ---
 title: MDX Content
-description: Create content-focused source folders with MDX - static HTML rendering with Preact,
+description: >-
+    Create content-focused source folders with MDX - static HTML rendering with Preact,
     nested layouts, frontmatter-driven head injection, typed Link component.
 head:
   - - meta
     - name: keywords
-      content: mdx content, static site, preact ssr, markdown components, frontmatter,
+      content: >-
+        mdx content, static site, preact ssr, markdown components, frontmatter,
         nested layouts, static generation, ssg, content site, documentation site
 ---
 
@@ -184,7 +186,7 @@ only what a layout composes around:
 Access the page's frontmatter with `useFrontmatter()` for dynamic head content
 or conditional rendering:
 
-```mdx [pages/layout.mdx]
+```mdx [pages/docs/layout.mdx]
 import { useFrontmatter } from "_/use";
 
 export const Header = () => {
