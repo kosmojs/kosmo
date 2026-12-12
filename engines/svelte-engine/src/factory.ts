@@ -93,18 +93,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     entries: Array<ResolvedEntry>,
     overwrite: boolean,
   ) => {
-    // defineRoute for the index.ts of page routes
-    await deployLibFile(
-      createPath.lib("pages.ts"),
-      templates.libPages,
-      {},
-      { overwrite },
-    );
-
-    const routes = entries.flatMap(({ kind, entry }) => {
-      return kind === "pageRoute" ? [entry] : [];
-    });
-
     const layouts = entries.flatMap(({ kind, entry }) => {
       return kind === "pageLayout" ? [entry] : [];
     });
@@ -145,18 +133,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         { overwrite },
       );
     }
-
-    for (const [file, template] of [
-      //
-      ["router.ts", templates.libRouter],
-    ]) {
-      await deployLibFile(
-        createPath.lib(file),
-        template,
-        { routes },
-        { overwrite },
-      );
-    }
   };
 
   return {
@@ -177,6 +153,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       // deploy global lib files that does not change when routes updates
       for (const [file, template] of [
         ["base.ts", templates.libBase],
+        ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
         ["state.svelte.ts", templates.libStateSvelte],
         ["Layouts.svelte", templates.libLayouts],
@@ -205,8 +182,13 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
               ["query.ts", "/** tanstack query disabled */"],
             ]),
       ]) {
-        await deployLibFile(createPath.lib(file), template, {});
+        await deployLibFile(createPath.lib(file), template);
       }
+
+      await deployLibFile(
+        createPath.libPages("index.ts"),
+        templates.libPagesIndex,
+      );
 
       // deploy global src files that does not change when routes updates
       for (const [file, template] of [

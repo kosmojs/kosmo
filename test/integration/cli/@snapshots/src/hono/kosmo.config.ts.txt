@@ -4,9 +4,8 @@ export default defineConfig({
   backend: {
     stack: "hono",
     base: "/hono/api",
-    test: false,
+    test: { seed: false },
   },
-  fetch: false,
   validation: true,
   typecheck: true,
 });

@@ -3,11 +3,11 @@ import { useRoute, useRouter } from "vue-router";
 import { validatePage } from "./base";
 import type { RouterWithLoaderData } from "./router";
 
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
-} from "{{ createImport 'lib' 'pages:types' }}";
+} from "{{ createImport 'libPages' 'types' }}";
 
 /**
  * Reads loader data for the current page or one of its layouts.

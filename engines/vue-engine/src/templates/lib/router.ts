@@ -20,9 +20,9 @@ import {
   validatePage,
 } from "./base";
 
-import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
 import { base } from "{{ createImport 'libCore' }}";
+import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 export type RouterWithLoaderData = Router & {
   __loaderData: Record<string, unknown>;

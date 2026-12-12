@@ -1,0 +1,11 @@
+import { createValidationSchemaFactory } from "@kosmojs/core/typebox";
+
+{{#if customTypesImport}}
+import { default as customTypes } from "{{customTypesImport}}";
+{{/if}}
+
+export const validationSchemaFactory = createValidationSchemaFactory({
+  settings: {{settings}},
+  validationMessages: {{validationMessages}},
+  {{#if customTypesImport}}customTypes,{{/if}}
+});

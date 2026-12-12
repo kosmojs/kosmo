@@ -23,6 +23,7 @@ Schemas only need to be loaded manually when you want to drive your own form val
 ## Validation Schemas
 
 Fetch clients are loaded lazily per route, and so are their schemas.
+Both come from the same per-route asset, so loading the client loads its schemas too.
 Call `loadValidationSchemas()` before using them for form feedback:
 
 ```ts

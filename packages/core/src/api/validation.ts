@@ -21,11 +21,7 @@ export const createValidationMiddleware = <T>(
     responseResolver: ResponseResolver;
   },
 ) => {
-  const { name, validationSchemas } = routeSource;
-
-  if (!validationSchemas) {
-    return [];
-  }
+  const { name, validationSchemas = {} } = routeSource;
 
   const validationTargets: Array<
     [RequestValidationTarget, "metaparser" | "bodyparser"]
@@ -75,7 +71,9 @@ export const createValidationMiddleware = <T>(
 
         if (target === "params") {
           const value = ctx[key][target]();
-          validate(validationSchemas[target] as never, value);
+          if (validationSchemas[target]) {
+            validate(validationSchemas[target], value);
+          }
           ctx[StateKey].set(`validated:${target}`, value);
         } else {
           const schema =

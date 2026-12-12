@@ -1,7 +1,7 @@
 ---
 title: Backend Testing
-description: Run your API routes through the real stack -
-    routing, middleware, validation, error handling -
+description: >-
+    Run your API routes through the real stack - routing, middleware, validation, error handling -
     with no network, no server, and no mocks.
 head:
   - - meta
@@ -16,23 +16,26 @@ The same in-process dispatch that lets an isomorphic fetch client call your back
 This is possible because KosmoJS already keeps the client/server boundary as an HTTP call that costs nothing on the server.
 Tests reuse that path rather than re-implementing it.
 
-Backend testing can be configured per source folder in `kosmo.config.ts`:
+Backend testing is enabled by default with seeding off:
 
 ~~~ts
 export default defineConfig({
   backend: {
     // ...
-    test: true, // [!code hl]
+    test: { seed: false }, // [!code hl]
   },
 });
 ~~~
 
-Off by default, since it seeds files into your folder; set `test: true` to enable it.
-Or set `test: { seed: false }` to get the harness and write the files yourself.
+The harness is generated, and existing `index.test.ts` / `index.spec.ts` files under `api/`
+are discovered and run. No starter test files are written for routes.
+
+Set `test: true` (or `test: { seed: true }`) to seed a starter `index.test.ts` beside each route.
+Set `test: false` to disable testing for the folder.
 
 ## The test option
 
-The option signature is identical on `backend` and `frontend`:
+The option signature is identical on `backend` and `frontend`, with seeding off by default.
 
 The one difference is where files land. Backend seeding writes a starter `index.test.ts` beside each route in `api/` dir.
 

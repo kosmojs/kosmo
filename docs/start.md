@@ -126,8 +126,8 @@ export default defineRoute<"users/[id]">(({ GET }) => [
 import { defineRoute } from "_/api";
 
 export default defineRoute<"users/[id]">(({ GET }) => [
-  GET(async (event) => {
-    const { id } = event.context.params;
+  GET(async (ctx) => {
+    const { id } = ctx.context.params;
     return { id, name: "Jane Smith", email: "jane@example.com" };
   }),
 ]);

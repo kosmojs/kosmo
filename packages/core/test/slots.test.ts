@@ -8,6 +8,8 @@ import type {
 } from "#/api/types";
 import { use } from "#/api/use";
 
+import { createBodyparsers, createMetaparsers } from "./parsers";
+
 type Middleware = (ctx: unknown, next: Function) => unknown;
 
 /**
@@ -57,8 +59,8 @@ const chainOf = ({
 
   const [entry] = resolveRoutes<Middleware, Middleware>([routeSource], {
     productionBuild: false,
-    createMetaparsers: () => ({}) as never,
-    createBodyparsers: () => ({}) as never,
+    createMetaparsers: () => createMetaparsers(),
+    createBodyparsers: () => createBodyparsers(),
     responseResolver: () => {
       return {
         status: 200,

@@ -6,12 +6,12 @@ import {
 
 import { parseSearchParams, validatePage } from "./base";
 
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { pageRouteMap } from "{{ createImport 'libCore' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
-} from "{{ createImport 'lib' 'pages:types' }}";
-import { pageRouteMap } from "{{ createImport 'libCore' }}";
+} from "{{ createImport 'libPages' 'types' }}";
 
 /**
  * React Router exposes a splat as `params["*"]`;

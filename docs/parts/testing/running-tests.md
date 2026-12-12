@@ -50,6 +50,8 @@ Source folders with testing enabled are loaded as projects into `vitest.config.t
 
 Test files are matched by the `seed.name` and `seed.path` each source folder declares in its [own&nbsp;config](#name-and-path) -
 by default `index.test.ts` or `index.spec.ts`, beside each route under `api/` or `pages/`.
+Seeding and discovery are independent: `test: { seed: false }` writes no route test files,
+but existing ones are still discovered and run.
 A [sidecar](/sidecar/testing) with `test` enabled is loaded too,
 with every `*.test.ts` and `*.spec.ts` file under the folder's `sidecar/`.
 

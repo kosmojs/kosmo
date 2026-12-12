@@ -7,18 +7,17 @@ export default defineConfig({
     ssr: true,
     ssg: false,
     tanstack: { query: false },
-    test: false,
+    test: { seed: false },
   },
   backend: {
     stack: "hono",
     base: "/mdx-hono-with-sidecar/api",
-    test: false,
+    test: { seed: false },
   },
   sidecar: {
     serve: false,
     test: false,
   },
-  fetch: true,
   validation: true,
   typecheck: true,
 });

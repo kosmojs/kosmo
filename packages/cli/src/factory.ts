@@ -169,14 +169,14 @@ export const createSourceFolderConfig = (
       "tanstack" in frontendPartial
         ? frontendPartial.tanstack
         : { query: false },
-    test: "test" in frontendPartial ? frontendPartial.test : false,
+    test: "test" in frontendPartial ? frontendPartial.test : { seed: false },
   };
 
   // backend options with default values
   const backend = {
     stack: options.backend as never,
     base: backendPartial.base || `/${options.name}/api`,
-    test: "test" in backendPartial ? backendPartial.test : false,
+    test: "test" in backendPartial ? backendPartial.test : { seed: false },
   };
 
   return {
@@ -212,8 +212,7 @@ export const createSourceFolderConfig = (
           },
         }
       : {}),
-    fetch: !options.backend || !options.frontend ? false : true,
-    validation: options.backend || options.frontend ? true : false,
+    validation: !options.backend && !options.frontend ? false : true,
     typecheck: true,
     ...configPartial,
   };

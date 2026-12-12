@@ -1,0 +1,24 @@
+export type * from "./types";
+
+export const fetchClients: {
+  {{#each apiRoutes}}
+  "{{name}}": import("{{ createImport 'libAssets' id }}").LoaderT;
+  {{/each}}
+} = {
+  {{#each apiRoutes}}
+  "{{name}}": {
+  {{#each client.routeMethods}}
+    "{{method}}": async (...args) => {
+      const { {{method}} } = await import("{{ createImport 'libAssets' ../id }}");
+      return {{method}}(...args);
+    },
+    loadValidationSchemas: async () => {
+      const { validationSchemas } = await import("{{ createImport 'libAssets' ../id }}");
+      return validationSchemas;
+    },
+  {{/each}}
+  },
+{{/each}}
+}
+
+export default fetchClients;

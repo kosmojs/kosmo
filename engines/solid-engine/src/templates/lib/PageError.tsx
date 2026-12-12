@@ -1,9 +1,9 @@
 import { ErrorBoundary, type JSX } from "solid-js";
 import { useLocation, useParams } from "@solidjs/router";
 
-import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
-import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
+import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
+import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { isOperationalError, parseSearchParams, validatePage } from "./base";
 
 type PageGuardProps = {

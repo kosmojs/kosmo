@@ -9,6 +9,8 @@ import type {
 } from "#/api/types";
 import { use } from "#/api/use";
 
+import { createBodyparsers, createMetaparsers } from "./parsers";
+
 type Ctx = { log: Array<string> };
 type Middleware = (ctx: Ctx, next: () => Promise<unknown>) => unknown;
 
@@ -78,8 +80,8 @@ const composed = { count: 0 };
 const routesOf = (source: RouteSource<Middleware>) => {
   return createRoutes<Middleware, Middleware>([source], {
     productionBuild: false,
-    createMetaparsers: () => ({}) as never,
-    createBodyparsers: () => ({}) as never,
+    createMetaparsers: () => createMetaparsers(),
+    createBodyparsers: () => createBodyparsers(),
     responseResolver: () => ({}) as never,
     globalMiddleware: [],
     composeMiddleware(chain) {

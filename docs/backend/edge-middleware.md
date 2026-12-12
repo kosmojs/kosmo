@@ -66,8 +66,8 @@ export default [
 import { HTTPError, use } from "_/api";
 
 export default [
-  use(async (event, next) => {
-    const token = event.req.headers.get("authorization")?.replace("Bearer ", "");
+  use(async (ctx, next) => {
+    const token = ctx.req.headers.get("authorization")?.replace("Bearer ", "");
     if (!token) {
       throw new HTTPError([401, "Authentication required"]);
     }
@@ -181,7 +181,7 @@ no `use()`, no slot, nothing imported from `_/api`:
 == Hono
 ```ts
 // Hono: api/app.ts
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(({ app }) => {
@@ -200,14 +200,14 @@ export default appFactory(({ app }) => {
 // H3: api/app.ts
 import { onError } from "h3";
 
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(({ app }) => {
   app.use(onError(defaultErrorHandler));
 
-  app.use(async (event, next) => {
-    const token = event.req.headers.get("authorization")?.replace("Bearer ", "");
+  app.use(async (ctx, next) => {
+    const token = ctx.req.headers.get("authorization")?.replace("Bearer ", "");
     if (!token) return new Response("Authentication required", { status: 401 });
     return next();
   });
@@ -217,7 +217,7 @@ export default appFactory(({ app }) => {
 == Koa
 ```ts
 // Koa: api/app.ts
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(({ app }) => {

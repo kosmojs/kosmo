@@ -1,5 +1,3 @@
-import crc from "crc/crc32";
-
 import {
   type ApiRoute,
   join,
@@ -137,7 +135,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
                     ...baseRoute,
                     name: url,
                     basename: entry.name,
-                    id: `${baseRoute.id}_${crc(url)}`,
                     alias: join("/", createHonoPattern(pathTokens)),
                     aliasPattern: createPathPattern(pathTokens),
                     pathTokens,
@@ -151,37 +148,33 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       })
       .sort(sortRoutes);
 
-    for (const [file, template] of [
-      ["@api/routes.ts", templates.libApiRoutes],
-    ]) {
-      await deployLibFile(
-        createPath.lib(file),
-        template,
-        {
-          routes: routesWithAliases,
-          cascadingMiddleware,
-          validationEnabled: sourceFolder.config.validation ? true : false,
-        },
-        { overwrite },
-      );
-    }
+    await deployLibFile(
+      createPath.libApi("routes.ts"),
+      templates.libApiRoutes,
+      {
+        routes: routesWithAliases,
+        cascadingMiddleware,
+        validationEnabled: sourceFolder.config.validation ? true : false,
+      },
+      { overwrite },
+    );
   };
 
   return {
     async seed() {
       // deploy global lib files that does not change on routes updates
       for (const [file, template] of [
-        ["api.ts", templates.libApi],
-        ["api:factory.ts", templates.libApiFactory],
-        ["api:dev.ts", templates.libApiDev],
-        ["@api/app.ts", templates.libApiApp],
-        ["@api/parsers.ts", templates.libApiParsers],
-        ["@api/errors.ts", templates.libApiErrors],
-        ["@api/listener.ts", templates.libApiListener],
-        ["@api/router.ts", templates.libApiRouter],
-        ["@api/server.ts", templates.libApiServer],
+        ["app.ts", templates.libApiApp],
+        ["dev.ts", templates.libApiDev],
+        ["errors.ts", templates.libApiErrors],
+        ["factory.ts", templates.libApiFactory],
+        ["index.ts", templates.libApiIndex],
+        ["listener.ts", templates.libApiListener],
+        ["parsers.ts", templates.libApiParsers],
+        ["router.ts", templates.libApiRouter],
+        ["server.ts", templates.libApiServer],
       ]) {
-        await deployLibFile(createPath.lib(file), template, {});
+        await deployLibFile(createPath.libApi(file), template, {});
       }
 
       // deploy global src files that does not change on routes updates

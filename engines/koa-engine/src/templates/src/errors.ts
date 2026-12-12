@@ -1,5 +1,5 @@
 import { HTTPError, ValidationError } from "{{ createImport 'libApi' }}";
-import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
+import { errorHandlerFactory } from "{{ createImport 'libApi' 'factory' }}";
 
 export default errorHandlerFactory(async (ctx, next) => {
   try {

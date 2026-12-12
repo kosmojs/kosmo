@@ -153,12 +153,12 @@ The string is there for **TypeScript**, which cannot see the file system.
 
 Everything KosmoJS knows about a route is placed into a `RouteMap` in `var/lib/`, keyed by route name:
 
-```ts [var/lib/front/@api/routes.ts]
+```ts [var/lib/front/api/routes.ts]
 export type RouteMap = {
   "users/[id]": {
-    paramsDefaults: [string],           // params, in path order
-    paramsMappings: { id: 0 },          // name -> position
-    cascadingState: UseT_apiUse & UseT_apiUsersUse,  // merged use.ts context
+    paramsDefaults: [unknown?],               // params, in path order
+    paramsMappings: [["id", unknown, true]],  // name, type, required
+    cascadingState: Override<UseT_apiUse, UseT_apiUsersUse>, // merged use.ts context
   },
   // ...every other route
 };

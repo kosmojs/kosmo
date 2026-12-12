@@ -49,7 +49,7 @@ So you write `number` (or a numeric `VRefine`) and read a real number from `ctx.
 Access validated parameters through `ctx.validated.params` - it carries the refined type, not the raw string.
 The underlying raw params still exists if you need the original:
 - Hono - `ctx.req.param()`
-- H3 - `event.context.params`
+- H3 - `ctx.context.params`
 - Koa - `ctx.params`
 
 Refine further with `VRefine` (globally available, no import needed):

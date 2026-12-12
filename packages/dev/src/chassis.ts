@@ -1,6 +1,5 @@
-import { readdir, rm, rmdir } from "node:fs/promises";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { styleText } from "node:util";
 
 import {
@@ -1000,7 +999,7 @@ const buildSourceFolder = async (
                 createPath.api("app.ts"),
                 createPath.api("server.ts"),
                 // node listener for dist/run.js - the app without a port
-                createPath.lib("@api/listener.ts"),
+                createPath.libApi("listener.ts"),
               ],
               output: {
                 dir: createPath.distDir("api"),
@@ -1227,18 +1226,6 @@ const eventFactory = async (
         }
       }
 
-      if (resolved?.kind === "apiRoute") {
-        /**
-         * Engines regenerate the files that list all routes,
-         * but nothing rewrites the per-route files of a route that is gone:
-         * types, schemas, the fetch client and the derivation cache.
-         * */
-        await removeDerivedFiles(
-          createPath.libApi(dirname(resolved.entry.file)),
-          createPath.libApi(),
-        );
-      }
-
       await runEngines({ kind: "delete", file });
     },
   };
@@ -1289,43 +1276,4 @@ const matchersFactory: (
       return aliasMatch(pathnameOf(req));
     },
   };
-};
-
-/**
- * Removes the files directly inside `dir`, leaving its subdirectories alone,
- * then removes `dir` and its parents, up to but excluding `root`, while they are empty.
- *
- * Used when a route is deleted: its derived files sit in a directory
- * that may also hold the directories of nested routes, which must survive.
- * */
-export const removeDerivedFiles = async (
-  dir: string,
-  root: string,
-): Promise<void> => {
-  const entries = await readdir(dir, { withFileTypes: true }).catch(
-    (error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") {
-        return [];
-      }
-      throw error;
-    },
-  );
-
-  for (const entry of entries) {
-    if (entry.isFile()) {
-      await rm(join(dir, entry.name), { force: true });
-    }
-  }
-
-  const stop = resolve(root);
-  let current = resolve(dir);
-
-  while (current.startsWith(`${stop}${sep}`)) {
-    const remaining = await readdir(current).catch(() => undefined);
-    if (!remaining || remaining.length) {
-      break;
-    }
-    await rmdir(current);
-    current = dirname(current);
-  }
 };

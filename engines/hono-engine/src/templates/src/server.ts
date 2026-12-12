@@ -1,4 +1,4 @@
-import { serve } from "{{ createImport 'lib' 'api:factory' }}";
+import { serve } from "{{ createImport 'libApi' 'factory' }}";
 import app from "./app";
 
 await serve(app);

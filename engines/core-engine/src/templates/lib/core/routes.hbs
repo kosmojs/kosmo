@@ -25,7 +25,7 @@ export type ApiParamsMap = {
   "{{name}}": [
     {{#each paramsTupleElements}}
     {{name}}{{suffix}}: import(
-      "{{ createImport 'lib' 'api' ../name 'types' }}"
+      "{{ createImport 'libApi' ../name 'types' }}"
     ).{{../params.id}}["{{name}}"],
     {{/each}}
   ];
@@ -46,7 +46,7 @@ export const pageRouteMap = {
   "{{name}}": pageRouteMapper<[
     {{#each paramsTupleElements}}
     {{name}}{{suffix}}: import(
-      "{{ createImport 'lib' 'pages' ../name 'types' }}"
+      "{{ createImport 'libPages' ../name 'types' }}"
     ).{{../params.id}}["{{name}}"],
     {{/each}}
   ]>(

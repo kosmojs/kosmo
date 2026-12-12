@@ -53,7 +53,7 @@ import { defineRoute } from "_/api";
 import type { UserData } from "./types";
 
 export default defineRoute<"users/data">(({ GET }) => [
-  GET<{ response: [200, "json", UserData] }>(async (event) => {
+  GET<{ response: [200, "json", UserData] }>(async (ctx) => {
     return await fetchUserData();
   }),
 ]);

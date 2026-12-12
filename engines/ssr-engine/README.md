@@ -13,10 +13,6 @@ Fills the `ssr` slot. Selected with:
 frontend: { stack: "react", ssr: true }
 ```
 
-## Generates
-
-`var/lib/ssr.ts`, the SSR route table and the server bundle entry.
-
 ## Notes
 
 Added on top of a frontend engine, which supplies the actual render calls.

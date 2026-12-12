@@ -1,0 +1,136 @@
+import type { ValidationSchemas } from "@kosmojs/core";
+import fetchFactory, {
+  type Options,
+  payloadResolver,
+} from "@kosmojs/core/fetch";
+
+import transport from "virtual:kosmo/fetch-transport";
+
+import { validationSchemaFactory } from "{{ createImport 'lib' 'typebox' }}";
+import { apiRouteMap, type ApiParamsMap } from "{{ createImport 'libCore' }}";
+import { type MaybeWrapped, unwrap as defaultUnwrap } from "{{ createImport 'lib' 'unwrap' }}";
+import type { ResponseT } from "{{ createImport 'libFetch' 'types' }}";
+
+export { FetchError, HTTPError, ValidationError } from "@kosmojs/core";
+
+const fetchApi = fetchFactory({ transport, route: "{{name}}" });
+const { paramsMapper, parametrize } = apiRouteMap["{{name}}"];
+
+export const validationSchemas = {
+  {{#if schemas.paramsSchema}}
+  params: validationSchemaFactory(
+    {{schemas.paramsSchema}},
+    { route: "{{name}}", target: "params" },
+  ),
+  {{/if}}
+
+  {{#each schemas.requestSchemas}}
+  {{target}}: {
+    {{#each methods}}
+    {{method}}: {
+      ...validationSchemaFactory(
+        {{schema}},
+        { route: "{{../../name}}", target: "{{../target}}" },
+      ),
+      {{#if runtimeValidation}}
+      runtimeValidation: {{runtimeValidation}},
+      {{/if}}
+      {{#if customErrors}}
+      customErrors: {{customErrors}},
+      {{/if}}
+    },
+    {{/each}}
+  },
+  {{/each}}
+
+  {{#if schemas.responseSchemas.length}}
+  response: {
+    {{#each schemas.responseSchemas}}
+    {{method}}: [
+      {{#each variants}}
+      {
+        {{#if bodySchema}}
+        ...validationSchemaFactory(
+          {{bodySchema}},
+          { route: "{{../../name}}", target: "{{../target}}" },
+        ),
+        {{/if}}
+        status: {{status}},
+        {{#if contentType}}
+        contentType: "{{contentType}}",
+        {{/if}}
+        {{#if runtimeValidation}}
+        runtimeValidation: {{runtimeValidation}},
+        {{/if}}
+        {{#if customErrors}}
+        customErrors: {{customErrors}},
+        {{/if}}
+      },
+      {{/each}}
+    ],
+    {{/each}}
+  },
+  {{/if}}
+}
+
+{{#each client.routeMethods}}
+export const {{method}} = (
+  _params{{#if ../client.optionalParams}}?{{/if}}: MaybeWrapped<
+    ApiParamsMap["{{../name}}"]
+  >,
+  _payload?: {
+    {{#each payloadTypes}}
+    {{target}}: MaybeWrapped<
+      import("{{ createImport 'libApi' ../../name 'types' }}").{{id}}
+    >,
+    {{/each}}
+  },
+  options?: Options & {
+    unwrap?: <T>(data: MaybeWrapped<T>) => T;
+  },
+): Promise<
+  {{#if responseType}}
+  ResponseT["{{../name}}"]["{{method}}"]
+  {{else}}
+  unknown
+  {{/if}}
+> => {
+  const { unwrap = defaultUnwrap, ...opts } = { ...options };
+  const params = unwrap(_params);
+  const payload = unwrap(_payload);
+
+  if (!import.meta.env.SSR) {
+    // validate only on client, skip double validation in SSR mode
+    {{#if ../schemas.paramsSchema}}
+    validationSchemas.params.validate(
+      paramsMapper(params as never, { coerceNumbers: true }),
+    );
+    {{/if}}
+    {{#each payloadTypes}}
+    validationSchemas.{{target}}.{{method}}.validate(
+      payloadResolver(
+        payload,
+        "{{target}}",
+        "{{method}}",
+        apiRouteMap["{{../../name}}"],
+      ),
+    );
+    {{/each}}
+  }
+
+  return fetchApi.{{method}}(
+    parametrize(params as never),
+    payload as never,
+    opts as never,
+  );
+}
+{{/each}}
+
+export type LoaderT = {
+  {{#each client.routeMethods}}
+  {{method}}: typeof {{method}};
+  {{/each}}
+  loadValidationSchemas: () => Promise<typeof validationSchemas>;
+}
+
+export default validationSchemas;

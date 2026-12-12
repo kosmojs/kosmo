@@ -7,14 +7,13 @@ export default defineConfig({
     ssr: true,
     ssg: false,
     tanstack: { query: false },
-    test: false,
+    test: { seed: false },
   },
   backend: {
     stack: "h3",
     base: "/svelte-h3/api",
-    test: false,
+    test: { seed: false },
   },
-  fetch: true,
   validation: true,
   typecheck: true,
 });

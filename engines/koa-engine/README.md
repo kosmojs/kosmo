@@ -13,11 +13,6 @@ Fills the `backend` slot. Selected with:
 backend: { stack: "koa" }
 ```
 
-## Generates
-
-`api/app.ts`, `api/errors.ts`, `api/dev.ts`, `api/server.ts` and `api/env.d.ts` in the source folder,
-plus the `_/api`, `_/api:factory` and `@api/` internals in `var/lib/`. Also exports `./lib` for its error-handler helpers.
-
 ## Notes
 
 The only backend with full support for path-to-regexp power syntax.

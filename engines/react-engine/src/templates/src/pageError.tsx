@@ -1,4 +1,4 @@
-import { errorPageFactory } from "{{ createImport 'lib' 'pages' }}";
+import { errorPageFactory } from "{{ createImport 'libPages' }}";
 
 export default errorPageFactory((props) => {
   return (

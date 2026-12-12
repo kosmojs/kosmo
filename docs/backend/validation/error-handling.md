@@ -77,21 +77,21 @@ if (error instanceof ValidationError) {
   const { target, errorMessage } = error;
   // e.g. "Validation failed: user: missing required properties: "email", "name";
   //       password: must be at least 8 characters long"
-  event.res.status = 400;
+  ctx.res.status = 400;
   return { error: errorMessage };
 }
 
 // Field-level errors (useful for form responses)
 if (error instanceof ValidationError) {
   const messages = error.errors.map(e => `${e.path}: ${e.message}`);
-  event.res.status = 400;
+  ctx.res.status = 400;
   return { error: "validation_error", target: error.target, messages };
 }
 
 // Log the invalid data, return a summary
 if (error instanceof ValidationError) {
   logger.error("Validation failed", { target: error.target, data: error.data });
-  event.res.status = 400;
+  ctx.res.status = 400;
   return { error: error.errorSummary };
 }
 ```

@@ -7,11 +7,11 @@ import { createMemo } from "solid-js";
 
 import { parseSearchParams, validatePage } from "./base";
 
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
-} from "{{ createImport 'lib' 'pages:types' }}";
+} from "{{ createImport 'libPages' 'types' }}";
 
 const live = <T extends object>(read: () => T): T => {
   return new Proxy({} as T, {

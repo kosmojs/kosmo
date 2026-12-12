@@ -1,7 +1,7 @@
 import { HTTPError, ValidationError } from "{{ createImport 'libApi' }}";
-import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
+import { errorHandlerFactory } from "{{ createImport 'libApi' 'factory' }}";
 
-export default errorHandlerFactory(async (error, event) => {
+export default errorHandlerFactory(async (error, ctx) => {
   const [status, message = "Unknown error occurred"] =
     error instanceof HTTPError
       ? [error.status, error.message]
@@ -9,7 +9,7 @@ export default errorHandlerFactory(async (error, event) => {
         ? [400, `${error.target}: ${error.errorMessage}`]
         : [error.statusCode || 500, error.message];
 
-  const accept = event.req.headers.get("accept");
+  const accept = ctx.req.headers.get("accept");
 
   return accept?.includes("application/json")
     ? new Response(JSON.stringify({ error: message }), {

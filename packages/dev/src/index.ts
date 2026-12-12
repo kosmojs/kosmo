@@ -8,7 +8,6 @@ import type {
 import { containsPathTraversalPatterns } from "@kosmojs/lib";
 
 import coreEngine from "@kosmojs/core-engine";
-import fetchEngine from "@kosmojs/fetch-engine";
 import h3Engine from "@kosmojs/h3-engine";
 import honoEngine from "@kosmojs/hono-engine";
 import koaEngine from "@kosmojs/koa-engine";
@@ -25,7 +24,6 @@ import vueEngine from "@kosmojs/vue-engine";
 
 export {
   coreEngine,
-  fetchEngine,
   h3Engine,
   honoEngine,
   koaEngine,
@@ -59,7 +57,7 @@ export const defineConfig = (
   origConfig: FolderConfig,
 ): Pick<SourceFolder, "config" | "engines"> => {
   const config = { ...origConfig };
-  const { frontend, backend, sidecar, fetch, validation } = config;
+  const { frontend, backend, sidecar, validation } = config;
 
   for (const key of ["frontend", "backend"] as const) {
     if (config[key]) {
@@ -103,7 +101,7 @@ export const defineConfig = (
 
   // validation covers request validation on the backend
   // and route validation (params/query) on the frontend
-  if (validation && (backend || frontend)) {
+  if (validation) {
     if (validation === true) {
       engines.push(typeboxEngine());
     } else {
@@ -123,15 +121,6 @@ export const defineConfig = (
       typeof frontend.stack === "object" //
         ? frontend.stack.name
         : frontend.stack;
-
-    // fetch engine should run before frontend
-    if (fetch) {
-      if (fetch === true) {
-        engines.push(fetchEngine());
-      } else if (fetch.engine) {
-        engines.push(fetch.engine);
-      }
-    }
 
     if (frontend.engine) {
       engines.push(frontend.engine);
@@ -160,10 +149,6 @@ export const defineConfig = (
 
   if (backend?.test || frontend?.test || sidecar?.test) {
     engines.push(vitestEngine());
-    if (!engines.some((e) => e.meta.slot === "fetch")) {
-      // backend testing implies fetch clients
-      engines.push(fetchEngine());
-    }
   }
 
   return {

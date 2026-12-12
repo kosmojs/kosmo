@@ -45,7 +45,6 @@
   },
   "devDependencies": {
     "@kosmojs/core-engine": "workspace:^",
-    "@kosmojs/fetch-engine": "workspace:^",
     "@kosmojs/h3-engine": "workspace:^",
     "@kosmojs/hono-engine": "workspace:^",
     "@kosmojs/koa-engine": "workspace:^",

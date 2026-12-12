@@ -4,6 +4,8 @@ import { resolveRoutes } from "#/api/routes";
 import type { HandlerDefinition, LoadedRouteSource } from "#/api/types";
 import type { ValidationSchemas } from "#/types";
 
+import { createBodyparsers, createMetaparsers } from "./parsers";
+
 type Middleware = (ctx: never, next: Function) => unknown;
 
 const PARAMS = { id: 1, name: "kosmo" };
@@ -54,15 +56,12 @@ const build = (sources: Array<LoadedRouteSource<Middleware>>) => {
   return resolveRoutes<Middleware, Middleware>(sources, {
     productionBuild: false,
     createMetaparsers: () =>
-      ({
-        method: () => "GET",
+      createMetaparsers({
         pathname: () => "/r/1/kosmo",
         params: () => PARAMS,
         query: () => QUERY,
-        headers: () => ({}),
-        cookies: () => ({}),
-      }) as never,
-    createBodyparsers: () => ({}) as never,
+      }),
+    createBodyparsers: () => createBodyparsers(),
     responseResolver: () => {
       return { status: 200, contentType: null, body: async () => undefined };
     },
@@ -124,14 +123,6 @@ describe("a route carrying schemas", () => {
 });
 
 describe("a schema that cannot validate fails loudly", () => {
-  test("params missing from an otherwise validated route", async () => {
-    // schemas were emitted for this route, so params must be among them -
-    // its absence is a codegen bug, not a route that opted out
-    await expect(
-      validatedIn({ query: { GET: permissive } } as never),
-    ).rejects.toThrow(/malformed params schema for GET - no validate\(\)/);
-  });
-
   test("params present but without validate()", async () => {
     await expect(validatedIn({ params: malformed })).rejects.toThrow(
       /malformed params schema for GET - no validate\(\)/,
@@ -146,10 +137,12 @@ describe("a schema that cannot validate fails loudly", () => {
 });
 
 describe("a route carrying no schemas", () => {
-  test("validates nothing - every target stays empty, params included", async () => {
+  test("still publishes params, and leaves every other target empty", async () => {
     const validated = await validatedIn(undefined);
 
-    for (const target of TARGETS) {
+    expect(validated.params).toEqual(PARAMS);
+
+    for (const target of TARGETS.filter((target) => target !== "params")) {
       expect(validated[target], target).toBeUndefined();
     }
   });
@@ -157,19 +150,22 @@ describe("a route carrying no schemas", () => {
   test("an empty schema map reads the same as none", async () => {
     const validated = await validatedIn();
 
-    for (const target of TARGETS) {
+    expect(validated.params).toEqual(PARAMS);
+
+    for (const target of TARGETS.filter((target) => target !== "params")) {
       expect(validated[target], target).toBeUndefined();
     }
   });
 
-  test("composes no validators at all", async () => {
+  test("composes the same validator slots without schemas", async () => {
     const [validated] = build([
       routeSource("a", { params: permissive }, () => {}),
     ]);
     const [plain] = build([routeSource("b", undefined, () => {})]);
 
-    // the unvalidated route is shorter by exactly the validator set
-    expect(plain.middleware.length).toBeLessThan(validated.middleware.length);
+    // params publishes on every route, and the no-op slots remain available
+    // for user overrides even when the route declares no schemas
+    expect(plain.middleware.length).toEqual(validated.middleware.length);
   });
 });
 
@@ -191,7 +187,8 @@ describe("validation is per route", () => {
     }
 
     expect(seen.validated.params).toEqual(PARAMS);
-    expect(seen.plain.params).toBeUndefined();
+    expect(seen.plain.params).toEqual(PARAMS);
+    expect(seen.plain.query).toBeUndefined();
   });
 
   test("a malformed schema on one route does not reach another", async () => {

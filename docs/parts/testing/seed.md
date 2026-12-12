@@ -1,7 +1,12 @@
-Seeding test files is enabled by default, so `test: true` is shorthand for `{ seed: true }`.
-Seeding writes a starter `index.test.ts` file beside each route.
+Seeding test files is off by default.
+`test: true` (or `test: { seed: true }`) is shorthand for enabling seeding,
+which writes a starter `index.test.ts` file beside each route.
 
-Set `seed: false` to disable seeding and write test files by hand.
+With the default `test: { seed: false }`, testing is still enabled:
+existing `index.test.ts` / `index.spec.ts` files are discovered and run,
+but no test files are created for you.
+
+Set `seed: true` to enable seeding, or write test files by hand.
 
 ~~~ts [Enable testing but do not seed test files]
 export default defineConfig({

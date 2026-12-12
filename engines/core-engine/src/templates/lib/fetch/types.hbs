@@ -1,0 +1,11 @@
+export type ResponseT = {
+{{#each apiRoutes}}
+  "{{name}}": {
+    {{#each client.responseTypes}}{{method}}:
+    {{#each types}}
+    | import("{{ createImport 'libApi' ../../name 'types' }}").{{id}}
+    {{/each}};
+    {{/each}}
+  };
+{{/each}}
+}

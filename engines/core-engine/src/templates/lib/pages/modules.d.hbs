@@ -1,0 +1,5 @@
+{{#each routes}}
+declare module "{{ createImport 'libPages' name 'types' }}" {
+  {{text}}
+}
+{{/each}}

@@ -264,15 +264,6 @@ importers:
         specifier: workspace:^
         version: link:../../packages/lib
 
-  engines/fetch-engine:
-    dependencies:
-      '@kosmojs/core':
-        specifier: workspace:^
-        version: link:../../packages/core
-      '@kosmojs/lib':
-        specifier: workspace:^
-        version: link:../../packages/lib
-
   engines/h3-engine:
     dependencies:
       '@kosmojs/core':
@@ -281,9 +272,6 @@ importers:
       '@kosmojs/lib':
         specifier: workspace:^
         version: link:../../packages/lib
-      crc:
-        specifier: ^4.3.2
-        version: 4.3.2
     devDependencies:
       h3:
         specifier: 2.0.2
@@ -300,9 +288,6 @@ importers:
       '@kosmojs/lib':
         specifier: workspace:^
         version: link:../../packages/lib
-      crc:
-        specifier: ^4.3.2
-        version: 4.3.2
     devDependencies:
       '@hono/node-server':
         specifier: ^2.1.11
@@ -322,9 +307,6 @@ importers:
       '@kosmojs/lib':
         specifier: workspace:^
         version: link:../../packages/lib
-      crc:
-        specifier: ^4.3.2
-        version: 4.3.2
     devDependencies:
       '@koa/router':
         specifier: ^15.7.1
@@ -501,19 +483,6 @@ importers:
       vite:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-    devDependencies:
-      '@hono/node-server':
-        specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.23)
-      hono:
-        specifier: ^4.13.23
-        version: 4.13.23
-      path-to-regexp:
-        specifier: ^8.4.2
-        version: 8.4.2
-      tinyglobby:
-        specifier: ^0.2.17
-        version: 0.2.17
 
   engines/svelte-engine:
     dependencies:
@@ -642,6 +611,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@hono/node-server':
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.23)
       cookie:
         specifier: ^2.0.2
         version: 2.0.2
@@ -657,6 +629,12 @@ importers:
       string-width:
         specifier: ^8.3.0
         version: 8.3.0
+      tinyglobby:
+        specifier: ^0.2.17
+        version: 0.2.17
+      typebox:
+        specifier: ^1.4.8
+        version: 1.4.8
     devDependencies:
       hono:
         specifier: ^4.13.23
@@ -744,9 +722,6 @@ importers:
       '@kosmojs/core-engine':
         specifier: workspace:^
         version: link:../../engines/core-engine
-      '@kosmojs/fetch-engine':
-        specifier: workspace:^
-        version: link:../../engines/fetch-engine
       '@kosmojs/h3-engine':
         specifier: workspace:^
         version: link:../../engines/h3-engine

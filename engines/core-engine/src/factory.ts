@@ -4,12 +4,7 @@ import {
   type ApiRoute,
   defaults,
   type PageRoute,
-  type RequestValidationDefinition,
-  type RequestValidationTarget,
-  RequestValidationTargets,
   type ResolvedEntry,
-  type ResponseValidationDefinition,
-  type ValidationTarget,
 } from "@kosmojs/core";
 import {
   createAliasPatterns,
@@ -23,6 +18,7 @@ import {
   sortRoutes,
 } from "@kosmojs/lib";
 
+import { createAssetsFactory } from "./assets";
 import * as templates from "./templates";
 
 export default defineEngineFactory((projectSettings, sourceFolder) => {
@@ -39,6 +35,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ...routeRenderHelpers(),
     },
   });
+
+  const generateAssets = createAssetsFactory(projectSettings, sourceFolder);
 
   const seed = async () => {
     // overwrite only if empty
@@ -188,8 +186,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
 
     for (const [file, template] of [
       ["config.ts", templates.libCoreConfig],
-      ["ssr.ts", templates.libCoreSSR],
-      ["ssr-store.ts", templates.libCoreSSRStore],
       ["index.ts", templates.libCoreIndex],
     ] as const) {
       await deployLibFile(createPath.libCore(file), template, {
@@ -202,6 +198,27 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ),
       });
     }
+
+    for (const [file, template] of [
+      ["errors.ts", templates.libSsrErrors],
+      ["store.ts", templates.libSsrStore],
+    ] as const) {
+      await deployLibFile(createPath.lib("ssr", file), template);
+    }
+
+    /**
+     * unwrap file supposed to be replaced by specialized engines,
+     * write it only at initialization.
+     * fetch engine always runs before other engines
+     * so it is safe to re-initialize this file before specialized engines update it.
+     * */
+    await deployLibFile(createPath.lib("unwrap.ts"), templates.libUnwrap, {});
+
+    await deployLibFile(
+      createPath.libFetch("transport.ts"),
+      templates.libFetchTransport,
+      {},
+    );
 
     await generateLibFiles([], false);
   };
@@ -269,7 +286,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       });
 
       await deployLibFile(
-        createPath.lib("pages:errors.ts"),
+        createPath.libPages("errors.ts"),
         templates.libPagesErrors,
         {
           errorPages: [
@@ -285,7 +302,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       );
 
       await deployLibFile(
-        createPath.lib("pages:types.ts"),
+        createPath.libPages("types.ts"),
         templates.libPagesTypes,
         {
           routes: pageRoutes
@@ -303,13 +320,13 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       );
 
       await deployLibFile(
-        createPath.lib("pages:base.ts"),
+        createPath.libPages("base.ts"),
         templates.libPagesBase,
         {},
       );
 
       await deployLibFile(
-        createPath.lib("pages:modules.d.ts"),
+        createPath.libPages("modules.d.ts"),
         templates.libPagesModules,
         {
           routes: pageRoutes.map((route) => {
@@ -325,7 +342,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
 
     if (backend) {
       await deployLibFile(
-        createPath.lib("api:modules.d.ts"),
+        createPath.libApi("modules.d.ts"),
         templates.libApiModules,
         {
           routes: apiRoutes.map((route) => {
@@ -346,191 +363,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       { overwrite },
     );
 
-    /**
-     * Schemas follow the routes, not the folder config:
-     * engine tests and direct `routesFactory` consumers scan a fixture with `config: {}`,
-     * and its API routes still need their per-route `schemas.ts` files.
-     * */
-    if (backend || frontend || entries.length) {
-      await generateSchemas(entries);
-    }
-  };
-
-  const generateSchemas = async (entries: Array<ResolvedEntry>) => {
-    const pageRoutes = entries.flatMap(({ kind, entry }) => {
-      if (kind !== "pageRoute") {
-        return [];
-      }
-
-      const hasParams = entry.pathTokens.some((e) => e.kind === "param")
-        ? entry.params.resolvedType
-        : false;
-
-      const [query] = entry.validationDefinitions
-        ? entry.validationDefinitions.flatMap((def) => {
-            return def.target === "query"
-              ? def.schema.resolvedType
-                ? [def]
-                : []
-              : [];
-          })
-        : [undefined];
-
-      return hasParams || query
-        ? [
-            {
-              name: entry.name,
-              paramsSchema: hasParams
-                ? JSON.stringify(entry?.params?.resolvedType?.jsonSchema)
-                : undefined,
-              paramsNumeric: JSON.stringify(
-                entry.params.resolvedType?.numericProperties ?? [],
-              ),
-              paramsArray: JSON.stringify(
-                entry.params.schema
-                  .filter((param) => param.kind === "splat")
-                  .map((param) => param.name),
-              ),
-              querySchema: query?.schema.resolvedType
-                ? JSON.stringify(query.schema.resolvedType.jsonSchema)
-                : undefined,
-              queryNumeric: JSON.stringify(
-                query?.schema.resolvedType?.numericProperties ?? [],
-              ),
-              queryBoolean: JSON.stringify(
-                query?.schema.resolvedType?.booleanProperties ?? [],
-              ),
-            },
-          ]
-        : [];
-    });
-
-    await deployLibFile(
-      createPath.lib("pages:schemas.ts"),
-      templates.libPagesSchemas,
-      { pageRoutes },
-    );
-
-    for (const { kind, entry } of entries) {
-      if (kind === "apiRoute") {
-        const resolvedTypes = [
-          entry.params,
-          ...entry.validationDefinitions.flatMap((def) => {
-            return def.target === "response"
-              ? (def.variants as never)
-              : [def.schema];
-          }),
-        ].flatMap(({ resolvedType }) => {
-          return resolvedType ? [resolvedType] : [];
-        });
-
-        const requestSchemas: Array<{
-          target: RequestValidationTarget;
-          methods: Array<{
-            route: string;
-            method: string;
-            target: RequestValidationTarget;
-            schema: RequestValidationDefinition["schema"];
-            runtimeValidation?: string;
-            customErrors?: string;
-          }>;
-        }> = (
-          [
-            ...new Set(
-              entry.validationDefinitions.flatMap(({ target }) => {
-                return Object.keys(RequestValidationTargets).includes(target)
-                  ? [target]
-                  : [];
-              }),
-            ),
-          ] as Array<RequestValidationTarget>
-        ).map((target) => {
-          return {
-            target,
-            methods: entry.methods.flatMap((method) => {
-              const def = entry.validationDefinitions.find((e) => {
-                return e.method === method ? e.target === target : false;
-              }) as RequestValidationDefinition;
-              return def
-                ? [
-                    {
-                      route: entry.name,
-                      method,
-                      target,
-                      schema: def.schema,
-                      ...(def.runtimeValidation === undefined
-                        ? {}
-                        : {
-                            runtimeValidation: JSON.stringify(
-                              def.runtimeValidation,
-                            ),
-                          }),
-                      ...(def.customErrors === undefined
-                        ? {}
-                        : {
-                            customErrors: JSON.stringify(def.customErrors),
-                          }),
-                    },
-                  ]
-                : [];
-            }),
-          };
-        });
-
-        const responseSchemas: Array<{
-          method: string;
-          variants: Array<
-            ResponseValidationDefinition["variants"][number] & {
-              route: string;
-              target: ValidationTarget;
-              runtimeValidation?: string;
-              customErrors?: string;
-            }
-          >;
-        }> = entry.methods.flatMap((method) => {
-          const def = entry.validationDefinitions.find((e) => {
-            return e.method === method ? e.target === "response" : false;
-          }) as ResponseValidationDefinition;
-          return def
-            ? [
-                {
-                  method,
-                  variants: def.variants.map((variant) => {
-                    return {
-                      route: entry.name,
-                      target: "response",
-                      ...variant,
-                      ...(def.runtimeValidation === undefined
-                        ? {}
-                        : {
-                            runtimeValidation: JSON.stringify(
-                              def.runtimeValidation,
-                            ),
-                          }),
-                      ...(def.customErrors === undefined
-                        ? {}
-                        : { customErrors: JSON.stringify(def.customErrors) }),
-                    };
-                  }),
-                },
-              ]
-            : [];
-        });
-
-        await deployLibFile(
-          createPath.libApi(entry.name, "schemas.ts"),
-          templates.libApiSchemas,
-          {
-            route: entry,
-            resolvedTypes: resolvedTypes.map(({ name, jsonSchema }) => {
-              return { name, jsonSchema: JSON.stringify(jsonSchema) };
-            }),
-            requestSchemas,
-            responseSchemas,
-          },
-        );
-      }
-    }
+    await generateAssets(entries);
   };
 
   return {

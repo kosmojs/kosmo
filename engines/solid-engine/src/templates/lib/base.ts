@@ -3,7 +3,7 @@ import type { RoutePreloadFuncArgs } from "@solidjs/router";
 import { parseSearchParams } from "@kosmojs/core";
 import { validatePage } from "@kosmojs/core/pages";
 
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 export type {
   PageRouteSerialized,

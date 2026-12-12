@@ -97,18 +97,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     entries: Array<ResolvedEntry>,
     overwrite: boolean,
   ) => {
-    // defineRoute for the index.ts of page routes
-    await deployLibFile(
-      createPath.lib("pages.ts"),
-      templates.libPages,
-      {},
-      { overwrite },
-    );
-
-    const routes = entries.flatMap(({ kind, entry }) => {
-      return kind === "pageRoute" ? [entry] : [];
-    });
-
     const layouts = entries.flatMap(({ kind, entry }) => {
       return kind === "pageLayout" ? [entry] : [];
     });
@@ -143,15 +131,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         createPath.libEntry(file),
         template,
         { files, layouts },
-        { overwrite },
-      );
-    }
-
-    for (const [file, template] of [["router.ts", templates.libRouter]]) {
-      await deployLibFile(
-        createPath.lib(file),
-        template,
-        { routes },
         { overwrite },
       );
     }
@@ -195,6 +174,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       for (const [file, template] of [
         ["app.ts", templates.libApp],
         ["base.ts", templates.libBase],
+        ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
         ["use.ts", templates.libUse],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
@@ -202,8 +182,13 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["pageSamples/page.tsx", templates.libPageSamplesPage],
         ["pageSamples/404.tsx", templates.libPageSamples404],
       ]) {
-        await deployLibFile(createPath.lib(file), template, {});
+        await deployLibFile(createPath.lib(file), template);
       }
+
+      await deployLibFile(
+        createPath.libPages("index.ts"),
+        templates.libPagesIndex,
+      );
 
       // deploy global src files that does not change when routes updates
       for (const [file, template] of [

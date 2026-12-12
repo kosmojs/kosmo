@@ -7,12 +7,12 @@ import {
   validatePage,
 } from "./base";
 
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
+import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
-} from "{{ createImport 'lib' 'pages:types' }}";
-import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
+} from "{{ createImport 'libPages' 'types' }}";
 
 /**
  * Hooks read the route context on every render.

@@ -16,17 +16,13 @@ import {
   DEFAULT_HOST,
   DEFAULT_PREVIEW_HOST,
   defaults,
+  type FolderConfig,
   FRONTENDS,
+  type ProjectSettings,
+  type SourceFolder,
 } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
-import {
-  type FolderConfig,
-  findFreePortRange,
-  loadEnvFiles,
-  type ProjectSettings,
-  pathResolver,
-  type SourceFolder,
-} from "@kosmojs/lib";
+import { findFreePortRange, loadEnvFiles, pathResolver } from "@kosmojs/lib";
 
 import { dependencies } from "../package.json";
 import {
@@ -143,6 +139,46 @@ export const setupTestProject = async (
     });
   };
 
+  /**
+   * Adds the config and engines written to `src/kosmo.config.ts` to the scaffolded folder.
+   * The source folder returned by `setupTestProject` is what was passed in - it has no engines yet,
+   * so a build from it parses `.tsx` as TS and fails with `Unexpected JSX expression`.
+   * */
+  const resolveSourceFolder = async (
+    folder: SourceFolder,
+  ): Promise<SourceFolder> => {
+    const jiti = createJiti(project.root);
+
+    const { config, engines } = await jiti.import<
+      Pick<SourceFolder, "config" | "engines">
+    >(createPath.src("kosmo.config.ts"), { default: true });
+
+    // read env files as the cli does, with the project's mode
+    const envSources = await loadEnvFiles({
+      root: project.root,
+      name: folder.name,
+      mode: project.mode,
+      config,
+    });
+
+    return { ...folder, config, engines, envSources };
+  };
+
+  /**
+   * Rebuilds the project after its sources change, without restarting servers.
+   * Resolves each folder's config and engines first,
+   * so callers can pass the scaffolded `sourceFolder` directly.
+   * */
+  const buildProject = async (folders: Array<SourceFolder>) => {
+    const sourceFolders = [];
+
+    for (const folder of folders) {
+      sourceFolders.push(await resolveSourceFolder(folder));
+    }
+
+    await chassis("build", { ...project, sourceFolders });
+  };
+
   const bootstrapProject = async (
     beforeBuild?: () => Promise<void>,
   ): Promise<() => Promise<void>> => {
@@ -209,7 +245,7 @@ export const setupTestProject = async (
     await writeFile(
       createPath.api("server.ts"),
       `
-        import { serve } from "${defaults.libPrefix}/api:factory";
+        import { serve } from "${defaults.libPrefix}/api/factory";
         import app from "./app";
         export default () => serve(app, { host: "${host}", port: ${port} });
       `,
@@ -220,21 +256,7 @@ export const setupTestProject = async (
 
     await installDependencies(project.root);
 
-    const jiti = createJiti(project.root);
-
-    const { config, engines } = await jiti.import<
-      Pick<SourceFolder, "config" | "engines">
-    >(createPath.src("kosmo.config.ts"), { default: true });
-
-    // read env files as the cli does, with the project's mode
-    const envSources = await loadEnvFiles({
-      root: project.root,
-      name: sourceFolder.name,
-      mode: project.mode,
-      config,
-    });
-
-    const sourceFolders = [{ ...sourceFolder, config, engines, envSources }];
+    const sourceFolders = [await resolveSourceFolder(sourceFolder)];
 
     await chassis("build", { ...project, sourceFolders });
 
@@ -641,6 +663,7 @@ export const setupTestProject = async (
     project,
     sourceFolder,
     bootstrapProject,
+    buildProject,
     createApiRoutes,
     createApiRouteFiles,
     createPageRoutes,

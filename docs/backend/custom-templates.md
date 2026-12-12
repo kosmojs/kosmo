@@ -184,7 +184,7 @@ export default defineRoute<"{{name}}">(({ GET }) => [
 import { defineRoute } from "_/api";
 
 export default defineRoute<"{{name}}">(({ GET }) => [
-  GET(async (event) => {
+  GET(async (ctx) => {
     // return the value directly - objects serialize as JSON
     return { ok: true };
   }),

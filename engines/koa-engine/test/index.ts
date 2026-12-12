@@ -12,14 +12,14 @@ import {
 } from "@kosmojs/core/api";
 
 import {
-  createBodyparsers,
-  createMetaparsers,
-} from "#/templates/lib/@api/parsers";
-import {
   defineRoute,
   type ParameterizedMiddleware,
   use,
 } from "#/templates/lib/api";
+import {
+  createBodyparsers,
+  createMetaparsers,
+} from "#/templates/lib/api/parsers";
 
 export { defineRoute, type ParameterizedMiddleware, use };
 

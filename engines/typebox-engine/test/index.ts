@@ -1,20 +1,18 @@
 import { resolve } from "node:path";
 
 import type {
+  ProjectSettings,
+  SourceFolder,
   ValidationSchema,
   ValidationSchemas,
   ValidationTarget,
 } from "@kosmojs/core";
-import {
-  type ProjectSettings,
-  pathResolver,
-  type SourceFolder,
-} from "@kosmojs/lib";
+import { createRouteEntry, pathResolver } from "@kosmojs/lib";
 
 import coreEngine from "@kosmojs/core-engine";
 import typeboxEngine from "@kosmojs/typebox-engine";
 
-export { TYPEBOX_MESSAGE_CODES as MESSAGE_CODES } from "@kosmojs/core";
+export { TYPEBOX_MESSAGE_CODES as MESSAGE_CODES } from "@kosmojs/core/typebox";
 
 export const appRoot = resolve(import.meta.dirname, "@fixtures/app");
 
@@ -41,11 +39,23 @@ export const project: ProjectSettings = {
 export const importSchema = async (
   route: RouteName,
   schemaPath: "params" | `${ValidationTarget}.${"GET" | "POST"}`,
-) => {
+): Promise<ValidationSchema | undefined> => {
   const { createPath } = pathResolver(project, sourceFolder);
 
+  const routeEntry = createRouteEntry(
+    project,
+    sourceFolder,
+    createPath.api(route, "index.ts"),
+  );
+
+  if (!routeEntry) {
+    throw new Error(
+      `createRouteEntry: failed creating route entry for "${route}"`,
+    );
+  }
+
   const schemas: { validationSchemas: ValidationSchemas } = await import(
-    createPath.libApi(route, `schemas.ts?${Date.now()}`)
+    createPath.libAssets(routeEntry.id)
   );
 
   if (schemaPath === "params") {
@@ -58,7 +68,7 @@ export const importSchema = async (
   ];
 
   if (target === "response") {
-    return schemas.validationSchemas.response?.[method][0];
+    return schemas.validationSchemas.response?.[method][0] as never;
   }
 
   return (

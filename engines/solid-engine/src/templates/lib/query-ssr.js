@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/solid-query";
 
-import { store } from "{{ createImport 'libCore' 'ssr-store' }}";
+import { store } from "{{ createImport 'lib' 'ssr/store' }}";
 
 export const createQueryClient = (options) => {
   const client = new QueryClient(options);

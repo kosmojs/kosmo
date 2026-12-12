@@ -3,7 +3,7 @@ import { use } from "{{ createImport 'libApi' }}";
 export type UseT = {};
 
 export default [
-  use<UseT>(async (event, next) => {
+  use<UseT>(async (ctx, next) => {
     return next();
   }),
 ];

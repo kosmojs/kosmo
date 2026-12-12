@@ -3,14 +3,13 @@ import type {
   BackendOptions,
   FrontendOptions,
   SidecarOptions,
+  TypeboxOptions,
 } from "./integrations";
-import type { TypeboxOptions } from "./typebox";
 
 export type FolderConfig = {
   frontend?: FrontendOptions;
   backend?: BackendOptions;
   sidecar?: SidecarOptions;
-  fetch?: boolean | { engine?: EngineSignature };
   validation?: boolean | TypeboxOptions;
   typecheck?: boolean;
 

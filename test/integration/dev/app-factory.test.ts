@@ -54,7 +54,7 @@ for (const backend of ["hono", "koa", "h3"] as const) {
     const base = project.sourceFolder.config.backend?.base as string;
 
     const appSource = `
-      import appFactory from "${defaults.libPrefix}/api:factory";
+      import appFactory from "${defaults.libPrefix}/api/factory";
       export default appFactory(
         ${callback[backend](`${base}/shop/custom`, "callback")},
       );

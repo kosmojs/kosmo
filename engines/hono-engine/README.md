@@ -13,11 +13,6 @@ Fills the `backend` slot. Selected with:
 backend: { stack: "hono" }
 ```
 
-## Generates
-
-`api/app.ts`, `api/errors.ts`, `api/dev.ts`, `api/server.ts` and `api/env.d.ts` in the source folder,
-plus the `_/api`, `_/api:factory` and `@api/` internals in `var/lib/`.
-
 ## Notes
 
 Hono's router ignores a `HEAD` handler when a `GET` exists, so the `GET` fallback always wins there.

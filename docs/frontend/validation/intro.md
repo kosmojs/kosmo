@@ -161,7 +161,8 @@ Values are coerced with the same rules as the backend before checking:
 | params | ✅ coerced | ❌ |
 | query | ✅ coerced | ✅ coerced (`"true"` / `"false"`) |
 
-Page validation is wired when the folder's `validation` option is enabled - the default for new folders.
+Page validation is enabled by default for any folder with a frontend.
+Set the folder's `validation` option to `false` to disable it.
 With it off, `index.ts` still types the route, but no runtime schema is built.
 
 ## What pages do not validate

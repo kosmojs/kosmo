@@ -10,7 +10,7 @@ declare module "{{ createImport 'libCore' }}" {
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
 }
 
-declare module "{{ createImport 'lib' 'fetch' }}" {
+declare module "{{ createImport 'libFetch' }}" {
   export type ResponseT = Record<string, Record<string, unknown>>;
   const fetchClients: Record<string, Record<string, Function>>;
   export default fetchClients;

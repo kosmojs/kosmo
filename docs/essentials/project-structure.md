@@ -130,19 +130,31 @@ while the `_/` names you import stay the same:
 ```txt
 var/lib/
 ├── tsconfig.json         -> shared base for the root tsconfig
+├── env.d.ts              -> virtual modules and VRefine
+├── global.d.ts           -> global route/type helpers
 └── front/
     ├── tsconfig.json     -> this folder's path mappings + jsxImportSource
-    ├── api.ts            -> _/api          defineRoute, use
-    ├── api:factory.ts    -> _/api:factory  appFactory, errorHandlerFactory
-    ├── api:dev.ts        -> _/api:dev      devSetup
+    ├── api/
+    │   ├── index.ts      -> _/api          defineRoute, use
+    │   ├── factory.ts    -> _/api/factory  appFactory, errorHandlerFactory
+    │   └── dev.ts        -> _/api/dev      devSetup
+    ├── assets/           -> per-route fetch client + validation schemas
+    ├── core/             -> _/core         route tables, config
+    ├── fetch/
+    │   ├── index.ts      -> _/fetch        lazy client map + ResponseT
+    │   └── transport.ts  -> server-side in-process dispatch
+    ├── pages/            -> _/pages        defineRoute, page schemas, types
     ├── app.tsx           -> _/app          the AppProvider seam
     ├── router.tsx        -> _/router       routerFactory, createRouters
     ├── query.ts          -> _/query        TanStack client (when enabled)
     ├── use.ts            -> _/use          validated hooks, all frameworks
+    ├── typebox.ts        -> validation schema factory
+    ├── unwrap.ts         -> MaybeWrapped unwrapping
+    ├── ssr/              -> server rendering helpers
     ├── entry/
     │   ├── client.ts     -> _/entry/client
     │   └── server.ts     -> _/entry/server
-    └── fetch/            -> _/fetch        typed clients + ResponseT
+    └── pageSamples/      -> seeded page and error samples
 ```
 
 **`var/lib/` is disposable.**
@@ -167,11 +179,11 @@ The three starting with `#` reach the same place from anywhere in the project;
 ```ts
 import { db } from "#/db";                    // my-app/db.ts
 import type { User } from "@/types/user";     // src/front/types/user.ts
-import { defineRoute } from "_/api";          // var/lib/front/api.ts
-import fetchClients from "_/fetch";           // var/lib/front/fetch/
+import { defineRoute } from "_/api";          // var/lib/front/api/index.ts
+import fetchClients from "_/fetch";           // var/lib/front/fetch/index.ts
 ```
 
-`@/` and `_/` are **folder-relative**: the same `_/api` in `src/admin` resolves to `var/lib/admin/api.ts`.
+`@/` and `_/` are **folder-relative**: the same `_/api` in `src/admin` resolves to `var/lib/admin/api/index.ts`.
 That is what keeps folders isolated - `admin`'s route names and navigation types never leak into `front`.
 
 `#src/` and `#lib/` reach any folder by name, from anywhere -
@@ -213,7 +225,8 @@ and what covers code no folder imports yet.
 dist/front/
 ├── api/
 │   ├── app.js            -> the app instance, for custom mounting
-│   └── server.js         -> ready-to-run backend server
+│   ├── server.js         -> ready-to-run backend server
+│   └── assets/           -> lazy route modules (handler, middleware, schemas)
 ├── sidecar/              -> only when the folder declares one
 │   ├── entry.js
 │   └── run.js            -> the runner, started with node

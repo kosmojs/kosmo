@@ -41,14 +41,13 @@ export default defineConfig({
     ssr: true,
     ssg: false,
     tanstack: { query: false },
-    test: true,
+    test: { seed: false },
   },
   backend: {
     stack: "hono", // or h3, koa
     base: "/api",
-    test: true,
+    test: { seed: false },
   },
-  fetch: true,
   validation: true,
   typecheck: true,
   cacheDir: "cache", // optional, shared by cache-producing features
@@ -176,7 +175,11 @@ and gives each SSR request its own client. [Details&nbsp;›](/frontend/tanstack
 
 Setup [frontend testing](/frontend/testing).
 
-Off by default; set to `true`, or to an [object](/frontend/testing#the-test-option), to enable.
+Enabled by default with `seed: false`: the harness is generated
+and existing `index.test.ts` / `index.spec.ts` files under `pages/` are discovered and run,
+without seeding a test file for every route.
+
+Set `test: true` (or `test: { seed: true }`) to seed starter tests; set `test: false` to disable testing.
 
 ### frontend.templates
 
@@ -320,7 +323,11 @@ If it carries dynamic segments, their names must match the target route's parame
 
 Setup [backend testing](/backend/testing).
 
-Off by default; set to `true`, or to an [object](/backend/testing#the-test-option), to enable.
+Enabled by default with `seed: false`: the harness is generated
+and existing `index.test.ts` / `index.spec.ts` files under `api/` are discovered and run,
+without seeding a test file for every route.
+
+Set `test: true` (or `test: { seed: true }`) to seed starter tests; set `test: false` to disable testing.
 
 ### backend.templates
 
@@ -404,17 +411,6 @@ defineConfig({
 });
 ```
 
-## fetch
-
-Typed [fetch clients](/fetch/intro) in `_/fetch`.
-
-```ts
-fetch: true
-```
-
-Clients are derived from the backend's routes, so this only produces anything
-when the folder also has a `backend`.
-
 ## typecheck
 
 Whether [kosmo typecheck](/cli/typecheck) covers this folder. On by default:
@@ -463,8 +459,9 @@ Runtime validators derived from [your&nbsp;types](/validation/intro).
 It validates incoming requests on the [backend](/backend/validation/intro) and
 page params/query on the [frontend](/frontend/validation/intro).
 
-A folder needs `validation` enabled for page validation to be wired.
-It is off when the key is omitted; `create kosmo` and `kosmo folder` write `validation: true` into every folder they scaffold.
+Validation is enabled by default for any folder with a frontend or backend -
+page validation and API validation are wired automatically.
+Set `validation: false` to disable it.
 
 ```ts
 validation: true
@@ -523,12 +520,13 @@ export default defineConfig({
     ssr: true,
     ssg: false,
     tanstack: { query: false },
+    test: { seed: false },
   },
   backend: {
     stack: "hono",
     base: "/front/api",
+    test: { seed: false },
   },
-  fetch: true,
   validation: true,
   typecheck: true,
 });
@@ -546,8 +544,8 @@ export default defineConfig({
     ssr: true,
     ssg: false,
     tanstack: { query: false },
+    test: { seed: false },
   },
-  fetch: false,
   validation: true,
   typecheck: true,
 });
@@ -562,8 +560,8 @@ export default defineConfig({
   backend: {
     stack: "koa",
     base: "/front/api",
+    test: { seed: false },
   },
-  fetch: false,
   validation: true,
   typecheck: true,
 });
@@ -580,8 +578,8 @@ export default defineConfig({
     base: "/docs",
     ssr: true,
     ssg: false,
+    test: { seed: false },
   },
-  fetch: false,
   validation: true,
   typecheck: true,
 });

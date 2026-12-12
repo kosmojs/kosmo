@@ -2,7 +2,7 @@ import { accepts } from "hono/accepts";
 import { HTTPException } from "hono/http-exception";
 
 import { HTTPError, ValidationError } from "{{ createImport 'libApi' }}";
-import { errorHandlerFactory } from "{{ createImport 'lib' 'api:factory' }}";
+import { errorHandlerFactory } from "{{ createImport 'libApi' 'factory' }}";
 
 export default errorHandlerFactory(async (error, ctx) => {
   // Let Hono's HTTPException handle its own response

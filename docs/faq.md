@@ -342,7 +342,7 @@ Pages typically read data through the fetch client (`fetchClients["products"].GE
 [Details&nbsp;›](/routing/intro#route-file-requirements)
 
 ### What does the `_/` prefix and `_/api` map to?
-`_/` maps to `var/lib/` (derived code). `_/api` resolves to `var/lib/<folder>/api.ts`,
+`_/` maps to `var/lib/` (derived code). `_/api` resolves to `var/lib/<folder>/api/index.ts`,
 where `<folder>` is your source-folder name.
 [Details&nbsp;›](/essentials/project-structure#path-mappings)
 
@@ -567,7 +567,7 @@ Different: the context API inside handlers (body, params, state, error model).
 [Details&nbsp;›](/backend/intro)
 
 ### How do params differ in Hono vs H3 vs Koa?
-Raw params: `ctx.req.param()` (Hono), `event.context.params` (H3), `ctx.params` (Koa) - all return untyped strings.
+Raw params: `ctx.req.param()` (Hono), `ctx.context.params` (H3), `ctx.params` (Koa) - all return untyped strings.
 
 Always prefer `*.validated.params` - the validated, refined type (e.g., number) with runtime validation automatically enforced.
 The validation logic is identical across all frameworks.
@@ -581,7 +581,7 @@ a string is sent as plain text (text/plain). You can also return a Response for 
 - *Koa*: `ctx.body = ...` (mutate the context)
 
 All three frameworks support setting status codes and headers as well
-(e.g., `ctx.res.status = 201` in Hono, `event.res.status = 201` in H3, `ctx.status = 201` in Koa).
+(e.g., `ctx.res.status = 201` in Hono, `ctx.res.status = 201` in H3, `ctx.status = 201` in Koa).
 [Details&nbsp;›](/backend/intro)
 
 ### How do the error models differ?
@@ -644,7 +644,7 @@ under an `edge:` slot, which runs just after the context is extended.
 [Details&nbsp;›](/backend/middleware#app-middleware)
 
 ### Do the raw params still work?
-Yes - `ctx.req.param()` (Hono), `event.context.params` (H3), `ctx.params` (Koa) still return raw strings if you need them.
+Yes - `ctx.req.param()` (Hono), `ctx.context.params` (H3), `ctx.params` (Koa) still return raw strings if you need them.
 [Details&nbsp;›](/backend/context#route-parameters)
 
 ## Backend: Middleware
@@ -821,8 +821,10 @@ Let errors propagate to the central error handler instead of swallowing them per
 
 ### How to setup backend testing?
 Edit `backend.test` option in folder's `kosmo.config.ts`.
-Off by default; set `test: true` to enable it.
-Or set `test: { seed: false }` to get the harness and write the files yourself.
+Testing is enabled by default with `seed: false`:
+existing `index.test.ts` / `index.spec.ts` files under `api/` are discovered and run,
+without creating test files for every route.
+Set `test: true` (or `test: { seed: true }`) to seed starter tests.
 [Details&nbsp;›](/backend/testing#the-test-option)
 
 ### How do I test an API route without a running server?
@@ -1489,8 +1491,10 @@ Wrapping the whole app works if you accept the tradeoff - your call, not a defau
 
 ### How to setup frontend testing?
 Edit `frontend.test` option in folder's `kosmo.config.ts`.
-Off by default; set `test: true` to enable it.
-Or set `test: { seed: false }` to get the harness and write the files yourself.
+Testing is enabled by default with `seed: false`:
+existing `index.test.ts` / `index.spec.ts` files under `pages/` are discovered and run,
+without creating test files for every route.
+Set `test: true` (or `test: { seed: true }`) to seed starter tests.
 [Details&nbsp;›](/frontend/testing#the-test-option)
 
 ### How do I test a page at all, with no dev server running?
@@ -1858,8 +1862,8 @@ separate from [kosmo.devHost](/essentials/config#project-settings-package-json).
 
 ### What's the build output layout?
 `dist/run.js` (dispatcher over every folder) plus one directory per folder:
-`api/` (`app.js` factory + `server.js` bundled server), `client/` (`assets/` + `index.html`),
-and `ssr/` (`app.js` + `server.js` + `assets/` folder, only when SSR is enabled).
+`api/` (`app.js` factory + `server.js` bundled server + `assets/` route modules),
+`client/` (`assets/` + `index.html`), and `ssr/` (`app.js` + `server.js` + `assets/` folder, only when SSR is enabled).
 [Details&nbsp;›](/dev-build-run/building-for-production#build-output)
 
 ### What's the simplest way to run my app in production?

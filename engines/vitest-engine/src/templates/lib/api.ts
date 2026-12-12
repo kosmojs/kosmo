@@ -2,8 +2,9 @@ import type { HTTPMethod } from "@kosmojs/core/fetch";
 
 import { clearHeaders, setHeaders, withHeaders } from "./backend-context";
 
-import type { ResponseT as ResponseO } from "{{ createImport 'lib' 'fetch' }}";
-import fetchClients from "{{ createImport 'lib' 'fetch' }}";
+import fetchClients, {
+  type ResponseT as ResponseO,
+} from "{{ createImport 'libFetch' }}";
 
 export type ResponseT = {
   [R in keyof ResponseO]: {

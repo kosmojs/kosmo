@@ -89,7 +89,7 @@ Seeded default:
 // Hono: api/dev.ts
 import { getRequestListener } from "@hono/node-server";
 
-import { devSetup } from "_/api:dev";
+import { devSetup } from "_/api/dev";
 
 export default devSetup(async () => {
   // imported here, so the app loads with the first API request rather than at start
@@ -108,7 +108,7 @@ export default devSetup(async () => {
 // H3: api/dev.ts
 import { toNodeHandler } from "h3/node";
 
-import { devSetup } from "_/api:dev";
+import { devSetup } from "_/api/dev";
 
 export default devSetup(async () => {
   // imported here, so the app loads with the first API request rather than at start
@@ -125,7 +125,7 @@ export default devSetup(async () => {
 == Koa
 ```ts
 // Koa: api/dev.ts
-import { devSetup } from "_/api:dev";
+import { devSetup } from "_/api/dev";
 
 export default devSetup(async () => {
   // imported here, so the app loads with the first API request rather than at start
@@ -152,7 +152,7 @@ So `api/app.ts` and the modules it imports are loaded by the first API request.
 A module failing at its top level, a database that is not up yet,
 fails that run rather than the dev server's start.
 
-`devSetup` comes from `_/api:dev`, which loads nothing of the app:
+`devSetup` comes from `_/api/dev`, which loads nothing of the app:
 the router and the routes table load with the app, on the first API request.
 
 Requests arriving while the factory runs wait for it.
@@ -162,7 +162,7 @@ A factory that throws is reported once, and the API answers `503` until the next
 
 `appFactory` registers every route and imports none of them,
 in development and in production alike.
-A route file - with the `use.ts` files above it and its validation schemas -
+A route file - with the `use.ts` files above it and its route asset (fetch client + validation schemas) -
 is imported by the first request to that route, which builds its middleware chain once.
 Every request after it runs the same chain.
 
@@ -248,7 +248,7 @@ and right away when the app fails to build, as a factory that throws returns no 
 
 ```ts
 // api/dev.ts
-import { devSetup } from "_/api:dev";
+import { devSetup } from "_/api/dev";
 
 export default devSetup(async () => {
   const [{ disconnect }, { sharedConnection }] = await Promise.all([
@@ -295,7 +295,7 @@ Routes can be inspected by providing `debug` option to `appFactory` in `api/app.
 (omitted by default, feel free to add it as needed):
 
 ```ts [api/app.ts]
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(

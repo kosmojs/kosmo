@@ -14,6 +14,10 @@ const setupFactory = (name, { alias, ...setup } = {}) => {
       alias: {
         ...alias,
         "#": "src",
+        "virtual:kosmo/fetch-transport": resolve(
+          import.meta.dirname,
+          "test/stubs/fetch-transport.ts",
+        ),
       },
       ...(name.startsWith("integration:")
         ? {
@@ -47,12 +51,6 @@ export default defineConfig({
 
       setupFactory("packages/dev"),
       setupFactory("packages/lib"),
-
-      setupFactory("engines/fetch-engine", {
-        globalSetup: ["test/setup.global.ts"],
-        setupFiles: ["test/setup.ts"],
-        globals: true,
-      }),
 
       setupFactory("engines/hono-engine", {
         setupFiles: ["test/setup.ts"],

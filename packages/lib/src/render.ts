@@ -75,17 +75,17 @@ const compileTemplate = (
 
 export const render = <Context = object>(
   template: string,
-  context: Context,
+  context?: Context | undefined,
   options?: RenderOptions,
 ): string => {
   const { noEscape = true, renderer = handlebars } = { ...options };
-  return compileTemplate(renderer, template, noEscape)(context);
+  return compileTemplate(renderer, template, noEscape)(context || {});
 };
 
 export const renderToFile = async <Context = object>(
   file: string,
   template: string,
-  context: Context,
+  context?: Context,
   options?: RenderOptions &
     Pick<FactoryOptions, "overwrite"> & {
       render?: typeof render;
@@ -150,7 +150,7 @@ export const renderFactory = (options?: FactoryOptions) => {
   return {
     render<Context = object>(
       template: string,
-      context: Context,
+      context?: Context,
       selfOoptions?: FactoryOptions,
     ) {
       return render(template, context, {
@@ -162,7 +162,7 @@ export const renderFactory = (options?: FactoryOptions) => {
     async renderToFile<Context = object>(
       file: string,
       template: string,
-      context: Context,
+      context?: Context,
       selfOoptions?: FactoryOptions,
     ) {
       return renderToFile(

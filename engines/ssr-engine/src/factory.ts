@@ -66,11 +66,11 @@ export default defineEngineFactory<SSROptions>(
         };
 
         for (const [file, template] of [
-          ["ssr.ts", templates.ssr],
-          ["@ssr/__kosmo_ssr_bundle.ts", templates.ssrBundle],
-          ["@ssr/routes.ts", templates.ssrRotues],
+          ["__kosmo_ssr_bundle.ts", templates.ssrBundle],
+          ["routes.ts", templates.ssrRotues],
+          ["server.ts", templates.ssrServer],
         ]) {
-          await deployLibFile(createPath.lib(file), template, context);
+          await deployLibFile(createPath.lib("ssr", file), template, context);
         }
       },
 
@@ -118,7 +118,7 @@ export default defineEngineFactory<SSROptions>(
               root: createPath.src(),
               plugins,
               build: {
-                ssr: createPath.lib("@ssr/__kosmo_ssr_bundle"),
+                ssr: createPath.lib("ssr/__kosmo_ssr_bundle.ts"),
                 ssrEmitAssets: true,
                 sourcemap: true,
                 emptyOutDir: true,
@@ -149,7 +149,7 @@ export default defineEngineFactory<SSROptions>(
             conditions: ["node"],
           },
           build: {
-            ssr: createPath.lib("ssr.ts"),
+            ssr: createPath.lib("ssr/server.ts"),
             target: "esnext",
             sourcemap: true,
             emptyOutDir: true,

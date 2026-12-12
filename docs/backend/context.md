@@ -99,5 +99,5 @@ useful in [edge middleware](/backend/edge-middleware), where `ctx.validated` is 
 
 The underlying raw params still exist if you need them:
 - Hono - `ctx.req.param()`
-- H3 - `event.context.params`
+- H3 - `ctx.context.params`
 - Koa - `ctx.params`

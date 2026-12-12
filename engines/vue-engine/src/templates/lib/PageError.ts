@@ -9,9 +9,9 @@ import {
 import { isOperationalError, validatePage } from "./base";
 import type { RouterWithLoaderData } from "./router";
 
-import { errorPages } from "{{ createImport 'lib' 'pages:errors' }}";
-import { validationSchemas } from "{{ createImport 'lib' 'pages:schemas' }}";
-import { handledErrors } from "{{ createImport 'libCore' 'ssr' }}";
+import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
+import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 /**
  * A route-level error boundary that renders the nearest `error.<ext>`.

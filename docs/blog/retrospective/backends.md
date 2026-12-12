@@ -121,8 +121,8 @@ GET(async (ctx) => {
 }),
 
 // H3: return the value
-GET(async (event) => {
-  const user = await db.users.find(event.validated.params.id);
+GET(async (ctx) => {
+  const user = await db.users.find(ctx.validated.params.id);
   return user;
 }),
 
@@ -145,7 +145,7 @@ and neither one needs fixing.
 There's a bill, and I'd rather show it.
 
 Move from a Hono folder to an H3 folder and every handler body changes.
-`ctx.json(user)` becomes `return user`. `ctx.get("user")` becomes `event.context.user`.
+`ctx.json(user)` becomes `return user`. `ctx.get("user")` becomes `ctx.context.user`.
 That's real friction, and there's no way around it that doesn't undo the design.
 
 The alternative is a unified context, the one every backend-agnostic framework ends up with.

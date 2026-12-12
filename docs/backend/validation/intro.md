@@ -12,6 +12,7 @@ head:
 
 Backend validation runs on every request an API route handles. The schema comes from the
 types you write on the route - no separate schema language and no schema to keep in sync.
+It is enabled by default for any folder with a backend.
 
 ```ts [api/users/[id]/index.ts]
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [

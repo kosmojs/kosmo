@@ -108,11 +108,11 @@ export type UseT = {
 };
 
 export default [
-  use<UseT>(async (event, next) => {
-    const token = event.req.headers.get("authorization")?.replace("Bearer ", "");
+  use<UseT>(async (ctx, next) => {
+    const token = ctx.req.headers.get("authorization")?.replace("Bearer ", "");
     // validate before adding to context - UseT promises this property exists
     if (!token) throw new HTTPError([401, "Authentication required"]);
-    event.context.user = await verifyToken(token);
+    ctx.context.user = await verifyToken(token);
     return next();
   })
 ];
@@ -157,8 +157,8 @@ export default defineRoute<"admin/dashboard">(({ GET }) => [
 ```ts
 // H3: api/admin/dashboard/index.ts
 export default defineRoute<"admin/dashboard">(({ GET }) => [
-  GET(async (event) => {
-    const { user } = event.context;  // typed as { id: number; role: "admin" | "user" }
+  GET(async (ctx) => {
+    const { user } = ctx.context;  // typed as { id: number; role: "admin" | "user" }
   }),
 ]);
 ```
@@ -274,8 +274,8 @@ export default [
 import { use } from "_/api";
 
 export default [
-  use(async function noStore(event, next) {
-    event.res.headers.set("cache-control", "no-store");
+  use(async function noStore(ctx, next) {
+    ctx.res.headers.set("cache-control", "no-store");
     return next();
   }),
 ];
@@ -339,7 +339,7 @@ export default [
 
 There is no bundled auth solution and no NextAuth-style integration:
 you verify the token and populate the context yourself, the native way for your framework
-(`ctx.set("user", ...)` on Hono, `event.context.user = ...` on H3, `ctx.state.user = ...` on Koa).
+(`ctx.set("user", ...)` on Hono, `ctx.context.user = ...` on H3, `ctx.state.user = ...` on Koa).
 
 ### Choosing between `use.ts` and route-level `use`
 

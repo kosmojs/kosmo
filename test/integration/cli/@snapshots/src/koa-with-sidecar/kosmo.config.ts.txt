@@ -4,13 +4,12 @@ export default defineConfig({
   backend: {
     stack: "koa",
     base: "/koa-with-sidecar/api",
-    test: false,
+    test: { seed: false },
   },
   sidecar: {
     serve: false,
     test: false,
   },
-  fetch: false,
   validation: true,
   typecheck: true,
 });

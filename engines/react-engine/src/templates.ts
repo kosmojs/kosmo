@@ -9,7 +9,7 @@ export { default as libPageSamples404 } from "#templates/lib/pageSamples/404.hbs
 export { default as libPageSamplesPage } from "#templates/lib/pageSamples/page.hbs";
 export { default as libPageSamplesStyles } from "#templates/lib/pageSamples/styles.css";
 export { default as libPageSamplesWelcome } from "#templates/lib/pageSamples/welcome.hbs";
-export { default as libPages } from "#templates/lib/pages";
+export { default as libPagesIndex } from "#templates/lib/pages/index";
 export { default as libQuery } from "#templates/lib/query";
 export { default as libQueryCSR } from "#templates/lib/query-csr.js";
 export { default as libQuerySSR } from "#templates/lib/query-ssr.js";

@@ -154,7 +154,7 @@ export default defineRoute<"users/[id]">(({ GET }) => [
 import { defineRoute } from "_/api";
 
 export default defineRoute<"users/[id]">(({ GET }) => [
-  GET(async (event) => {
+  GET(async (ctx) => {
     return "users/[id] route starts here - replace this response with real logic.";
   }),
 ]);
@@ -198,8 +198,8 @@ export default defineRoute<"users/[id]">(({ GET }) => [
 import { defineRoute } from "_/api";
 
 export default defineRoute<"users/[id]">(({ GET }) => [
-  GET(async (event) => {
-    const { id } = event.context.params;
+  GET(async (ctx) => {
+    const { id } = ctx.context.params;
     const user = { id, name: "Jane Smith", email: "jane@example.com" };
     return user;
   }),
@@ -254,7 +254,7 @@ defineRoute<"users/[id]", [
 ]>
 ```
 
-Raw params still can be accessed via `ctx.req.param()`/`event.context.params`/`ctx.params`,
+Raw params still can be accessed via `ctx.req.param()` / `ctx.context.params` / `ctx.params`,
 but they are untyped strings - prefer `ctx.validated.params`.
 
 ### Payload/Response Validation

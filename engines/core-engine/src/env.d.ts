@@ -6,3 +6,7 @@ declare module "{{ createImport 'libCore' }}" {
 declare module "{{ createImport 'lib' 'sidecar' }}" {
   export * from "#/templates/lib/sidecar";
 }
+
+declare module "{{ createImport 'lib' 'ssr/store' }}" {
+  export const store: AsyncLocalStorage;
+}

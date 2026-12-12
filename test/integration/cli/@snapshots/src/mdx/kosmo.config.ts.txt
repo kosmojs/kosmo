@@ -7,9 +7,8 @@ export default defineConfig({
     ssr: true,
     ssg: false,
     tanstack: { query: false },
-    test: false,
+    test: { seed: false },
   },
-  fetch: false,
   validation: true,
   typecheck: true,
 });

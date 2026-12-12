@@ -47,7 +47,7 @@ const devSource = `
 
   import { getRequestListener } from "@hono/node-server";
 
-  import { devSetup } from "${defaults.libPrefix}/api:dev";
+  import { devSetup } from "${defaults.libPrefix}/api/dev";
   import { tick } from "./tick";
 
   const log = (event: string) => {

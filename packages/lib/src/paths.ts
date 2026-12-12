@@ -20,7 +20,10 @@ type CreateImport = Record<
   | "lib"
   | "libCore"
   | "libApi"
-  | "libEntry",
+  | "libPages"
+  | "libFetch"
+  | "libEntry"
+  | "libAssets",
   (a: Array<string>, o: Options) => string
 >;
 
@@ -40,8 +43,10 @@ export const pathResolver = (
     | "lib"
     | "libCore"
     | "libApi"
-    | "libEntry"
     | "libPages"
+    | "libFetch"
+    | "libEntry"
+    | "libAssets"
     | "distDir",
     (...a: Array<string>) => string
   >;
@@ -84,13 +89,22 @@ export const pathResolver = (
         : this.appLib(a, o);
     },
     libCore(a, o) {
-      return this.lib(["core", ...a], o);
+      return this.lib([defaults.coreDir, ...a], o);
     },
     libApi(a, o) {
       return this.lib([defaults.apiDir, ...a], o);
     },
+    libPages(a, o) {
+      return this.lib([defaults.pagesDir, ...a], o);
+    },
+    libFetch(a, o) {
+      return this.lib([defaults.fetchDir, ...a], o);
+    },
     libEntry(a, o) {
       return this.lib([defaults.entryDir, ...a], o);
+    },
+    libAssets(a, o) {
+      return this.lib(["assets", ...a], o);
     },
   };
 
@@ -124,16 +138,22 @@ export const pathResolver = (
         return this.appLib(name, ...a);
       },
       libCore(...a) {
-        return this.lib("core", ...a);
+        return this.lib(defaults.coreDir, ...a);
       },
       libApi(...a) {
         return this.lib(defaults.apiDir, ...a);
       },
+      libPages(...a) {
+        return this.lib(defaults.pagesDir, ...a);
+      },
+      libFetch(...a) {
+        return this.lib(defaults.fetchDir, ...a);
+      },
       libEntry(...a) {
         return this.lib(defaults.entryDir, ...a);
       },
-      libPages(...a) {
-        return this.lib(defaults.pagesDir, ...a);
+      libAssets(...a) {
+        return this.lib("assets", ...a);
       },
       distDir(...a) {
         return createPath(distDir, name, ...a);

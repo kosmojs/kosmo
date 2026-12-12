@@ -21,7 +21,7 @@ export default defineConfig({
 });
 ```
 
-It is off by default, as on `frontend` and `backend`.
+It is off by default.
 
 ## Where tests go
 

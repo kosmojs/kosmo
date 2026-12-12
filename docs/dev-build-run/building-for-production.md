@@ -98,7 +98,8 @@ dist/
 └── front
     ├── api
     │   ├── app.js       # app instance
-    │   └── server.js    # ready-to-use API server
+    │   ├── server.js    # ready-to-use API server
+    │   └── assets/      # lazy route modules (handler, middleware, schemas)
     ├── client
     │   ├── assets/      # scripts, styles, images
     │   └── index.html

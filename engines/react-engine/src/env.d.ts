@@ -1,4 +1,4 @@
-declare module "{{ createImport 'libCore' 'ssr' }}" {
+declare module "{{ createImport 'lib' 'ssr/errors' }}" {
   export const handledErrors: WeakMap<object, true>;
 }
 
@@ -30,25 +30,25 @@ declare module "{{ createImport 'lib' 'router' }}" {
   export default createRouterFactory<RouteObject, Promise<JSX.Element>>();
 }
 
-declare module "{{ createImport 'lib' 'pages:base' }}" {
+declare module "{{ createImport 'libPages' 'base' }}" {
 }
 
-declare module "{{ createImport 'lib' 'pages:errors' }}" {
+declare module "{{ createImport 'libPages' 'errors' }}" {
   export const errorPages: Record<string, unknown>;
 }
 
-declare module "{{ createImport 'lib' 'pages:schemas' }}" {
+declare module "{{ createImport 'libPages' 'schemas' }}" {
   import type { PageValidationSchemas } from "#/templates/lib/base";
   export const validationSchemas: Record<string, PageValidationSchemas | undefined>;
 }
 
-declare module "{{ createImport 'lib' 'pages:types' }}" {
+declare module "{{ createImport 'libPages' 'types' }}" {
   export type ParamsMap = Record<string, unknown>;
   export type QueryMap = Record<string, unknown>;
 }
 
-declare module "{{ createImport 'lib' 'pages' }}" {
-  export * from "#/templates/lib/pages.ts";
+declare module "{{ createImport 'libPages' }}" {
+  export * from "#/templates/lib/pages/index";
 }
 
 declare module "{{ createImport 'libEntry' 'client' }}" {

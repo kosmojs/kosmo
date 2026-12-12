@@ -190,7 +190,7 @@ ctx.req.param()
 
 == H3
 ```ts
-event.context.params
+ctx.context.params
 ```
 
 == Koa

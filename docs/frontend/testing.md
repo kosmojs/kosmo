@@ -20,23 +20,26 @@ The dev server renders on the client, so by default a test drives a real browser
 For a folder with SSR enabled, the harness can serve server-rendered HTML instead,
 and a test can assert on it without a browser - see [the ssr option](#the-ssr-option).
 
-Frontend testing can be configured per source folder in `kosmo.config.ts`:
+Frontend testing is enabled by default with seeding off:
 
 ~~~ts
 export default defineConfig({
   frontend: {
     // ...
-    test: true, // [!code hl]
+    test: { seed: false }, // [!code hl]
   },
 });
 ~~~
 
-Off by default, since it seeds files into your folder; set `test: true` to enable it.
-Or set `test: { seed: false }` to get the harness and write the files yourself.
+The harness is generated, and existing `index.test.ts` / `index.spec.ts` files under `pages/`
+are discovered and run. No starter test files are written for routes.
+
+Set `test: true` (or `test: { seed: true }`) to seed a starter `index.test.ts` beside each route.
+Set `test: false` to disable testing for the folder.
 
 ## The test option
 
-The option has the same shape on `frontend` and `backend`, with seeding on by default once testing is enabled.
+The option has the same shape on `frontend` and `backend`, with seeding off by default.
 
 The one difference is where files land. Frontend seeding writes a starter `index.test.ts` beside each route in `pages/` dir.
 

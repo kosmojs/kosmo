@@ -23,7 +23,7 @@ export const createHost = (host: HostOpt): string => {
 };
 
 export const payloadResolver = <T>(
-  payload: Record<ValidationTarget, T> | undefined,
+  payload: Partial<Record<ValidationTarget, T>> | undefined,
   target: ValidationTarget,
   method: string,
   { numericProperties }: Pick<ApiRouteSerialized, "numericProperties">,

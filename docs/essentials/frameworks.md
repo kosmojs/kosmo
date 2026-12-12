@@ -20,7 +20,7 @@ gathered here so you can choose a stack without hunting through six pages of inf
 |---|:---:|:---:|:---:|
 | Runtimes | Node · Deno · Bun · Workers · edge | Node · Deno · Bun · edge | Node (Deno/Bun via `node:http` compat) |
 | Handler style | return `ctx.json()` / `ctx.text()` | return the value directly | mutate `ctx.body` |
-| Raw params | `ctx.req.param()` | `event.context.params` | `ctx.params` |
+| Raw params | `ctx.req.param()` | `ctx.context.params` | `ctx.params` |
 | Validated params | `ctx.validated.params` | `ctx.validated.params` | `ctx.validated.params` |
 | Route-specific types | Variables, Bindings | Context | State, Context |
 | Global types (`api/env.d.ts`) | `DefaultVariables`, `DefaultBindings` | `DefaultContext` | `DefaultState`, `DefaultContext` |

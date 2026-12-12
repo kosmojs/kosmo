@@ -1,6 +1,3 @@
 {
-  "extends": "tsconfig/kosmo.json",
-  "compilerOptions": {
-    "types": ["@types/node", "@types/deno", "@types/bun"]
-  }
+  "extends": "tsconfig/kosmo.json"
 }

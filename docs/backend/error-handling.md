@@ -23,7 +23,7 @@ import { accepts } from "hono/accepts";
 import { HTTPException } from "hono/http-exception";
 
 import { HTTPError, ValidationError } from "_/api";
-import { errorHandlerFactory } from "_/api:factory";
+import { errorHandlerFactory } from "_/api/factory";
 
 export default errorHandlerFactory(async (error, ctx) => {
   if (error instanceof HTTPException) {
@@ -53,9 +53,9 @@ export default errorHandlerFactory(async (error, ctx) => {
 ```ts
 // H3: api/errors.ts
 import { HTTPError, ValidationError } from "_/api";
-import { errorHandlerFactory } from "_/api:factory";
+import { errorHandlerFactory } from "_/api/factory";
 
-export default errorHandlerFactory(async (error, event) => {
+export default errorHandlerFactory(async (error, ctx) => {
   const [status, message = "Unknown error occurred"] =
     error instanceof HTTPError
       ? [error.status, error.message]
@@ -63,7 +63,7 @@ export default errorHandlerFactory(async (error, event) => {
         ? [400, `${error.target}: ${error.errorMessage}`]
         : [error.statusCode || 500, error.message];
 
-  const accept = event.req.headers.get("accept");
+  const accept = ctx.req.headers.get("accept");
 
   return accept?.includes("application/json")
     ? new Response(JSON.stringify({ error: message }), {
@@ -81,7 +81,7 @@ export default errorHandlerFactory(async (error, event) => {
 ```ts
 // Koa: api/errors.ts
 import { HTTPError, ValidationError } from "_/api";
-import { errorHandlerFactory } from "_/api:factory";
+import { errorHandlerFactory } from "_/api/factory";
 
 export default errorHandlerFactory(async (ctx, next) => {
   try {
@@ -116,7 +116,7 @@ It's a regular file - customize it freely. It is then wired into `api/app.ts`:
 | Framework | Details       |
 |-----------|---------------|
 | **Hono** | `app.onError()` catches everything (`await next()` does **not** throw); returns a `Response`. Per‑route behavior by branching inside `app.onError()`. |
-| **H3** | `app.use(onError(errorHandler))` captures any thrown error; returns a `Response`, plain object or string. Branch inside `errorHandler` based on `event.url` or other properties. |
+| **H3** | `app.use(onError(errorHandler))` captures any thrown error; returns a `Response`, plain object or string. Branch inside `errorHandler` based on `ctx.url` or other properties. |
 | **Koa** | `defaultErrorHandler` is a middleware that wraps `await next()` in a `try`/`catch` and set `ctx.status`/`ctx.body` when errors thrown. |
 
 H3 wraps thrown values in its own `HTTPError`.
@@ -162,8 +162,8 @@ export default defineRoute<"users/[id]", [number]>(({ GET }) => [
 import { defineRoute, HTTPError } from "_/api";
 
 export default defineRoute<"users/[id]", [number]>(({ GET }) => [
-  GET(async (event) => {
-    const { id } = event.validated.params;
+  GET(async (ctx) => {
+    const { id } = ctx.validated.params;
     const user = await db.users.find(id);
 
     // throw - api/errors.ts turns it into a response

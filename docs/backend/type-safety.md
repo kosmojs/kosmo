@@ -151,11 +151,11 @@ export default defineRoute<
 export default defineRoute<
   "users/[id]",
   [number],
-  { permissions: Array<"read" | "write"> },  // event.context.permissions
+  { permissions: Array<"read" | "write"> },  // ctx.context.permissions
 >(({ GET }) => [
-  GET(async (event) => {
-    const { id } = event.validated.params;
-    const { permissions } = event.context;
+  GET(async (ctx) => {
+    const { id } = ctx.validated.params;
+    const { permissions } = ctx.context;
   }),
 ]);
 ```
@@ -251,8 +251,8 @@ export default [
 import { use } from "_/api";
 
 export default [
-  use(async (event, next) => {
-    event.context.permissions = await getPermissions(ctx);  // [!code hl]
+  use(async (ctx, next) => {
+    ctx.context.permissions = await getPermissions(ctx);  // [!code hl]
     return next();
   }),
 ];

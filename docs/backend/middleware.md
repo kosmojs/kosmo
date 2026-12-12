@@ -113,8 +113,8 @@ import { use } from "_/api";
 
 export default [
   // will run on every route
-  use(async function requestId(event, next) {
-    event.context.requestId = crypto.randomUUID();
+  use(async function requestId(ctx, next) {
+    ctx.context.requestId = crypto.randomUUID();
     return next();
   }),
 ];
@@ -181,19 +181,19 @@ export default defineRoute<"example">(({ GET, POST, use }) => [
 ```ts
 // H3: api/example/index.ts
 export default defineRoute<"example">(({ GET, POST, use }) => [
-  use(async (event, next) => {
-    event.context.user = await verifyToken(event.req.headers.get("authorization"));
+  use(async (ctx, next) => {
+    ctx.context.user = await verifyToken(ctx.req.headers.get("authorization"));
     return next();
   }, {
     on: ["POST"],
   }),
 
-  GET(async (event) => {
+  GET(async (ctx) => {
     // no auth required
   }),
 
-  POST(async (event) => {
-    // event.context.user is available
+  POST(async (ctx) => {
+    // ctx.context.user is available
   }),
 ]);
 ```
@@ -364,7 +364,7 @@ you do here - written exactly as that framework's own docs describe:
 == Hono
 ```ts
 // Hono: api/app.ts
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(({ app }) => {
@@ -383,16 +383,16 @@ export default appFactory(({ app }) => {
 // H3: api/app.ts
 import { onError } from "h3";
 
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(({ app }) => {
   app.use(onError(defaultErrorHandler));
 
-  app.use(async (event, next) => {
+  app.use(async (ctx, next) => {
     const started = performance.now();
     await next();
-    console.log([ event.req.method, event.url.pathname, performance.now() - started ]);
+    console.log([ ctx.req.method, ctx.url.pathname, performance.now() - started ]);
   });
 });
 ```
@@ -400,7 +400,7 @@ export default appFactory(({ app }) => {
 == Koa
 ```ts
 // Koa: api/app.ts
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 
 export default appFactory(({ app }) => {
@@ -442,7 +442,7 @@ What differs per backend is only how the error handler attaches:
 == Hono
 ```ts
 // Hono: api/app.ts
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 import { cors } from "hono/cors"; // [!code ++]
 
@@ -457,7 +457,7 @@ export default appFactory(({ app }) => {
 // H3: api/app.ts
 import { onError } from "h3";
 
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 import { cors } from "./cors"; // [!code ++]
 
@@ -470,7 +470,7 @@ export default appFactory(({ app }) => {
 == Koa
 ```ts
 // Koa: api/app.ts
-import appFactory from "_/api:factory";
+import appFactory from "_/api/factory";
 import defaultErrorHandler from "./errors";
 import cors from "@koa/cors"; // [!code ++]
 

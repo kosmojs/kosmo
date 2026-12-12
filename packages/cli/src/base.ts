@@ -20,7 +20,6 @@ import {
 } from "@kosmojs/core";
 import {
   coreEngine,
-  fetchEngine,
   h3Engine,
   honoEngine,
   koaEngine,
@@ -343,22 +342,12 @@ export const resolveFolderEngines = (
     }
   }
 
-  if (backend) {
-    if (config?.fetch !== false) {
-      engines.push(fetchEngine());
-    }
-  }
-
   if ((backend || frontend) && config?.validation !== false) {
     engines.push(typeboxEngine());
   }
 
   if (config?.frontend?.test || config?.backend?.test) {
     engines.push(vitestEngine());
-    if (!engines.some((e) => e.meta.slot === "fetch")) {
-      // backend testing implies fetch clients
-      engines.push(fetchEngine());
-    }
   }
 
   return engines;

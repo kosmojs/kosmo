@@ -13,14 +13,9 @@ Fills the `backend` slot. Selected with:
 backend: { stack: "h3" }
 ```
 
-## Generates
-
-`api/app.ts`, `api/errors.ts`, `api/dev.ts`, `api/server.ts` and `api/env.d.ts` in the source folder,
-plus the `_/api`, `_/api:factory` and `@api/` internals in `var/lib/`.
-
 ## Notes
 
-H3 handlers return their response value directly, and raw params live on `event.context.params`.
+H3 handlers return their response value directly, and raw params live on `ctx.context.params`.
 
 ## Layout
 

@@ -1,15 +1,11 @@
-import type { TypeboxOptions, TypeboxSettings } from "@kosmojs/core";
+import type { TypeboxOptions } from "@kosmojs/core";
 import { defineEngineFactory, pathResolver, renderFactory } from "@kosmojs/lib";
 
 import * as templates from "./templates";
 
-const defaultSettings: TypeboxSettings = {
-  exactOptionalPropertyTypes: true,
-};
-
 export default defineEngineFactory<TypeboxOptions>(
   (projectSettings, sourceFolder, options) => {
-    const { createPath, createImport, createImportHelpers } = pathResolver(
+    const { createPath, createImportHelpers } = pathResolver(
       projectSettings,
       sourceFolder,
     );
@@ -21,27 +17,22 @@ export default defineEngineFactory<TypeboxOptions>(
     });
 
     const {
+      settings = {},
       validationMessages = {},
-      customTypesImport = createImport.lib(["@typebox/custom-types"], {
-        origin: "lib",
-      }),
-      settings,
+      customTypesImport,
     } = { ...options };
 
     return {
       async seed() {
-        for (const [file, template] of [
-          ["custom-types.ts", templates.libTypeboxCustomTypes],
-          ["error-handler.ts", templates.libTypeboxErrorHandler],
-          ["index.ts", templates.libTypeboxIndex],
-          ["setup.ts", templates.libTypeboxSetup],
-        ]) {
-          await deployLibFile(createPath.lib("@typebox", file), template, {
+        await deployLibFile(
+          createPath.lib("typebox.ts"),
+          templates.libTypebox,
+          {
+            settings: JSON.stringify(settings),
             validationMessages: JSON.stringify(validationMessages),
             customTypesImport,
-            settings: JSON.stringify({ ...defaultSettings, ...settings }),
-          });
-        }
+          },
+        );
       },
     };
   },

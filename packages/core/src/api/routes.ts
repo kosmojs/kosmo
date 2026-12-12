@@ -80,10 +80,7 @@ export const createRoutes = <MiddlewareT, MiddlewareR>(
             .map((e) => e.method)
             .filter((e) => !methods.includes(e));
           if (unregistered.length) {
-            console.warn(
-              `${file}: ${unregistered.join(", ")} not registered - ` +
-                "only handlers listed directly in the array defineRoute returns are",
-            );
+            console.warn(`${file}: ${unregistered.join(", ")} not registered`);
           }
           return routes;
         })
