@@ -31,8 +31,6 @@
 - Svelte
 - MDX
 
-...more to come
-
 📘 [Documentation: kosmojs.dev](https://kosmojs.dev)
 
 ## 🎯 What is KosmoJS?
@@ -113,29 +111,45 @@ npm install
 
 ## ✨ Features
 
-- **Multiple Source Folders** - organize distinct concerns (public site, customer app, admin dashboard) as independent source folders within a single Vite project. Each has its own frameworks, base URL, dev workflow, and build.
+- **Multiple Source Folders** - organize distinct concerns (public site, customer app, admin dashboard)
+as independent source folders within a single Vite project.
+Each has its own frameworks, base URL, dev workflow, and build.
 
-- **Directory-Based Routing** - folder structure defines routes for both API and pages. Dynamic parameters: `[id]` required · `{id}` optional · `{...path}` splat. Mixed segments supported for backend routes.
+- **Directory-Based Routing** - folder structure defines routes for both API and pages.
+Dynamic parameters: `[id]` required · `{id}` optional · `{...path}` splat.
+Mixed segments supported for backend routes.
 
-- **End-to-End Type Safety** - write `TypeScript` types once, get runtime validation automatically. The same definition drives compile-time checking, runtime validation, type-safe fetch clients, and API docs.
+- **End-to-End Type Safety** - write `TypeScript` types once, get runtime validation automatically.
+The same definition drives compile-time checking, runtime validation, type-safe fetch clients, and API docs.
 
-- **Typed Fetch Clients + OpenAPI** - fully-typed fetch clients with client-side validation and an OpenAPI 3.1 spec, both derived from the same type definitions.
+- **Typed Fetch Clients + OpenAPI** - fully-typed fetch clients with client-side validation and an OpenAPI 3.1 spec,
+both derived from the same type definitions.
 
-- **Isomorphic Fetch** - the same fetch client runs on server and client. During SSR the call dispatches to the API route in-process - no network hop - and the result is reused on hydration, not refetched.
+- **Isomorphic Fetch** - the same fetch client runs on server and client.
+During SSR the call dispatches to the API route in-process - no network hop -
+and the result is reused on hydration, not refetched.
 
-- **Streaming SSR** - opt into streamed rendering per route to flush the shell early and improve Time-to-First-Byte. Each framework streams through its own native renderer; no rendering layer of KosmoJS's own.
+- **Streaming SSR** - opt into streamed rendering per route to flush the shell early and improve Time-to-First-Byte.
+Each framework streams through its own native renderer; no rendering layer of KosmoJS's own.
 
-- **Nested Layouts** - frontend pages support nested layout components that wrap child routes, letting you compose shared UI (nav, sidebars, auth shells) at any level of the route hierarchy.
+- **Nested Layouts** - frontend pages support nested layout components that wrap child routes,
+letting you compose shared UI (nav, sidebars, auth shells) at any level of the route hierarchy.
 
-- **Composable Middleware (Slots)** - override global middleware per-route or per-subtree using named slots. Replace only what needs replacing, inherit everything else.
+- **Composable Middleware (Slots)** - override global middleware per-route or per-subtree using named slots.
+Replace only what needs replacing, inherit everything else.
 
-- **Cascading Middleware** - place a `use.ts` in any folder and its middleware automatically wraps all routes in that folder and its subfolders. No imports or wiring needed.
+- **Cascading Middleware** - place a `use.ts` in any folder and its middleware automatically wraps all routes
+in that folder and its subfolders. No imports or wiring needed.
 
-- **TanStack Query Integration** - opt in per source folder and KosmoJS wires the query client for you (per-request on the server, singleton in the browser). Enabling it is one option; using it is just importing `useQuery`. Works across React, SolidJS, Vue, and Svelte.
+- **TanStack Query Integration** - opt in per source folder and KosmoJS wires the query client for you
+(per-request on the server, singleton in the browser).
+Enabling it is one option; using it is just importing `useQuery`. Works across React, SolidJS, Vue, and Svelte.
 
-- **Sidecars** - a source folder that builds a standalone process instead of serving routes: a queue consumer, a mail sender, a cron runner.
+- **Sidecars** - a source folder that builds a standalone process instead of serving routes:
+a queue consumer, a mail sender, a cron runner.
 
-- **Multiple Frameworks** - `Hono`, `H3`, `Koa` for backend; `React`, `Vue`, `SolidJS`, `Svelte`, `MDX` for frontend. Different source folders can use different combinations.
+- **Multiple Frameworks** - `Hono`, `H3`, `Koa` for backend; `React`, `Vue`, `SolidJS`, `Svelte`, `MDX` for frontend.
+Different source folders can use different combinations.
 
 - **Built on Proven Tools** - no proprietary runtime, no custom bundler, no framework lock-in.
 

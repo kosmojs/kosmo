@@ -11,7 +11,7 @@
     "directory": "packages/kosmojs"
   },
   "scripts": {
-    "build": "echo true",
-    "prepack": "node ../../scripts/release/sync-kosmojs-readme.mjs"
+    "prepack": "node ../../scripts/release/sync-readme.mjs",
+    "build": "echo true"
   }
 }
