@@ -29,7 +29,6 @@
     "test": "vitest --root ../.. --project packages/dev"
   },
   "dependencies": {
-    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "@mdx-js/rollup": "^3.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -37,15 +36,14 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "chokidar": "^5.0.0",
     "crc": "^4.3.2",
+    "kosmojs": "workspace:^",
     "path-to-regexp": "^8.4.2",
     "semver": "^7.8.6",
-    "typebox": "^1.4.8",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vite-plugin-solid": "^2.11.17",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "kosmojs-engine": "workspace:^",
     "@kosmojs/h3-engine": "workspace:^",
     "@kosmojs/hono-engine": "workspace:^",
     "@kosmojs/koa-engine": "workspace:^",
@@ -58,6 +56,7 @@
     "@kosmojs/svelte-engine": "workspace:^",
     "@kosmojs/typebox-engine": "workspace:^",
     "@kosmojs/vitest-engine": "workspace:^",
-    "@kosmojs/vue-engine": "workspace:^"
+    "@kosmojs/vue-engine": "workspace:^",
+    "kosmojs-engine": "workspace:^"
   }
 }

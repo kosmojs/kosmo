@@ -20,13 +20,13 @@
     "test": "vitest --root ../.. --project engines/solid-engine"
   },
   "dependencies": {
-    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
+    "kosmojs": "workspace:^",
     "vite-plugin-solid": "^2.11.17"
   },
   "devDependencies": {
     "@solidjs/router": "^1.0.3",
-    "@tanstack/solid-query": "^5.108.4",
-    "solid-js": "^1.9.20"
+    "@tanstack/solid-query": "^5.108.7",
+    "solid-js": "^1.9.21"
   }
 }

@@ -20,13 +20,13 @@
     "test": "vitest --root ../.. --project engines/vue-engine"
   },
   "dependencies": {
-    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
-    "@vitejs/plugin-vue": "^6.1.1"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "kosmojs": "workspace:^"
   },
   "devDependencies": {
-    "@tanstack/vue-query": "^5.108.4",
+    "@tanstack/vue-query": "^5.108.7",
     "vue": "^3.5.47",
-    "vue-router": "^5.6.1"
+    "vue-router": "^5.7.1"
   }
 }

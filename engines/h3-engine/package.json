@@ -20,11 +20,11 @@
     "test": "vitest --root ../.. --project engines/h3-engine"
   },
   "dependencies": {
-    "kosmojs": "workspace:^",
-    "@kosmojs/lib": "workspace:^"
+    "@kosmojs/lib": "workspace:^",
+    "kosmojs": "workspace:^"
   },
   "devDependencies": {
     "h3": "2.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   }
 }

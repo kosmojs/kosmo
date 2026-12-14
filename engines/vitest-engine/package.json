@@ -19,12 +19,12 @@
     "build": "wsbuild src/index.ts"
   },
   "dependencies": {
-    "kosmojs": "workspace:^",
-    "@kosmojs/lib": "workspace:^"
+    "@kosmojs/lib": "workspace:^",
+    "kosmojs": "workspace:^"
   },
   "devDependencies": {
     "@kosmojs/vitest": "workspace:^",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }
