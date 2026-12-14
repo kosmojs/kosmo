@@ -3,7 +3,7 @@ import { describe, test } from "vitest";
 import { createTestGroups } from "../validation-factory";
 
 const richError = (name: string) => `
-    import type { PageErrorProps } from "@kosmojs/core";
+    import type { PageErrorProps } from "kosmojs";
 
     export default function ErrorPage(props: PageErrorProps) {
       const error = props.error as any;
@@ -28,7 +28,7 @@ const testGroups = createTestGroups("solid", {
     if (name === "validation/before-loader") {
       return `
         import type { RoutePreloadFuncArgs } from "@solidjs/router";
-        import { HTTPError } from "@kosmojs/core";
+        import { HTTPError } from "kosmojs";
 
         export const preload = ({ location }: RoutePreloadFuncArgs) => {
           const filter = new URL(location.search, "http://localhost").searchParams.get(

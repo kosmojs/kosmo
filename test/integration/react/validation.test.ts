@@ -3,7 +3,7 @@ import { describe, test } from "vitest";
 import { createTestGroups } from "../validation-factory";
 
 const richError = (name: string) => `
-    import type { PageErrorProps } from "@kosmojs/core";
+    import type { PageErrorProps } from "kosmojs";
 
     export default function ErrorPage(props: PageErrorProps) {
       const error = props.error as any;
@@ -27,7 +27,7 @@ const testGroups = createTestGroups("react", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
       return `
-        import { HTTPError } from "@kosmojs/core";
+        import { HTTPError } from "kosmojs";
 
         export async function loader({ request }: { request: Request }) {
           const filter = new URL(request.url).searchParams.get("filter");
@@ -122,7 +122,7 @@ const testGroups = createTestGroups("react", {
     if (name === "validation/layout-loader") {
       return `
         import { Outlet } from "react-router";
-        import { HTTPError } from "@kosmojs/core";
+        import { HTTPError } from "kosmojs";
 
         export async function loader() {
           throw new HTTPError([503, "layout loader failed"]);

@@ -1,11 +1,10 @@
 import crc from "crc/crc32";
-import { compile, parse, type Token } from "path-to-regexp";
-
 import type {
   PathToken,
   PathTokenParamPart,
   PathTokenStaticPart,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { compile, parse, type Token } from "path-to-regexp";
 
 /**
  * Parse a filesystem route path into structured PathToken array.

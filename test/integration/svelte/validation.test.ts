@@ -4,7 +4,7 @@ import { createTestGroups } from "../validation-factory";
 
 const richError = (name: string) => `
     <script lang="ts">
-      import type { PageErrorProps } from "@kosmojs/core";
+      import type { PageErrorProps } from "kosmojs";
 
       let { kind, error, params, query }: PageErrorProps = $props();
       const e = error as any;
@@ -27,7 +27,7 @@ const testGroups = createTestGroups("svelte", {
     if (name === "validation/before-loader") {
       return `
         <script module lang="ts">
-          import { HTTPError } from "@kosmojs/core";
+          import { HTTPError } from "kosmojs";
 
           export const loader = ({
             searchParams,

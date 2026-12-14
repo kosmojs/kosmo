@@ -1,10 +1,10 @@
 import { resolve } from "node:path";
 
+import type { JsonSchema, ResolvedTypeSignature } from "kosmojs";
 import Type from "typebox";
 import { Compile } from "typebox/compile";
 import { describe, expect, test, vi } from "vitest";
 
-import type { JsonSchema, ResolvedTypeSignature } from "@kosmojs/core";
 import { astFactory } from "@kosmojs/lib";
 
 import { project, sourceFolder } from "..";

@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import type { ProjectSettings, SourceFolder } from "@kosmojs/lib";
+import type { ProjectSettings, SourceFolder } from "kosmojs";
 
 export const sourceFolder: SourceFolder = {
   name: "test",

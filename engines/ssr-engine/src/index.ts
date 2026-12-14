@@ -1,4 +1,5 @@
-import type { SSROptions } from "@kosmojs/core";
+import type { SSROptions } from "kosmojs";
+
 import { defineEngine } from "@kosmojs/lib";
 
 import factory from "./factory";

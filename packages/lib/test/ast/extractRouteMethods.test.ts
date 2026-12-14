@@ -1,6 +1,6 @@
+import type { RequestBodyTarget } from "kosmojs";
 import { describe, test } from "vitest";
 
-import type { RequestBodyTarget } from "@kosmojs/core";
 import { astFactory, parseSource } from "@kosmojs/lib";
 
 describe("extractRouteMethods", () => {

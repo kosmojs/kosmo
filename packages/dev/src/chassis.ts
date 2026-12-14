@@ -3,17 +3,6 @@ import { dirname, join } from "node:path";
 import { styleText } from "node:util";
 
 import {
-  build,
-  createRunnableDevEnvironment,
-  createServer,
-  type HotUpdateOptions,
-  type Plugin,
-  type ResolvedConfig,
-  type RunnableDevEnvironment,
-  type UserConfig,
-} from "vite";
-
-import {
   type ChassisCommand,
   compileAliasPatterns,
   defaults,
@@ -25,8 +14,19 @@ import {
   type SourceFolder,
   sortByBase,
   type WatcherEvent,
-} from "@kosmojs/core";
-import type { DevApp, DevSetup } from "@kosmojs/core/api";
+} from "kosmojs";
+import type { DevApp, DevSetup } from "kosmojs/api";
+import {
+  build,
+  createRunnableDevEnvironment,
+  createServer,
+  type HotUpdateOptions,
+  type Plugin,
+  type ResolvedConfig,
+  type RunnableDevEnvironment,
+  type UserConfig,
+} from "vite";
+
 import {
   cacheDir,
   createAliasPatterns,

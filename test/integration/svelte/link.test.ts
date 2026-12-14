@@ -1,6 +1,5 @@
+import { defaults } from "kosmojs";
 import { describe, test } from "vitest";
-
-import { defaults } from "@kosmojs/core";
 
 import { createTestGroups } from "../link-factory";
 

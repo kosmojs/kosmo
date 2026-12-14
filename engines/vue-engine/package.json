@@ -20,7 +20,7 @@
     "test": "vitest --root ../.. --project engines/vue-engine"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "@vitejs/plugin-vue": "^6.1.1"
   },

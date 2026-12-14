@@ -1,10 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { basename, posix } from "node:path";
 
-import picomatch, { type Matcher } from "picomatch";
-import { glob } from "tinyglobby";
-import { mergeConfig, type UserConfig } from "vite";
-
 import {
   DEFAULT_HOST,
   DEFAULT_PORT,
@@ -14,7 +10,10 @@ import {
   type KosmoSettings,
   type ProjectSettings,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
+import picomatch, { type Matcher } from "picomatch";
+import { glob } from "tinyglobby";
+import { mergeConfig, type UserConfig } from "vite";
 
 import { pathResolver } from "./paths";
 

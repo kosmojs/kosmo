@@ -1,8 +1,8 @@
 import { posix } from "node:path";
 
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defaults, type ResolvedEntry } from "kosmojs";
 
-import { defaults, type ResolvedEntry } from "@kosmojs/core";
 import {
   createPageErrorPath,
   createPageFilePath,

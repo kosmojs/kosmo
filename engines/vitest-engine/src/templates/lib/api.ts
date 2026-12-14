@@ -1,4 +1,4 @@
-import type { HTTPMethod } from "@kosmojs/core/fetch";
+import type { HTTPMethod } from "kosmojs/fetch";
 
 import { clearHeaders, setHeaders, withHeaders } from "./backend-context";
 

@@ -3,7 +3,7 @@ declare module "{{ createImport 'libCore' }}" {
 }
 
 declare module "{{ createImport 'lib' 'ssg:routes' }}" {
-  import type { PageRoute } from "@kosmojs/core";
+  import type { PageRoute } from "kosmojs";
   export type StaticParams = Array<Array<string | number | Array<string | number>>>;
   const modules: Record<
     string,

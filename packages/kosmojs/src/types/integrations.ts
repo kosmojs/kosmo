@@ -1,12 +1,11 @@
-import type { PluginOption } from "vite";
-
 import type {
   ApiRoute,
   BACKENDS,
   FRONTENDS,
   PageRoute,
   ViteConfig,
-} from "@kosmojs/core";
+} from "kosmojs";
+import type { PluginOption } from "vite";
 
 import type { TypeboxValidationMessages } from "../typebox/types";
 import type { EngineSignature } from "./engines";

@@ -3,8 +3,8 @@ import { basename, posix, relative } from "node:path";
 import { styleText } from "node:util";
 
 import { watch } from "chokidar";
+import type { ProjectSettings, SourceFolder } from "kosmojs";
 
-import type { ProjectSettings, SourceFolder } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
 import {

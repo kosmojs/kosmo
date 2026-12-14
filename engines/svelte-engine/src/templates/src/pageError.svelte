@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PageErrorProps } from "@kosmojs/core";
+  import type { PageErrorProps } from "kosmojs";
 
   let { error, reset }: PageErrorProps = $props();
 

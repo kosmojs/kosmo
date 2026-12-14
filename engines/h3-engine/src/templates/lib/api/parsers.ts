@@ -1,15 +1,11 @@
 import { type H3Event, readBody } from "h3";
-
 import {
   parseCookies,
   parseSearchParams,
   type RequestBodyTarget,
   type RequestMetadataParser,
-} from "@kosmojs/core";
-import {
-  createParamsNormalizers,
-  type LoadedRouteSource,
-} from "@kosmojs/core/api";
+} from "kosmojs";
+import { createParamsNormalizers, type LoadedRouteSource } from "kosmojs/api";
 
 import type { ParameterizedMiddleware } from "../api";
 

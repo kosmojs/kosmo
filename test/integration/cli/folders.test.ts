@@ -1,9 +1,8 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
+import { defaults, FRONTENDS } from "kosmojs";
 import { describe, expect, it, test } from "vitest";
-
-import { defaults, FRONTENDS } from "@kosmojs/core";
 
 import { createBin, createTempDir, kosmoBin, run } from ".";
 

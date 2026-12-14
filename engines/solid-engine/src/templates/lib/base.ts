@@ -1,7 +1,6 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
-
-import { parseSearchParams } from "@kosmojs/core";
-import { validatePage } from "@kosmojs/core/pages";
+import { parseSearchParams } from "kosmojs";
+import { validatePage } from "kosmojs/pages";
 
 import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
@@ -13,15 +12,15 @@ export type {
   RoutePathMethods,
   RouterFactoryReturn,
   SSRRenderWrapper,
-} from "@kosmojs/core";
-export { isOperationalError, parseSearchParams } from "@kosmojs/core";
+} from "kosmojs";
+export { isOperationalError, parseSearchParams } from "kosmojs";
 export {
   clientRenderFactory,
   createErrorPageFactory,
   createRouterFactory,
   serverRenderFactory,
   validatePage,
-} from "@kosmojs/core/pages";
+} from "kosmojs/pages";
 
 export type ComponentLoader = () => Promise<{
   preload?: (args: RoutePreloadFuncArgs) => unknown;

@@ -20,13 +20,13 @@
     "test": "vitest --root ../.. --project engines/typebox-engine"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "crc": "^4.3.2",
     "semver": "^7.8.6"
   },
   "devDependencies": {
-    "@kosmojs/core-engine": "workspace:^",
+    "kosmojs-engine": "workspace:^",
     "@kosmojs/koa-engine": "workspace:^",
     "typebox": "^1.4.8"
   }

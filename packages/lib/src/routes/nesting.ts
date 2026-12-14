@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 
-import type { NestedRouteEntry, RouteEntry } from "@kosmojs/core";
+import type { NestedRouteEntry, RouteEntry } from "kosmojs";
 
 import { isPageFile, isPageLayout, sortRoutes } from "./base";
 

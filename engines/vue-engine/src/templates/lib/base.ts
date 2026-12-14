@@ -6,12 +6,12 @@ export type {
   RoutePathMethods,
   RouterFactoryReturn,
   SSRRenderWrapper,
-} from "@kosmojs/core";
-export { isOperationalError } from "@kosmojs/core";
+} from "kosmojs";
+export { isOperationalError } from "kosmojs";
 export {
   clientRenderFactory,
   createErrorPageFactory,
   createRouterFactory,
   serverRenderFactory,
   validatePage,
-} from "@kosmojs/core/pages";
+} from "kosmojs/pages";

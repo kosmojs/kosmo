@@ -1,8 +1,8 @@
-import type { ValidationSchemas } from "@kosmojs/core";
+import type { ValidationSchemas } from "kosmojs";
 import fetchFactory, {
   type Options,
   payloadResolver,
-} from "@kosmojs/core/fetch";
+} from "kosmojs/fetch";
 
 import transport from "virtual:kosmo/fetch-transport";
 
@@ -11,7 +11,7 @@ import { apiRouteMap, type ApiParamsMap } from "{{ createImport 'libCore' }}";
 import { type MaybeWrapped, unwrap as defaultUnwrap } from "{{ createImport 'lib' 'unwrap' }}";
 import type { ResponseT } from "{{ createImport 'libFetch' 'types' }}";
 
-export { FetchError, HTTPError, ValidationError } from "@kosmojs/core";
+export { FetchError, HTTPError, ValidationError } from "kosmojs";
 
 const fetchApi = fetchFactory({ transport, route: "{{name}}" });
 const { paramsMapper, parametrize } = apiRouteMap["{{name}}"];

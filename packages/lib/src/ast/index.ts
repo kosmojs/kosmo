@@ -5,7 +5,7 @@ import {
   type ProjectSettings,
   type ResolvedTypeSignature,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 import { pathResolver } from "../paths";
 import { discoveryFactory } from "./discovery";

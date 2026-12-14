@@ -5,18 +5,20 @@ import { dirname, resolve } from "node:path";
 
 import { createProject } from "create-kosmo";
 import { createJiti } from "jiti";
+import {
+  DEFAULT_HOST,
+  type ProjectSettings,
+  type SidecarOptions,
+  type SourceFolder,
+} from "kosmojs";
 
 import { createSourceFolder } from "@kosmojs/cli";
-import { DEFAULT_HOST } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
 import {
   findFreePortRange,
-  type ProjectSettings,
   pathResolver,
   render,
   renderToFile,
-  type SidecarOptions,
-  type SourceFolder,
 } from "@kosmojs/lib";
 
 import { env, execFile, installDependencies, pkgsDir } from "..";
@@ -123,7 +125,7 @@ export const setupSidecarProject = async ({
     async bootstrap() {
       await createProject(project.root, {
         devHost,
-        dependencies: { "@kosmojs/core": `${pkgsDir}/core` },
+        dependencies: { kosmojs: `${pkgsDir}/kosmojs` },
         devDependencies: {
           "@kosmojs/dev": `${pkgsDir}/dev`,
           "@kosmojs/cli": `${pkgsDir}/cli`,

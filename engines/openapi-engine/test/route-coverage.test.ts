@@ -1,9 +1,9 @@
 import { join } from "node:path";
 
+import type { ApiRoute } from "kosmojs";
 import { parse, type Token } from "path-to-regexp";
 import { test } from "vitest";
 
-import type { ApiRoute } from "@kosmojs/core";
 import { routesFactory } from "@kosmojs/lib";
 
 import openapiFactory from "#/openapi";

@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 
+import type { FRONTENDS } from "kosmojs";
 import { expect, inject, type TestFunction } from "vitest";
 
-import type { FRONTENDS } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
 import { setupTestProject } from "./setup";

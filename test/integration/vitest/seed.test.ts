@@ -1,9 +1,10 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join, posix } from "node:path";
 
+import type { VitestOptions } from "kosmojs";
 import { describe, expect, test } from "vitest";
 
-import { pathResolver, type VitestOptions } from "@kosmojs/lib";
+import { pathResolver } from "@kosmojs/lib";
 
 import { setupTestProject } from "../setup";
 import { routes } from ".";

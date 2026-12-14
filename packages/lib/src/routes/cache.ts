@@ -2,12 +2,11 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import crc from "crc/crc32";
-
 import type {
   ApiRouteResolverCache,
   PageRouteResolverCache,
   RouteResolverCacheFactory,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 import { pathExists } from "../paths";
 import { renderToFile } from "../render";

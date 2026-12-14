@@ -1,11 +1,10 @@
 import { Hono, type Next } from "hono";
-
 import {
   HTTPMethods,
   type LoadedRouteSource,
   type MiddlewareDefinition,
   resolveRoutes,
-} from "@kosmojs/core/api";
+} from "kosmojs/api";
 
 import {
   defineRoute,

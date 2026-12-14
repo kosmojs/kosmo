@@ -1,8 +1,4 @@
-import type {
-  DevAppFactory,
-  DevSetup,
-  DevSetupOptions,
-} from "@kosmojs/core/api";
+import type { DevAppFactory, DevSetup, DevSetupOptions } from "kosmojs/api";
 
 export const devSetup = (
   factory: DevAppFactory,

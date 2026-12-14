@@ -1,15 +1,15 @@
 import { join } from "node:path";
 
 import crc from "crc/crc32";
-import { parse, type Token } from "path-to-regexp";
-
 import {
   type ApiRoute,
   type RequestBodyTarget,
   RequestBodyTargets,
   type JsonSchema as ResolvedSchema,
   type ResponseValidationDefinition,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { parse, type Token } from "path-to-regexp";
+
 import { sortRoutes } from "@kosmojs/lib";
 
 import type {

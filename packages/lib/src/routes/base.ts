@@ -2,9 +2,6 @@ import { dirname, join, resolve } from "node:path";
 import { format, styleText } from "node:util";
 
 import crc from "crc/crc32";
-import picomatch from "picomatch";
-import { glob } from "tinyglobby";
-
 import {
   type ApiRoute,
   defaults,
@@ -17,7 +14,9 @@ import {
   type RouteEntry,
   type SourceFolder,
   type ValidationDefinition,
-} from "@kosmojs/core";
+} from "kosmojs";
+import picomatch from "picomatch";
+import { glob } from "tinyglobby";
 
 import { pathResolver } from "../paths";
 import { render } from "../render";

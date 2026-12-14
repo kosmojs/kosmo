@@ -29,7 +29,7 @@
     "test": "vitest --root ../.. --project packages/dev"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "@mdx-js/rollup": "^3.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -45,7 +45,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@kosmojs/core-engine": "workspace:^",
+    "kosmojs-engine": "workspace:^",
     "@kosmojs/h3-engine": "workspace:^",
     "@kosmojs/hono-engine": "workspace:^",
     "@kosmojs/koa-engine": "workspace:^",

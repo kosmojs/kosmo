@@ -1,6 +1,6 @@
 import type { TestFunction } from "vitest";
 
-import type { BACKENDS } from "@kosmojs/core";
+import type { BACKENDS } from "kosmojs";
 
 import { compileRoutePath } from ".";
 import { apiRoutes } from "./@fixtures/generic/routes";

@@ -213,7 +213,7 @@ and a `ValidationError` caught this way loses its structured `target`/`errors` d
 
 `throw` is also how you signal an *expected* failure. The seeded handler understands these shapes:
 
-- `HTTPError` (from `@kosmojs/core`) - status plus message, in every framework.
+- `HTTPError` (from `kosmojs`) - status plus message, in every framework.
 The seeded `errors.ts` files use this one. `_/api` re-exports `HTTPError` and `ValidationError`,
 so a route can import them alongside `defineRoute`.
 - Your framework's native error - `HTTPException` (Hono), `HTTPError` (H3), `ctx.throw()`/`ctx.assert()` (Koa).

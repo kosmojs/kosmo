@@ -1,6 +1,5 @@
 import type { H3Event, H3EventContext } from "h3";
-
-import type { ValidationDefmap, ValidationOptmap } from "@kosmojs/core";
+import type { ValidationDefmap, ValidationOptmap } from "kosmojs";
 import {
   use as createUse,
   type DefaultUseSlots,
@@ -10,11 +9,11 @@ import {
   type MiddlewareDefinition,
   type RouteDefinitionItem,
   type UseOptions,
-} from "@kosmojs/core/api";
+} from "kosmojs/api";
 
 import type { RouteMap } from "{{ createImport 'libApi' 'routes' }}";
 
-export { HTTPError, ValidationError } from "@kosmojs/core";
+export { HTTPError, ValidationError } from "kosmojs";
 
 export interface DefaultContext extends H3EventContext {}
 export interface UseSlots extends DefaultUseSlots {}

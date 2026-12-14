@@ -3,9 +3,9 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, relative, resolve } from "node:path";
 
+import type { FRONTENDS } from "kosmojs";
 import { expect, inject, type TestFunction } from "vitest";
 
-import type { FRONTENDS } from "@kosmojs/core";
 import { pathExists, pathResolver } from "@kosmojs/lib";
 
 import { contentPatternFor } from ".";

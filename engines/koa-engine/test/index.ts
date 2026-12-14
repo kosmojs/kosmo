@@ -2,14 +2,13 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import Koa, { type Next } from "koa";
 import compose from "koa-compose";
-import { type InjectPayload, inject } from "light-my-request";
-
 import {
   HTTPMethods,
   type LoadedRouteSource,
   type MiddlewareDefinition,
   resolveRoutes,
-} from "@kosmojs/core/api";
+} from "kosmojs/api";
+import { type InjectPayload, inject } from "light-my-request";
 
 import {
   defineRoute,

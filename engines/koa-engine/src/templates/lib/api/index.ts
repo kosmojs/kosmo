@@ -1,7 +1,6 @@
 import type { RouterContext } from "@koa/router";
 import type { Next } from "koa";
-
-import type { ValidationDefmap, ValidationOptmap } from "@kosmojs/core";
+import type { ValidationDefmap, ValidationOptmap } from "kosmojs";
 import {
   use as createUse,
   type DefaultUseSlots,
@@ -11,13 +10,13 @@ import {
   type MiddlewareDefinition,
   type RouteDefinitionItem,
   type UseOptions,
-} from "@kosmojs/core/api";
+} from "kosmojs/api";
 
 import type { BodyparserOptions } from "./parsers";
 
 import type { RouteMap } from "{{ createImport 'libApi' 'routes' }}";
 
-export { HTTPError, ValidationError } from "@kosmojs/core";
+export { HTTPError, ValidationError } from "kosmojs";
 
 export interface DefaultState {}
 export interface DefaultContext {}

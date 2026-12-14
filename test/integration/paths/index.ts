@@ -2,8 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
 import { load } from "cheerio";
+import { defaults } from "kosmojs";
 
-import { defaults } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
 import type { setupTestProject } from "../setup";

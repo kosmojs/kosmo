@@ -7,10 +7,6 @@ import crc from "crc/crc32";
 import { createProject } from "create-kosmo";
 import got, { type Method } from "got";
 import { createJiti } from "jiti";
-import { chromium, type Page } from "playwright";
-import { inject, type ProvidedContext } from "vitest";
-
-import { createSourceFolder } from "@kosmojs/cli";
 import {
   BACKENDS,
   DEFAULT_HOST,
@@ -20,7 +16,11 @@ import {
   FRONTENDS,
   type ProjectSettings,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { chromium, type Page } from "playwright";
+import { inject, type ProvidedContext } from "vitest";
+
+import { createSourceFolder } from "@kosmojs/cli";
 import chassis from "@kosmojs/dev/chassis";
 import { findFreePortRange, loadEnvFiles, pathResolver } from "@kosmojs/lib";
 
@@ -192,7 +192,7 @@ export const setupTestProject = async (
       ...project,
       dependencies: {
         mrmime: dependencies["mrmime"],
-        "@kosmojs/core": `${pkgsDir}/core`,
+        kosmojs: `${pkgsDir}/kosmojs`,
       },
       devDependencies: {
         "@kosmojs/dev": `${pkgsDir}/dev`,

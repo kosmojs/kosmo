@@ -1,7 +1,8 @@
 import { rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-import { defaults } from "@kosmojs/core";
+import { defaults } from "kosmojs";
+
 import { routesFactory } from "@kosmojs/lib";
 
 import { appRoot, project, sourceFolder } from ".";

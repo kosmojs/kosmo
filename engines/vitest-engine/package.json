@@ -19,7 +19,7 @@
     "build": "wsbuild src/index.ts"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^"
   },
   "devDependencies": {

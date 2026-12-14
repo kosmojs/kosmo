@@ -1,4 +1,4 @@
-import type { HTTPMethod } from "@kosmojs/core/api";
+import type { HTTPMethod } from "kosmojs/api";
 
 type RouteName = keyof typeof routes;
 

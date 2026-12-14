@@ -1,6 +1,6 @@
 import vitePlugin from "@vitejs/plugin-react";
+import { defaults, type ResolvedEntry } from "kosmojs";
 
-import { defaults, type ResolvedEntry } from "@kosmojs/core";
 import {
   createPageErrorPath,
   createPageFilePath,

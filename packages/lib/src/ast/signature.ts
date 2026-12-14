@@ -1,5 +1,4 @@
 import crc from "crc/crc32";
-
 import {
   type ApiRoute,
   type PageRoute,
@@ -8,8 +7,8 @@ import {
   type TypeDeclaration,
   type ValidationDefinition,
   type ValidationTarget,
-} from "@kosmojs/core";
-import { type HTTPMethod, HTTPMethods } from "@kosmojs/core/api";
+} from "kosmojs";
+import { type HTTPMethod, HTTPMethods } from "kosmojs/api";
 
 import { type AstNode, type ParsedSource, parseSource, textOf } from "./parse";
 

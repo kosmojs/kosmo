@@ -2,15 +2,14 @@ import { stat } from "node:fs/promises";
 import { isBuiltin } from "node:module";
 import { isAbsolute, join, parse } from "node:path";
 
-import type { Plugin } from "vite";
-
 import type {
   ChassisCommand,
   EnvSource,
   ProjectSettings,
   SourceFolder,
-} from "@kosmojs/core";
-import { defaults } from "@kosmojs/core";
+} from "kosmojs";
+import { defaults } from "kosmojs";
+import type { Plugin } from "vite";
 
 import { markEnvApplied } from "./env";
 import { pathResolver } from "./paths";

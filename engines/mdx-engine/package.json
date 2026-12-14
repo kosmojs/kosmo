@@ -19,7 +19,7 @@
     "build": "wsbuild src/index.ts"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "@mdx-js/rollup": "^3.1.1",
     "vite": "^8.4.1"

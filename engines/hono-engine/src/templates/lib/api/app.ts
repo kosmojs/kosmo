@@ -3,8 +3,7 @@ import type { Router } from "hono/router";
 import { RegExpRouter } from "hono/router/reg-exp-router";
 import { SmartRouter } from "hono/router/smart-router";
 import { TrieRouter } from "hono/router/trie-router";
-
-import type { Route, RouteDebugOption } from "@kosmojs/core/api";
+import type { Route, RouteDebugOption } from "kosmojs/api";
 
 import type { DefaultBindings, DefaultVariables } from "../api";
 import { routes } from "./router";

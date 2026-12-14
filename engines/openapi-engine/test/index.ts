@@ -1,8 +1,8 @@
 import { resolve } from "node:path";
 
-import type { ProjectSettings, SourceFolder } from "@kosmojs/lib";
+import coreEngine from "kosmojs-engine";
 
-import coreEngine from "@kosmojs/core-engine";
+import type { ProjectSettings, SourceFolder } from "@kosmojs/lib";
 
 import openapiEngine from "#/index";
 

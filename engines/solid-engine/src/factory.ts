@@ -1,6 +1,6 @@
+import { defaults, type ResolvedEntry } from "kosmojs";
 import vitePlugin from "vite-plugin-solid";
 
-import { defaults, type ResolvedEntry } from "@kosmojs/core";
 import {
   createPageErrorPath,
   createPageFilePath,

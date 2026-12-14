@@ -4,6 +4,8 @@ import { mkdir, readdir, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs, styleText } from "node:util";
 
+import { BACKENDS, FRONTENDS } from "kosmojs";
+
 import {
   createSourceFolder,
   exitOnError,
@@ -16,7 +18,6 @@ import {
   readFolderOptions,
   validateName,
 } from "@kosmojs/cli";
-import { BACKENDS, FRONTENDS } from "@kosmojs/core";
 
 import { createProject } from "./factory";
 

@@ -34,7 +34,7 @@ const testGroups = createTestGroups("vue", {
       return `
         <script lang="ts">
         import type { RouteLocationNormalized } from "vue-router";
-        import { HTTPError } from "@kosmojs/core";
+        import { HTTPError } from "kosmojs";
 
         export const loader = (route: RouteLocationNormalized) => {
           if (route.query.filter !== "known") {
@@ -132,7 +132,7 @@ const testGroups = createTestGroups("vue", {
     if (name === "validation/layout-loader") {
       return `
         <script lang="ts">
-        import { HTTPError } from "@kosmojs/core";
+        import { HTTPError } from "kosmojs";
 
         export async function loader() {
           throw new HTTPError([503, "layout loader failed"]);

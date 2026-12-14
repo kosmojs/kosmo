@@ -1,10 +1,5 @@
+import { type ChassisCommand, defaults, type SourceFolder } from "kosmojs";
 import { createFilter, type Plugin } from "vite";
-
-import {
-  type ChassisCommand,
-  defaults,
-  type SourceFolder,
-} from "@kosmojs/core";
 
 export default (
   sourceFolder: SourceFolder,

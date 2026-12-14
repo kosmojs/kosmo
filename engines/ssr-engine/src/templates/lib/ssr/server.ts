@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, styleText } from "node:util";
 
-import { ssrServerFactory } from "@kosmojs/core/ssr";
+import { ssrServerFactory } from "kosmojs/ssr";
 
 import { routeMap } from "{{ createImport 'lib' 'ssr/routes' }}";
 import {

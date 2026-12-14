@@ -20,7 +20,7 @@
     "test": "vitest --root ../.. --project engines/solid-engine"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "vite-plugin-solid": "^2.11.17"
   },

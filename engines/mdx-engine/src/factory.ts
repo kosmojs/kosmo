@@ -1,10 +1,10 @@
 import { posix } from "node:path";
 
 import vitePlugin from "@mdx-js/rollup";
+import { defaults, type PageRoute, type ResolvedEntry } from "kosmojs";
 import frontmatterPlugin from "remark-frontmatter";
 import mdxFrontmatterPlugin from "remark-mdx-frontmatter";
 
-import { defaults, type PageRoute, type ResolvedEntry } from "@kosmojs/core";
 import {
   createPageErrorPath,
   createPageFilePath,

@@ -1,4 +1,4 @@
-import type { RequestContext } from "@kosmojs/core/fetch/transport";
+import type { RequestContext } from "kosmojs/fetch/transport";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { store } from "{{ createImport 'lib' 'ssr/store' }}";

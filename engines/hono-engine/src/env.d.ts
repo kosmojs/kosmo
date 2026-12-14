@@ -16,7 +16,7 @@ declare module "{{ createImport 'libApi' 'factory' }}" {
 }
 
 declare module "{{ createImport 'libApi' 'routes' }}" {
-  import type { RouteSource } from "@kosmojs/core/api";
+  import type { RouteSource } from "kosmojs/api";
 
   export type RouteMap = Record<
     string,

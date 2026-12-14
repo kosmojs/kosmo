@@ -3,10 +3,6 @@ import { parseArgs, styleText } from "node:util";
 
 import * as prompts from "@clack/prompts";
 import type { Jiti } from "jiti";
-import { detect, resolveCommand } from "package-manager-detector";
-import semver from "semver";
-import { glob } from "tinyglobby";
-
 import {
   BACKENDS,
   type ChassisCommand,
@@ -17,7 +13,11 @@ import {
   type KosmoSettings,
   type ProjectSettings,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { detect, resolveCommand } from "package-manager-detector";
+import semver from "semver";
+import { glob } from "tinyglobby";
+
 import {
   coreEngine,
   h3Engine,

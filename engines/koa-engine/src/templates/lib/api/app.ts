@@ -1,7 +1,6 @@
 import Router, { type RouterMiddleware } from "@koa/router";
 import Koa from "koa";
-
-import type { Route, RouteDebugOption } from "@kosmojs/core/api";
+import type { Route, RouteDebugOption } from "kosmojs/api";
 
 import type { DefaultContext, DefaultState } from ".";
 import { routes } from "./router";

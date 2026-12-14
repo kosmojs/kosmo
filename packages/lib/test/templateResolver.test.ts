@@ -1,13 +1,9 @@
 import { resolve } from "node:path";
 
+import type { DeepPartial, ProjectSettings, SourceFolder } from "kosmojs";
 import { describe, expect, test } from "vitest";
 
-import type { DeepPartial } from "@kosmojs/core";
-import {
-  createTemplateResolver,
-  type ProjectSettings,
-  type SourceFolder,
-} from "@kosmojs/lib";
+import { createTemplateResolver } from "@kosmojs/lib";
 
 const createSetup = (config: DeepPartial<SourceFolder["config"]>) => {
   const folder: SourceFolder = {

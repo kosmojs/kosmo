@@ -1,12 +1,12 @@
 
 declare module "virtual:kosmo/backend-app" {
-  import type { FetchApp, NodeApp } from "@kosmojs/core";
+  import type { FetchApp, NodeApp } from "kosmojs";
   const backend: FetchApp | NodeApp | undefined;
   export default backend;
 }
 
 declare module "{{ createImport 'entry' 'server' }}" {
-  import type { SSRSetup } from "@kosmojs/core";
+  import type { SSRSetup } from "kosmojs";
   const app: SSRSetup;
   export default app;
 }
@@ -27,11 +27,11 @@ declare module "{{ createImport 'lib' 'ssr/routes' }}" {
 
 declare module "{{ createImport 'lib' 'ssr/store' }}" {
   import type { AsyncLocalStorage } from "node:async_hooks";
-  import type { RequestContext } from "@kosmojs/core/fetch/transport";
+  import type { RequestContext } from "kosmojs/fetch/transport";
   export const store: AsyncLocalStorage<RequestContext>;
 }
 
 declare module "{{ createImport 'libEntry' 'server' }}" {
-  import type { SSRRenderWrapper } from "@kosmojs/core";
+  import type { SSRRenderWrapper } from "kosmojs";
   export const renderWrapper: SSRRenderWrapper;
 }

@@ -2,14 +2,13 @@ import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseEnv, styleText } from "node:util";
 
-import { glob } from "tinyglobby";
-
 import {
   DEFAULT_ENV_PREFIX,
   defaults,
   type EnvSource,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { glob } from "tinyglobby";
 
 import { expandEnv } from "./dotenv-expand";
 

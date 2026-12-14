@@ -1,9 +1,9 @@
 import { writeFile } from "node:fs/promises";
 
 import { load } from "cheerio";
+import { defaults, type FRONTENDS } from "kosmojs";
 import type { TestFunction } from "vitest";
 
-import { defaults, type FRONTENDS } from "@kosmojs/core";
 import { pathResolver, pathTokensFactory } from "@kosmojs/lib";
 
 import { routes } from "./@fixtures/generic/routes";

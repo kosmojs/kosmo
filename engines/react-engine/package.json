@@ -20,7 +20,7 @@
     "test": "vitest --root ../.. --project engines/react-engine"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "@vitejs/plugin-react": "^6.3.1"
   },

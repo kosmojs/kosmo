@@ -1,6 +1,6 @@
+import { defaults, type NestedRouteEntry } from "kosmojs";
 import { describe, expect, test } from "vitest";
 
-import { defaults, type NestedRouteEntry } from "@kosmojs/core";
 import {
   createRouteEntry,
   nestedRoutesFactory,

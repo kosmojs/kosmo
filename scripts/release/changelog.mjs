@@ -25,7 +25,7 @@ const commitPartial = (context, commit) => {
 };
 
 const engine = new ConventionalChangelog()
-  .readPackage("packages/core/package.json")
+  .readPackage("packages/kosmojs/package.json")
   .config(preset)
   .writer({ commitPartial })
   .options({

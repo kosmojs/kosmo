@@ -66,7 +66,8 @@ describe("frontend test uses the API harness", async ({ afterAll }) => {
 
     await project.createPageRouteFiles(
       [{ name: ROUTE, file: "page" }],
-      async () => () => `
+      async () => () =>
+        `
         export default function Page() {
           return <div>echo page</div>;
         }

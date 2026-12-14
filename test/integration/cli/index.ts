@@ -2,7 +2,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
-import { BACKENDS, FRONTENDS } from "@kosmojs/core";
+import { BACKENDS, FRONTENDS } from "kosmojs";
 
 import { env, execFile, pkgsDir } from "..";
 

@@ -1,18 +1,14 @@
 import zlib from "node:zlib";
 
 import Formidable, { type Options as FormidableOptions } from "formidable";
-import rawParser from "raw-body";
-
 import {
   parseCookies,
   parseSearchParams,
   type RequestBodyTarget,
   type RequestMetadataParser,
-} from "@kosmojs/core";
-import {
-  createParamsNormalizers,
-  type LoadedRouteSource,
-} from "@kosmojs/core/api";
+} from "kosmojs";
+import { createParamsNormalizers, type LoadedRouteSource } from "kosmojs/api";
+import rawParser from "raw-body";
 
 import type {
   DefaultContext,

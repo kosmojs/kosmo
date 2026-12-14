@@ -1,8 +1,8 @@
 import { Spectral } from "@stoplight/spectral-core";
 import { oas } from "@stoplight/spectral-rulesets";
+import type { ApiRoute } from "kosmojs";
 import { test } from "vitest";
 
-import type { ApiRoute } from "@kosmojs/core";
 import { routesFactory } from "@kosmojs/lib";
 
 import openapiFactory from "#/openapi";

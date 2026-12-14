@@ -6,7 +6,7 @@ import type {
   PathTokenParamPart,
   PathTokenStaticPart,
   RouteEntry,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 export type TransformedEntry = {
   name: string;

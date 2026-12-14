@@ -3,9 +3,9 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
+import { defaults } from "kosmojs";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { defaults } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
 import { setupTestProject } from "../setup";

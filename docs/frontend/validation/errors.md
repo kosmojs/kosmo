@@ -82,7 +82,7 @@ import type {
   FetchError,
   HTTPError,
   ValidationError,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 type PageErrorProps = {
   kind: "validation" | "fetch" | "http";
@@ -93,12 +93,11 @@ type PageErrorProps = {
 };
 ```
 
-`error` is a real class instance, so `instanceof` works when you need class-specific
-fields:
+`error` is a real class instance, so `instanceof` works when you need class-specific fields:
 
 ```tsx
 import { errorPageFactory } from "_/pages";
-import { FetchError, ValidationError } from "@kosmojs/core";
+import { FetchError, ValidationError } from "kosmojs";
 
 export default errorPageFactory((props) => {
   if (props.error instanceof ValidationError) {
@@ -113,7 +112,7 @@ export default errorPageFactory((props) => {
 
 `kind` is the category already resolved by the framework: `"validation"`, `"fetch"` or `"http"`.
 Use it when `instanceof` is not reliable - for example when the error crosses a bundle boundary,
-comes from a duplicated copy of `@kosmojs/core`, or you only need the category without importing the classes:
+comes from a duplicated copy of `kosmojs`, or you only need the category without importing the classes:
 
 ```tsx
 import { errorPageFactory } from "_/pages";
@@ -192,7 +191,7 @@ Throw `HTTPError` from application code - a page loader, a render guard, or anot
 when you want a specific status and message to reach the nearest error file:
 
 ```ts
-import { HTTPError } from "@kosmojs/core";
+import { HTTPError } from "kosmojs";
 
 throw new HTTPError([503, "Service unavailable"]);
 ```
@@ -279,7 +278,7 @@ Layouts get the same boundary, so a layout hook that throws is caught by the lay
 ```vue
 <!-- pages/dashboard/error.vue -->
 <script setup lang="ts">
-import type { PageErrorProps } from "@kosmojs/core";
+import type { PageErrorProps } from "kosmojs";
 
 const props = defineProps<PageErrorProps>();
 </script>
@@ -327,7 +326,7 @@ const props = defineProps<PageErrorProps>();
 ```svelte
 <!-- pages/dashboard/error.svelte -->
 <script lang="ts">
-  import type { PageErrorProps } from "@kosmojs/core";
+  import type { PageErrorProps } from "kosmojs";
 
   let { kind, error, reset }: PageErrorProps = $props();
   const message = $derived(error.message || "Unknown error occurred");

@@ -20,7 +20,7 @@ import { pathToFileURL } from "node:url";
  *     with the SPA fallback to index.html for unmatched page URLs.
  *
  * Requests are routed with the same rules as the dev server,
- * `createDispatcher` from `@kosmojs/core`: aliases first, then the most specific base.
+ * `createDispatcher` from `kosmojs`: aliases first, then the most specific base.
  *
  * Authored as TypeScript, deployed with types stripped;
  * */
@@ -46,7 +46,7 @@ import {
   MIME_TYPES,
   type SourceFolderManifest,
   sortByBase,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 type NodeListener = (req: IncomingMessage, res: ServerResponse) => void;
 

@@ -1,4 +1,4 @@
-import type { JsonSchema, ResolvedTypeSignature } from "@kosmojs/core";
+import type { JsonSchema, ResolvedTypeSignature } from "kosmojs";
 
 type Position = "closed" | "member";
 

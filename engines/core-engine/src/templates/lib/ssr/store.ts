@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import type { RequestContext } from "@kosmojs/core/fetch/transport";
+import type { RequestContext } from "kosmojs/fetch/transport";
 
 /**
  * Request-scoped context store.

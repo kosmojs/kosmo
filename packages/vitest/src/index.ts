@@ -2,18 +2,18 @@ import { basename, dirname, join, posix } from "node:path";
 import { format, parseArgs } from "node:util";
 
 import { createJiti } from "jiti";
+import {
+  DEFAULT_TEST_PATTERN,
+  defaults,
+  type ProjectSettings,
+  type SourceFolder,
+} from "kosmojs";
 import { glob } from "tinyglobby";
 import type {
   TestProjectConfiguration,
   UserWorkspaceConfig,
 } from "vitest/config";
 
-import {
-  DEFAULT_TEST_PATTERN,
-  defaults,
-  type ProjectSettings,
-  type SourceFolder,
-} from "@kosmojs/core";
 import {
   configFilePattern,
   loadEnvFiles,

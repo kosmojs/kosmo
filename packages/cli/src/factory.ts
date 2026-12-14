@@ -10,7 +10,8 @@ import {
   FRONTENDS,
   type ProjectSettings,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
+
 import {
   API_ROUTE_BASENAME,
   formatCode,

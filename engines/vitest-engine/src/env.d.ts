@@ -1,11 +1,11 @@
 declare module "virtual:kosmo/backend-app" {
-  import type { FetchApp, NodeApp } from "@kosmojs/core";
+  import type { FetchApp, NodeApp } from "kosmojs";
   const backend: FetchApp | NodeApp | undefined;
   export default backend;
 }
 
 declare module "{{ createImport 'libCore' }}" {
-  import type { PageRouteSerialized, RoutePathMethods } from "@kosmojs/core";
+  import type { PageRouteSerialized, RoutePathMethods } from "kosmojs";
   export const name: string;
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
 }
@@ -25,13 +25,13 @@ declare module "{{ createImport 'lib' 'test/pages' }}" {
 }
 
 declare module "{{ createImport 'src' 'kosmo.config' }}" {
-  import type { SourceFolder } from "@kosmojs/core";
+  import type { SourceFolder } from "kosmojs";
   const folderConfig: Pick<SourceFolder, "config" | "engines">;
   export default folderConfig;
 }
 
 declare module "@kosmojs/dev/chassis" {
-  import type { ChassisCommand } from "@kosmojs/core";
+  import type { ChassisCommand } from "kosmojs";
   const chassis: (command: ChassisCommand, settings: ProjectSettings) => Promise<{
     restart: () => Promise<void>;
     teardown: () => Promise<void>;

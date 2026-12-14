@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PageErrorProps } from "@kosmojs/core";
+import type { PageErrorProps } from "kosmojs";
 
 const props = defineProps<PageErrorProps>();
 </script>

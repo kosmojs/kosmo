@@ -1,7 +1,6 @@
 import { command } from "virtual:kosmo/env";
 import type { RouterMiddleware } from "@koa/router";
-
-import { createRoutes } from "@kosmojs/core/api";
+import { createRoutes } from "kosmojs/api";
 
 import type { ParameterizedMiddleware } from "../api";
 import { compose } from "./compose";

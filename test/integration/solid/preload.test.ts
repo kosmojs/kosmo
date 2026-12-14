@@ -1,7 +1,6 @@
+import { defaults } from "kosmojs";
 import type { Page } from "playwright";
 import { describe, expect, test } from "vitest";
-
-import { defaults } from "@kosmojs/core";
 
 import { setupTestProject } from "../setup";
 

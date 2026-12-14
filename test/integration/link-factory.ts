@@ -1,9 +1,8 @@
 import { posix } from "node:path";
 
 import { load } from "cheerio";
+import { type FRONTENDS, stringifySearchParams } from "kosmojs";
 import { inject, type TestFunction } from "vitest";
-
-import { type FRONTENDS, stringifySearchParams } from "@kosmojs/core";
 
 import { routes } from "./@fixtures/link/routes";
 import { setupTestProject } from "./setup";

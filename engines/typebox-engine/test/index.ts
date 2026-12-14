@@ -6,13 +6,14 @@ import type {
   ValidationSchema,
   ValidationSchemas,
   ValidationTarget,
-} from "@kosmojs/core";
+} from "kosmojs";
+import coreEngine from "kosmojs-engine";
+
 import { createRouteEntry, pathResolver } from "@kosmojs/lib";
 
-import coreEngine from "@kosmojs/core-engine";
 import typeboxEngine from "@kosmojs/typebox-engine";
 
-export { TYPEBOX_MESSAGE_CODES as MESSAGE_CODES } from "@kosmojs/core/typebox";
+export { TYPEBOX_MESSAGE_CODES as MESSAGE_CODES } from "kosmojs/typebox";
 
 export const appRoot = resolve(import.meta.dirname, "@fixtures/app");
 

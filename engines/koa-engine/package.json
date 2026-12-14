@@ -24,7 +24,7 @@
     "test": "vitest --root ../.. --project engines/koa-engine"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^"
   },
   "devDependencies": {

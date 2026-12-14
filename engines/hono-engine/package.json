@@ -20,7 +20,7 @@
     "test": "vitest --root ../.. --project engines/hono-engine"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^"
   },
   "devDependencies": {

@@ -1,6 +1,5 @@
 import { H3, type Middleware } from "h3";
-
-import type { Route, RouteDebugOption } from "@kosmojs/core/api";
+import type { Route, RouteDebugOption } from "kosmojs/api";
 
 import { routes } from "./router";
 

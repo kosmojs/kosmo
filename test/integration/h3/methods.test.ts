@@ -1,6 +1,5 @@
+import { HTTPMethods } from "kosmojs/api";
 import { describe, expect, test } from "vitest";
-
-import { HTTPMethods } from "@kosmojs/core/api";
 
 import { setupTestProject } from "../setup";
 

@@ -9,7 +9,7 @@ import type {
   ResolvedEntry,
   SourceFolder,
   WatcherEvent,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 export const routeRenderHelpers = () => {
   return {

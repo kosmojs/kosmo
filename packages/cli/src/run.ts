@@ -4,8 +4,8 @@ import { dirname, resolve } from "node:path";
 import { styleText } from "node:util";
 
 import type { Jiti } from "jiti";
+import type { ChassisCommand, EngineSignature } from "kosmojs";
 
-import type { ChassisCommand, EngineSignature } from "@kosmojs/core";
 import chassis from "@kosmojs/dev/chassis";
 import { loadEnvFiles, spinnerFactory } from "@kosmojs/lib";
 

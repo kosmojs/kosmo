@@ -1,7 +1,6 @@
 import { command } from "virtual:kosmo/env";
 import { callMiddleware, type Middleware } from "h3";
-
-import { createRoutes } from "@kosmojs/core/api";
+import { createRoutes } from "kosmojs/api";
 
 import type { ParameterizedMiddleware } from ".";
 import { createBodyparsers, createMetaparsers } from "./parsers";

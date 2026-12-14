@@ -96,8 +96,7 @@ export type VirtualModule = {
  * Providing a function allow a engine to vary its dependencies by options.
  * */
 type EngineDependencies =
-  | Record<string, string>
-  | ((c: FolderConfig) => Record<string, string>);
+  Record<string, string> | ((c: FolderConfig) => Record<string, string>);
 
 export type EngineSignature<Options extends object = object> = {
   meta: EngineMeta;

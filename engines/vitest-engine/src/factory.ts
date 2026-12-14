@@ -7,7 +7,8 @@ import {
   defaults,
   type PageRoute,
   type ResolvedEntry,
-} from "@kosmojs/core";
+} from "kosmojs";
+
 import {
   createRouteResolver,
   defineEngineFactory,

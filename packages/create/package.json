@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@kosmojs/cli": "workspace:^",
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^"
   },
   "devDependencies": {

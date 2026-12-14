@@ -2,9 +2,9 @@ import { mkdir } from "node:fs/promises";
 
 import { load } from "cheerio";
 import crc from "crc/crc32";
+import { BACKENDS, type FRONTENDS } from "kosmojs";
 import { inject, type TestFunction } from "vitest";
 
-import { BACKENDS, type FRONTENDS } from "@kosmojs/core";
 import { pathResolver, render, renderToFile } from "@kosmojs/lib";
 
 import { payloadMap, routes } from "./@fixtures/fetch/routes";

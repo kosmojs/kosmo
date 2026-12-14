@@ -7,7 +7,8 @@ import {
   DEFAULT_PREVIEW_HOST,
   DEFAULT_PREVIEW_PORT,
   defaults,
-} from "@kosmojs/core";
+} from "kosmojs";
+
 import { renderToFile, VERSION } from "@kosmojs/lib";
 
 import self from "../package.json" with { type: "json" };
@@ -47,7 +48,7 @@ export const createProject = async (
       test: "vitest",
     },
     dependencies: {
-      "@kosmojs/core": `^${VERSION}`,
+      kosmojs: `^${VERSION}`,
       ...dependencies,
     },
     devDependencies: {

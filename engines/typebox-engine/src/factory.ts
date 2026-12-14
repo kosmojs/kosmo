@@ -1,4 +1,5 @@
-import type { TypeboxOptions } from "@kosmojs/core";
+import type { TypeboxOptions } from "kosmojs";
+
 import { defineEngineFactory, pathResolver, renderFactory } from "@kosmojs/lib";
 
 import * as templates from "./templates";

@@ -3,13 +3,13 @@ declare module "virtual:kosmo/env" {
 }
 
 declare module "virtual:kosmo/backend-app" {
-  import type { FetchApp, NodeApp } from "@kosmojs/core";
+  import type { FetchApp, NodeApp } from "kosmojs";
   const backend: FetchApp | NodeApp | undefined;
   export default backend;
 }
 
 declare module "virtual:kosmo/fetch-transport" {
-  import type { Transport } from "@kosmojs/core/fetch";
+  import type { Transport } from "kosmojs/fetch";
   /**
    * Undefined on the client, where fetch clients fall back to global fetch.
    * On the SSR bundle it dispatches straight into the backend app, in process.

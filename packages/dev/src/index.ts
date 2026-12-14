@@ -1,13 +1,10 @@
 import { styleText } from "node:util";
 
-import type {
-  EngineSignature,
-  FolderConfig,
-  SourceFolder,
-} from "@kosmojs/core";
+import type { EngineSignature, FolderConfig, SourceFolder } from "kosmojs";
+import coreEngine from "kosmojs-engine";
+
 import { containsPathTraversalPatterns } from "@kosmojs/lib";
 
-import coreEngine from "@kosmojs/core-engine";
 import h3Engine from "@kosmojs/h3-engine";
 import honoEngine from "@kosmojs/hono-engine";
 import koaEngine from "@kosmojs/koa-engine";

@@ -19,7 +19,7 @@
     "build": "wsbuild src/index.ts"
   },
   "dependencies": {
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/lib": "workspace:^",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "vite": "^8.4.1"

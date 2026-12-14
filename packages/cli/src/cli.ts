@@ -5,8 +5,7 @@ import { resolve } from "node:path";
 import { styleText } from "node:util";
 
 import { createJiti } from "jiti";
-
-import { defaults } from "@kosmojs/core";
+import { defaults } from "kosmojs";
 
 import {
   assertCommand,

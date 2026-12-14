@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 
+import type { BACKENDS } from "kosmojs";
 import type { TestFunction } from "vitest";
 
-import type { BACKENDS } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
 import { setupTestProject } from "./setup";

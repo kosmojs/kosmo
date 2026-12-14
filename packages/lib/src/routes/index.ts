@@ -3,7 +3,7 @@ import {
   type ProjectSettings,
   type RouteEntry,
   type SourceFolder,
-} from "@kosmojs/core";
+} from "kosmojs";
 
 import {
   createRouteEntry,

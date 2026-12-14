@@ -2,8 +2,6 @@ import { dirname, relative, resolve } from "node:path";
 import { styleText } from "node:util";
 
 import crc from "crc/crc32";
-import { lookup } from "mrmime";
-
 import {
   type ApiRoute,
   defaults,
@@ -14,7 +12,8 @@ import {
   type SourceFolder,
   type TypeboxOptions,
   type ValidationDefinition,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { lookup } from "mrmime";
 
 import { astFactory } from "../ast";
 import { pathResolver } from "../paths";

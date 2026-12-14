@@ -1,4 +1,4 @@
-import type { Transport } from "@kosmojs/core/fetch";
+import type { Transport } from "kosmojs/fetch";
 
 /**
  * Unit tests import generated route assets directly to read their schemas.

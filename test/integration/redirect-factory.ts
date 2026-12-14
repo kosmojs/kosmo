@@ -1,9 +1,8 @@
 import { join } from "node:path";
 
 import got from "got";
+import type { FRONTENDS } from "kosmojs";
 import { inject, type TestFunction } from "vitest";
-
-import type { FRONTENDS } from "@kosmojs/core";
 
 import { setupTestProject } from "./setup";
 

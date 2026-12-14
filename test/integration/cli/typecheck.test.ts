@@ -35,7 +35,7 @@ describe("typecheck the root and folders", async () => {
             ...rest,
             dependencies: {
               ...dependencies,
-              "@kosmojs/core": `${pkgsDir}/core`,
+              kosmojs: `${pkgsDir}/kosmojs`,
             },
             devDependencies: {
               ...devDependencies,

@@ -35,8 +35,7 @@ export type HandlerDefinition<MiddlewareT> = {
 };
 
 export type RouteDefinitionItem<MiddlewareT> =
-  | MiddlewareDefinition<MiddlewareT>
-  | HandlerDefinition<MiddlewareT>;
+  MiddlewareDefinition<MiddlewareT> | HandlerDefinition<MiddlewareT>;
 
 export interface DefaultUseSlots {
   edge: string;
@@ -97,11 +96,7 @@ export type LoadedRouteSource<MiddlewareT> = RouteMeta &
   RouteModules<MiddlewareT>;
 
 export type RouteDebugLevel =
-  | "headline"
-  | "methods"
-  | "middleware"
-  | "handler"
-  | "full";
+  "headline" | "methods" | "middleware" | "handler" | "full";
 
 export type RouteDebugOption =
   | boolean

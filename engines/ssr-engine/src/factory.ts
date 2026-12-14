@@ -1,9 +1,9 @@
 import { cp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
+import type { SSROptions } from "kosmojs";
 import { build } from "vite";
 
-import type { SSROptions } from "@kosmojs/core";
 import {
   createHonoPattern,
   createRouteResolver,

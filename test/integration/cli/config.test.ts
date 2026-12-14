@@ -1,16 +1,15 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { format } from "oxfmt";
-import { afterAll, describe, test } from "vitest";
-
 import {
   DEFAULT_HOST,
   DEFAULT_PORT,
   DEFAULT_PREVIEW_HOST,
   DEFAULT_PREVIEW_PORT,
   defaults,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { format } from "oxfmt";
+import { afterAll, describe, test } from "vitest";
 
 import { createBin, createTempDir, foldersMatrix, kosmoBin, run } from ".";
 

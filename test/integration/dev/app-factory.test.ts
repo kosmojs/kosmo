@@ -4,7 +4,7 @@ import { dirname, resolve } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { type BACKENDS, defaults } from "@kosmojs/core";
+import { type BACKENDS, defaults } from "kosmojs";
 import { pathResolver } from "@kosmojs/lib";
 
 import { setupTestProject } from "../setup";

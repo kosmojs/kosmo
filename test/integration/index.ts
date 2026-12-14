@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { posix, resolve } from "node:path";
 import { promisify } from "node:util";
 
-import { createPathBuilder } from "@kosmojs/core";
+import { createPathBuilder } from "kosmojs";
 import { createPathPattern, pathTokensFactory } from "@kosmojs/lib";
 
 export const pnpmDir = resolve(tmpdir(), ".kosmojs/pnpm-store");
@@ -48,8 +48,7 @@ export const exec = async (
 };
 
 type PathSource =
-  | string
-  | [route: string, params?: Record<string, unknown> | undefined];
+  string | [route: string, params?: Record<string, unknown> | undefined];
 
 export const compileRoutePath = (
   route: string,

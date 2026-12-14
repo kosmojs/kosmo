@@ -1,4 +1,4 @@
-import { defaults } from "@kosmojs/core";
+import { defaults } from "kosmojs";
 
 export const generateTsconfig = (
   {

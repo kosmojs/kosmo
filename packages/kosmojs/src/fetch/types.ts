@@ -11,12 +11,7 @@ export enum HTTPMethods {
 export type HTTPMethod = keyof typeof HTTPMethods;
 
 export type ResponseMode =
-  | "json"
-  | "text"
-  | "blob"
-  | "formData"
-  | "arrayBuffer"
-  | "raw";
+  "json" | "text" | "blob" | "formData" | "arrayBuffer" | "raw";
 
 /**
  * Minimal transport contract: the call signature of fetch, without its runtime-specific statics.
@@ -93,5 +88,4 @@ export interface HTTPError<T extends object = object> extends Error {
 }
 
 export type HostOpt =
-  | string
-  | { hostname: string; port?: number; secure?: boolean };
+  string | { hostname: string; port?: number; secure?: boolean };

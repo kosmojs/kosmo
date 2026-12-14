@@ -1,4 +1,5 @@
-import type { TypeboxOptions } from "@kosmojs/core";
+import type { TypeboxOptions } from "kosmojs";
+
 import { defineEngine } from "@kosmojs/lib";
 
 import factory from "./factory";

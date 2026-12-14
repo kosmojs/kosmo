@@ -2,9 +2,9 @@ import { access, constants, cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { styleText } from "node:util";
 
+import type { FetchApp, PageRoute, ResolvedEntry } from "kosmojs";
 import { build } from "vite";
 
-import type { FetchApp, PageRoute, ResolvedEntry } from "@kosmojs/core";
 import {
   defineEngineFactory,
   mergeConfigs,

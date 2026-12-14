@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import { createPathBuilder, type PageRoute } from "@kosmojs/core";
+import { createPathBuilder, type PageRoute } from "kosmojs";
 
 import routes, {
   type StaticParams,

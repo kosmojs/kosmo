@@ -1,14 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { transformWithOxc } from "vite";
-
 import {
   defaults,
   type ProjectSettings,
   type SourceFolder,
   type SourceFolderManifest,
-} from "@kosmojs/core";
+} from "kosmojs";
+import { transformWithOxc } from "vite";
+
 import { createAliasPatterns, pathResolver, renderToFile } from "@kosmojs/lib";
 
 import runTemplate from "#templates/run";

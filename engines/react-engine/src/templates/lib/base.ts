@@ -1,3 +1,9 @@
+import {
+  isOperationalError,
+  type PageErrorProps,
+  parseSearchParams,
+} from "kosmojs";
+import { validatePage } from "kosmojs/pages";
 import { createElement, type ReactNode } from "react";
 import {
   type LoaderFunctionArgs,
@@ -6,13 +12,6 @@ import {
   useRouteError,
   useSearchParams,
 } from "react-router";
-
-import {
-  isOperationalError,
-  type PageErrorProps,
-  parseSearchParams,
-} from "@kosmojs/core";
-import { validatePage } from "@kosmojs/core/pages";
 
 import { normalizeParams } from "./use";
 
@@ -28,15 +27,15 @@ export type {
   RoutePathMethods,
   RouterFactoryReturn,
   SSRRenderWrapper,
-} from "@kosmojs/core";
-export { parseSearchParams } from "@kosmojs/core";
+} from "kosmojs";
+export { parseSearchParams } from "kosmojs";
 export {
   clientRenderFactory,
   createErrorPageFactory,
   createRouterFactory,
   serverRenderFactory,
   validatePage,
-} from "@kosmojs/core/pages";
+} from "kosmojs/pages";
 
 export type ComponentLoader = () => Promise<{
   loader?: (arg: unknown) => Promise<unknown>;

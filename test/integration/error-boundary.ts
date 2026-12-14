@@ -1,7 +1,7 @@
 import { load } from "cheerio";
+import type { FRONTENDS } from "kosmojs";
 import { inject, type TestFunction } from "vitest";
 
-import type { FRONTENDS } from "@kosmojs/core";
 import { pathResolver, render, renderToFile } from "@kosmojs/lib";
 
 import * as templates from "./@fixtures/error-boundary/templates";

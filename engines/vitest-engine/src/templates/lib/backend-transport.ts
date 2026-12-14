@@ -1,7 +1,6 @@
 import backendApp from "virtual:kosmo/backend-app";
-
-import type { Transport } from "@kosmojs/core/fetch";
-import { createDispatch } from "@kosmojs/core/fetch/transport";
+import type { Transport } from "kosmojs/fetch";
+import { createDispatch } from "kosmojs/fetch/transport";
 
 import { currentHeaders } from "./backend-context";
 

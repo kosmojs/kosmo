@@ -1,8 +1,8 @@
 import { rm } from "node:fs/promises";
 
+import { type BACKENDS, join } from "kosmojs";
 import type { TestFunction } from "vitest";
 
-import { type BACKENDS, join } from "@kosmojs/core";
 import { pathResolver } from "@kosmojs/lib";
 
 import { compileRoutePath } from ".";

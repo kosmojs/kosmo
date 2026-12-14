@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
-import { defaults } from "./packages/core/pkg/index.js";
+import { defaults } from "./packages/kosmojs/pkg/index.js";
 import plugins from "./plugins/index.js";
 
 const setupFactory = (name, { alias, ...setup } = {}) => {
@@ -38,10 +38,9 @@ const setupFactory = (name, { alias, ...setup } = {}) => {
 
 export default defineConfig({
   plugins,
-  reporters: ["verbose"],
   test: {
     projects: [
-      setupFactory("packages/core", {
+      setupFactory("packages/kosmojs", {
         setupFiles: ["test/setup.ts"],
       }),
 

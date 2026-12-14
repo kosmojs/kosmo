@@ -1,13 +1,12 @@
-import { type Component, createContext } from "svelte";
-
 import {
   createPathMatcher,
   isOperationalError,
   join,
   type PageErrorProps,
   parseSearchParams,
-} from "@kosmojs/core";
-import { getNavigationScope, validatePage } from "@kosmojs/core/pages";
+} from "kosmojs";
+import { getNavigationScope, validatePage } from "kosmojs/pages";
+import { type Component, createContext } from "svelte";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
@@ -22,7 +21,7 @@ export type {
   RoutePathMethods,
   RouterFactoryReturn,
   SSRRenderWrapper,
-} from "@kosmojs/core";
+} from "kosmojs";
 export {
   clientRenderFactory,
   createErrorPageFactory,
@@ -32,7 +31,7 @@ export {
   serverRenderFactory,
   validatePage,
   withNavigationScope,
-} from "@kosmojs/core/pages";
+} from "kosmojs/pages";
 
 /**
  * The loose component type for anything resolved dynamically from a `.svelte`

@@ -1,10 +1,9 @@
-import { describe, expect, test } from "vitest";
-
 import {
   type HTTPMethod,
   HTTPMethods,
   type MiddlewareDefinition,
-} from "@kosmojs/core/api";
+} from "kosmojs/api";
+import { describe, expect, test } from "vitest";
 
 import { defineRoute, type ParameterizedMiddleware } from ".";
 

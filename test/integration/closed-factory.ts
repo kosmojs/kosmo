@@ -1,6 +1,5 @@
+import type { BACKENDS } from "kosmojs";
 import type { TestFunction } from "vitest";
-
-import type { BACKENDS } from "@kosmojs/core";
 
 import { setupTestProject } from "./setup";
 

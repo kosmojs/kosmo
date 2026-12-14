@@ -4,9 +4,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import type { EnvSource, SourceFolder } from "kosmojs";
 import { afterEach, describe, expect, test } from "vitest";
-
-import type { EnvSource, SourceFolder } from "@kosmojs/core";
 
 import { expandEnv } from "../src/dotenv-expand";
 import { loadEnvFiles, markEnvApplied } from "../src/env";

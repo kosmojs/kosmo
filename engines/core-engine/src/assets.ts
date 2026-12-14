@@ -9,8 +9,9 @@ import {
   type ResponseValidationDefinition,
   type SourceFolder,
   type ValidationTarget,
-} from "@kosmojs/core";
-import { HTTPMethods } from "@kosmojs/core/fetch";
+} from "kosmojs";
+import { HTTPMethods } from "kosmojs/fetch";
+
 import { pathResolver, renderFactory } from "@kosmojs/lib";
 
 import * as templates from "./templates";

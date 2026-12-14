@@ -3,7 +3,8 @@ import {
   join,
   type ResolvedEntry,
   type RouteEntry,
-} from "@kosmojs/core";
+} from "kosmojs";
+
 import {
   createHonoPattern,
   createPathPattern,

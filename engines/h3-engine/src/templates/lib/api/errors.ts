@@ -1,6 +1,5 @@
 import { type H3Event, HTTPError as H3HTTPError } from "h3";
-
-import { HTTPError, ValidationError } from "@kosmojs/core";
+import { HTTPError, ValidationError } from "kosmojs";
 
 type ErrorHandler = (error: any, ctx: H3Event) => Promise<Response> | Response;
 

@@ -3,10 +3,9 @@ import { join } from "node:path";
 
 import { load } from "cheerio";
 import got from "got";
+import type { FRONTENDS, ProjectSettings, SourceFolder } from "kosmojs";
 import { inject, type TestFunction } from "vitest";
 
-import type { FRONTENDS } from "@kosmojs/core";
-import type { ProjectSettings, SourceFolder } from "@kosmojs/lib";
 import { pathResolver, render } from "@kosmojs/lib";
 
 import * as templates from "./@fixtures/error-recovery/templates";
@@ -222,6 +221,6 @@ const serverHtml = async (
 
   return got(`http://${project.devHost + join(base, path)}`, {
     retry: { limit: 0 },
-    timeout: { request: 2000 },
+    timeout: { request: 5000 },
   }).text();
 };

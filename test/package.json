@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@kosmojs/cli": "workspace:^",
-    "@kosmojs/core": "workspace:^",
+    "kosmojs": "workspace:^",
     "@kosmojs/dev": "workspace:^",
     "@kosmojs/koa-engine": "workspace:^",
     "@kosmojs/lib": "workspace:^",
