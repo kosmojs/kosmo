@@ -64,10 +64,8 @@ so a `ValidationError` wins over anything that loader would have fetched.
 - React Router awaits loaders, so a loader throw reaches the route's `ErrorBoundary`.
 - Vue's loader guard awaits loaders and records operational failures for the route wrapper.
 - Svelte's and MDX's routers catch page loader failures alongside validation.
-- In Solid, `preload` is not awaited by the router, so read `props.data`
-(for example with `createAsync`) to let a loader's own error file render.
-Otherwise the rejection is observed but no error page is produced -
-page contract validation is still caught by the render-time guard.
+- Solid's router does not await `preload` on the server; the route error boundary observes
+the route data promise, so a rejected loader still renders the error file.
 
 A rendering bug is not caught. It continues to the layout's
 [error boundary](/frontend/error-boundaries), so the error file stays a data-layer page,
@@ -187,7 +185,7 @@ class FetchError extends Error {
 
 ## HTTPError
 
-Throw `HTTPError` from application code - a page loader, a render guard, or another component -
+Throw `HTTPError` from application code - a page loader, a layout loader, or another component -
 when you want a specific status and message to reach the nearest error file:
 
 ```ts
@@ -229,16 +227,11 @@ export default errorPageFactory((props) => {
 ```
 
 The page contract is validated in the route loader, before the page's own loader runs.
+The loader loads the page's schema, validates params/query, and then runs the page loader;
+it does not pass validated data downstream.
 A `ValidationError` reaches React Router's route `ErrorBoundary`, which renders the nearest `error.tsx`.
 
-Layouts get the same boundary, so a layout hook or loader that throws is caught by the layout's error file.
-
-`useParams()`/`useSearchParams()` validate on read, so components that read them are covered by the same page boundary.
-
-Under SSR, React Router serializes a failed loader into a plain error for hydration.
-Kosmo drops those serialized errors on the client and re-runs the failed loaders,
-so the boundary receives the original `ValidationError`, `FetchError` or `HTTPError`
-instead of falling back to React Router's default error page after hydration.
+`useParams()` / `useSearchParams()` only coerce the already-validated page values.
 
 `reset` revalidates the route.
 
@@ -264,13 +257,10 @@ export default errorPageFactory((props) => {
 });
 ```
 
-The page contract is validated in the route `preload`, before the page's own `preload` runs,
-and again by the generated guard during render.
-Either way the `<ErrorBoundary>` renders the nearest `error.tsx`.
+The page contract is validated in the route `preload`, before the page's own `preload` runs.
+The `<ErrorBoundary>` observes the route data promise, so the error file renders even when the page never reads loader data.
 
-Layouts get the same boundary, so a layout hook that throws is caught by the layout's error file.
-
-`useParams()`/`useSearchParams()` validate on read, so components that read them are covered by the same page boundary.
+`useParams()` / `useSearchParams()` only coerce the already-validated page values.
 
 `reset` resets the boundary.
 
@@ -296,11 +286,7 @@ const props = defineProps<PageErrorProps>();
 ```
 
 The page contract is validated in the router's loader guard, before the page's own loader runs.
-A `ValidationError` is recorded on the route, and the guard renders the nearest `error.vue`.
-
-Layouts get the same guard, so a layout hook or loader that throws is caught by the layout's error file.
-`useParams()`/`useSearchParams()` validate on read.
-`reset` clears the recorded error.
+A `ValidationError` is recorded on the route, and the route wrapper renders the nearest `error.vue`.
 
 ### Imported prop types and TypeScript 7
 `defineProps<PageErrorProps>()` needs Vue's SFC compiler to read the imported type
@@ -348,7 +334,7 @@ const props = defineProps<PageErrorProps>();
 The router validates the page contract and runs the page loader in one step.
 
 An operational failure becomes `pageError` and renders the nearest `error.svelte` as the page,
-inside the route's layouts. `useParams()`/`useSearchParams()` validate on read.
+inside the route's layouts. Page hooks read the validated values; layouts get raw values.
 
 `reset` reloads the page.
 
@@ -395,8 +381,8 @@ An asynchronous loader failure follows the same framework rules:
 
 - Vue's loader guard records operational failures for the route wrapper.
 - Svelte's and MDX's routers record page loader failures alongside validation.
-- In Solid, a rejecting `preload` is rendered only if the page reads `props.data`;
-otherwise the router observes it without an error page.
+- Solid's route error boundary observes the preload promise,
+so a rejected loader renders the error file even when the page never reads `props.data`.
 
 A rendering failure still follows the normal
 [SSR&nbsp;recovery&nbsp;rules](/frontend/server-side-render#fetch-errors-and-recovery).

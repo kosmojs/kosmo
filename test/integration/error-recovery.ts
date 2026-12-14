@@ -124,7 +124,7 @@ export const createTestGroups = ({
               "recover/handled",
               `error.${pageExtension[frontend]}`,
             ),
-            render(templates[`${frontend}Error` as never], {}),
+            render(templates[`${frontend}Error` as never]),
           );
         });
 

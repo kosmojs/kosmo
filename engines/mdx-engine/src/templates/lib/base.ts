@@ -4,6 +4,7 @@ import {
   isOperationalError,
   join,
   type PageErrorProps,
+  type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
 import { getNavigationScope, validatePage } from "kosmojs/pages";
@@ -12,7 +13,6 @@ import { type ComponentType, createContext, h, type VNode } from "preact";
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 export type {
   PageRouteSerialized,
@@ -24,6 +24,7 @@ export type {
 } from "kosmojs";
 export {
   clientRenderFactory,
+  coercePageData,
   createErrorPageFactory,
   createNavigationListener,
   createRouterFactory,
@@ -33,12 +34,28 @@ export {
   withNavigationScope,
 } from "kosmojs/pages";
 
+export type PageSchemaModule = {
+  validationSchemas: PageValidationSchemas;
+};
+
+export type PageSchemaLoader = () =>
+  | PageValidationSchemas
+  | PageSchemaModule
+  | Promise<PageValidationSchemas | PageSchemaModule>;
+
+export const unwrapPageSchema = (
+  value: PageValidationSchemas | PageSchemaModule,
+): PageValidationSchemas => {
+  return "validationSchemas" in value ? value.validationSchemas : value;
+};
+
 export type RawRoute = {
   name: string;
   regexp: RegExp;
   extractParams: (path: string) => Route["params"];
   loader: () => Promise<RouteModule>;
   layouts: Array<[name: string, source: () => Promise<LayoutModule>]>;
+  schema?: PageSchemaLoader | undefined;
 };
 
 type Loader = (
@@ -90,6 +107,16 @@ export const PageErrorContext = createContext<PageErrorProps | undefined>(
 
 export const PageErrorProvider = PageErrorContext.Provider;
 
+/**
+ * The page's validation schema, provided only around the page.
+ * Layouts are folded above it, so they get no schema and their hooks return raw route values.
+ * */
+export const PageSchemaContext = createContext<
+  PageValidationSchemas | undefined
+>(undefined);
+
+export const PageSchemaProvider = PageSchemaContext.Provider;
+
 export const createRouter = (
   routes: Array<RawRoute>,
   app: ComponentType,
@@ -133,14 +160,16 @@ export const createRouter = (
 
       const searchParams = parseSearchParams(url);
 
-      // The routes array is generated pre-sorted by specificity
-      // (static beats required beats optional beats splat, token by token),
-      // the same ordering the SSR server registers routes in -
-      // so the first pattern that matches IS the most specific one,
-      // and CSR resolution stays consistent with SSR.
-      // A route with optional parameters matches a range of segment counts,
-      // which is why no segment-count heuristic can disambiguate here.
-      // Lightweight `RegExp.test()` on linear scan - no capture allocation.
+      /**
+       * The routes array is generated pre-sorted by specificity
+       * (static beats required beats optional beats splat, token by token),
+       * the same ordering the SSR server registers routes in -
+       * so the first pattern that matches IS the most specific one,
+       * and CSR resolution stays consistent with SSR.
+       * A route with optional parameters matches a range of segment counts,
+       * which is why no segment-count heuristic can disambiguate here.
+       * Lightweight `RegExp.test()` on linear scan - no capture allocation.
+       * */
       const matchedRoute =
         routes.find(({ regexp }) => {
           return regexp.test(url.pathname);
@@ -167,13 +196,34 @@ export const createRouter = (
       ) as never;
 
       let pageError: PageErrorProps | undefined;
+      let pageSchema: PageValidationSchemas | undefined;
       let routeModule!: RouteModule;
 
       try {
-        validatePage(validationSchemas[name], {
-          params,
-          query: searchParams,
-        });
+        const schemaLoader = matchedRoute.schema;
+
+        if (schemaLoader) {
+          const loaded = await withCurrentNavigation(() => {
+            return schemaLoader();
+          });
+
+          if (!loaded) {
+            throw new Error(
+              `Page validation schema loader for "${name}" returned no schema`,
+            );
+          }
+
+          pageSchema = unwrapPageSchema(loaded);
+
+          if (!pageSchema) {
+            throw new Error(`Page validation schema for "${name}" is missing`);
+          }
+
+          validatePage(pageSchema, {
+            params,
+            query: searchParams,
+          });
+        }
 
         routeModule = await withCurrentNavigation(() => {
           return matchedRoute.loader();
@@ -304,11 +354,13 @@ export const createRouter = (
         loaderData,
       };
 
-      // On client-side navigation the new tree is rendered over the mounted one.
-      // A layout at the same depth in both routes is the same component,
-      // so Preact keeps it mounted, with its state;
-      // the page gets a new key every time, so it mounts anew
-      // even when only the query changed, as on Svelte.
+      /**
+       * On client-side navigation the new tree is rendered over the mounted one.
+       * A layout at the same depth in both routes is the same component,
+       * so Preact keeps it mounted, with its state;
+       * the page gets a new key every time, so it mounts anew
+       * even when only the query changed, as on Svelte.
+       * */
       renderCount += 1;
 
       const page = h(routeModule.default, {
@@ -316,9 +368,11 @@ export const createRouter = (
         ...(pageError ?? {}),
       } as never);
 
-      const tree = pageError
-        ? h(PageErrorProvider, { value: pageError }, page)
-        : page;
+      const pageWithSchema = h(PageSchemaProvider, { value: pageSchema }, page);
+
+      const tree: VNode<any> = pageError
+        ? h(PageErrorProvider, { value: pageError }, pageWithSchema)
+        : pageWithSchema;
 
       const component = [{ name: "", component: app }, ...layouts].reduce(
         (children, { component }) => {
@@ -344,6 +398,7 @@ export const createRoute = (
   pathPattern: string,
   loader: RawRoute["loader"],
   layouts: RawRoute["layouts"],
+  schema?: PageSchemaLoader,
 ): RawRoute => {
   const path = join(base, pathPattern);
 
@@ -358,5 +413,6 @@ export const createRoute = (
     },
     loader,
     layouts,
+    schema,
   };
 };

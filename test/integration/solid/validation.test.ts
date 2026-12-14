@@ -132,7 +132,6 @@ const testGroups = createTestGroups("solid", {
     return undefined;
   },
   extension: "tsx",
-  supportsLayoutFailure: true,
 });
 
 for (const { name, createHarness } of testGroups) {

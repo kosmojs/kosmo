@@ -1,6 +1,6 @@
 {
   "layout": {
-    "id": "workspace_workspaceId_team_3477030382",
+    "id": "pages_workspace_workspaceId_team_3477030382",
     "name": "workspace/[workspaceId]/team",
     "folder": "pages",
     "file": "workspace/[workspaceId]/team/layout.tsx",
@@ -48,7 +48,7 @@
   "children": [
     {
       "page": {
-        "id": "workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
+        "id": "pages_workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
         "name": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}",
         "folder": "pages",
         "file": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}/page.tsx",

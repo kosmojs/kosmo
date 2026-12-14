@@ -1,5 +1,5 @@
 {
-  "id": "shop_product_id_reviews_1855913575",
+  "id": "pages_shop_product_id_reviews_1855913575",
   "name": "shop/product/[id]/reviews",
   "folder": "pages",
   "file": "shop/product/[id]/reviews/index.ts",

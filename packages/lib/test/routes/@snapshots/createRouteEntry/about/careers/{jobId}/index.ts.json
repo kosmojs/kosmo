@@ -1,5 +1,5 @@
 {
-  "id": "about_careers_jobId__1551480248",
+  "id": "pages_about_careers_jobId__1551480248",
   "name": "about/careers/{jobId}",
   "folder": "pages",
   "file": "about/careers/{jobId}/index.ts",

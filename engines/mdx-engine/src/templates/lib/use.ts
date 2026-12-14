@@ -1,14 +1,14 @@
 import { useContext } from "preact/hooks";
 
 import {
+  coercePageData,
   navigateHref,
   PageErrorContext,
+  PageSchemaContext,
   RouterContext,
-  validatePage,
 } from "./base";
 
 import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
@@ -30,14 +30,31 @@ export function usePageError() {
   return useContext(PageErrorContext);
 }
 
+const usePageValues = () => {
+  const route = useRoute();
+  const schema = useContext(PageSchemaContext);
+
+  if (!schema) {
+    // a layout has no page schema, so the hooks expose the router's raw values
+    return {
+      params: route.params,
+      query: route.searchParams,
+    };
+  }
+
+  /**
+   * Coercion is pure and cannot throw: the router already validated these values.
+   * */
+  return coercePageData(schema, {
+    params: route.params,
+    query: route.searchParams,
+  });
+};
+
 export function useParams<
   T extends keyof ParamsMap = keyof ParamsMap,
 >(): ParamsMap[T] {
-  const route = useRoute();
-  return validatePage(validationSchemas[route.name], {
-    params: route.params,
-    query: route.searchParams,
-  }).params as ParamsMap[T];
+  return usePageValues().params as ParamsMap[T];
 }
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
@@ -52,11 +69,7 @@ export function useParamsEntries<T extends keyof ParamsMap>(): [
 export function useSearchParams<
   T extends keyof QueryMap = keyof QueryMap,
 >(): QueryMap[T] {
-  const route = useRoute();
-  return validatePage(validationSchemas[route.name], {
-    params: route.params,
-    query: route.searchParams,
-  }).query as QueryMap[T];
+  return usePageValues().query as QueryMap[T];
 }
 
 /**

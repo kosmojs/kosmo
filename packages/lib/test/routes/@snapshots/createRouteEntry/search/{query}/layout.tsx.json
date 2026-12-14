@@ -1,5 +1,5 @@
 {
-  "id": "search_query__671801423",
+  "id": "pages_search_query__671801423",
   "name": "search/{query}",
   "folder": "pages",
   "file": "search/{query}/layout.tsx",

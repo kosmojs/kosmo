@@ -74,7 +74,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     "backend",
   );
 
-  const generateSrcFiles = async (entries: Array<ResolvedEntry>) => {
+  const deploySrcFiles = async (entries: Array<ResolvedEntry>) => {
     for (const resolvedEntry of entries) {
       const { kind, entry } = resolvedEntry;
       const customTemplate = await templateResolver(entry.name);
@@ -96,10 +96,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     }
   };
 
-  const generateLibFiles = async (
-    entries: Array<ResolvedEntry>,
-    overwrite: boolean,
-  ) => {
+  const deployLibFiles = async (entries: Array<ResolvedEntry>) => {
     const cascadingMiddleware = entries.flatMap(({ kind, entry }) => {
       return kind === "apiUse" ? [entry] : [];
     });
@@ -157,7 +154,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         cascadingMiddleware,
         validationEnabled: sourceFolder.config.validation ? true : false,
       },
-      { overwrite },
     );
   };
 
@@ -175,7 +171,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["router.ts", templates.libApiRouter],
         ["server.ts", templates.libApiServer],
       ]) {
-        await deployLibFile(createPath.libApi(file), template, {});
+        await deployLibFile(createPath.libApi(file), template);
       }
 
       // deploy global src files that does not change on routes updates
@@ -189,23 +185,18 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ]) {
         await deploySrcFile(createPath.api(file), template, {}, { overwrite });
       }
-
-      await generateLibFiles([], false);
     },
 
     async watch(entries, event) {
-      // fill empty src files with proper content.
-      // always generateSrcFiles before generateLibFiles.
-      await generateSrcFiles(
+      await deploySrcFiles(
         entries.filter(createWatchedApiRouteEntriesFilter(event, ["create"])),
       );
-
-      await generateLibFiles(entries, true);
+      await deployLibFiles(entries);
     },
 
     async build(entries) {
-      await generateSrcFiles(entries);
-      await generateLibFiles(entries, true);
+      await deploySrcFiles(entries);
+      await deployLibFiles(entries);
     },
   };
 });

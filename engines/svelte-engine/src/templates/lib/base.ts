@@ -3,6 +3,7 @@ import {
   isOperationalError,
   join,
   type PageErrorProps,
+  type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
 import { getNavigationScope, validatePage } from "kosmojs/pages";
@@ -11,7 +12,6 @@ import { type Component, createContext } from "svelte";
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 export type {
   PageErrorProps,
@@ -24,6 +24,7 @@ export type {
 } from "kosmojs";
 export {
   clientRenderFactory,
+  coercePageData,
   createErrorPageFactory,
   createNavigationListener,
   createRouterFactory,
@@ -32,6 +33,28 @@ export {
   validatePage,
   withNavigationScope,
 } from "kosmojs/pages";
+
+export type PageSchemaModule = {
+  validationSchemas: PageValidationSchemas;
+};
+
+export type PageSchemaLoader = () =>
+  | PageValidationSchemas
+  | PageSchemaModule
+  | Promise<PageValidationSchemas | PageSchemaModule>;
+
+export const unwrapPageSchema = (
+  value: PageValidationSchemas | PageSchemaModule,
+): PageValidationSchemas => {
+  return "validationSchemas" in value ? value.validationSchemas : value;
+};
+
+/**
+ * Svelte context key for the page schema.
+ *
+ * Layouts provide nothing under it, so their hooks fall back to raw route values.
+ * */
+export const PAGE_SCHEMA_KEY = Symbol("kosmo-page-schema");
 
 /**
  * The loose component type for anything resolved dynamically from a `.svelte`
@@ -49,6 +72,7 @@ export type RawRoute = {
   extractParams: (path: string) => Route["params"];
   loader: () => Promise<RouteModule>;
   layouts: Array<[name: string, source: () => Promise<LayoutModule>]>;
+  schema?: PageSchemaLoader | undefined;
 };
 
 type Loader = (
@@ -103,6 +127,7 @@ export type Route = {
   paramsEntries: [keys: Array<string>, values: Array<unknown>];
   searchParams: Record<string, unknown>;
   loaderData: Record<string, unknown>;
+  schema?: PageValidationSchemas | undefined;
 };
 
 /**
@@ -195,13 +220,34 @@ export const createRouter = (
       ) as never;
 
       let pageError: PageErrorProps | undefined;
+      let pageSchema: PageValidationSchemas | undefined;
       let routeModule!: RouteModule;
 
       try {
-        validatePage(validationSchemas[name], {
-          params,
-          query: searchParams,
-        });
+        const schemaLoader = matchedRoute.schema;
+
+        if (schemaLoader) {
+          const loaded = await withCurrentNavigation(() => {
+            return schemaLoader();
+          });
+
+          if (!loaded) {
+            throw new Error(
+              `Page validation schema loader for "${name}" returned no schema`,
+            );
+          }
+
+          pageSchema = unwrapPageSchema(loaded);
+
+          if (!pageSchema) {
+            throw new Error(`Page validation schema for "${name}" is missing`);
+          }
+
+          validatePage(pageSchema, {
+            params,
+            query: searchParams,
+          });
+        }
 
         routeModule = await withCurrentNavigation(() => {
           return matchedRoute.loader();
@@ -318,6 +364,7 @@ export const createRouter = (
         paramsEntries,
         searchParams,
         loaderData,
+        schema: pageSchema,
       };
 
       return {
@@ -344,6 +391,7 @@ export const createRoute = (
   pathPattern: string,
   loader: RawRoute["loader"],
   layouts: RawRoute["layouts"],
+  schema?: PageSchemaLoader,
 ): RawRoute => {
   const path = join(base, pathPattern);
 
@@ -358,5 +406,6 @@ export const createRoute = (
     },
     loader,
     layouts,
+    schema,
   };
 };

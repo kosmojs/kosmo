@@ -5,6 +5,9 @@ import { withOperationalErrorGuard } from "../PageError";
 
 {{#each pageEntries}}
 const {{id}} = () => import("{{ createImport 'pages' file }}");
+{{#unless layout}}
+const {{id}}_schema_loader = () => import("{{ createImport 'libAssets' id }}");
+{{/unless}}
 {{/each}}
 
 const NotFound = () => import("{{ createImport 'pages' '404.vue' }}");

@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "projects_1553183652",
+    "id": "pages_projects_1553183652",
     "name": "projects",
     "folder": "pages",
     "file": "projects/page.tsx",
@@ -22,7 +22,7 @@
     "h3Pattern": "projects"
   },
   "layout": {
-    "id": "projects_1553183652",
+    "id": "pages_projects_1553183652",
     "name": "projects",
     "folder": "pages",
     "file": "projects/layout.tsx",
@@ -46,7 +46,7 @@
   "children": [
     {
       "page": {
-        "id": "projects_projectId__1315672198",
+        "id": "pages_projects_projectId__1315672198",
         "name": "projects/[projectId]",
         "folder": "pages",
         "file": "projects/[projectId]/page.tsx",
@@ -70,7 +70,7 @@
         "h3Pattern": "projects/:projectId"
       },
       "layout": {
-        "id": "projects_projectId__1315672198",
+        "id": "pages_projects_projectId__1315672198",
         "name": "projects/[projectId]",
         "folder": "pages",
         "file": "projects/[projectId]/layout.tsx",
@@ -97,7 +97,7 @@
       "children": [
         {
           "page": {
-            "id": "projects_projectId_files_149135641",
+            "id": "pages_projects_projectId_files_149135641",
             "name": "projects/[projectId]/files",
             "folder": "pages",
             "file": "projects/[projectId]/files/page.tsx",
@@ -119,7 +119,7 @@
             "h3Pattern": "projects/:projectId/files"
           },
           "layout": {
-            "id": "projects_projectId_files_149135641",
+            "id": "pages_projects_projectId_files_149135641",
             "name": "projects/[projectId]/files",
             "folder": "pages",
             "file": "projects/[projectId]/files/layout.tsx",
@@ -144,7 +144,7 @@
           "children": [
             {
               "page": {
-                "id": "projects_projectId_files_path__3708172195",
+                "id": "pages_projects_projectId_files_path__3708172195",
                 "name": "projects/[projectId]/files/{...path}",
                 "folder": "pages",
                 "file": "projects/[projectId]/files/{...path}/page.tsx",
@@ -174,7 +174,7 @@
         },
         {
           "page": {
-            "id": "projects_projectId_tasks_1586398423",
+            "id": "pages_projects_projectId_tasks_1586398423",
             "name": "projects/[projectId]/tasks",
             "folder": "pages",
             "file": "projects/[projectId]/tasks/page.tsx",
@@ -196,7 +196,7 @@
             "h3Pattern": "projects/:projectId/tasks"
           },
           "layout": {
-            "id": "projects_projectId_tasks_1586398423",
+            "id": "pages_projects_projectId_tasks_1586398423",
             "name": "projects/[projectId]/tasks",
             "folder": "pages",
             "file": "projects/[projectId]/tasks/layout.tsx",
@@ -221,7 +221,7 @@
           "children": [
             {
               "page": {
-                "id": "projects_projectId_tasks_taskId__409804491",
+                "id": "pages_projects_projectId_tasks_taskId__409804491",
                 "name": "projects/[projectId]/tasks/[taskId]",
                 "folder": "pages",
                 "file": "projects/[projectId]/tasks/[taskId]/page.tsx",
@@ -245,7 +245,7 @@
                 "h3Pattern": "projects/:projectId/tasks/:taskId"
               },
               "layout": {
-                "id": "projects_projectId_tasks_taskId__409804491",
+                "id": "pages_projects_projectId_tasks_taskId__409804491",
                 "name": "projects/[projectId]/tasks/[taskId]",
                 "folder": "pages",
                 "file": "projects/[projectId]/tasks/[taskId]/layout.tsx",
@@ -272,7 +272,7 @@
               "children": [
                 {
                   "page": {
-                    "id": "projects_projectId_tasks_taskId_comments_3619292096",
+                    "id": "pages_projects_projectId_tasks_taskId_comments_3619292096",
                     "name": "projects/[projectId]/tasks/[taskId]/comments",
                     "folder": "pages",
                     "file": "projects/[projectId]/tasks/[taskId]/comments/page.tsx",
@@ -294,7 +294,7 @@
                     "h3Pattern": "projects/:projectId/tasks/:taskId/comments"
                   },
                   "layout": {
-                    "id": "projects_projectId_tasks_taskId_comments_3619292096",
+                    "id": "pages_projects_projectId_tasks_taskId_comments_3619292096",
                     "name": "projects/[projectId]/tasks/[taskId]/comments",
                     "folder": "pages",
                     "file": "projects/[projectId]/tasks/[taskId]/comments/layout.tsx",
@@ -319,7 +319,7 @@
                   "children": [
                     {
                       "page": {
-                        "id": "projects_projectId_tasks_taskId_comments_commentId__2214096245",
+                        "id": "pages_projects_projectId_tasks_taskId_comments_commentId__2214096245",
                         "name": "projects/[projectId]/tasks/[taskId]/comments/[commentId]",
                         "folder": "pages",
                         "file": "projects/[projectId]/tasks/[taskId]/comments/[commentId]/page.tsx",
@@ -353,7 +353,7 @@
         },
         {
           "page": {
-            "id": "projects_projectId_team_3381253143",
+            "id": "pages_projects_projectId_team_3381253143",
             "name": "projects/[projectId]/team",
             "folder": "pages",
             "file": "projects/[projectId]/team/page.tsx",
@@ -375,7 +375,7 @@
             "h3Pattern": "projects/:projectId/team"
           },
           "layout": {
-            "id": "projects_projectId_team_3381253143",
+            "id": "pages_projects_projectId_team_3381253143",
             "name": "projects/[projectId]/team",
             "folder": "pages",
             "file": "projects/[projectId]/team/layout.tsx",
@@ -400,7 +400,7 @@
           "children": [
             {
               "page": {
-                "id": "projects_projectId_team_userId__445654051",
+                "id": "pages_projects_projectId_team_userId__445654051",
                 "name": "projects/[projectId]/team/[userId]",
                 "folder": "pages",
                 "file": "projects/[projectId]/team/[userId]/page.tsx",

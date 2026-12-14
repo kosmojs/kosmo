@@ -44,7 +44,7 @@ with `target` set to `params` or `query`; the nearest [error file](/frontend/val
 ## Reading the values in a page
 
 `useParams()` and `useSearchParams()` from `_/use` are the unified readers.
-They run the route contract and return coerced values,
+They coerce the values the page loader already validated,
 so `id` is a `number` and `tab` is the declared literal union -
 the framework's own hooks still return raw router values.
 
@@ -74,6 +74,9 @@ export default function UserPage() {
   return <h1>User {params.id} - {query.tab ?? "profile"}</h1>;
 }
 ```
+
+In Solid, read `params.id` and `query.tab` at render time.
+Destructuring at setup takes a one-time value, and Solid can reuse the page component for same-route navigation.
 
 == Vue
 ```vue
@@ -119,13 +122,17 @@ export const UserPage = () => {
 ```
 :::
 
-In Solid, read `params.id` and `query.tab` at render time.
-Destructuring at setup takes a one-time value, and Solid can reuse the page component for same-route navigation.
-
 The route name is the type argument in React, Solid, Vue and Svelte: `useParams<"users/[id]">()`.
 MDX has no TypeScript type arguments, so its page calls the hook untyped.
 Every framework can still reach raw router values through its own hook.
-[Hooks reference&nbsp;›](/frontend/hooks#useparams)
+[Details&nbsp;›](/frontend/hooks#useparams)
+
+::: tip Layouts are different
+A layout can wrap multiple pages, and those pages can declare different contracts.
+Validating every wrapped page from the layout would be ambiguous, easy to get wrong, and hard to debug.
+Validation therefore belongs to the page, which owns the `index.ts` contract.
+A layout has no page schema, so the same hooks return the router's raw values.
+:::
 
 ## On failure
 
@@ -139,20 +146,44 @@ Both targets fail before the page mounts, and both use the same error-file machi
 
 In every framework the contract is checked before the page's data hook (`loader`/`preload`) runs,
 so an invalid URL never starts its fetch.
-The guard then prevents the page component from mounting.
+The router does not commit the navigation until that validation step resolves,
+so the page component is not created with rejected values.
 
 A route without an ancestor `error.<ext>` propagates the failure to the framework's existing error path.
 [Error&nbsp;files&nbsp;›](/frontend/validation/errors)
 
-## Runtime behavior
+## Runtime workflow
 
-Validation runs on the server and in the browser before the page component is created:
+Validation is async and always completes before the page component renders.
 
-- React, Solid and Vue - the router's loader/`preload` step validates before running the page's own data hook,
-and a route guard validates again around the page, plus `useParams()`/`useSearchParams()`.
-- Svelte and MDX - the router validates before the loader, plus `useParams()`/`useSearchParams()` on read.
+| Framework | Where page validation runs |
+|---|---|
+| React | route `loader` |
+| Solid | route `preload` |
+| Vue | router `beforeResolve` guard |
+| Svelte | `createRouter().resolve` |
+| MDX | `createRouter().resolve` |
 
-The page component is not mounted until the values pass.
+Each step loads the page's validation schema, validates params/query,
+and only then runs the page's own data hook (`loader` / `preload`).
+Navigation does not commit for an invalid page,
+so the page component is never created with rejected data.
+
+`useParams()` / `useSearchParams()` are readers, not validators.
+In a page they coerce the already-validated values;
+in a layout they return the router's raw values.
+
+> A layout can wrap multiple pages with different contracts,
+so there is no single page contract for it to validate or coerce.
+
+A `ValidationError` thrown in that step renders the nearest [error file](/frontend/validation/errors);
+the same machinery handles `FetchError` and `HTTPError` from the page or layout loader.
+
+Schema loading differs by environment:
+- in the browser each page's schema is a per-route asset loaded on demand
+- in the SSR bundle page schemas are imported statically
+
+That keeps client startup lean and lets the server validate before render.
 
 Values are coerced with the same rules as the backend before checking:
 

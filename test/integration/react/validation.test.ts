@@ -137,7 +137,6 @@ const testGroups = createTestGroups("react", {
     return undefined;
   },
   extension: "tsx",
-  supportsLayoutFailure: true,
   supportsLayoutLoaderFailure: true,
 });
 

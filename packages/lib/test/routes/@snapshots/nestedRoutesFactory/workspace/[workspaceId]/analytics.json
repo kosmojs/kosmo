@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "workspace_workspaceId_analytics_1048435317",
+    "id": "pages_workspace_workspaceId_analytics_1048435317",
     "name": "workspace/[workspaceId]/analytics",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/page.tsx",
@@ -46,7 +46,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics"
   },
   "layout": {
-    "id": "workspace_workspaceId_analytics_1048435317",
+    "id": "pages_workspace_workspaceId_analytics_1048435317",
     "name": "workspace/[workspaceId]/analytics",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/layout.tsx",
@@ -94,7 +94,7 @@
   "children": [
     {
       "page": {
-        "id": "workspace_workspaceId_analytics_range__1602344144",
+        "id": "pages_workspace_workspaceId_analytics_range__1602344144",
         "name": "workspace/[workspaceId]/analytics/[range]",
         "folder": "pages",
         "file": "workspace/[workspaceId]/analytics/[range]/page.tsx",
@@ -118,7 +118,7 @@
         "h3Pattern": "workspace/:workspaceId/analytics/:range"
       },
       "layout": {
-        "id": "workspace_workspaceId_analytics_range__1602344144",
+        "id": "pages_workspace_workspaceId_analytics_range__1602344144",
         "name": "workspace/[workspaceId]/analytics/[range]",
         "folder": "pages",
         "file": "workspace/[workspaceId]/analytics/[range]/layout.tsx",

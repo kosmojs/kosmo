@@ -12,6 +12,8 @@ import {
 
 {{#each files}}
 import * as {{id}} from "{{ createImport 'pages' file }}";
+import * as {{id}}_schemas from "{{ createImport 'libAssets' id }}";
+const {{id}}_schema_loader = () => {{id}}_schemas.validationSchemas;
 {{/each}}
 {{#each layouts}}
 import * as {{id}}_layout from "{{ createImport 'pages' file }}";
@@ -22,7 +24,7 @@ export const createRoutes = () => {
     {{#each files}}
     createRoute("{{name}}", "{{pathPattern}}", async () => {{id}}, [
       {{#each layouts}}["{{name}}", async () => {{id}}_layout], {{/each}}
-    ]),
+    ], {{id}}_schema_loader),
     {{/each}}
   ];
 };

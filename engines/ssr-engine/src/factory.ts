@@ -39,6 +39,7 @@ export default defineEngineFactory<SSROptions>(
 
     return {
       async seed() {},
+
       async build(entries) {
         const renderModeResolver = options?.renderMode
           ? typeof options.renderMode === "string"

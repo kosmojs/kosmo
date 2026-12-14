@@ -9,16 +9,20 @@
   index: true,
   {{/if}}
   {{#if component}}
-  Component: withOperationalErrorGuard(
+  {{#if layout}}
+  Component: {{component}}_component,
+  {{else}}
+  Component: withPageSchema(
+    "{{name}}",
     {{component}}_component,
-    "{{name}}",
-    {{#if layout}}false{{else}}true{{/if}},
+    {{component}}_schema_loader,
   ),
+  {{/if}}
   ErrorBoundary: createOperationalErrorBoundary("{{errorKey}}"),
-  ...maybeLoader(
+  loader: pageLoader(
     "{{name}}",
-    {{#if layout}}false{{else}}true{{/if}},
-    {{component}}_loader as never,
+    {{component}}_loader as never{{#unless layout}},
+    {{component}}_schema_loader{{/unless}}
   ),
   {{/if}}
   {{#if children.length}}

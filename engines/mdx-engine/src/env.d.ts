@@ -20,11 +20,6 @@ declare module "{{ createImport 'libPages' 'errors' }}" {
   export const errorPages: Record<string, unknown>;
 }
 
-declare module "{{ createImport 'libPages' 'schemas' }}" {
-  import type { PageValidationSchemas } from "#/templates/lib/base";
-  export const validationSchemas: Record<string, PageValidationSchemas | undefined>;
-}
-
 declare module "{{ createImport 'libPages' 'types' }}" {
   export type ParamsMap = Record<string, unknown>;
   export type QueryMap = Record<string, unknown>;

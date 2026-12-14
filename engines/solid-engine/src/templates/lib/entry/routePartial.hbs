@@ -1,17 +1,25 @@
 {
   path: "{{path}}",
   {{#if component}}
-  info: { name: "{{name}}" },
-  component: withOperationalErrorGuard(
+  info: {
+    name: "{{name}}",
+    {{#unless layout}}
+    schemaLoader: {{component}}_schema_loader,
+    {{/unless}}
+  },
+  component: withOperationalErrorBoundary(
+    {{#if layout}}
     {{component}}_component,
-    "{{name}}",
-    {{#if layout}}false{{else}}true{{/if}},
+    {{else}}
+    withPageSchema({{component}}_component),
+    {{/if}}
     "{{errorKey}}",
   ),
-  ...maybeLoader(
-    "{{name}}",
-    {{#if layout}}false{{else}}true{{/if}},
+  preload: pagePreload(
     {{component}}_loader as never,
+    {{#unless layout}}
+    {{component}}_schema_loader,
+    {{/unless}}
   ),
   {{/if}}
   {{#if children.length}}

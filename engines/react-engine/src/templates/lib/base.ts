@@ -1,10 +1,11 @@
 import {
   isOperationalError,
   type PageErrorProps,
+  type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
 import { validatePage } from "kosmojs/pages";
-import { createElement, type ReactNode } from "react";
+import { createElement } from "react";
 import {
   type LoaderFunctionArgs,
   useParams,
@@ -17,7 +18,6 @@ import { normalizeParams } from "./use";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 export type {
   PageRouteSerialized,
@@ -31,37 +31,55 @@ export type {
 export { parseSearchParams } from "kosmojs";
 export {
   clientRenderFactory,
+  coercePageData,
   createErrorPageFactory,
   createRouterFactory,
   serverRenderFactory,
   validatePage,
 } from "kosmojs/pages";
 
+export type PageSchemaModule = {
+  validationSchemas: PageValidationSchemas;
+};
+
+export type PageSchemaLoader = () =>
+  | PageValidationSchemas
+  | PageSchemaModule
+  | Promise<PageValidationSchemas | PageSchemaModule>;
+
+export const unwrapPageSchema = (
+  value: PageValidationSchemas | PageSchemaModule,
+): PageValidationSchemas => {
+  return "validationSchemas" in value ? value.validationSchemas : value;
+};
+
 export type ComponentLoader = () => Promise<{
   loader?: (arg: unknown) => Promise<unknown>;
 }>;
 
-export const loaderFactory = (opt?: { withPreload?: boolean }) => {
+export const loaderFactory = () => {
   return (
     name: string,
-    validate: boolean,
     componentLoader: ComponentLoader,
+    schemaLoader?: PageSchemaLoader,
   ) => {
-    const loader = async (arg: LoaderFunctionArgs) => {
+    return async (arg: LoaderFunctionArgs) => {
       /**
-       * Validate the route contract before its loader runs. A loader fetches data for the page,
-       * so running it with values the page rejects wastes the request and lets its failure win -
-       * a `400` from the API would render as a fetch error though the page itself is invalid.
-       * Thrown from the loader, the `ValidationError` reaches the same `ErrorBoundary` a render-time failure would.
+       * Validate the contract before the page's loader runs,
+       * so an invalid page never starts its fetch,
+       * and the `ValidationError` reaches the route's `ErrorBoundary`.
        * */
-      if (validate) {
-        validatePage(validationSchemas[name], {
+      if (schemaLoader) {
+        const loaded = await schemaLoader();
+        const schema = unwrapPageSchema(loaded);
+        validatePage(schema, {
           params: normalizeParams(name, { ...arg.params }),
           query: parseSearchParams(arg.request.url),
         });
       }
 
       const component = await componentLoader();
+
       /**
        * Return null, not undefined, when a route has no loader.
        * React Router keys hydration data by route id;
@@ -73,57 +91,6 @@ export const loaderFactory = (opt?: { withPreload?: boolean }) => {
         ? await component.loader(arg)
         : null;
     };
-    return opt?.withPreload ? { loader } : {};
-  };
-};
-
-type PageGuardProps = {
-  name: string;
-  params: Record<string, unknown>;
-  query: Record<string, unknown>;
-  /** layouts have no page contract of their own */
-  validate: boolean;
-  children: ReactNode;
-};
-
-/**
- * Runs the route contract inside the boundary.
- * The loader validates first, so this is the render-time safety net for trees mounted without it;
- * a failure here still reaches the boundary synchronously.
- * */
-const PageGuard = (props: PageGuardProps) => {
-  if (props.validate) {
-    validatePage(validationSchemas[props.name], {
-      params: normalizeParams(props.name, { ...props.params }),
-      query: { ...props.query },
-    });
-  }
-  return props.children;
-};
-
-/**
- * Validates the page contract during render, inside the route's ErrorBoundary.
- *
- * The generated loader validates before the page's own loader runs, so a rejected page never fetches.
- * This guard keeps the contract enforced when a page tree is rendered without that loader,
- * and its synchronous failure still renders the nearest `error.<ext>`.
- * */
-export const withOperationalErrorGuard = (
-  Page: any,
-  name: string,
-  validate = true,
-) => {
-  return function PageGuardFactory(props: any) {
-    const params = useParams();
-    const [search] = useSearchParams();
-
-    return createElement(PageGuard, {
-      name,
-      params,
-      query: parseSearchParams(`?${search.toString()}`),
-      validate,
-      children: createElement(Page, props),
-    });
   };
 };
 

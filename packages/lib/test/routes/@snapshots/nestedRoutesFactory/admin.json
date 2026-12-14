@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "admin_2282622326",
+    "id": "pages_admin_2282622326",
     "name": "admin",
     "folder": "pages",
     "file": "admin/page.tsx",
@@ -22,7 +22,7 @@
     "h3Pattern": "admin"
   },
   "layout": {
-    "id": "admin_2282622326",
+    "id": "pages_admin_2282622326",
     "name": "admin",
     "folder": "pages",
     "file": "admin/layout.tsx",
@@ -46,7 +46,7 @@
   "children": [
     {
       "page": {
-        "id": "admin_tenant__4029394976",
+        "id": "pages_admin_tenant__4029394976",
         "name": "admin/[tenant]",
         "folder": "pages",
         "file": "admin/[tenant]/page.tsx",
@@ -73,7 +73,7 @@
       "children": [
         {
           "page": {
-            "id": "admin_tenant_resources_2481473727",
+            "id": "pages_admin_tenant_resources_2481473727",
             "name": "admin/[tenant]/resources",
             "folder": "pages",
             "file": "admin/[tenant]/resources/page.tsx",
@@ -95,7 +95,7 @@
             "h3Pattern": "admin/:tenant/resources"
           },
           "layout": {
-            "id": "admin_tenant_resources_2481473727",
+            "id": "pages_admin_tenant_resources_2481473727",
             "name": "admin/[tenant]/resources",
             "folder": "pages",
             "file": "admin/[tenant]/resources/layout.tsx",
@@ -120,7 +120,7 @@
           "children": [
             {
               "page": {
-                "id": "admin_tenant_resources_type__57895105",
+                "id": "pages_admin_tenant_resources_type__57895105",
                 "name": "admin/[tenant]/resources/[type]",
                 "folder": "pages",
                 "file": "admin/[tenant]/resources/[type]/page.tsx",
@@ -144,7 +144,7 @@
                 "h3Pattern": "admin/:tenant/resources/:type"
               },
               "layout": {
-                "id": "admin_tenant_resources_type__57895105",
+                "id": "pages_admin_tenant_resources_type__57895105",
                 "name": "admin/[tenant]/resources/[type]",
                 "folder": "pages",
                 "file": "admin/[tenant]/resources/[type]/layout.tsx",
@@ -171,7 +171,7 @@
               "children": [
                 {
                   "page": {
-                    "id": "admin_tenant_resources_type_path__2820910342",
+                    "id": "pages_admin_tenant_resources_type_path__2820910342",
                     "name": "admin/[tenant]/resources/[type]/{...path}",
                     "folder": "pages",
                     "file": "admin/[tenant]/resources/[type]/{...path}/page.tsx",
@@ -203,7 +203,7 @@
         },
         {
           "page": {
-            "id": "admin_tenant_settings_3070821899",
+            "id": "pages_admin_tenant_settings_3070821899",
             "name": "admin/[tenant]/settings",
             "folder": "pages",
             "file": "admin/[tenant]/settings/page.tsx",
@@ -225,7 +225,7 @@
             "h3Pattern": "admin/:tenant/settings"
           },
           "layout": {
-            "id": "admin_tenant_settings_3070821899",
+            "id": "pages_admin_tenant_settings_3070821899",
             "name": "admin/[tenant]/settings",
             "folder": "pages",
             "file": "admin/[tenant]/settings/layout.tsx",
@@ -250,7 +250,7 @@
           "children": [
             {
               "page": {
-                "id": "admin_tenant_settings_general_2909006343",
+                "id": "pages_admin_tenant_settings_general_2909006343",
                 "name": "admin/[tenant]/settings/general",
                 "folder": "pages",
                 "file": "admin/[tenant]/settings/general/page.tsx",
@@ -276,7 +276,7 @@
             },
             {
               "page": {
-                "id": "admin_tenant_settings_permissions_506271670",
+                "id": "pages_admin_tenant_settings_permissions_506271670",
                 "name": "admin/[tenant]/settings/permissions",
                 "folder": "pages",
                 "file": "admin/[tenant]/settings/permissions/page.tsx",
@@ -304,7 +304,7 @@
         },
         {
           "page": {
-            "id": "admin_tenant_users_1074074233",
+            "id": "pages_admin_tenant_users_1074074233",
             "name": "admin/[tenant]/users",
             "folder": "pages",
             "file": "admin/[tenant]/users/page.tsx",
@@ -326,7 +326,7 @@
             "h3Pattern": "admin/:tenant/users"
           },
           "layout": {
-            "id": "admin_tenant_users_1074074233",
+            "id": "pages_admin_tenant_users_1074074233",
             "name": "admin/[tenant]/users",
             "folder": "pages",
             "file": "admin/[tenant]/users/layout.tsx",
@@ -351,7 +351,7 @@
           "children": [
             {
               "page": {
-                "id": "admin_tenant_users_userId__1156707635",
+                "id": "pages_admin_tenant_users_userId__1156707635",
                 "name": "admin/[tenant]/users/[userId]",
                 "folder": "pages",
                 "file": "admin/[tenant]/users/[userId]/page.tsx",

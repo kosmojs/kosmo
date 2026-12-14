@@ -1,5 +1,5 @@
 {
-  "id": "admin_tenant__4029394976",
+  "id": "pages_admin_tenant__4029394976",
   "name": "admin/[tenant]",
   "folder": "pages",
   "file": "admin/[tenant]/page.tsx",

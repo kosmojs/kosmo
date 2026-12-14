@@ -1,18 +1,26 @@
 ---
 title: The _/use Hooks
-description: Reference for the derived _/use module - useLoaderData, useParams, useRoute,
+description: >-
+    Reference for the derived _/use module - useLoaderData, useParams, useRoute,
     useParamsEntries, useSearchParams, useFrontmatter and navigate - and which frameworks provide it.
 head:
   - - meta
     - name: keywords
-      content: _/use, useLoaderData, useParams, useRoute, useSearchParams, useFrontmatter,
+      content: >-
+        _/use, useLoaderData, useParams, useRoute, useSearchParams, useFrontmatter,
         useParamsEntries, navigate, vue hooks, svelte hooks, mdx hooks, kosmojs hooks
 ---
 
 `_/use` is a small derived module holding the hooks a page needs. Every frontend folder gets one.
 
-The unified [`useParams`](#useparams) and [`useSearchParams`](#usesearchparams) hooks are available
-for all frameworks and return **validated, coerced** values from the page's `index.ts` contract.
+The unified `useParams` and `useSearchParams` hooks are available for all frameworks
+and return coerced values from the page's `index.ts` contract when used in a page;
+the page loader has already [validated](/frontend/validation/intro) them.
+
+::: tip Except for layouts
+A layout can wrap multiple pages with different contracts, so it has no single contract to validate or coerce.
+In a layout, the same hooks return the router's raw values.
+:::
 
 Each framework's own router hooks remain available when raw values are wanted.
 
@@ -44,8 +52,16 @@ Raw router access is still one import away:
 useParams<RouteName>(): ParamsMap[RouteName]
 ```
 
-The hook reads the page's `index.ts` params contract, validates the current values,
-and returns them with numeric params coerced - so `[number]` comes back as `number`, not `"123"`.
+The hook reads the page's `index.ts` params contract and coerces the values the page loader already validated -
+so `[number]` comes back as `number`, not `"123"`.
+
+Splat params are normalized as well: a `{...path}` route exposes the value under the declared name
+(`params.path`) as an array of segments, not the router's slash-joined string.
+
+::: tip Not in layouts
+In a layout there is no page schema: the hook returns the router's raw values.
+That also skips splat normalization - in React, a layout keeps React Router's native `params["*"]`.
+:::
 
 ```tsx
 import { useParams } from "_/use";
@@ -72,7 +88,7 @@ and Solid can reuse the page component for same-route navigation.
 MDX has no TypeScript type arguments, so an MDX page calls `useParams()` untyped.
 
 The framework's native hook still returns the router's raw values.
-[Params&nbsp;validation&nbsp;›](/frontend/validation/params)
+[Details&nbsp;›](/frontend/validation/params)
 
 ## `useSearchParams`
 
@@ -80,9 +96,12 @@ The framework's native hook still returns the router's raw values.
 useSearchParams<RouteName>(): QueryMap[RouteName]
 ```
 
-Returns the current query as validated, coerced values from the page's
-query type - `number` and `boolean` keys are converted, and undeclared keys pass through
-because the query object is open.
+Returns the current query as coerced values from the page's query type -
+`number` and `boolean` keys are converted, and undeclared keys pass through because the query object is open.
+
+The page loader has already validated the query; the hook only coerces it.
+
+> In a layout, as with `useParams`, values are the router's raw values, not validated, not coerced.
 
 ```tsx
 import { useSearchParams } from "_/use";
@@ -270,6 +289,24 @@ const data = $derived(route.loaderData["dashboard/layout"]);
 `useLoaderData` and `useParamsEntries` return snapshots.
 In a layout, read loader data through `useRoute().loaderData` as above -
 layout loaders run again on every navigation.
+
+### Validation
+
+A layout has no page contract.
+One layout can wrap multiple pages, each with its own `index.ts`,
+so `useParams()` and `useSearchParams()` from `_/use` wont validate, coerce, or rename anything in a layout.
+They return the router's raw values.
+
+Prefer the router's native hooks in a layout:
+
+- **React** - `useParams()` / `useSearchParams()` from `react-router`
+- **Solid** - `useParams()` / `useSearchParams()` from `@solidjs/router`
+- **Vue, Svelte, MDX** - `useRoute().params` / `useRoute().query`
+
+Raw params stay strings, query values are not coerced to `number` or `boolean`,
+and a React splat appears as `params["*"]`, not the declared name a page sees.
+
+[Params](/frontend/validation/params#layouts) · [Query](/frontend/validation/query#layouts)
 
 ## Two Rules That Bite
 

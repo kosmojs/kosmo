@@ -37,7 +37,10 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     },
   });
 
-  const generateAssets = createAssetsFactory(projectSettings, sourceFolder);
+  const { deployAssets, cleanupAssets } = createAssetsFactory(
+    projectSettings,
+    sourceFolder,
+  );
 
   const seed = async () => {
     // overwrite only if empty
@@ -154,7 +157,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ["env.d.ts", templates.libEnvD],
       ["global.d.ts", templates.libGlobalD],
     ]) {
-      await renderToFile(createPath.lib(`../${file}`), template, {});
+      await renderToFile(createPath.lib(`../${file}`), template);
     }
 
     if (frontend) {
@@ -220,14 +223,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       templates.libFetchTransport,
       {},
     );
-
-    await generateLibFiles([], false);
   };
 
-  const generateLibFiles = async (
-    entries: Array<ResolvedEntry>,
-    overwrite: boolean,
-  ) => {
+  const deployLibFiles = async (entries: Array<ResolvedEntry>) => {
     const apiRoutes = entries
       .flatMap(({ kind, entry }) => {
         return kind === "apiRoute"
@@ -299,7 +297,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             return { route, id: errorFile.id };
           }),
         },
-        { overwrite },
       );
 
       await deployLibFile(
@@ -317,7 +314,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             })
             .sort(sortRoutes),
         },
-        { overwrite },
       );
 
       await deployLibFile(
@@ -337,7 +333,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             };
           }),
         },
-        { overwrite },
       );
     }
 
@@ -353,7 +348,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             };
           }),
         },
-        { overwrite },
       );
     }
 
@@ -361,16 +355,30 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       createPath.libCore("routes.ts"),
       templates.libCoreRoutes,
       { apiRoutes, pageRoutes },
-      { overwrite },
     );
 
-    await generateAssets(entries);
+    await deployAssets(entries);
   };
 
   return {
     seed,
-    watch: (entries) => generateLibFiles(entries, true),
-    build: (entries) => generateLibFiles(entries, true),
+    watch: async (entries, event) => {
+      if (!event) {
+        // initial run, cleanup assets
+        await cleanupAssets();
+      } else if (event.kind === "delete") {
+        // a route removed, delete its asset file
+        await cleanupAssets(event.file);
+      }
+
+      await deployLibFiles(entries);
+    },
+
+    build: async (entries) => {
+      await cleanupAssets();
+      await deployLibFiles(entries);
+    },
+
     virtualModules() {
       const { createImport } = pathResolver(projectSettings, sourceFolder);
       return [

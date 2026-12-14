@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "dashboard_1553268728",
+    "id": "pages_dashboard_1553268728",
     "name": "dashboard",
     "folder": "pages",
     "file": "dashboard/page.tsx",
@@ -22,7 +22,7 @@
     "h3Pattern": "dashboard"
   },
   "layout": {
-    "id": "dashboard_1553268728",
+    "id": "pages_dashboard_1553268728",
     "name": "dashboard",
     "folder": "pages",
     "file": "dashboard/layout.tsx",
@@ -46,7 +46,7 @@
   "children": [
     {
       "page": {
-        "id": "dashboard_analytics_1417427939",
+        "id": "pages_dashboard_analytics_1417427939",
         "name": "dashboard/analytics",
         "folder": "pages",
         "file": "dashboard/analytics/page.tsx",
@@ -72,7 +72,7 @@
     },
     {
       "page": {
-        "id": "dashboard_settings_1351146423",
+        "id": "pages_dashboard_settings_1351146423",
         "name": "dashboard/settings",
         "folder": "pages",
         "file": "dashboard/settings/page.tsx",
@@ -94,7 +94,7 @@
         "h3Pattern": "dashboard/settings"
       },
       "layout": {
-        "id": "dashboard_settings_1351146423",
+        "id": "pages_dashboard_settings_1351146423",
         "name": "dashboard/settings",
         "folder": "pages",
         "file": "dashboard/settings/layout.tsx",
@@ -119,7 +119,7 @@
       "children": [
         {
           "page": {
-            "id": "dashboard_settings_billing_2336091448",
+            "id": "pages_dashboard_settings_billing_2336091448",
             "name": "dashboard/settings/billing",
             "folder": "pages",
             "file": "dashboard/settings/billing/page.tsx",
@@ -145,7 +145,7 @@
         },
         {
           "page": {
-            "id": "dashboard_settings_notifications_940256209",
+            "id": "pages_dashboard_settings_notifications_940256209",
             "name": "dashboard/settings/notifications",
             "folder": "pages",
             "file": "dashboard/settings/notifications/page.tsx",
@@ -171,7 +171,7 @@
         },
         {
           "page": {
-            "id": "dashboard_settings_profile_3863481245",
+            "id": "pages_dashboard_settings_profile_3863481245",
             "name": "dashboard/settings/profile",
             "folder": "pages",
             "file": "dashboard/settings/profile/page.tsx",
@@ -197,7 +197,7 @@
         },
         {
           "page": {
-            "id": "dashboard_settings_security_3690805256",
+            "id": "pages_dashboard_settings_security_3690805256",
             "name": "dashboard/settings/security",
             "folder": "pages",
             "file": "dashboard/settings/security/page.tsx",
@@ -219,7 +219,7 @@
             "h3Pattern": "dashboard/settings/security"
           },
           "layout": {
-            "id": "dashboard_settings_security_3690805256",
+            "id": "pages_dashboard_settings_security_3690805256",
             "name": "dashboard/settings/security",
             "folder": "pages",
             "file": "dashboard/settings/security/layout.tsx",
@@ -247,7 +247,7 @@
     },
     {
       "page": {
-        "id": "dashboard_view__3755796178",
+        "id": "pages_dashboard_view__3755796178",
         "name": "dashboard/[view]",
         "folder": "pages",
         "file": "dashboard/[view]/page.tsx",

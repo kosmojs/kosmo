@@ -1,5 +1,5 @@
 {
-  "id": "courses_courseId_lessons_lessonId_assignments_assignmentPath__4099687594",
+  "id": "pages_courses_courseId_lessons_lessonId_assignments_assignmentPath__4099687594",
   "name": "courses/[courseId]/lessons/[lessonId]/assignments/{...assignmentPath}",
   "folder": "pages",
   "file": "courses/[courseId]/lessons/[lessonId]/assignments/{...assignmentPath}/page.tsx",

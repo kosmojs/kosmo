@@ -1,12 +1,15 @@
+import { getContext } from "svelte";
+
 import {
+  coercePageData,
   getRouteContext,
   navigateHref,
+  PAGE_SCHEMA_KEY,
+  type PageValidationSchemas,
   type Route,
-  validatePage,
 } from "./base";
 
 import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
@@ -50,17 +53,39 @@ export function useRoute(): Route {
   return live(() => read());
 }
 
+const usePageValues = () => {
+  const read = getRouteContext();
+  const readSchema = getContext<
+    (() => PageValidationSchemas | undefined) | undefined
+  >(PAGE_SCHEMA_KEY);
+
+  return () => {
+    const route = read();
+    const schema = readSchema?.();
+
+    if (!schema) {
+      // a layout has no page schema, so the hooks expose the router's raw values
+      return {
+        params: route.params,
+        query: route.searchParams,
+      };
+    }
+
+    /**
+     * Coercion is pure and cannot throw: the router already validated these values.
+     * */
+    return coercePageData(schema, {
+      params: route.params,
+      query: route.searchParams,
+    });
+  };
+};
+
 export function useParams<
   T extends keyof ParamsMap = keyof ParamsMap,
 >(): ParamsMap[T] {
-  const read = getRouteContext();
-  return live(() => {
-    const route = read();
-    return validatePage(validationSchemas[route.name], {
-      params: route.params,
-      query: route.searchParams,
-    }).params;
-  }) as ParamsMap[T];
+  const values = usePageValues();
+  return live(() => values().params) as ParamsMap[T];
 }
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
@@ -80,14 +105,8 @@ export function useParamsEntries<T extends keyof ParamsMap>(): [
 export function useSearchParams<
   T extends keyof QueryMap = keyof QueryMap,
 >(): QueryMap[T] {
-  const read = getRouteContext();
-  return live(() => {
-    const route = read();
-    return validatePage(validationSchemas[route.name], {
-      params: route.params,
-      query: route.searchParams,
-    }).query;
-  }) as QueryMap[T];
+  const values = usePageValues();
+  return live(() => values().query) as QueryMap[T];
 }
 
 /**

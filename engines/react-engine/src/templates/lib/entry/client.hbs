@@ -12,19 +12,22 @@ import {
   clientRenderFactory,
   createOperationalErrorBoundary,
   loaderFactory,
-  withOperationalErrorGuard,
   type RouterFactoryReturn,
 } from "../base";
+import { withPageSchema } from "../PageSchema";
 
 {{#each pageEntries}}
 const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));
 const {{id}}_loader = () => import("{{ createImport 'pages' file }}");
+{{#unless layout}}
+const {{id}}_schema_loader = () => import("{{ createImport 'libAssets' id }}");
+{{/unless}}
 {{/each}}
 
 const NotFound = lazy(() => import("{{ createImport 'pages' '404.tsx' }}"));
 
-export const createRoutes = (opt?: { withPreload?: boolean }): Array<RouteObject> => {
-  const maybeLoader = loaderFactory(opt);
+export const createRoutes = (): Array<RouteObject> => {
+  const pageLoader = loaderFactory();
   return [
     {{#each nestedRoutes}}{{> routePartial}},
     {{/each}}

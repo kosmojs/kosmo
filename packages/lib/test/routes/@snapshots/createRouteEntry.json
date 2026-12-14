@@ -1,6 +1,6 @@
 [
   {
-    "id": "dashboard_settings_billing_2336091448",
+    "id": "pages_dashboard_settings_billing_2336091448",
     "name": "dashboard/settings/billing",
     "folder": "pages",
     "file": "dashboard/settings/billing/index.ts",
@@ -44,7 +44,7 @@
     "h3Pattern": "dashboard/settings/billing"
   },
   {
-    "id": "dashboard_settings_billing_2336091448",
+    "id": "pages_dashboard_settings_billing_2336091448",
     "name": "dashboard/settings/billing",
     "folder": "pages",
     "file": "dashboard/settings/billing/page.tsx",
@@ -88,7 +88,7 @@
     "h3Pattern": "dashboard/settings/billing"
   },
   {
-    "id": "dashboard_settings_notifications_940256209",
+    "id": "pages_dashboard_settings_notifications_940256209",
     "name": "dashboard/settings/notifications",
     "folder": "pages",
     "file": "dashboard/settings/notifications/index.ts",
@@ -132,7 +132,7 @@
     "h3Pattern": "dashboard/settings/notifications"
   },
   {
-    "id": "dashboard_settings_notifications_940256209",
+    "id": "pages_dashboard_settings_notifications_940256209",
     "name": "dashboard/settings/notifications",
     "folder": "pages",
     "file": "dashboard/settings/notifications/page.tsx",
@@ -176,7 +176,7 @@
     "h3Pattern": "dashboard/settings/notifications"
   },
   {
-    "id": "dashboard_settings_profile_3863481245",
+    "id": "pages_dashboard_settings_profile_3863481245",
     "name": "dashboard/settings/profile",
     "folder": "pages",
     "file": "dashboard/settings/profile/index.ts",
@@ -220,7 +220,7 @@
     "h3Pattern": "dashboard/settings/profile"
   },
   {
-    "id": "dashboard_settings_profile_3863481245",
+    "id": "pages_dashboard_settings_profile_3863481245",
     "name": "dashboard/settings/profile",
     "folder": "pages",
     "file": "dashboard/settings/profile/page.tsx",
@@ -264,7 +264,7 @@
     "h3Pattern": "dashboard/settings/profile"
   },
   {
-    "id": "dashboard_settings_security_3690805256",
+    "id": "pages_dashboard_settings_security_3690805256",
     "name": "dashboard/settings/security",
     "folder": "pages",
     "file": "dashboard/settings/security/index.ts",
@@ -308,7 +308,7 @@
     "h3Pattern": "dashboard/settings/security"
   },
   {
-    "id": "dashboard_settings_security_3690805256",
+    "id": "pages_dashboard_settings_security_3690805256",
     "name": "dashboard/settings/security",
     "folder": "pages",
     "file": "dashboard/settings/security/layout.tsx",
@@ -352,7 +352,7 @@
     "h3Pattern": "dashboard/settings/security"
   },
   {
-    "id": "dashboard_settings_security_3690805256",
+    "id": "pages_dashboard_settings_security_3690805256",
     "name": "dashboard/settings/security",
     "folder": "pages",
     "file": "dashboard/settings/security/page.tsx",
@@ -396,7 +396,7 @@
     "h3Pattern": "dashboard/settings/security"
   },
   {
-    "id": "shop_checkout_confirm_2583764847",
+    "id": "pages_shop_checkout_confirm_2583764847",
     "name": "shop/checkout/confirm",
     "folder": "pages",
     "file": "shop/checkout/confirm/index.ts",
@@ -440,7 +440,7 @@
     "h3Pattern": "shop/checkout/confirm"
   },
   {
-    "id": "shop_checkout_confirm_2583764847",
+    "id": "pages_shop_checkout_confirm_2583764847",
     "name": "shop/checkout/confirm",
     "folder": "pages",
     "file": "shop/checkout/confirm/page.tsx",
@@ -484,7 +484,7 @@
     "h3Pattern": "shop/checkout/confirm"
   },
   {
-    "id": "shop_checkout_payment_2029664294",
+    "id": "pages_shop_checkout_payment_2029664294",
     "name": "shop/checkout/payment",
     "folder": "pages",
     "file": "shop/checkout/payment/index.ts",
@@ -528,7 +528,7 @@
     "h3Pattern": "shop/checkout/payment"
   },
   {
-    "id": "shop_checkout_payment_2029664294",
+    "id": "pages_shop_checkout_payment_2029664294",
     "name": "shop/checkout/payment",
     "folder": "pages",
     "file": "shop/checkout/payment/page.tsx",
@@ -572,7 +572,7 @@
     "h3Pattern": "shop/checkout/payment"
   },
   {
-    "id": "shop_checkout_shipping_2176138456",
+    "id": "pages_shop_checkout_shipping_2176138456",
     "name": "shop/checkout/shipping",
     "folder": "pages",
     "file": "shop/checkout/shipping/index.ts",
@@ -616,7 +616,7 @@
     "h3Pattern": "shop/checkout/shipping"
   },
   {
-    "id": "shop_checkout_shipping_2176138456",
+    "id": "pages_shop_checkout_shipping_2176138456",
     "name": "shop/checkout/shipping",
     "folder": "pages",
     "file": "shop/checkout/shipping/layout.tsx",
@@ -660,7 +660,7 @@
     "h3Pattern": "shop/checkout/shipping"
   },
   {
-    "id": "shop_checkout_shipping_2176138456",
+    "id": "pages_shop_checkout_shipping_2176138456",
     "name": "shop/checkout/shipping",
     "folder": "pages",
     "file": "shop/checkout/shipping/page.tsx",
@@ -704,7 +704,7 @@
     "h3Pattern": "shop/checkout/shipping"
   },
   {
-    "id": "shop_product_id_reviews_1855913575",
+    "id": "pages_shop_product_id_reviews_1855913575",
     "name": "shop/product/[id]/reviews",
     "folder": "pages",
     "file": "shop/product/[id]/reviews/index.ts",
@@ -761,7 +761,7 @@
     "h3Pattern": "shop/product/:id/reviews"
   },
   {
-    "id": "shop_product_id_reviews_1855913575",
+    "id": "pages_shop_product_id_reviews_1855913575",
     "name": "shop/product/[id]/reviews",
     "folder": "pages",
     "file": "shop/product/[id]/reviews/page.tsx",
@@ -818,7 +818,7 @@
     "h3Pattern": "shop/product/:id/reviews"
   },
   {
-    "id": "blog_post_slug__1415960805",
+    "id": "pages_blog_post_slug__1415960805",
     "name": "blog/post/[slug]",
     "folder": "pages",
     "file": "blog/post/[slug]/index.ts",
@@ -864,7 +864,7 @@
     "h3Pattern": "blog/post/:slug"
   },
   {
-    "id": "blog_post_slug__1415960805",
+    "id": "pages_blog_post_slug__1415960805",
     "name": "blog/post/[slug]",
     "folder": "pages",
     "file": "blog/post/[slug]/layout.tsx",
@@ -910,7 +910,7 @@
     "h3Pattern": "blog/post/:slug"
   },
   {
-    "id": "blog_post_slug__1415960805",
+    "id": "pages_blog_post_slug__1415960805",
     "name": "blog/post/[slug]",
     "folder": "pages",
     "file": "blog/post/[slug]/page.tsx",
@@ -956,7 +956,7 @@
     "h3Pattern": "blog/post/:slug"
   },
   {
-    "id": "shop_orders_orderId__3453181393",
+    "id": "pages_shop_orders_orderId__3453181393",
     "name": "shop/orders/[orderId]",
     "folder": "pages",
     "file": "shop/orders/[orderId]/index.ts",
@@ -1002,7 +1002,7 @@
     "h3Pattern": "shop/orders/:orderId"
   },
   {
-    "id": "shop_orders_orderId__3453181393",
+    "id": "pages_shop_orders_orderId__3453181393",
     "name": "shop/orders/[orderId]",
     "folder": "pages",
     "file": "shop/orders/[orderId]/page.tsx",
@@ -1048,7 +1048,7 @@
     "h3Pattern": "shop/orders/:orderId"
   },
   {
-    "id": "shop_product_id__3182361986",
+    "id": "pages_shop_product_id__3182361986",
     "name": "shop/product/[id]",
     "folder": "pages",
     "file": "shop/product/[id]/index.ts",
@@ -1094,7 +1094,7 @@
     "h3Pattern": "shop/product/:id"
   },
   {
-    "id": "shop_product_id__3182361986",
+    "id": "pages_shop_product_id__3182361986",
     "name": "shop/product/[id]",
     "folder": "pages",
     "file": "shop/product/[id]/layout.tsx",
@@ -1140,7 +1140,7 @@
     "h3Pattern": "shop/product/:id"
   },
   {
-    "id": "shop_product_id__3182361986",
+    "id": "pages_shop_product_id__3182361986",
     "name": "shop/product/[id]",
     "folder": "pages",
     "file": "shop/product/[id]/page.tsx",
@@ -1186,7 +1186,7 @@
     "h3Pattern": "shop/product/:id"
   },
   {
-    "id": "about_careers_jobId__1551480248",
+    "id": "pages_about_careers_jobId__1551480248",
     "name": "about/careers/{jobId}",
     "folder": "pages",
     "file": "about/careers/{jobId}/index.ts",
@@ -1232,7 +1232,7 @@
     "h3Pattern": "about/careers/*"
   },
   {
-    "id": "about_careers_jobId__1551480248",
+    "id": "pages_about_careers_jobId__1551480248",
     "name": "about/careers/{jobId}",
     "folder": "pages",
     "file": "about/careers/{jobId}/page.tsx",
@@ -1278,7 +1278,7 @@
     "h3Pattern": "about/careers/*"
   },
   {
-    "id": "shop_products_category__1715568857",
+    "id": "pages_shop_products_category__1715568857",
     "name": "shop/products/{category}",
     "folder": "pages",
     "file": "shop/products/{category}/index.ts",
@@ -1324,7 +1324,7 @@
     "h3Pattern": "shop/products/*"
   },
   {
-    "id": "shop_products_category__1715568857",
+    "id": "pages_shop_products_category__1715568857",
     "name": "shop/products/{category}",
     "folder": "pages",
     "file": "shop/products/{category}/page.tsx",
@@ -1370,7 +1370,7 @@
     "h3Pattern": "shop/products/*"
   },
   {
-    "id": "about_careers_707294703",
+    "id": "pages_about_careers_707294703",
     "name": "about/careers",
     "folder": "pages",
     "file": "about/careers/layout.tsx",
@@ -1403,7 +1403,7 @@
     "h3Pattern": "about/careers"
   },
   {
-    "id": "about_team_774335872",
+    "id": "pages_about_team_774335872",
     "name": "about/team",
     "folder": "pages",
     "file": "about/team/index.ts",
@@ -1436,7 +1436,7 @@
     "h3Pattern": "about/team"
   },
   {
-    "id": "about_team_774335872",
+    "id": "pages_about_team_774335872",
     "name": "about/team",
     "folder": "pages",
     "file": "about/team/page.tsx",
@@ -1469,7 +1469,7 @@
     "h3Pattern": "about/team"
   },
   {
-    "id": "account_profile_3828101079",
+    "id": "pages_account_profile_3828101079",
     "name": "account/profile",
     "folder": "pages",
     "file": "account/profile/index.ts",
@@ -1502,7 +1502,7 @@
     "h3Pattern": "account/profile"
   },
   {
-    "id": "account_profile_3828101079",
+    "id": "pages_account_profile_3828101079",
     "name": "account/profile",
     "folder": "pages",
     "file": "account/profile/page.tsx",
@@ -1535,7 +1535,7 @@
     "h3Pattern": "account/profile"
   },
   {
-    "id": "dashboard_analytics_1417427939",
+    "id": "pages_dashboard_analytics_1417427939",
     "name": "dashboard/analytics",
     "folder": "pages",
     "file": "dashboard/analytics/index.ts",
@@ -1568,7 +1568,7 @@
     "h3Pattern": "dashboard/analytics"
   },
   {
-    "id": "dashboard_analytics_1417427939",
+    "id": "pages_dashboard_analytics_1417427939",
     "name": "dashboard/analytics",
     "folder": "pages",
     "file": "dashboard/analytics/page.tsx",
@@ -1601,7 +1601,7 @@
     "h3Pattern": "dashboard/analytics"
   },
   {
-    "id": "dashboard_settings_1351146423",
+    "id": "pages_dashboard_settings_1351146423",
     "name": "dashboard/settings",
     "folder": "pages",
     "file": "dashboard/settings/index.ts",
@@ -1634,7 +1634,7 @@
     "h3Pattern": "dashboard/settings"
   },
   {
-    "id": "dashboard_settings_1351146423",
+    "id": "pages_dashboard_settings_1351146423",
     "name": "dashboard/settings",
     "folder": "pages",
     "file": "dashboard/settings/layout.tsx",
@@ -1667,7 +1667,7 @@
     "h3Pattern": "dashboard/settings"
   },
   {
-    "id": "dashboard_settings_1351146423",
+    "id": "pages_dashboard_settings_1351146423",
     "name": "dashboard/settings",
     "folder": "pages",
     "file": "dashboard/settings/page.tsx",
@@ -1700,7 +1700,7 @@
     "h3Pattern": "dashboard/settings"
   },
   {
-    "id": "legal_privacy_2834241270",
+    "id": "pages_legal_privacy_2834241270",
     "name": "legal/privacy",
     "folder": "pages",
     "file": "legal/privacy/index.ts",
@@ -1733,7 +1733,7 @@
     "h3Pattern": "legal/privacy"
   },
   {
-    "id": "legal_privacy_2834241270",
+    "id": "pages_legal_privacy_2834241270",
     "name": "legal/privacy",
     "folder": "pages",
     "file": "legal/privacy/page.tsx",
@@ -1766,7 +1766,7 @@
     "h3Pattern": "legal/privacy"
   },
   {
-    "id": "legal_terms_3601362801",
+    "id": "pages_legal_terms_3601362801",
     "name": "legal/terms",
     "folder": "pages",
     "file": "legal/terms/index.ts",
@@ -1799,7 +1799,7 @@
     "h3Pattern": "legal/terms"
   },
   {
-    "id": "legal_terms_3601362801",
+    "id": "pages_legal_terms_3601362801",
     "name": "legal/terms",
     "folder": "pages",
     "file": "legal/terms/page.tsx",
@@ -1832,7 +1832,7 @@
     "h3Pattern": "legal/terms"
   },
   {
-    "id": "properties_filters_1252194096",
+    "id": "pages_properties_filters_1252194096",
     "name": "properties/filters",
     "folder": "pages",
     "file": "properties/filters/index.ts",
@@ -1865,7 +1865,7 @@
     "h3Pattern": "properties/filters"
   },
   {
-    "id": "properties_filters_1252194096",
+    "id": "pages_properties_filters_1252194096",
     "name": "properties/filters",
     "folder": "pages",
     "file": "properties/filters/page.tsx",
@@ -1898,7 +1898,7 @@
     "h3Pattern": "properties/filters"
   },
   {
-    "id": "shop_cart_864259587",
+    "id": "pages_shop_cart_864259587",
     "name": "shop/cart",
     "folder": "pages",
     "file": "shop/cart/index.ts",
@@ -1931,7 +1931,7 @@
     "h3Pattern": "shop/cart"
   },
   {
-    "id": "shop_cart_864259587",
+    "id": "pages_shop_cart_864259587",
     "name": "shop/cart",
     "folder": "pages",
     "file": "shop/cart/page.tsx",
@@ -1964,7 +1964,7 @@
     "h3Pattern": "shop/cart"
   },
   {
-    "id": "shop_checkout_2216891405",
+    "id": "pages_shop_checkout_2216891405",
     "name": "shop/checkout",
     "folder": "pages",
     "file": "shop/checkout/layout.tsx",
@@ -1997,7 +1997,7 @@
     "h3Pattern": "shop/checkout"
   },
   {
-    "id": "shop_orders_2363820871",
+    "id": "pages_shop_orders_2363820871",
     "name": "shop/orders",
     "folder": "pages",
     "file": "shop/orders/index.ts",
@@ -2030,7 +2030,7 @@
     "h3Pattern": "shop/orders"
   },
   {
-    "id": "shop_orders_2363820871",
+    "id": "pages_shop_orders_2363820871",
     "name": "shop/orders",
     "folder": "pages",
     "file": "shop/orders/layout.tsx",
@@ -2063,7 +2063,7 @@
     "h3Pattern": "shop/orders"
   },
   {
-    "id": "shop_orders_2363820871",
+    "id": "pages_shop_orders_2363820871",
     "name": "shop/orders",
     "folder": "pages",
     "file": "shop/orders/page.tsx",
@@ -2096,7 +2096,7 @@
     "h3Pattern": "shop/orders"
   },
   {
-    "id": "shop_products_2560713497",
+    "id": "pages_shop_products_2560713497",
     "name": "shop/products",
     "folder": "pages",
     "file": "shop/products/index.ts",
@@ -2129,7 +2129,7 @@
     "h3Pattern": "shop/products"
   },
   {
-    "id": "shop_products_2560713497",
+    "id": "pages_shop_products_2560713497",
     "name": "shop/products",
     "folder": "pages",
     "file": "shop/products/layout.tsx",
@@ -2162,7 +2162,7 @@
     "h3Pattern": "shop/products"
   },
   {
-    "id": "shop_products_2560713497",
+    "id": "pages_shop_products_2560713497",
     "name": "shop/products",
     "folder": "pages",
     "file": "shop/products/page.tsx",
@@ -2195,7 +2195,7 @@
     "h3Pattern": "shop/products"
   },
   {
-    "id": "users_id_json_2999293711",
+    "id": "api_users_id_json_2999293711",
     "name": "users/[id].json",
     "folder": "api",
     "file": "users/[id].json/index.ts",
@@ -2234,7 +2234,7 @@
     "h3Pattern": "users/:id.json"
   },
   {
-    "id": "pages_path_html_3279101761",
+    "id": "api_pages_path_html_3279101761",
     "name": "pages/{...path}.html",
     "folder": "api",
     "file": "pages/{...path}.html/index.ts",
@@ -2273,7 +2273,7 @@
     "h3Pattern": "pages/{/**:path}?.html"
   },
   {
-    "id": "admin_tenant_settings_general_2909006343",
+    "id": "pages_admin_tenant_settings_general_2909006343",
     "name": "admin/[tenant]/settings/general",
     "folder": "pages",
     "file": "admin/[tenant]/settings/general/index.ts",
@@ -2330,7 +2330,7 @@
     "h3Pattern": "admin/:tenant/settings/general"
   },
   {
-    "id": "admin_tenant_settings_general_2909006343",
+    "id": "pages_admin_tenant_settings_general_2909006343",
     "name": "admin/[tenant]/settings/general",
     "folder": "pages",
     "file": "admin/[tenant]/settings/general/page.tsx",
@@ -2387,7 +2387,7 @@
     "h3Pattern": "admin/:tenant/settings/general"
   },
   {
-    "id": "admin_tenant_settings_permissions_506271670",
+    "id": "pages_admin_tenant_settings_permissions_506271670",
     "name": "admin/[tenant]/settings/permissions",
     "folder": "pages",
     "file": "admin/[tenant]/settings/permissions/index.ts",
@@ -2444,7 +2444,7 @@
     "h3Pattern": "admin/:tenant/settings/permissions"
   },
   {
-    "id": "admin_tenant_settings_permissions_506271670",
+    "id": "pages_admin_tenant_settings_permissions_506271670",
     "name": "admin/[tenant]/settings/permissions",
     "folder": "pages",
     "file": "admin/[tenant]/settings/permissions/page.tsx",
@@ -2501,7 +2501,7 @@
     "h3Pattern": "admin/:tenant/settings/permissions"
   },
   {
-    "id": "portal_clientId_reports_reportType_data_dataView__76313220",
+    "id": "pages_portal_clientId_reports_reportType_data_dataView__76313220",
     "name": "portal/[clientId]/reports/[reportType]/data/[dataView]",
     "folder": "pages",
     "file": "portal/[clientId]/reports/[reportType]/data/[dataView]/index.ts",
@@ -2584,7 +2584,7 @@
     "h3Pattern": "portal/:clientId/reports/:reportType/data/:dataView"
   },
   {
-    "id": "portal_clientId_reports_reportType_data_dataView__76313220",
+    "id": "pages_portal_clientId_reports_reportType_data_dataView__76313220",
     "name": "portal/[clientId]/reports/[reportType]/data/[dataView]",
     "folder": "pages",
     "file": "portal/[clientId]/reports/[reportType]/data/[dataView]/layout.tsx",
@@ -2667,7 +2667,7 @@
     "h3Pattern": "portal/:clientId/reports/:reportType/data/:dataView"
   },
   {
-    "id": "portal_clientId_reports_reportType_data_dataView__76313220",
+    "id": "pages_portal_clientId_reports_reportType_data_dataView__76313220",
     "name": "portal/[clientId]/reports/[reportType]/data/[dataView]",
     "folder": "pages",
     "file": "portal/[clientId]/reports/[reportType]/data/[dataView]/page.tsx",
@@ -2750,7 +2750,7 @@
     "h3Pattern": "portal/:clientId/reports/:reportType/data/:dataView"
   },
   {
-    "id": "projects_projectId_tasks_taskId_comments_commentId__2214096245",
+    "id": "pages_projects_projectId_tasks_taskId_comments_commentId__2214096245",
     "name": "projects/[projectId]/tasks/[taskId]/comments/[commentId]",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/comments/[commentId]/index.ts",
@@ -2833,7 +2833,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId/comments/:commentId"
   },
   {
-    "id": "projects_projectId_tasks_taskId_comments_commentId__2214096245",
+    "id": "pages_projects_projectId_tasks_taskId_comments_commentId__2214096245",
     "name": "projects/[projectId]/tasks/[taskId]/comments/[commentId]",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/comments/[commentId]/page.tsx",
@@ -2916,7 +2916,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId/comments/:commentId"
   },
   {
-    "id": "projects_projectId_tasks_taskId_comments_3619292096",
+    "id": "pages_projects_projectId_tasks_taskId_comments_3619292096",
     "name": "projects/[projectId]/tasks/[taskId]/comments",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/comments/index.ts",
@@ -2986,7 +2986,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId/comments"
   },
   {
-    "id": "projects_projectId_tasks_taskId_comments_3619292096",
+    "id": "pages_projects_projectId_tasks_taskId_comments_3619292096",
     "name": "projects/[projectId]/tasks/[taskId]/comments",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/comments/layout.tsx",
@@ -3056,7 +3056,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId/comments"
   },
   {
-    "id": "projects_projectId_tasks_taskId_comments_3619292096",
+    "id": "pages_projects_projectId_tasks_taskId_comments_3619292096",
     "name": "projects/[projectId]/tasks/[taskId]/comments",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/comments/page.tsx",
@@ -3126,7 +3126,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId/comments"
   },
   {
-    "id": "courses_courseId_lessons_lessonId_assignments_assignmentPath__4099687594",
+    "id": "pages_courses_courseId_lessons_lessonId_assignments_assignmentPath__4099687594",
     "name": "courses/[courseId]/lessons/[lessonId]/assignments/{...assignmentPath}",
     "folder": "pages",
     "file": "courses/[courseId]/lessons/[lessonId]/assignments/{...assignmentPath}/index.ts",
@@ -3209,7 +3209,7 @@
     "h3Pattern": "courses/:courseId/lessons/:lessonId/assignments/**"
   },
   {
-    "id": "courses_courseId_lessons_lessonId_assignments_assignmentPath__4099687594",
+    "id": "pages_courses_courseId_lessons_lessonId_assignments_assignmentPath__4099687594",
     "name": "courses/[courseId]/lessons/[lessonId]/assignments/{...assignmentPath}",
     "folder": "pages",
     "file": "courses/[courseId]/lessons/[lessonId]/assignments/{...assignmentPath}/page.tsx",
@@ -3292,7 +3292,7 @@
     "h3Pattern": "courses/:courseId/lessons/:lessonId/assignments/**"
   },
   {
-    "id": "profile_username_posts_postId_comments_thread__1630971533",
+    "id": "pages_profile_username_posts_postId_comments_thread__1630971533",
     "name": "profile/[username]/posts/[postId]/comments/{...thread}",
     "folder": "pages",
     "file": "profile/[username]/posts/[postId]/comments/{...thread}/index.ts",
@@ -3375,7 +3375,7 @@
     "h3Pattern": "profile/:username/posts/:postId/comments/**"
   },
   {
-    "id": "profile_username_posts_postId_comments_thread__1630971533",
+    "id": "pages_profile_username_posts_postId_comments_thread__1630971533",
     "name": "profile/[username]/posts/[postId]/comments/{...thread}",
     "folder": "pages",
     "file": "profile/[username]/posts/[postId]/comments/{...thread}/page.tsx",
@@ -3458,7 +3458,7 @@
     "h3Pattern": "profile/:username/posts/:postId/comments/**"
   },
   {
-    "id": "workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
+    "id": "pages_workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
     "name": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}",
     "folder": "pages",
     "file": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}/index.ts",
@@ -3541,7 +3541,7 @@
     "h3Pattern": "workspace/:workspaceId/team/:memberId/permissions/**"
   },
   {
-    "id": "workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
+    "id": "pages_workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
     "name": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}",
     "folder": "pages",
     "file": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}/page.tsx",
@@ -3624,7 +3624,7 @@
     "h3Pattern": "workspace/:workspaceId/team/:memberId/permissions/**"
   },
   {
-    "id": "admin_tenant_resources_type__57895105",
+    "id": "pages_admin_tenant_resources_type__57895105",
     "name": "admin/[tenant]/resources/[type]",
     "folder": "pages",
     "file": "admin/[tenant]/resources/[type]/index.ts",
@@ -3683,7 +3683,7 @@
     "h3Pattern": "admin/:tenant/resources/:type"
   },
   {
-    "id": "admin_tenant_resources_type__57895105",
+    "id": "pages_admin_tenant_resources_type__57895105",
     "name": "admin/[tenant]/resources/[type]",
     "folder": "pages",
     "file": "admin/[tenant]/resources/[type]/layout.tsx",
@@ -3742,7 +3742,7 @@
     "h3Pattern": "admin/:tenant/resources/:type"
   },
   {
-    "id": "admin_tenant_resources_type__57895105",
+    "id": "pages_admin_tenant_resources_type__57895105",
     "name": "admin/[tenant]/resources/[type]",
     "folder": "pages",
     "file": "admin/[tenant]/resources/[type]/page.tsx",
@@ -3801,7 +3801,7 @@
     "h3Pattern": "admin/:tenant/resources/:type"
   },
   {
-    "id": "admin_tenant_users_userId__1156707635",
+    "id": "pages_admin_tenant_users_userId__1156707635",
     "name": "admin/[tenant]/users/[userId]",
     "folder": "pages",
     "file": "admin/[tenant]/users/[userId]/index.ts",
@@ -3860,7 +3860,7 @@
     "h3Pattern": "admin/:tenant/users/:userId"
   },
   {
-    "id": "admin_tenant_users_userId__1156707635",
+    "id": "pages_admin_tenant_users_userId__1156707635",
     "name": "admin/[tenant]/users/[userId]",
     "folder": "pages",
     "file": "admin/[tenant]/users/[userId]/page.tsx",
@@ -3919,7 +3919,7 @@
     "h3Pattern": "admin/:tenant/users/:userId"
   },
   {
-    "id": "portal_clientId_reports_reportType__1762519789",
+    "id": "pages_portal_clientId_reports_reportType__1762519789",
     "name": "portal/[clientId]/reports/[reportType]",
     "folder": "pages",
     "file": "portal/[clientId]/reports/[reportType]/layout.tsx",
@@ -3978,7 +3978,7 @@
     "h3Pattern": "portal/:clientId/reports/:reportType"
   },
   {
-    "id": "profile_username_posts_postId__3486838271",
+    "id": "pages_profile_username_posts_postId__3486838271",
     "name": "profile/[username]/posts/[postId]",
     "folder": "pages",
     "file": "profile/[username]/posts/[postId]/layout.tsx",
@@ -4037,7 +4037,7 @@
     "h3Pattern": "profile/:username/posts/:postId"
   },
   {
-    "id": "projects_projectId_tasks_taskId__409804491",
+    "id": "pages_projects_projectId_tasks_taskId__409804491",
     "name": "projects/[projectId]/tasks/[taskId]",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/index.ts",
@@ -4096,7 +4096,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId"
   },
   {
-    "id": "projects_projectId_tasks_taskId__409804491",
+    "id": "pages_projects_projectId_tasks_taskId__409804491",
     "name": "projects/[projectId]/tasks/[taskId]",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/layout.tsx",
@@ -4155,7 +4155,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId"
   },
   {
-    "id": "projects_projectId_tasks_taskId__409804491",
+    "id": "pages_projects_projectId_tasks_taskId__409804491",
     "name": "projects/[projectId]/tasks/[taskId]",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/[taskId]/page.tsx",
@@ -4214,7 +4214,7 @@
     "h3Pattern": "projects/:projectId/tasks/:taskId"
   },
   {
-    "id": "projects_projectId_team_userId__445654051",
+    "id": "pages_projects_projectId_team_userId__445654051",
     "name": "projects/[projectId]/team/[userId]",
     "folder": "pages",
     "file": "projects/[projectId]/team/[userId]/index.ts",
@@ -4273,7 +4273,7 @@
     "h3Pattern": "projects/:projectId/team/:userId"
   },
   {
-    "id": "projects_projectId_team_userId__445654051",
+    "id": "pages_projects_projectId_team_userId__445654051",
     "name": "projects/[projectId]/team/[userId]",
     "folder": "pages",
     "file": "projects/[projectId]/team/[userId]/page.tsx",
@@ -4332,7 +4332,7 @@
     "h3Pattern": "projects/:projectId/team/:userId"
   },
   {
-    "id": "store_category_sort_sortBy__2408154266",
+    "id": "pages_store_category_sort_sortBy__2408154266",
     "name": "store/[category]/sort/[sortBy]",
     "folder": "pages",
     "file": "store/[category]/sort/[sortBy]/index.ts",
@@ -4391,7 +4391,7 @@
     "h3Pattern": "store/:category/sort/:sortBy"
   },
   {
-    "id": "store_category_sort_sortBy__2408154266",
+    "id": "pages_store_category_sort_sortBy__2408154266",
     "name": "store/[category]/sort/[sortBy]",
     "folder": "pages",
     "file": "store/[category]/sort/[sortBy]/page.tsx",
@@ -4450,7 +4450,7 @@
     "h3Pattern": "store/:category/sort/:sortBy"
   },
   {
-    "id": "users_username_posts_postId__3881455890",
+    "id": "pages_users_username_posts_postId__3881455890",
     "name": "users/[username]/posts/[postId]",
     "folder": "pages",
     "file": "users/[username]/posts/[postId]/index.ts",
@@ -4509,7 +4509,7 @@
     "h3Pattern": "users/:username/posts/:postId"
   },
   {
-    "id": "users_username_posts_postId__3881455890",
+    "id": "pages_users_username_posts_postId__3881455890",
     "name": "users/[username]/posts/[postId]",
     "folder": "pages",
     "file": "users/[username]/posts/[postId]/layout.tsx",
@@ -4568,7 +4568,7 @@
     "h3Pattern": "users/:username/posts/:postId"
   },
   {
-    "id": "users_username_posts_postId__3881455890",
+    "id": "pages_users_username_posts_postId__3881455890",
     "name": "users/[username]/posts/[postId]",
     "folder": "pages",
     "file": "users/[username]/posts/[postId]/page.tsx",
@@ -4627,7 +4627,7 @@
     "h3Pattern": "users/:username/posts/:postId"
   },
   {
-    "id": "workspace_workspaceId_analytics_range__1602344144",
+    "id": "pages_workspace_workspaceId_analytics_range__1602344144",
     "name": "workspace/[workspaceId]/analytics/[range]",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/[range]/index.ts",
@@ -4686,7 +4686,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics/:range"
   },
   {
-    "id": "workspace_workspaceId_analytics_range__1602344144",
+    "id": "pages_workspace_workspaceId_analytics_range__1602344144",
     "name": "workspace/[workspaceId]/analytics/[range]",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/[range]/layout.tsx",
@@ -4745,7 +4745,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics/:range"
   },
   {
-    "id": "workspace_workspaceId_analytics_range__1602344144",
+    "id": "pages_workspace_workspaceId_analytics_range__1602344144",
     "name": "workspace/[workspaceId]/analytics/[range]",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/[range]/page.tsx",
@@ -4804,7 +4804,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics/:range"
   },
   {
-    "id": "admin_tenant_resources_type_path__2820910342",
+    "id": "pages_admin_tenant_resources_type_path__2820910342",
     "name": "admin/[tenant]/resources/[type]/{...path}",
     "folder": "pages",
     "file": "admin/[tenant]/resources/[type]/{...path}/index.ts",
@@ -4876,7 +4876,7 @@
     "h3Pattern": "admin/:tenant/resources/:type/**"
   },
   {
-    "id": "admin_tenant_resources_type_path__2820910342",
+    "id": "pages_admin_tenant_resources_type_path__2820910342",
     "name": "admin/[tenant]/resources/[type]/{...path}",
     "folder": "pages",
     "file": "admin/[tenant]/resources/[type]/{...path}/page.tsx",
@@ -4948,7 +4948,7 @@
     "h3Pattern": "admin/:tenant/resources/:type/**"
   },
   {
-    "id": "admin_tenant_resources_2481473727",
+    "id": "pages_admin_tenant_resources_2481473727",
     "name": "admin/[tenant]/resources",
     "folder": "pages",
     "file": "admin/[tenant]/resources/index.ts",
@@ -4994,7 +4994,7 @@
     "h3Pattern": "admin/:tenant/resources"
   },
   {
-    "id": "admin_tenant_resources_2481473727",
+    "id": "pages_admin_tenant_resources_2481473727",
     "name": "admin/[tenant]/resources",
     "folder": "pages",
     "file": "admin/[tenant]/resources/layout.tsx",
@@ -5040,7 +5040,7 @@
     "h3Pattern": "admin/:tenant/resources"
   },
   {
-    "id": "admin_tenant_resources_2481473727",
+    "id": "pages_admin_tenant_resources_2481473727",
     "name": "admin/[tenant]/resources",
     "folder": "pages",
     "file": "admin/[tenant]/resources/page.tsx",
@@ -5086,7 +5086,7 @@
     "h3Pattern": "admin/:tenant/resources"
   },
   {
-    "id": "admin_tenant_settings_3070821899",
+    "id": "pages_admin_tenant_settings_3070821899",
     "name": "admin/[tenant]/settings",
     "folder": "pages",
     "file": "admin/[tenant]/settings/index.ts",
@@ -5132,7 +5132,7 @@
     "h3Pattern": "admin/:tenant/settings"
   },
   {
-    "id": "admin_tenant_settings_3070821899",
+    "id": "pages_admin_tenant_settings_3070821899",
     "name": "admin/[tenant]/settings",
     "folder": "pages",
     "file": "admin/[tenant]/settings/layout.tsx",
@@ -5178,7 +5178,7 @@
     "h3Pattern": "admin/:tenant/settings"
   },
   {
-    "id": "admin_tenant_settings_3070821899",
+    "id": "pages_admin_tenant_settings_3070821899",
     "name": "admin/[tenant]/settings",
     "folder": "pages",
     "file": "admin/[tenant]/settings/page.tsx",
@@ -5224,7 +5224,7 @@
     "h3Pattern": "admin/:tenant/settings"
   },
   {
-    "id": "admin_tenant_users_1074074233",
+    "id": "pages_admin_tenant_users_1074074233",
     "name": "admin/[tenant]/users",
     "folder": "pages",
     "file": "admin/[tenant]/users/index.ts",
@@ -5270,7 +5270,7 @@
     "h3Pattern": "admin/:tenant/users"
   },
   {
-    "id": "admin_tenant_users_1074074233",
+    "id": "pages_admin_tenant_users_1074074233",
     "name": "admin/[tenant]/users",
     "folder": "pages",
     "file": "admin/[tenant]/users/layout.tsx",
@@ -5316,7 +5316,7 @@
     "h3Pattern": "admin/:tenant/users"
   },
   {
-    "id": "admin_tenant_users_1074074233",
+    "id": "pages_admin_tenant_users_1074074233",
     "name": "admin/[tenant]/users",
     "folder": "pages",
     "file": "admin/[tenant]/users/page.tsx",
@@ -5362,7 +5362,7 @@
     "h3Pattern": "admin/:tenant/users"
   },
   {
-    "id": "portal_clientId_reports_988668655",
+    "id": "pages_portal_clientId_reports_988668655",
     "name": "portal/[clientId]/reports",
     "folder": "pages",
     "file": "portal/[clientId]/reports/layout.tsx",
@@ -5408,7 +5408,7 @@
     "h3Pattern": "portal/:clientId/reports"
   },
   {
-    "id": "projects_projectId_files_149135641",
+    "id": "pages_projects_projectId_files_149135641",
     "name": "projects/[projectId]/files",
     "folder": "pages",
     "file": "projects/[projectId]/files/index.ts",
@@ -5454,7 +5454,7 @@
     "h3Pattern": "projects/:projectId/files"
   },
   {
-    "id": "projects_projectId_files_149135641",
+    "id": "pages_projects_projectId_files_149135641",
     "name": "projects/[projectId]/files",
     "folder": "pages",
     "file": "projects/[projectId]/files/layout.tsx",
@@ -5500,7 +5500,7 @@
     "h3Pattern": "projects/:projectId/files"
   },
   {
-    "id": "projects_projectId_files_149135641",
+    "id": "pages_projects_projectId_files_149135641",
     "name": "projects/[projectId]/files",
     "folder": "pages",
     "file": "projects/[projectId]/files/page.tsx",
@@ -5546,7 +5546,7 @@
     "h3Pattern": "projects/:projectId/files"
   },
   {
-    "id": "projects_projectId_tasks_1586398423",
+    "id": "pages_projects_projectId_tasks_1586398423",
     "name": "projects/[projectId]/tasks",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/index.ts",
@@ -5592,7 +5592,7 @@
     "h3Pattern": "projects/:projectId/tasks"
   },
   {
-    "id": "projects_projectId_tasks_1586398423",
+    "id": "pages_projects_projectId_tasks_1586398423",
     "name": "projects/[projectId]/tasks",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/layout.tsx",
@@ -5638,7 +5638,7 @@
     "h3Pattern": "projects/:projectId/tasks"
   },
   {
-    "id": "projects_projectId_tasks_1586398423",
+    "id": "pages_projects_projectId_tasks_1586398423",
     "name": "projects/[projectId]/tasks",
     "folder": "pages",
     "file": "projects/[projectId]/tasks/page.tsx",
@@ -5684,7 +5684,7 @@
     "h3Pattern": "projects/:projectId/tasks"
   },
   {
-    "id": "projects_projectId_team_3381253143",
+    "id": "pages_projects_projectId_team_3381253143",
     "name": "projects/[projectId]/team",
     "folder": "pages",
     "file": "projects/[projectId]/team/index.ts",
@@ -5730,7 +5730,7 @@
     "h3Pattern": "projects/:projectId/team"
   },
   {
-    "id": "projects_projectId_team_3381253143",
+    "id": "pages_projects_projectId_team_3381253143",
     "name": "projects/[projectId]/team",
     "folder": "pages",
     "file": "projects/[projectId]/team/layout.tsx",
@@ -5776,7 +5776,7 @@
     "h3Pattern": "projects/:projectId/team"
   },
   {
-    "id": "projects_projectId_team_3381253143",
+    "id": "pages_projects_projectId_team_3381253143",
     "name": "projects/[projectId]/team",
     "folder": "pages",
     "file": "projects/[projectId]/team/page.tsx",
@@ -5822,7 +5822,7 @@
     "h3Pattern": "projects/:projectId/team"
   },
   {
-    "id": "store_category_sort_3090640527",
+    "id": "pages_store_category_sort_3090640527",
     "name": "store/[category]/sort",
     "folder": "pages",
     "file": "store/[category]/sort/layout.tsx",
@@ -5868,7 +5868,7 @@
     "h3Pattern": "store/:category/sort"
   },
   {
-    "id": "users_username_followers_1107783251",
+    "id": "pages_users_username_followers_1107783251",
     "name": "users/[username]/followers",
     "folder": "pages",
     "file": "users/[username]/followers/index.ts",
@@ -5914,7 +5914,7 @@
     "h3Pattern": "users/:username/followers"
   },
   {
-    "id": "users_username_followers_1107783251",
+    "id": "pages_users_username_followers_1107783251",
     "name": "users/[username]/followers",
     "folder": "pages",
     "file": "users/[username]/followers/page.tsx",
@@ -5960,7 +5960,7 @@
     "h3Pattern": "users/:username/followers"
   },
   {
-    "id": "users_username_following_3081772567",
+    "id": "pages_users_username_following_3081772567",
     "name": "users/[username]/following",
     "folder": "pages",
     "file": "users/[username]/following/index.ts",
@@ -6006,7 +6006,7 @@
     "h3Pattern": "users/:username/following"
   },
   {
-    "id": "users_username_following_3081772567",
+    "id": "pages_users_username_following_3081772567",
     "name": "users/[username]/following",
     "folder": "pages",
     "file": "users/[username]/following/page.tsx",
@@ -6052,7 +6052,7 @@
     "h3Pattern": "users/:username/following"
   },
   {
-    "id": "users_username_posts_2176026090",
+    "id": "pages_users_username_posts_2176026090",
     "name": "users/[username]/posts",
     "folder": "pages",
     "file": "users/[username]/posts/index.ts",
@@ -6098,7 +6098,7 @@
     "h3Pattern": "users/:username/posts"
   },
   {
-    "id": "users_username_posts_2176026090",
+    "id": "pages_users_username_posts_2176026090",
     "name": "users/[username]/posts",
     "folder": "pages",
     "file": "users/[username]/posts/layout.tsx",
@@ -6144,7 +6144,7 @@
     "h3Pattern": "users/:username/posts"
   },
   {
-    "id": "users_username_posts_2176026090",
+    "id": "pages_users_username_posts_2176026090",
     "name": "users/[username]/posts",
     "folder": "pages",
     "file": "users/[username]/posts/page.tsx",
@@ -6190,7 +6190,7 @@
     "h3Pattern": "users/:username/posts"
   },
   {
-    "id": "workspace_workspaceId_analytics_1048435317",
+    "id": "pages_workspace_workspaceId_analytics_1048435317",
     "name": "workspace/[workspaceId]/analytics",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/index.ts",
@@ -6236,7 +6236,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics"
   },
   {
-    "id": "workspace_workspaceId_analytics_1048435317",
+    "id": "pages_workspace_workspaceId_analytics_1048435317",
     "name": "workspace/[workspaceId]/analytics",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/layout.tsx",
@@ -6282,7 +6282,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics"
   },
   {
-    "id": "workspace_workspaceId_analytics_1048435317",
+    "id": "pages_workspace_workspaceId_analytics_1048435317",
     "name": "workspace/[workspaceId]/analytics",
     "folder": "pages",
     "file": "workspace/[workspaceId]/analytics/page.tsx",
@@ -6328,7 +6328,7 @@
     "h3Pattern": "workspace/:workspaceId/analytics"
   },
   {
-    "id": "workspace_workspaceId_team_3477030382",
+    "id": "pages_workspace_workspaceId_team_3477030382",
     "name": "workspace/[workspaceId]/team",
     "folder": "pages",
     "file": "workspace/[workspaceId]/team/layout.tsx",
@@ -6374,7 +6374,7 @@
     "h3Pattern": "workspace/:workspaceId/team"
   },
   {
-    "id": "news_category_articles_articlePath__2698216149",
+    "id": "pages_news_category_articles_articlePath__2698216149",
     "name": "news/[category]/articles/{...articlePath}",
     "folder": "pages",
     "file": "news/[category]/articles/{...articlePath}/index.ts",
@@ -6433,7 +6433,7 @@
     "h3Pattern": "news/:category/articles/**"
   },
   {
-    "id": "news_category_articles_articlePath__2698216149",
+    "id": "pages_news_category_articles_articlePath__2698216149",
     "name": "news/[category]/articles/{...articlePath}",
     "folder": "pages",
     "file": "news/[category]/articles/{...articlePath}/page.tsx",
@@ -6492,7 +6492,7 @@
     "h3Pattern": "news/:category/articles/**"
   },
   {
-    "id": "projects_projectId_files_path__3708172195",
+    "id": "pages_projects_projectId_files_path__3708172195",
     "name": "projects/[projectId]/files/{...path}",
     "folder": "pages",
     "file": "projects/[projectId]/files/{...path}/index.ts",
@@ -6551,7 +6551,7 @@
     "h3Pattern": "projects/:projectId/files/**"
   },
   {
-    "id": "projects_projectId_files_path__3708172195",
+    "id": "pages_projects_projectId_files_path__3708172195",
     "name": "projects/[projectId]/files/{...path}",
     "folder": "pages",
     "file": "projects/[projectId]/files/{...path}/page.tsx",
@@ -6610,7 +6610,7 @@
     "h3Pattern": "projects/:projectId/files/**"
   },
   {
-    "id": "properties_city_filters_filters__2773621047",
+    "id": "pages_properties_city_filters_filters__2773621047",
     "name": "properties/[city]/filters/{...filters}",
     "folder": "pages",
     "file": "properties/[city]/filters/{...filters}/index.ts",
@@ -6669,7 +6669,7 @@
     "h3Pattern": "properties/:city/filters/**"
   },
   {
-    "id": "properties_city_filters_filters__2773621047",
+    "id": "pages_properties_city_filters_filters__2773621047",
     "name": "properties/[city]/filters/{...filters}",
     "folder": "pages",
     "file": "properties/[city]/filters/{...filters}/page.tsx",
@@ -6728,7 +6728,7 @@
     "h3Pattern": "properties/:city/filters/**"
   },
   {
-    "id": "store_category_filters_filters__3158719104",
+    "id": "pages_store_category_filters_filters__3158719104",
     "name": "store/[category]/filters/{...filters}",
     "folder": "pages",
     "file": "store/[category]/filters/{...filters}/index.ts",
@@ -6787,7 +6787,7 @@
     "h3Pattern": "store/:category/filters/**"
   },
   {
-    "id": "store_category_filters_filters__3158719104",
+    "id": "pages_store_category_filters_filters__3158719104",
     "name": "store/[category]/filters/{...filters}",
     "folder": "pages",
     "file": "store/[category]/filters/{...filters}/page.tsx",
@@ -6846,7 +6846,7 @@
     "h3Pattern": "store/:category/filters/**"
   },
   {
-    "id": "shop_category_productId__3418786773",
+    "id": "pages_shop_category_productId__3418786773",
     "name": "shop/[category]/[productId]",
     "folder": "pages",
     "file": "shop/[category]/[productId]/index.ts",
@@ -6894,7 +6894,7 @@
     "h3Pattern": "shop/:category/:productId"
   },
   {
-    "id": "shop_category_productId__3418786773",
+    "id": "pages_shop_category_productId__3418786773",
     "name": "shop/[category]/[productId]",
     "folder": "pages",
     "file": "shop/[category]/[productId]/layout.tsx",
@@ -6942,7 +6942,7 @@
     "h3Pattern": "shop/:category/:productId"
   },
   {
-    "id": "shop_category_productId__3418786773",
+    "id": "pages_shop_category_productId__3418786773",
     "name": "shop/[category]/[productId]",
     "folder": "pages",
     "file": "shop/[category]/[productId]/page.tsx",
@@ -6990,7 +6990,7 @@
     "h3Pattern": "shop/:category/:productId"
   },
   {
-    "id": "books_category_author__558912485",
+    "id": "api_books_category_author__558912485",
     "name": "books/[category]/{author}",
     "folder": "api",
     "file": "books/[category]/{author}/index.ts",
@@ -7038,7 +7038,7 @@
     "h3Pattern": "books/:category/*"
   },
   {
-    "id": "admin_tenant__4029394976",
+    "id": "pages_admin_tenant__4029394976",
     "name": "admin/[tenant]",
     "folder": "pages",
     "file": "admin/[tenant]/index.ts",
@@ -7073,7 +7073,7 @@
     "h3Pattern": "admin/:tenant"
   },
   {
-    "id": "admin_tenant__4029394976",
+    "id": "pages_admin_tenant__4029394976",
     "name": "admin/[tenant]",
     "folder": "pages",
     "file": "admin/[tenant]/page.tsx",
@@ -7108,7 +7108,7 @@
     "h3Pattern": "admin/:tenant"
   },
   {
-    "id": "books_category__3178169874",
+    "id": "api_books_category__3178169874",
     "name": "books/[category]",
     "folder": "api",
     "file": "books/[category]/index.ts",
@@ -7143,7 +7143,7 @@
     "h3Pattern": "books/:category"
   },
   {
-    "id": "courses_courseId__458745172",
+    "id": "pages_courses_courseId__458745172",
     "name": "courses/[courseId]",
     "folder": "pages",
     "file": "courses/[courseId]/layout.tsx",
@@ -7178,7 +7178,7 @@
     "h3Pattern": "courses/:courseId"
   },
   {
-    "id": "dashboard_view__3755796178",
+    "id": "pages_dashboard_view__3755796178",
     "name": "dashboard/[view]",
     "folder": "pages",
     "file": "dashboard/[view]/index.ts",
@@ -7213,7 +7213,7 @@
     "h3Pattern": "dashboard/:view"
   },
   {
-    "id": "dashboard_view__3755796178",
+    "id": "pages_dashboard_view__3755796178",
     "name": "dashboard/[view]",
     "folder": "pages",
     "file": "dashboard/[view]/page.tsx",
@@ -7248,7 +7248,7 @@
     "h3Pattern": "dashboard/:view"
   },
   {
-    "id": "news_category__2107111446",
+    "id": "pages_news_category__2107111446",
     "name": "news/[category]",
     "folder": "pages",
     "file": "news/[category]/layout.tsx",
@@ -7283,7 +7283,7 @@
     "h3Pattern": "news/:category"
   },
   {
-    "id": "portal_clientId__3769037540",
+    "id": "pages_portal_clientId__3769037540",
     "name": "portal/[clientId]",
     "folder": "pages",
     "file": "portal/[clientId]/layout.tsx",
@@ -7318,7 +7318,7 @@
     "h3Pattern": "portal/:clientId"
   },
   {
-    "id": "products_id__465570367",
+    "id": "pages_products_id__465570367",
     "name": "products/[id]",
     "folder": "pages",
     "file": "products/[id]/index.ts",
@@ -7353,7 +7353,7 @@
     "h3Pattern": "products/:id"
   },
   {
-    "id": "products_id__465570367",
+    "id": "pages_products_id__465570367",
     "name": "products/[id]",
     "folder": "pages",
     "file": "products/[id]/page.tsx",
@@ -7388,7 +7388,7 @@
     "h3Pattern": "products/:id"
   },
   {
-    "id": "profile_username__1954487444",
+    "id": "pages_profile_username__1954487444",
     "name": "profile/[username]",
     "folder": "pages",
     "file": "profile/[username]/layout.tsx",
@@ -7423,7 +7423,7 @@
     "h3Pattern": "profile/:username"
   },
   {
-    "id": "projects_projectId__1315672198",
+    "id": "pages_projects_projectId__1315672198",
     "name": "projects/[projectId]",
     "folder": "pages",
     "file": "projects/[projectId]/index.ts",
@@ -7458,7 +7458,7 @@
     "h3Pattern": "projects/:projectId"
   },
   {
-    "id": "projects_projectId__1315672198",
+    "id": "pages_projects_projectId__1315672198",
     "name": "projects/[projectId]",
     "folder": "pages",
     "file": "projects/[projectId]/layout.tsx",
@@ -7493,7 +7493,7 @@
     "h3Pattern": "projects/:projectId"
   },
   {
-    "id": "projects_projectId__1315672198",
+    "id": "pages_projects_projectId__1315672198",
     "name": "projects/[projectId]",
     "folder": "pages",
     "file": "projects/[projectId]/page.tsx",
@@ -7528,7 +7528,7 @@
     "h3Pattern": "projects/:projectId"
   },
   {
-    "id": "users_username__1686078557",
+    "id": "pages_users_username__1686078557",
     "name": "users/[username]",
     "folder": "pages",
     "file": "users/[username]/index.ts",
@@ -7563,7 +7563,7 @@
     "h3Pattern": "users/:username"
   },
   {
-    "id": "users_username__1686078557",
+    "id": "pages_users_username__1686078557",
     "name": "users/[username]",
     "folder": "pages",
     "file": "users/[username]/layout.tsx",
@@ -7598,7 +7598,7 @@
     "h3Pattern": "users/:username"
   },
   {
-    "id": "users_username__1686078557",
+    "id": "pages_users_username__1686078557",
     "name": "users/[username]",
     "folder": "pages",
     "file": "users/[username]/page.tsx",
@@ -7633,7 +7633,7 @@
     "h3Pattern": "users/:username"
   },
   {
-    "id": "files_folder_id_json_3486381743",
+    "id": "api_files_folder_id_json_3486381743",
     "name": "files/{folder}/{id}.json",
     "folder": "api",
     "file": "files/{folder}/{id}.json/index.ts",
@@ -7685,7 +7685,7 @@
     "h3Pattern": "files/*/{:id}?.json"
   },
   {
-    "id": "blog_category_tag__2580707054",
+    "id": "pages_blog_category_tag__2580707054",
     "name": "blog/{category}/{tag}",
     "folder": "pages",
     "file": "blog/{category}/{tag}/index.ts",
@@ -7733,7 +7733,7 @@
     "h3Pattern": "blog/*/*"
   },
   {
-    "id": "blog_category_tag__2580707054",
+    "id": "pages_blog_category_tag__2580707054",
     "name": "blog/{category}/{tag}",
     "folder": "pages",
     "file": "blog/{category}/{tag}/page.tsx",
@@ -7781,7 +7781,7 @@
     "h3Pattern": "blog/*/*"
   },
   {
-    "id": "search_query_page__1336136964",
+    "id": "pages_search_query_page__1336136964",
     "name": "search/{query}/{page}",
     "folder": "pages",
     "file": "search/{query}/{page}/index.ts",
@@ -7829,7 +7829,7 @@
     "h3Pattern": "search/*/*"
   },
   {
-    "id": "search_query_page__1336136964",
+    "id": "pages_search_query_page__1336136964",
     "name": "search/{query}/{page}",
     "folder": "pages",
     "file": "search/{query}/{page}/page.tsx",
@@ -7877,7 +7877,7 @@
     "h3Pattern": "search/*/*"
   },
   {
-    "id": "blog_category__52244126",
+    "id": "pages_blog_category__52244126",
     "name": "blog/{category}",
     "folder": "pages",
     "file": "blog/{category}/index.ts",
@@ -7912,7 +7912,7 @@
     "h3Pattern": "blog/*"
   },
   {
-    "id": "blog_category__52244126",
+    "id": "pages_blog_category__52244126",
     "name": "blog/{category}",
     "folder": "pages",
     "file": "blog/{category}/page.tsx",
@@ -7947,7 +7947,7 @@
     "h3Pattern": "blog/*"
   },
   {
-    "id": "files_folder__368486724",
+    "id": "api_files_folder__368486724",
     "name": "files/{folder}",
     "folder": "api",
     "file": "files/{folder}/index.ts",
@@ -7982,7 +7982,7 @@
     "h3Pattern": "files/*"
   },
   {
-    "id": "search_query__671801423",
+    "id": "pages_search_query__671801423",
     "name": "search/{query}",
     "folder": "pages",
     "file": "search/{query}/layout.tsx",
@@ -8017,7 +8017,7 @@
     "h3Pattern": "search/*"
   },
   {
-    "id": "about_3052675811",
+    "id": "pages_about_3052675811",
     "name": "about",
     "folder": "pages",
     "file": "about/index.ts",
@@ -8039,7 +8039,7 @@
     "h3Pattern": "about"
   },
   {
-    "id": "about_3052675811",
+    "id": "pages_about_3052675811",
     "name": "about",
     "folder": "pages",
     "file": "about/layout.tsx",
@@ -8061,7 +8061,7 @@
     "h3Pattern": "about"
   },
   {
-    "id": "about_3052675811",
+    "id": "pages_about_3052675811",
     "name": "about",
     "folder": "pages",
     "file": "about/page.tsx",
@@ -8083,7 +8083,7 @@
     "h3Pattern": "about"
   },
   {
-    "id": "account_2100713124",
+    "id": "pages_account_2100713124",
     "name": "account",
     "folder": "pages",
     "file": "account/layout.tsx",
@@ -8105,7 +8105,7 @@
     "h3Pattern": "account"
   },
   {
-    "id": "admin_2282622326",
+    "id": "pages_admin_2282622326",
     "name": "admin",
     "folder": "pages",
     "file": "admin/index.ts",
@@ -8127,7 +8127,7 @@
     "h3Pattern": "admin"
   },
   {
-    "id": "admin_2282622326",
+    "id": "pages_admin_2282622326",
     "name": "admin",
     "folder": "pages",
     "file": "admin/layout.tsx",
@@ -8149,7 +8149,7 @@
     "h3Pattern": "admin"
   },
   {
-    "id": "admin_2282622326",
+    "id": "pages_admin_2282622326",
     "name": "admin",
     "folder": "pages",
     "file": "admin/page.tsx",
@@ -8171,7 +8171,7 @@
     "h3Pattern": "admin"
   },
   {
-    "id": "blog_3222622531",
+    "id": "pages_blog_3222622531",
     "name": "blog",
     "folder": "pages",
     "file": "blog/index.ts",
@@ -8193,7 +8193,7 @@
     "h3Pattern": "blog"
   },
   {
-    "id": "blog_3222622531",
+    "id": "pages_blog_3222622531",
     "name": "blog",
     "folder": "pages",
     "file": "blog/layout.tsx",
@@ -8215,7 +8215,7 @@
     "h3Pattern": "blog"
   },
   {
-    "id": "blog_3222622531",
+    "id": "pages_blog_3222622531",
     "name": "blog",
     "folder": "pages",
     "file": "blog/page.tsx",
@@ -8237,7 +8237,7 @@
     "h3Pattern": "blog"
   },
   {
-    "id": "books_1243294354",
+    "id": "api_books_1243294354",
     "name": "books",
     "folder": "api",
     "file": "books/index.ts",
@@ -8259,7 +8259,7 @@
     "h3Pattern": "books"
   },
   {
-    "id": "contact_1281549880",
+    "id": "pages_contact_1281549880",
     "name": "contact",
     "folder": "pages",
     "file": "contact/index.ts",
@@ -8281,7 +8281,7 @@
     "h3Pattern": "contact"
   },
   {
-    "id": "contact_1281549880",
+    "id": "pages_contact_1281549880",
     "name": "contact",
     "folder": "pages",
     "file": "contact/layout.tsx",
@@ -8303,7 +8303,7 @@
     "h3Pattern": "contact"
   },
   {
-    "id": "contact_1281549880",
+    "id": "pages_contact_1281549880",
     "name": "contact",
     "folder": "pages",
     "file": "contact/page.tsx",
@@ -8325,7 +8325,7 @@
     "h3Pattern": "contact"
   },
   {
-    "id": "dashboard_1553268728",
+    "id": "pages_dashboard_1553268728",
     "name": "dashboard",
     "folder": "pages",
     "file": "dashboard/index.ts",
@@ -8347,7 +8347,7 @@
     "h3Pattern": "dashboard"
   },
   {
-    "id": "dashboard_1553268728",
+    "id": "pages_dashboard_1553268728",
     "name": "dashboard",
     "folder": "pages",
     "file": "dashboard/layout.tsx",
@@ -8369,7 +8369,7 @@
     "h3Pattern": "dashboard"
   },
   {
-    "id": "dashboard_1553268728",
+    "id": "pages_dashboard_1553268728",
     "name": "dashboard",
     "folder": "pages",
     "file": "dashboard/page.tsx",
@@ -8391,7 +8391,7 @@
     "h3Pattern": "dashboard"
   },
   {
-    "id": "discovery_1412959279",
+    "id": "api_discovery_1412959279",
     "name": "discovery",
     "folder": "api",
     "file": "discovery/index.ts",
@@ -8413,7 +8413,7 @@
     "h3Pattern": "discovery"
   },
   {
-    "id": "docs_1364667319",
+    "id": "pages_docs_1364667319",
     "name": "docs",
     "folder": "pages",
     "file": "docs/index.ts",
@@ -8435,7 +8435,7 @@
     "h3Pattern": "docs"
   },
   {
-    "id": "docs_1364667319",
+    "id": "pages_docs_1364667319",
     "name": "docs",
     "folder": "pages",
     "file": "docs/layout.tsx",
@@ -8457,7 +8457,7 @@
     "h3Pattern": "docs"
   },
   {
-    "id": "docs_1364667319",
+    "id": "pages_docs_1364667319",
     "name": "docs",
     "folder": "pages",
     "file": "docs/page.tsx",
@@ -8479,7 +8479,7 @@
     "h3Pattern": "docs"
   },
   {
-    "id": "legal_3814899792",
+    "id": "pages_legal_3814899792",
     "name": "legal",
     "folder": "pages",
     "file": "legal/layout.tsx",
@@ -8501,7 +8501,7 @@
     "h3Pattern": "legal"
   },
   {
-    "id": "portal_195990512",
+    "id": "pages_portal_195990512",
     "name": "portal",
     "folder": "pages",
     "file": "portal/layout.tsx",
@@ -8523,7 +8523,7 @@
     "h3Pattern": "portal"
   },
   {
-    "id": "products_3015334490",
+    "id": "pages_products_3015334490",
     "name": "products",
     "folder": "pages",
     "file": "products/index.ts",
@@ -8545,7 +8545,7 @@
     "h3Pattern": "products"
   },
   {
-    "id": "products_3015334490",
+    "id": "pages_products_3015334490",
     "name": "products",
     "folder": "pages",
     "file": "products/page.tsx",
@@ -8567,7 +8567,7 @@
     "h3Pattern": "products"
   },
   {
-    "id": "projects_1553183652",
+    "id": "pages_projects_1553183652",
     "name": "projects",
     "folder": "pages",
     "file": "projects/index.ts",
@@ -8589,7 +8589,7 @@
     "h3Pattern": "projects"
   },
   {
-    "id": "projects_1553183652",
+    "id": "pages_projects_1553183652",
     "name": "projects",
     "folder": "pages",
     "file": "projects/layout.tsx",
@@ -8611,7 +8611,7 @@
     "h3Pattern": "projects"
   },
   {
-    "id": "projects_1553183652",
+    "id": "pages_projects_1553183652",
     "name": "projects",
     "folder": "pages",
     "file": "projects/page.tsx",
@@ -8633,7 +8633,7 @@
     "h3Pattern": "projects"
   },
   {
-    "id": "properties_2277716423",
+    "id": "pages_properties_2277716423",
     "name": "properties",
     "folder": "pages",
     "file": "properties/layout.tsx",
@@ -8655,7 +8655,7 @@
     "h3Pattern": "properties"
   },
   {
-    "id": "search_3035683751",
+    "id": "pages_search_3035683751",
     "name": "search",
     "folder": "pages",
     "file": "search/index.ts",
@@ -8677,7 +8677,7 @@
     "h3Pattern": "search"
   },
   {
-    "id": "search_3035683751",
+    "id": "pages_search_3035683751",
     "name": "search",
     "folder": "pages",
     "file": "search/page.tsx",
@@ -8699,7 +8699,7 @@
     "h3Pattern": "search"
   },
   {
-    "id": "shop_2892647586",
+    "id": "pages_shop_2892647586",
     "name": "shop",
     "folder": "pages",
     "file": "shop/index.ts",
@@ -8721,7 +8721,7 @@
     "h3Pattern": "shop"
   },
   {
-    "id": "shop_2892647586",
+    "id": "pages_shop_2892647586",
     "name": "shop",
     "folder": "pages",
     "file": "shop/layout.tsx",
@@ -8743,7 +8743,7 @@
     "h3Pattern": "shop"
   },
   {
-    "id": "shop_2892647586",
+    "id": "pages_shop_2892647586",
     "name": "shop",
     "folder": "pages",
     "file": "shop/page.tsx",
@@ -8765,7 +8765,7 @@
     "h3Pattern": "shop"
   },
   {
-    "id": "signup_1319313135",
+    "id": "pages_signup_1319313135",
     "name": "signup",
     "folder": "pages",
     "file": "signup/index.ts",
@@ -8787,7 +8787,7 @@
     "h3Pattern": "signup"
   },
   {
-    "id": "signup_1319313135",
+    "id": "pages_signup_1319313135",
     "name": "signup",
     "folder": "pages",
     "file": "signup/page.tsx",
@@ -8809,7 +8809,7 @@
     "h3Pattern": "signup"
   },
   {
-    "id": "store_4283914359",
+    "id": "pages_store_4283914359",
     "name": "store",
     "folder": "pages",
     "file": "store/layout.tsx",
@@ -8831,7 +8831,7 @@
     "h3Pattern": "store"
   },
   {
-    "id": "users_344172009",
+    "id": "pages_users_344172009",
     "name": "users",
     "folder": "pages",
     "file": "users/index.ts",
@@ -8853,7 +8853,7 @@
     "h3Pattern": "users"
   },
   {
-    "id": "users_344172009",
+    "id": "pages_users_344172009",
     "name": "users",
     "folder": "pages",
     "file": "users/layout.tsx",
@@ -8875,7 +8875,7 @@
     "h3Pattern": "users"
   },
   {
-    "id": "users_344172009",
+    "id": "pages_users_344172009",
     "name": "users",
     "folder": "pages",
     "file": "users/page.tsx",
@@ -8897,7 +8897,7 @@
     "h3Pattern": "users"
   },
   {
-    "id": "articles_path__2072882010",
+    "id": "api_articles_path__2072882010",
     "name": "articles/{...path}",
     "folder": "api",
     "file": "articles/{...path}/index.ts",
@@ -8932,7 +8932,7 @@
     "h3Pattern": "articles/**"
   },
   {
-    "id": "docs_path__2099114793",
+    "id": "pages_docs_path__2099114793",
     "name": "docs/{...path}",
     "folder": "pages",
     "file": "docs/{...path}/index.ts",
@@ -8967,7 +8967,7 @@
     "h3Pattern": "docs/**"
   },
   {
-    "id": "docs_path__2099114793",
+    "id": "pages_docs_path__2099114793",
     "name": "docs/{...path}",
     "folder": "pages",
     "file": "docs/{...path}/page.tsx",
@@ -9002,7 +9002,7 @@
     "h3Pattern": "docs/**"
   },
   {
-    "id": "files_filePath__2901692274",
+    "id": "pages_files_filePath__2901692274",
     "name": "files/{...filePath}",
     "folder": "pages",
     "file": "files/{...filePath}/index.ts",
@@ -9037,7 +9037,7 @@
     "h3Pattern": "files/**"
   },
   {
-    "id": "files_filePath__2901692274",
+    "id": "pages_files_filePath__2901692274",
     "name": "files/{...filePath}",
     "folder": "pages",
     "file": "files/{...filePath}/layout.tsx",
@@ -9072,7 +9072,7 @@
     "h3Pattern": "files/**"
   },
   {
-    "id": "files_filePath__2901692274",
+    "id": "pages_files_filePath__2901692274",
     "name": "files/{...filePath}",
     "folder": "pages",
     "file": "files/{...filePath}/page.tsx",
@@ -9107,7 +9107,7 @@
     "h3Pattern": "files/**"
   },
   {
-    "id": "_category_ext__4205438052",
+    "id": "api__category_ext__4205438052",
     "name": "[category].[ext]",
     "folder": "api",
     "file": "[category].[ext]/index.ts",
@@ -9141,7 +9141,7 @@
     "h3Pattern": ":category.:ext"
   },
   {
-    "id": "v_version__1223872630",
+    "id": "api_v_version__1223872630",
     "name": "v[version]",
     "folder": "api",
     "file": "v[version]/index.ts",
@@ -9169,7 +9169,7 @@
     "h3Pattern": "v:version"
   },
   {
-    "id": "_format__560486516",
+    "id": "api__format__560486516",
     "name": "[format]",
     "folder": "api",
     "file": "[format]/index.ts",
@@ -9193,7 +9193,7 @@
     "h3Pattern": ":format"
   },
   {
-    "id": "index_2155046657",
+    "id": "api_index_2155046657",
     "name": "index",
     "folder": "api",
     "file": "index/index.ts",

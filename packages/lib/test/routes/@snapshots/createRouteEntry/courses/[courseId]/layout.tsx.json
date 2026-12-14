@@ -1,5 +1,5 @@
 {
-  "id": "courses_courseId__458745172",
+  "id": "pages_courses_courseId__458745172",
   "name": "courses/[courseId]",
   "folder": "pages",
   "file": "courses/[courseId]/layout.tsx",

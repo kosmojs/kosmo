@@ -1,5 +1,5 @@
 {
-  "id": "admin_tenant_resources_type_path__2820910342",
+  "id": "pages_admin_tenant_resources_type_path__2820910342",
   "name": "admin/[tenant]/resources/[type]/{...path}",
   "folder": "pages",
   "file": "admin/[tenant]/resources/[type]/{...path}/page.tsx",

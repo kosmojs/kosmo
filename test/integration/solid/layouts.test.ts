@@ -44,6 +44,8 @@ describe("layouts", async ({ afterAll }) => {
     test(snapshotName, async () => {
       const { content } = await withPageContent([name, params]);
       const $ = load(content);
+      // route data suspension leaves hydration scripts in the SSR markup
+      $("script").remove();
       await expect($("#app").html()).toMatchFileSnapshot(
         `../@snapshots/layouts/${snapshotName}.html`,
       );

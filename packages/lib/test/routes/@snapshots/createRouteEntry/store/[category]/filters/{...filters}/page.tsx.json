@@ -1,5 +1,5 @@
 {
-  "id": "store_category_filters_filters__3158719104",
+  "id": "pages_store_category_filters_filters__3158719104",
   "name": "store/[category]/filters/{...filters}",
   "folder": "pages",
   "file": "store/[category]/filters/{...filters}/page.tsx",

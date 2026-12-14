@@ -1,13 +1,8 @@
-import {
-  useCurrentMatches,
-  useLocation,
-  useParams as useRouterParams,
-} from "@solidjs/router";
+import { useLocation, useParams as useRouterParams } from "@solidjs/router";
 import { createMemo } from "solid-js";
 
-import { parseSearchParams, validatePage } from "./base";
+import { coercePageData, parseSearchParams, usePageSchema } from "./base";
 
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
@@ -28,55 +23,28 @@ const live = <T extends object>(read: () => T): T => {
   });
 };
 
-type PageSnapshot = {
-  name: string | undefined;
-  params: Record<string, unknown>;
-  query: Record<string, unknown>;
-};
-
 const usePageValues = () => {
-  const matches = useCurrentMatches();
   const params = useRouterParams();
   const location = useLocation();
+  const schema = usePageSchema();
 
   /**
-   * Snapshot the reactive router inputs, but keep validation out of the memo.
-   * A throw inside a memo is handled by Solid's scheduler rather than the
-   * route boundary, so validation stays lazy: it runs on the first read
-   * during render, where the boundary can catch it. The memo still
-   * invalidates the snapshot on params/query changes, so the proxy stays
-   * reactive across same-route navigation.
+   * Coercion is pure and cannot throw: the page loader already validated these values.
+   * Computing it in the memo keeps the proxy reactive to params, query and schema changes
+   * without a manual snapshot cache.
    * */
-  const snapshot = createMemo<PageSnapshot>(() => ({
-    name: matches().at(-1)?.route.info?.name as string | undefined,
-    params: { ...params },
-    query: parseSearchParams(location.search),
-  }));
-
-  let lastSnapshot: PageSnapshot | undefined;
-  let lastValues: ReturnType<typeof validatePage> | undefined;
-
-  return () => {
-    const current = snapshot();
-
-    if (current === lastSnapshot && lastValues) {
-      return lastValues;
-    }
-
-    const values = validatePage(
-      current.name ? validationSchemas[current.name] : undefined,
-      { params: current.params, query: current.query },
-    );
-
-    lastSnapshot = current;
-    lastValues = values;
-
-    return values;
-  };
+  return createMemo<ReturnType<typeof coercePageData>>(() => {
+    return coercePageData(schema, {
+      params: { ...params },
+      query: parseSearchParams(location.search),
+    });
+  });
 };
 
 /**
- * The current route's params, validated and coerced with the page's `index.ts` contract.
+ * The current route's params, coerced with the page's `index.ts` contract.
+ * Values are already validated by the page loader.
+ * In a layout there is no page schema, so this returns raw router values.
  * */
 export const useParams = <
   T extends keyof ParamsMap = keyof ParamsMap,
@@ -86,7 +54,9 @@ export const useParams = <
 };
 
 /**
- * The current route's search params, validated and coerced with the page's `index.ts` contract.
+ * The current route's search params, coerced with the page's `index.ts` contract.
+ * Values are already validated by the page loader.
+ * In a layout there is no page schema, so this returns raw router values.
  * */
 export const useSearchParams = <
   T extends keyof QueryMap = keyof QueryMap,

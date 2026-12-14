@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "users_344172009",
+    "id": "pages_users_344172009",
     "name": "users",
     "folder": "pages",
     "file": "users/page.tsx",
@@ -22,7 +22,7 @@
     "h3Pattern": "users"
   },
   "layout": {
-    "id": "users_344172009",
+    "id": "pages_users_344172009",
     "name": "users",
     "folder": "pages",
     "file": "users/layout.tsx",
@@ -46,7 +46,7 @@
   "children": [
     {
       "page": {
-        "id": "users_username__1686078557",
+        "id": "pages_users_username__1686078557",
         "name": "users/[username]",
         "folder": "pages",
         "file": "users/[username]/page.tsx",
@@ -70,7 +70,7 @@
         "h3Pattern": "users/:username"
       },
       "layout": {
-        "id": "users_username__1686078557",
+        "id": "pages_users_username__1686078557",
         "name": "users/[username]",
         "folder": "pages",
         "file": "users/[username]/layout.tsx",
@@ -97,7 +97,7 @@
       "children": [
         {
           "page": {
-            "id": "users_username_followers_1107783251",
+            "id": "pages_users_username_followers_1107783251",
             "name": "users/[username]/followers",
             "folder": "pages",
             "file": "users/[username]/followers/page.tsx",
@@ -123,7 +123,7 @@
         },
         {
           "page": {
-            "id": "users_username_following_3081772567",
+            "id": "pages_users_username_following_3081772567",
             "name": "users/[username]/following",
             "folder": "pages",
             "file": "users/[username]/following/page.tsx",
@@ -149,7 +149,7 @@
         },
         {
           "page": {
-            "id": "users_username_posts_2176026090",
+            "id": "pages_users_username_posts_2176026090",
             "name": "users/[username]/posts",
             "folder": "pages",
             "file": "users/[username]/posts/page.tsx",
@@ -171,7 +171,7 @@
             "h3Pattern": "users/:username/posts"
           },
           "layout": {
-            "id": "users_username_posts_2176026090",
+            "id": "pages_users_username_posts_2176026090",
             "name": "users/[username]/posts",
             "folder": "pages",
             "file": "users/[username]/posts/layout.tsx",
@@ -196,7 +196,7 @@
           "children": [
             {
               "page": {
-                "id": "users_username_posts_postId__3881455890",
+                "id": "pages_users_username_posts_postId__3881455890",
                 "name": "users/[username]/posts/[postId]",
                 "folder": "pages",
                 "file": "users/[username]/posts/[postId]/page.tsx",
@@ -220,7 +220,7 @@
                 "h3Pattern": "users/:username/posts/:postId"
               },
               "layout": {
-                "id": "users_username_posts_postId__3881455890",
+                "id": "pages_users_username_posts_postId__3881455890",
                 "name": "users/[username]/posts/[postId]",
                 "folder": "pages",
                 "file": "users/[username]/posts/[postId]/layout.tsx",

@@ -4,10 +4,10 @@ import { dirname, resolve } from "node:path";
 import { styleText } from "node:util";
 
 import type { Jiti } from "jiti";
-import type { ChassisCommand, EngineSignature } from "kosmojs";
+import type { ChassisCommand, EngineSignature, ResolvedEntry } from "kosmojs";
 
 import chassis from "@kosmojs/dev/chassis";
-import { loadEnvFiles, spinnerFactory } from "@kosmojs/lib";
+import { loadEnvFiles, routesFactory, spinnerFactory } from "@kosmojs/lib";
 
 import {
   type CliArgs,
@@ -63,23 +63,34 @@ export const runFactory = ({
     for (const file of configFiles) {
       const { name, config, engines } = await loadConfigFile(file, jiti);
 
+      const envSources = await loadEnvFiles({ root, name, mode, config });
+
       const projectSettings = projectSettingsFactory(
         root,
         packageJson.kosmo,
         mode,
       );
 
-      const envSources = await loadEnvFiles({ root, name, mode, config });
+      const sourceFolder = {
+        name,
+        config,
+        engines,
+        envSources,
+      };
+
+      const { resolvers } = await routesFactory(projectSettings, sourceFolder);
+
+      const entries: Array<ResolvedEntry> = [];
+
+      for (const { handler } of resolvers.values()) {
+        entries.push(await handler());
+      }
 
       for (const engine of engines) {
-        await engine
-          .factory(projectSettings, {
-            name,
-            config,
-            engines,
-            envSources,
-          })
-          .seed();
+        const factory = engine.factory(projectSettings, sourceFolder);
+        // should run in this exact order, first seed, then watch
+        await factory.seed();
+        await factory.watch?.(entries);
       }
 
       projects.push([

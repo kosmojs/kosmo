@@ -1,5 +1,5 @@
 {
-  "id": "admin_tenant_settings_permissions_506271670",
+  "id": "pages_admin_tenant_settings_permissions_506271670",
   "name": "admin/[tenant]/settings/permissions",
   "folder": "pages",
   "file": "admin/[tenant]/settings/permissions/page.tsx",

@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: react ssr, solidjs ssr, vue ssr, svelte ssr, mdx ssr, server rendering, hydration,
+      content: >-
+        react ssr, solidjs ssr, vue ssr, svelte ssr, mdx ssr, server rendering, hydration,
         renderToString, renderToStream, ssr error handling, csr fallback, react ssr, vue ssr,
         production rendering, stream rendering, ssr redirects, kosmojs ssr
 ---
@@ -73,7 +74,7 @@ import renderFactory, {
 
 import routerFactory from "../router";
 
-const routes = createRoutes({ withPreload: true });
+const routes = createRoutes();
 const { serverRouter } = routerFactory(routes);
 
 export default renderFactory(() => {
@@ -109,7 +110,7 @@ import renderFactory, {
 
 import routerFactory from "../router";
 
-const routes = createRoutes({ withPreload: true });
+const routes = createRoutes();
 const { serverRouter } = routerFactory(routes);
 
 export default renderFactory(() => {

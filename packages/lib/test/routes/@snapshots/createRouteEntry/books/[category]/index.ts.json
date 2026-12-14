@@ -1,5 +1,5 @@
 {
-  "id": "books_category__3178169874",
+  "id": "api_books_category__3178169874",
   "name": "books/[category]",
   "folder": "api",
   "file": "books/[category]/index.ts",

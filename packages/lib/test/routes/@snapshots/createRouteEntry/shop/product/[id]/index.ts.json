@@ -1,5 +1,5 @@
 {
-  "id": "shop_product_id__3182361986",
+  "id": "pages_shop_product_id__3182361986",
   "name": "shop/product/[id]",
   "folder": "pages",
   "file": "shop/product/[id]/index.ts",

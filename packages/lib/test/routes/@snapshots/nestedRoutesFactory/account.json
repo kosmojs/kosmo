@@ -1,6 +1,6 @@
 {
   "layout": {
-    "id": "account_2100713124",
+    "id": "pages_account_2100713124",
     "name": "account",
     "folder": "pages",
     "file": "account/layout.tsx",
@@ -24,7 +24,7 @@
   "children": [
     {
       "page": {
-        "id": "account_profile_3828101079",
+        "id": "pages_account_profile_3828101079",
         "name": "account/profile",
         "folder": "pages",
         "file": "account/profile/page.tsx",

@@ -10,28 +10,36 @@
   {{#if @root.lazyLoad}}
   component: defineAsyncComponent(
     async () => withOperationalErrorGuard(
-      (await {{component}}()).default,
       "{{name}}",
-      {{#if layout}}false{{else}}true{{/if}},
       "{{errorKey}}",
+      await {{component}}().then((e) => e.default),
+      {{#unless layout}}
+      {{component}}_schema_loader,
+      {{/unless}}
     ),
   ),
   meta: {
     module: {{component}},
     errorKey: "{{errorKey}}",
-    validate: {{#if layout}}false{{else}}true{{/if}},
+    {{#unless layout}}
+    schemaLoader: {{component}}_schema_loader,
+    {{/unless}}
   },
   {{else}}
   component: withOperationalErrorGuard(
-    {{component}}.default,
     "{{name}}",
-    {{#if layout}}false{{else}}true{{/if}},
     "{{errorKey}}",
+    {{component}}.default,
+    {{#unless layout}}
+    {{component}}_schema_loader,
+    {{/unless}}
   ),
   meta: {
     module: async () => {{component}},
     errorKey: "{{errorKey}}",
-    validate: {{#if layout}}false{{else}}true{{/if}},
+    {{#unless layout}}
+    schemaLoader: {{component}}_schema_loader,
+    {{/unless}}
   },
   {{/if}}
   {{/if}}

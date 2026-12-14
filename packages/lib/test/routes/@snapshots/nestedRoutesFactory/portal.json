@@ -1,6 +1,6 @@
 {
   "layout": {
-    "id": "portal_195990512",
+    "id": "pages_portal_195990512",
     "name": "portal",
     "folder": "pages",
     "file": "portal/layout.tsx",
@@ -24,7 +24,7 @@
   "children": [
     {
       "layout": {
-        "id": "portal_clientId__3769037540",
+        "id": "pages_portal_clientId__3769037540",
         "name": "portal/[clientId]",
         "folder": "pages",
         "file": "portal/[clientId]/layout.tsx",
@@ -51,7 +51,7 @@
       "children": [
         {
           "layout": {
-            "id": "portal_clientId_reports_988668655",
+            "id": "pages_portal_clientId_reports_988668655",
             "name": "portal/[clientId]/reports",
             "folder": "pages",
             "file": "portal/[clientId]/reports/layout.tsx",
@@ -76,7 +76,7 @@
           "children": [
             {
               "layout": {
-                "id": "portal_clientId_reports_reportType__1762519789",
+                "id": "pages_portal_clientId_reports_reportType__1762519789",
                 "name": "portal/[clientId]/reports/[reportType]",
                 "folder": "pages",
                 "file": "portal/[clientId]/reports/[reportType]/layout.tsx",
@@ -103,7 +103,7 @@
               "children": [
                 {
                   "page": {
-                    "id": "portal_clientId_reports_reportType_data_dataView__76313220",
+                    "id": "pages_portal_clientId_reports_reportType_data_dataView__76313220",
                     "name": "portal/[clientId]/reports/[reportType]/data/[dataView]",
                     "folder": "pages",
                     "file": "portal/[clientId]/reports/[reportType]/data/[dataView]/page.tsx",
@@ -138,7 +138,7 @@
                     "h3Pattern": "portal/:clientId/reports/:reportType/data/:dataView"
                   },
                   "layout": {
-                    "id": "portal_clientId_reports_reportType_data_dataView__76313220",
+                    "id": "pages_portal_clientId_reports_reportType_data_dataView__76313220",
                     "name": "portal/[clientId]/reports/[reportType]/data/[dataView]",
                     "folder": "pages",
                     "file": "portal/[clientId]/reports/[reportType]/data/[dataView]/layout.tsx",

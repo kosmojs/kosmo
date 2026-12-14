@@ -122,7 +122,7 @@ This is the same structural rule the backend applies.
 ## Reading the values
 
 Read validated params with `useParams()` from `_/use` in every framework.
-It runs the page's contract and returns coerced values - a `[number]` param comes back as a number.
+It returns coerced values from the page's contract - a `[number]` param comes back as a number.
 
 ```tsx
 import { useParams } from "_/use";
@@ -131,7 +131,29 @@ const params = useParams<"users/[id]">();
 // read params.id during render
 ```
 
-The framework's own hook still returns raw router values:
-`useParams()` from `react-router`, `@solidjs/router` or `vue-router`, and `useRoute().params` in Vue.
-Use it when the raw strings are what the page wants.
-[Hooks&nbsp;›](/frontend/hooks#useparams)
+Splat params are normalized in a page: a `{...path}` route exposes the value under the declared name
+(`params.path`) as an array of segments, not the router's slash-joined string.
+
+```tsx
+// pages/docs/{...path}/page.tsx
+import { useParams } from "_/use";
+
+const params = useParams<"docs/{...path}">();
+// /docs/guides/deployment -> params.path = ["guides", "deployment"]
+```
+
+### Layouts
+
+A layout can wrap multiple pages with different contracts,
+so there is no single page contract to validate or coerce at the layout level.
+`useParams()` from `_/use` would only pass raw router values through, which hides that fact.
+Use the router's native hook in a layout instead:
+
+- **React** - `useParams()` from `react-router`
+- **Solid** - `useParams()` from `@solidjs/router`
+- **Vue, Svelte, MDX** - `useRoute().params`
+
+Those are raw router values: strings are not coerced to numbers,
+and React exposes a splat under its native key `params["*"]`,
+not the declared name (`params.path`) that a page sees.
+[Details&nbsp;›](/frontend/hooks#useparams)

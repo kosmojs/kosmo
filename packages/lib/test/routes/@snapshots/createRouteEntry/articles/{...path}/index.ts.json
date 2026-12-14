@@ -1,5 +1,5 @@
 {
-  "id": "articles_path__2072882010",
+  "id": "api_articles_path__2072882010",
   "name": "articles/{...path}",
   "folder": "api",
   "file": "articles/{...path}/index.ts",

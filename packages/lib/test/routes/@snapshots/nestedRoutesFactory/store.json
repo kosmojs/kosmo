@@ -1,6 +1,6 @@
 {
   "layout": {
-    "id": "store_4283914359",
+    "id": "pages_store_4283914359",
     "name": "store",
     "folder": "pages",
     "file": "store/layout.tsx",
@@ -24,7 +24,7 @@
   "children": [
     {
       "layout": {
-        "id": "store_category_sort_3090640527",
+        "id": "pages_store_category_sort_3090640527",
         "name": "store/[category]/sort",
         "folder": "pages",
         "file": "store/[category]/sort/layout.tsx",
@@ -62,7 +62,7 @@
       "children": [
         {
           "page": {
-            "id": "store_category_sort_sortBy__2408154266",
+            "id": "pages_store_category_sort_sortBy__2408154266",
             "name": "store/[category]/sort/[sortBy]",
             "folder": "pages",
             "file": "store/[category]/sort/[sortBy]/page.tsx",
@@ -92,7 +92,7 @@
     },
     {
       "page": {
-        "id": "store_category_filters_filters__3158719104",
+        "id": "pages_store_category_filters_filters__3158719104",
         "name": "store/[category]/filters/{...filters}",
         "folder": "pages",
         "file": "store/[category]/filters/{...filters}/page.tsx",

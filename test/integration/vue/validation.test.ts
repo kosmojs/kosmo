@@ -150,7 +150,6 @@ const testGroups = createTestGroups("vue", {
     return undefined;
   },
   extension: "vue",
-  supportsLayoutFailure: true,
   supportsLayoutLoaderFailure: true,
 });
 

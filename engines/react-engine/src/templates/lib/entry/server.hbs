@@ -12,23 +12,27 @@ import {
   createOperationalErrorBoundary,
   loaderFactory,
   serverRenderFactory,
-  withOperationalErrorGuard,
   type RenderToStringWrapper,
   type RenderToStreamWrapper,
   type RouterFactoryReturn,
   type SSRRenderWrapper,
 } from "../base";
+import { withPageSchema } from "../PageSchema";
 
 {{#each pageEntries}}
 import * as {{id}} from "{{ createImport 'pages' file }}";
 const {{id}}_component = {{id}}.default;
 const {{id}}_loader = async () => {{id}};
+{{#unless layout}}
+import * as {{id}}_schemas from "{{ createImport 'libAssets' id }}";
+const {{id}}_schema_loader = () => {{id}}_schemas.validationSchemas;
+{{/unless}}
 {{/each}}
 
 import NotFound from "{{ createImport 'pages' '404.tsx' }}";
 
-export const createRoutes = (opt?: { withPreload?: boolean }): Array<RouteObject> => {
-  const maybeLoader = loaderFactory(opt);
+export const createRoutes = (): Array<RouteObject> => {
+  const pageLoader = loaderFactory();
   return [
     {{#each nestedRoutes}}{{> routePartial}},
     {{/each}}

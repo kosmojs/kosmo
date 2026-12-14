@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "contact_1281549880",
+    "id": "pages_contact_1281549880",
     "name": "contact",
     "folder": "pages",
     "file": "contact/page.tsx",
@@ -22,7 +22,7 @@
     "h3Pattern": "contact"
   },
   "layout": {
-    "id": "contact_1281549880",
+    "id": "pages_contact_1281549880",
     "name": "contact",
     "folder": "pages",
     "file": "contact/layout.tsx",

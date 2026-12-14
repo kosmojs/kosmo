@@ -16,17 +16,20 @@ import {
 import {
   createRouterFactory,
   isOperationalError,
+  type PageSchemaLoader,
+  type PageValidationSchemas,
   type RouterFactoryReturn,
+  unwrapPageSchema,
   validatePage,
 } from "./base";
 
 import { base } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 export type RouterWithLoaderData = Router & {
   __loaderData: Record<string, unknown>;
   __pageError: Record<string, unknown>;
+  __pageSchemas: Record<string, PageValidationSchemas | undefined>;
 };
 
 const runLoader = async (
@@ -43,17 +46,23 @@ const runLoader = async (
 };
 
 /**
- * Installs a beforeResolve guard that validates each matched route's contract
- * and then runs its loader (layouts + leaf) before navigation commits,
+ * Installs a beforeResolve guard that validates each matched page's contract,
+ * then runs its loader (layouts + leaf) before navigation commits,
  * so a rejected page never fetches and components read data synchronously at render -
  * no onServerPrefetch, no Suspense.
+ *
+ * A layout can wrap multiple pages with different contracts, so it has none of its own:
+ * only routes carrying a `schemaLoader` validate,
+ * and only the page wrapper provides that schema to the hooks.
  * */
 const installLoaderGuard = (router: RouterWithLoaderData) => {
   router.__loaderData = {};
   router.__pageError = {};
+  router.__pageSchemas = {};
 
   router.beforeResolve(async (to) => {
     const data: RouterWithLoaderData["__loaderData"] = {};
+    const schemas: RouterWithLoaderData["__pageSchemas"] = {};
 
     router.__pageError = {};
 
@@ -66,13 +75,18 @@ const installLoaderGuard = (router: RouterWithLoaderData) => {
 
       try {
         /**
-         * Validate the route contract before its loader runs:
+         * Validate the page contract before its loader runs:
          * a page that rejects its query must not fetch data for it,
          * and its failure must be the `ValidationError`,
          * not the `FetchError` of a request the loader should never have made.
          * */
-        if (meta.validate !== false) {
-          validatePage(validationSchemas[name], {
+        if (meta.schemaLoader) {
+          const loaded = await (meta.schemaLoader as PageSchemaLoader)();
+          const schema = unwrapPageSchema(loaded);
+
+          schemas[name] = schema;
+
+          validatePage(schema, {
             params: to.params as Record<string, unknown>,
             query: to.query as Record<string, unknown>,
           });
@@ -98,6 +112,7 @@ const installLoaderGuard = (router: RouterWithLoaderData) => {
     }
 
     router.__loaderData = data;
+    router.__pageSchemas = schemas;
 
     // consumed: clear so client navigations refetch, and click-handlers don't reuse
     if (typeof window !== "undefined") {

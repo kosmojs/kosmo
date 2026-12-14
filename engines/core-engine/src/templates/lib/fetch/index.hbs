@@ -7,16 +7,15 @@ export const fetchClients: {
 } = {
   {{#each apiRoutes}}
   "{{name}}": {
-  {{#each client.routeMethods}}
-    "{{method}}": async (...args) => {
+    {{#each client.routeMethods}}
+    {{method}}: async (...args) => {
       const { {{method}} } = await import("{{ createImport 'libAssets' ../id }}");
       return {{method}}(...args);
     },
+    {{/each}}
     loadValidationSchemas: async () => {
-      const { validationSchemas } = await import("{{ createImport 'libAssets' ../id }}");
-      return validationSchemas;
+      return import("{{ createImport 'libAssets' id }}").then((e) => e.validationSchemas);
     },
-  {{/each}}
   },
 {{/each}}
 }

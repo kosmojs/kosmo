@@ -173,24 +173,16 @@ export const createTestGroups = (
     errorTemplateFactory,
     layoutTemplateFactory,
     extension,
-    /**
-     * Whether a layout's own render failure is caught by its error file.
-     * React, Solid and Vue wrap layout routes in a guard; Svelte and MDX
-     * render layouts outside one, so a layout hook failure is not contained.
-     * */
-    supportsLayoutFailure = false,
     supportsLayoutLoaderFailure = false,
   }: {
     templateFactory: (name: string) => string;
     errorTemplateFactory: (name: string) => string;
     layoutTemplateFactory?: (name: string) => string | undefined;
     extension: string;
-    supportsLayoutFailure?: boolean;
     /**
      * Whether a rejecting layout loader is caught by its error file.
-     * React Router awaits route loaders and Vue's loader guard records
-     * operational failures; Solid does not await preload and Svelte/MDX
-     * run layout loaders outside a try block.
+     * React Router awaits route loaders and Vue's loader guard records operational failures;
+     * Solid does not await preload and Svelte/MDX run layout loaders outside a try block.
      * */
     supportsLayoutLoaderFailure?: boolean;
   },
@@ -705,75 +697,6 @@ export const createTestGroups = (
           expect(valuesFrom(content).query.page).toBe(2);
         },
       ],
-
-      ...(supportsLayoutFailure
-        ? ([
-            [
-              "a layout failure uses the layout error file",
-              async () => {
-                const content = await contentAt(
-                  "validation/layout-fail/child?page=abc",
-                );
-
-                expect(content).toMatch(errorPattern("layout-fail"));
-                expect(content).not.toMatch(errorPattern("layout-child"));
-                expect(content).not.toMatch(/data-layout="fail"/);
-              },
-            ],
-
-            [
-              "a descendant page error file does not cover a layout failure",
-              async () => {
-                const attrs = await errorAttrsAt(
-                  "validation/layout-fail/child?page=abc",
-                );
-
-                expect(attrs.error).toBe("layout-fail");
-                expect(attrs.kind).toBe("validation");
-              },
-            ],
-
-            [
-              "a descendant page still renders under a layout that reads hooks",
-              async () => {
-                const { content } = await withPageContent(
-                  "validation/layout-fail/child?page=2",
-                );
-
-                expect(content).toMatch(/data-layout="fail"/);
-                expect(content).not.toMatch(errorPattern("layout-fail"));
-                expect(valuesFrom(content).query.page).toBe(2);
-              },
-            ],
-
-            [
-              "a layout-only folder uses the nearest ancestor error file",
-              async () => {
-                const content = await contentAt(
-                  "validation/123/layout-only/child?page=abc",
-                );
-
-                expect(content).toMatch(errorPattern("validation"));
-                expect(content).not.toMatch(errorPattern("layout-only-child"));
-                expect(content).not.toMatch(/data-layout="ancestor"/);
-              },
-            ],
-
-            [
-              "a layout-only folder renders its children when the contract passes",
-              async () => {
-                const { content } = await withPageContent(
-                  "validation/123/layout-only/child?page=2",
-                );
-
-                expect(content).toMatch(/data-layout="ancestor"/);
-                expect(content).not.toMatch(errorPattern("validation"));
-                expect(valuesFrom(content).params.id).toBe(123);
-                expect(valuesFrom(content).query.page).toBe(2);
-              },
-            ],
-          ] as Array<TestEntry>)
-        : []),
 
       ...(supportsLayoutLoaderFailure
         ? ([

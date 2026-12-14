@@ -52,14 +52,15 @@ const coerce = (
 };
 
 /**
- * Validate the values a page route receives from its router.
+ * Coerce the values a page route receives from its router.
  *
- * Params and query arrive as strings (or arrays of strings for splats and
- * repeated query keys). The schema's metadata names the properties typed as
- * `number` or `boolean`, and those are coerced before validation - the same
- * coercion the backend applies to params and query.
+ * Params and query arrive as strings (or arrays of strings for splats and repeated query keys).
+ * The schema's metadata names the properties typed as `number` or `boolean`, and those are coerced -
+ * the same coercion the backend applies to params and query.
+ *
+ * Does not validate.
  * */
-export const validatePage = (
+export const coercePageData = (
   schemas: PageValidationSchemas | undefined,
   {
     params,
@@ -90,8 +91,26 @@ export const validatePage = (
       )
     : query;
 
-  schemas?.params?.validate(coercedParams);
-  schemas?.query?.validate(coercedQuery);
-
   return { params: coercedParams, query: coercedQuery };
+};
+
+/**
+ * Validate the values a page route receives from its router.
+ * */
+export const validatePage = (
+  schemas: PageValidationSchemas | undefined,
+  values: {
+    params: Record<string, unknown>;
+    query: Record<string, unknown>;
+  },
+): {
+  params: Record<string, unknown>;
+  query: Record<string, unknown>;
+} => {
+  const coerced = coercePageData(schemas, values);
+
+  schemas?.params?.validate(coerced.params);
+  schemas?.query?.validate(coerced.query);
+
+  return coerced;
 };

@@ -1,5 +1,5 @@
 {
-  "id": "workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
+  "id": "pages_workspace_workspaceId_team_memberId_permissions_permissionPath__765346141",
   "name": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}",
   "folder": "pages",
   "file": "workspace/[workspaceId]/team/[memberId]/permissions/{...permissionPath}/page.tsx",

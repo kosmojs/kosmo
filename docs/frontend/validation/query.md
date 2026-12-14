@@ -97,6 +97,16 @@ const query = useSearchParams<"users">();
 // read query.page during render
 ```
 
-The framework's own search-param hook still returns raw router values:
-`useSearchParams()` from `react-router` or `@solidjs/router`, and `useRoute().query` in Vue.
-[Hooks&nbsp;›](/frontend/hooks#usesearchparams)
+### Layouts
+
+A layout can wrap multiple pages with different query contracts,
+so there is no single page contract to validate or coerce at the layout level.
+`useSearchParams()` from `_/use` would only pass raw router values through, which hides that fact.
+Use the router's native hook in a layout instead:
+
+- **React** - `useSearchParams()` from `react-router`
+- **Solid** - `useSearchParams()` from `@solidjs/router`
+- **Vue, Svelte, MDX** - `useRoute().query`
+
+Query values stay as the router provides them: no `number` or `boolean` coercion.
+[Details&nbsp;›](/frontend/hooks#usesearchparams)

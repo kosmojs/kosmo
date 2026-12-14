@@ -32,7 +32,7 @@ export default defineEngineFactory<OpenAPIOptions>(
         ? YAML.stringify(spec)
         : JSON.stringify(spec, null, 2);
 
-      await renderToFile(createPath.src(outfile), output, {});
+      await renderToFile(createPath.src(outfile), output);
     };
 
     return {

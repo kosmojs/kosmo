@@ -145,7 +145,15 @@ The three syntaxes - required `[id]`, optional `{id}`, splat `{...path}` - are t
 
 What differs is how a component **reads** them.
 Every framework can use the unified `useParams()` and `useSearchParams()` from [`_/use`](/frontend/hooks) -
-they return the validated, coerced values from `index.ts`.
+they coerce the values the page loader already validated from `index.ts`.
+
+::: details Except for layouts
+A layout can wrap multiple pages with different contracts,
+so it has no single page contract to validate or coerce.
+There, the hooks return the router's raw values.
+In React that also means the native splat key: a layout reads `params["*"]`,
+while a page reads the name declared by `{...path}`.
+:::
 
 Each framework's own router hooks remain available when raw values are wanted.
 

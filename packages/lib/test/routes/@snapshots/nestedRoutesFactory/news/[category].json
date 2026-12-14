@@ -1,6 +1,6 @@
 {
   "layout": {
-    "id": "news_category__2107111446",
+    "id": "pages_news_category__2107111446",
     "name": "news/[category]",
     "folder": "pages",
     "file": "news/[category]/layout.tsx",
@@ -37,7 +37,7 @@
   "children": [
     {
       "page": {
-        "id": "news_category_articles_articlePath__2698216149",
+        "id": "pages_news_category_articles_articlePath__2698216149",
         "name": "news/[category]/articles/{...articlePath}",
         "folder": "pages",
         "file": "news/[category]/articles/{...articlePath}/page.tsx",

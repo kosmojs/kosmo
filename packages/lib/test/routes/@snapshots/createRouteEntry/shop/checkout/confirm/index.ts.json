@@ -1,5 +1,5 @@
 {
-  "id": "shop_checkout_confirm_2583764847",
+  "id": "pages_shop_checkout_confirm_2583764847",
   "name": "shop/checkout/confirm",
   "folder": "pages",
   "file": "shop/checkout/confirm/index.ts",

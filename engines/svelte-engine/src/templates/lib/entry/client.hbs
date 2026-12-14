@@ -12,6 +12,7 @@ import {
 import { createLayoutsProps } from "../state.svelte";
 
 {{#each files}}
+const {{id}}_schema_loader = () => import("{{ createImport 'libAssets' id }}");
 const {{id}} = () => import("{{ createImport 'pages' file }}");
 {{/each}}
 {{#each layouts}}
@@ -23,7 +24,7 @@ export const createRoutes = () => {
     {{#each files}}
     createRoute("{{name}}", "{{pathPattern}}", {{id}}, [
       {{#each layouts}}["{{name}}", {{id}}_layout], {{/each}}
-    ]),
+    ], {{id}}_schema_loader),
     {{/each}}
   ];
 };

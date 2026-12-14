@@ -46,7 +46,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     "frontend",
   );
 
-  const generateSrcFiles = async (entries: Array<ResolvedEntry>) => {
+  const deploySrcFiles = async (entries: Array<ResolvedEntry>) => {
     for (const resolvedEntry of entries) {
       const { kind, entry } = resolvedEntry;
       const customTemplate = await templateResolver(entry.name);
@@ -89,10 +89,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     }
   };
 
-  const generateLibFiles = async (
-    entries: Array<ResolvedEntry>,
-    overwrite: boolean,
-  ) => {
+  const deployLibFiles = async (entries: Array<ResolvedEntry>) => {
     const layouts = entries.flatMap(({ kind, entry }) => {
       return kind === "pageLayout" ? [entry] : [];
     });
@@ -123,15 +120,10 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ["client.ts", templates.libEntryClient],
       ["server.ts", templates.libEntryServer],
     ]) {
-      await deployLibFile(
-        createPath.libEntry(file),
-        template,
-        {
-          files,
-          layouts,
-        },
-        { overwrite },
-      );
+      await deployLibFile(createPath.libEntry(file), template, {
+        files,
+        layouts,
+      });
     }
   };
 
@@ -157,6 +149,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["env.d.ts", templates.libEnvD],
         ["state.svelte.ts", templates.libStateSvelte],
         ["Layouts.svelte", templates.libLayouts],
+        ["PageSchema.svelte", templates.libPageSchema],
         ["use.ts", templates.libUse],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.svelte", templates.libPageSamplesWelcome],
@@ -216,23 +209,18 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
           { overwrite },
         );
       }
-
-      await generateLibFiles([], false);
     },
 
     async watch(entries, event) {
-      // fill empty src files with proper content.
-      // always generateSrcFiles before generateLibFiles.
-      await generateSrcFiles(
+      await deploySrcFiles(
         entries.filter(createWatchedPageRouteEntriesFilter(event, ["create"])),
       );
-
-      await generateLibFiles(entries, true);
+      await deployLibFiles(entries);
     },
 
     async build(entries) {
-      await generateSrcFiles(entries);
-      await generateLibFiles(entries, true);
+      await deploySrcFiles(entries);
+      await deployLibFiles(entries);
     },
 
     virtualModules() {
@@ -241,8 +229,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             {
               // The tsq client must differ between the browser and the SSR bundle
               specifier: "virtual:kosmo/tsq-client",
-              csr: renderLibTpl(templates.libQueryCSR, {}),
-              ssr: renderLibTpl(templates.libQuerySSR, {}),
+              csr: renderLibTpl(templates.libQueryCSR),
+              ssr: renderLibTpl(templates.libQuerySSR),
             },
           ]
         : [];

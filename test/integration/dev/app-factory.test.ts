@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 
+import { type BACKENDS, defaults } from "kosmojs";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { type BACKENDS, defaults } from "kosmojs";
 import { pathResolver } from "@kosmojs/lib";
 
 import { setupTestProject } from "../setup";

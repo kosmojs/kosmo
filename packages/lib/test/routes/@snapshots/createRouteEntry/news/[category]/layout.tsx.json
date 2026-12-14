@@ -1,5 +1,5 @@
 {
-  "id": "news_category__2107111446",
+  "id": "pages_news_category__2107111446",
   "name": "news/[category]",
   "folder": "pages",
   "file": "news/[category]/layout.tsx",

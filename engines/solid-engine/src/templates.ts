@@ -6,6 +6,7 @@ export { default as libEntryRoutePartial } from "#templates/lib/entry/routeParti
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";
 export { default as libEnvD } from "#templates/lib/env.d";
 export { default as libPageError } from "#templates/lib/PageError.tsx";
+export { default as libPageSchema } from "#templates/lib/PageSchema.tsx";
 export { default as libPageSamples404 } from "#templates/lib/pageSamples/404.hbs";
 export { default as libPageSamplesPage } from "#templates/lib/pageSamples/page.hbs";
 export { default as libPageSamplesStyles } from "#templates/lib/pageSamples/styles.css";

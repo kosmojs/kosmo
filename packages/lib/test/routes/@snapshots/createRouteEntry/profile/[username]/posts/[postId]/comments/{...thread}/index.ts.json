@@ -1,5 +1,5 @@
 {
-  "id": "profile_username_posts_postId_comments_thread__1630971533",
+  "id": "pages_profile_username_posts_postId_comments_thread__1630971533",
   "name": "profile/[username]/posts/[postId]/comments/{...thread}",
   "folder": "pages",
   "file": "profile/[username]/posts/[postId]/comments/{...thread}/index.ts",

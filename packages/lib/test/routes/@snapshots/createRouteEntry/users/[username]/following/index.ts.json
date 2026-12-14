@@ -1,5 +1,5 @@
 {
-  "id": "users_username_following_3081772567",
+  "id": "pages_users_username_following_3081772567",
   "name": "users/[username]/following",
   "folder": "pages",
   "file": "users/[username]/following/index.ts",

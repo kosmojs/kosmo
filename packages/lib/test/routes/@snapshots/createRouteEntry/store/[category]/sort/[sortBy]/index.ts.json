@@ -1,5 +1,5 @@
 {
-  "id": "store_category_sort_sortBy__2408154266",
+  "id": "pages_store_category_sort_sortBy__2408154266",
   "name": "store/[category]/sort/[sortBy]",
   "folder": "pages",
   "file": "store/[category]/sort/[sortBy]/index.ts",

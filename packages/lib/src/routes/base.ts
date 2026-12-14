@@ -196,7 +196,12 @@ export const createRouteEntry = (
   const name = dirname(file);
 
   // id is unique across routes; route's files share same id
-  const id = `${name.replace(/\W+/g, "_").replace(/(^\d)+/, "_$1")}_${crc(name)}`;
+  const id = [
+    //
+    folder,
+    name.replace(/\W+/g, "_"),
+    crc(name),
+  ].join("_");
 
   try {
     const pathTokens = pathTokensFactory(dirname(file));

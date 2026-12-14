@@ -939,6 +939,20 @@ Params and query are validated before the page renders, on the server and in the
 Failures throw `ValidationError`; the nearest `error.<ext>` renders it.
 [Frontend validation&nbsp;›](/frontend/validation/intro)
 
+### Where does frontend validation run?
+On the page route, in the framework step that resolves the page before it renders:
+React's route `loader`, Solid's route `preload`, Vue's router `beforeResolve` guard,
+and `createRouter().resolve` in Svelte and MDX.
+
+That step loads the page's schema from `pages/**/index.ts`, validates params/query,
+and only then runs the page's own data hook.
+An invalid page never starts its loader fetch or mounts its component; the nearest `error.<ext>` renders instead.
+[Details&nbsp;›](/frontend/validation/intro#runtime-workflow)
+
+**Layouts are not validated**. A layout owns no page contract and receives no page schema.
+Coercion and splat renaming happen only in the page; for layouts, `_/use` hooks return raw router values.
+[Details&nbsp;›](#do-layouts-get-validated-params-and-query)
+
 ### What validation targets exist?
 Metadata (any method): `query`, `headers`, `cookies`. Body (POST/PUT/PATCH): `json`, `form`, `raw`.
 `form` covers both URL-encoded and multipart form data (so file uploads go here);
@@ -1428,6 +1442,25 @@ For Vue, Svelte, and MDX a layout passes its path-qualified name to `useLoaderDa
 (e.g. `useLoaderData("dashboard/layout")`) to read its own data rather than the
 page's; React and Solid scope per route automatically.
 [Details&nbsp;›](/frontend/layouts#data-loading-in-layouts)
+
+### Do layouts get validated params and query?
+A layout can wrap multiple pages, and those pages can declare different contracts.
+Validating every wrapped page from the layout would be ambiguous, easy to get wrong, and hard to debug.
+
+That is why validation runs only at the page level, governed by that page's `index.ts` contract.
+
+A layout has no page schema, so the unified `useParams()` and `useSearchParams()` from `_/use` cannot validate,
+coerce, or rename anything there - they return the router's raw params and query,
+just like the framework's native hooks.
+
+React has one more difference: splat params.
+With `pages/docs/{...path}/`, the page wrapper renames React Router's native `params["*"]` to the route's declared name,
+so a page reads `params.path` and gets the typed result from the page's contract.
+
+A layout has no page wrapper, so the router's native key remains: `params["*"]`, holding the raw slash-joined string.
+To read page-shaped params, read them from the page.
+
+[Details&nbsp;›](/frontend/hooks#useparams)
 
 ## Frontend: Navigation (typed Link)
 

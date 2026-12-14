@@ -1,5 +1,5 @@
 {
-  "id": "blog_category_tag__2580707054",
+  "id": "pages_blog_category_tag__2580707054",
   "name": "blog/{category}/{tag}",
   "folder": "pages",
   "file": "blog/{category}/{tag}/page.tsx",

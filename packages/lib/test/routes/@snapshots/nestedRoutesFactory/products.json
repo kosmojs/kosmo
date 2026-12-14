@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "products_3015334490",
+    "id": "pages_products_3015334490",
     "name": "products",
     "folder": "pages",
     "file": "products/page.tsx",
@@ -24,7 +24,7 @@
   "children": [
     {
       "page": {
-        "id": "products_id__465570367",
+        "id": "pages_products_id__465570367",
         "name": "products/[id]",
         "folder": "pages",
         "file": "products/[id]/page.tsx",

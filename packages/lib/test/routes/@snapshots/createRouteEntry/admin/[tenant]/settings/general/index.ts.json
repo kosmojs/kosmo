@@ -1,5 +1,5 @@
 {
-  "id": "admin_tenant_settings_general_2909006343",
+  "id": "pages_admin_tenant_settings_general_2909006343",
   "name": "admin/[tenant]/settings/general",
   "folder": "pages",
   "file": "admin/[tenant]/settings/general/index.ts",

@@ -3,7 +3,7 @@
   "private": true,
   "name": "kosmojs-engine",
   "version": "0.0.0",
-  "description": "Baseline file generation shared by all KosmoJS engines (internal)",
+  "description": "Deploy baseline files shared by all KosmoJS engines (internal)",
   "author": "Slee Woo",
   "license": "MIT",
   "files": [

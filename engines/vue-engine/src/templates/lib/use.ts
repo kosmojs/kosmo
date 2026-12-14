@@ -1,9 +1,9 @@
 import { useRoute, useRouter } from "vue-router";
 
-import { validatePage } from "./base";
+import { coercePageData } from "./base";
+import { usePageSchema } from "./PageSchema";
 import type { RouterWithLoaderData } from "./router";
 
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
@@ -21,33 +21,45 @@ export const useLoaderData = <T>(key?: string): T | undefined => {
   return router.__loaderData?.[key || (route.name as string)] as T;
 };
 
+const usePageValues = () => {
+  const page = usePageSchema();
+  const route = useRoute();
+
+  if (!page) {
+    // a layout has no page schema, so the hooks expose the router's raw values
+    return {
+      params: route.params as Record<string, unknown>,
+      query: route.query as Record<string, unknown>,
+    };
+  }
+
+  /**
+   * Coercion is pure and cannot throw: the router guard already validated these values.
+   * */
+  return coercePageData(page.schema, {
+    params: { ...route.params },
+    query: { ...route.query },
+  });
+};
+
 /**
- * The current route's params, validated and coerced with the page's `index.ts` contract.
- * The framework's own `useRoute().params` is still available for raw values.
+ * The current route's params, coerced with the page's `index.ts` contract.
+ * Values are already validated by the router's loader guard.
+ * In a layout there is no page schema, so this returns raw router values.
  * */
 export const useParams = <
   T extends keyof ParamsMap = keyof ParamsMap,
 >(): ParamsMap[T] => {
-  const route = useRoute();
-  const name = route.name as string | undefined;
-
-  return validatePage(name ? validationSchemas[name] : undefined, {
-    params: route.params as Record<string, unknown>,
-    query: route.query as Record<string, unknown>,
-  }).params as ParamsMap[T];
+  return usePageValues().params as ParamsMap[T];
 };
 
 /**
- * The current route's search params, validated and coerced with the page's `index.ts` contract.
+ * The current route's search params, coerced with the page's `index.ts` contract.
+ * Values are already validated by the router's loader guard.
+ * In a layout there is no page schema, so this returns raw router values.
  * */
 export const useSearchParams = <
   T extends keyof QueryMap = keyof QueryMap,
 >(): QueryMap[T] => {
-  const route = useRoute();
-  const name = route.name as string | undefined;
-
-  return validatePage(name ? validationSchemas[name] : undefined, {
-    params: route.params as Record<string, unknown>,
-    query: route.query as Record<string, unknown>,
-  }).query as QueryMap[T];
+  return usePageValues().query as QueryMap[T];
 };

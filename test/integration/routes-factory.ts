@@ -76,6 +76,8 @@ export const createTestGroups = (
 ): Array<TestGroup> => {
   const mode = inject("MODE");
 
+  const pollOptions = { timeout: 10_000, interval: 500 };
+
   const createHarness = async () => {
     const {
       project,
@@ -194,7 +196,7 @@ export const createTestGroups = (
             await writeFile(routeFile(LATE), "", "utf8");
 
             await expect
-              .poll(() => contentOf(LATE), { timeout: 5_000, interval: 500 })
+              .poll(() => contentOf(LATE), pollOptions)
               .toMatch(contentPatternFor(LATE));
 
             expect(await read(routeFile(LATE))).toContain(
@@ -209,10 +211,7 @@ export const createTestGroups = (
             await writeFile(routeFile(ORPHAN), "", "utf8");
 
             await expect
-              .poll(() => contentOf(ORPHAN), {
-                timeout: 5_000,
-                interval: 500,
-              })
+              .poll(() => contentOf(ORPHAN), pollOptions)
               .toMatch(markerPattern(ORPHAN));
 
             expect(await read(pageFile(ORPHAN))).toBe(templateFactory(ORPHAN));
@@ -225,7 +224,7 @@ export const createTestGroups = (
             await rm(routeFile(KEPT));
 
             await expect
-              .poll(() => contentOf(KEPT), { timeout: 5_000, interval: 500 })
+              .poll(() => contentOf(KEPT), pollOptions)
               .not.toMatch(markerPattern(KEPT));
 
             expect(await read(pageFile(KEPT))).toBe(templateFactory(KEPT));

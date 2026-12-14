@@ -1,5 +1,5 @@
 {
-  "id": "projects_projectId_files_path__3708172195",
+  "id": "pages_projects_projectId_files_path__3708172195",
   "name": "projects/[projectId]/files/{...path}",
   "folder": "pages",
   "file": "projects/[projectId]/files/{...path}/index.ts",

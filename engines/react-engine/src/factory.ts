@@ -48,7 +48,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     "frontend",
   );
 
-  const generateSrcFiles = async (entries: Array<ResolvedEntry>) => {
+  const deploySrcFiles = async (entries: Array<ResolvedEntry>) => {
     for (const resolvedEntry of entries) {
       const { kind, entry } = resolvedEntry;
       const customTemplate = await templateResolver(entry.name);
@@ -90,15 +90,12 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     }
   };
 
-  const generateLibFiles = async (
-    entries: Array<ResolvedEntry>,
-    overwrite: boolean,
-  ) => {
+  const deployLibFiles = async (entries: Array<ResolvedEntry>) => {
     const pageEntries = entries.flatMap(({ kind, entry }) => {
       return kind === "pageFile"
         ? [entry]
         : kind === "pageLayout"
-          ? [{ ...entry, id: `${entry.id}_layout` }]
+          ? [{ ...entry, id: `${entry.id}_layout`, layout: true }]
           : [];
     });
 
@@ -108,15 +105,10 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       ["client.ts", templates.libEntryClient],
       ["server.ts", templates.libEntryServer],
     ]) {
-      await deployLibFile(
-        createPath.libEntry(file),
-        template,
-        {
-          pageEntries,
-          nestedRoutes,
-        },
-        { overwrite },
-      );
+      await deployLibFile(createPath.libEntry(file), template, {
+        pageEntries,
+        nestedRoutes,
+      });
     }
   };
 
@@ -140,6 +132,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["base.ts", templates.libBase],
         ["router.tsx", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
+        ["PageSchema.tsx", templates.libPageSchema],
         ["use.ts", templates.libUse],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],
@@ -189,24 +182,18 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
           { overwrite },
         );
       }
-
-      await generateLibFiles([], false);
     },
 
     async watch(entries, event) {
-      // fill empty src files with proper content.
-      // always generateSrcFiles before generateLibFiles.
-      await generateSrcFiles(
+      await deploySrcFiles(
         entries.filter(createWatchedPageRouteEntriesFilter(event, ["create"])),
       );
-
-      // Always regenerate index files to keep router in sync
-      await generateLibFiles(entries, true);
+      await deployLibFiles(entries);
     },
 
     async build(entries) {
-      await generateSrcFiles(entries);
-      await generateLibFiles(entries, true);
+      await deploySrcFiles(entries);
+      await deployLibFiles(entries);
     },
 
     virtualModules() {
@@ -215,8 +202,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
             {
               // The tsq client must differ between the browser and the SSR bundle
               specifier: "virtual:kosmo/tsq-client",
-              csr: renderLibTpl(templates.libQueryCSR, {}),
-              ssr: renderLibTpl(templates.libQuerySSR, {}),
+              csr: renderLibTpl(templates.libQueryCSR),
+              ssr: renderLibTpl(templates.libQuerySSR),
             },
           ]
         : [];

@@ -37,11 +37,6 @@ declare module "{{ createImport 'libPages' 'errors' }}" {
   export const errorPages: Record<string, unknown>;
 }
 
-declare module "{{ createImport 'libPages' 'schemas' }}" {
-  import type { PageValidationSchemas } from "#/templates/lib/base";
-  export const validationSchemas: Record<string, PageValidationSchemas | undefined>;
-}
-
 declare module "{{ createImport 'libPages' 'types' }}" {
   export type ParamsMap = Record<string, unknown>;
   export type QueryMap = Record<string, unknown>;
@@ -55,7 +50,7 @@ declare module "{{ createImport 'libEntry' 'client' }}" {
   import type { JSX } from "react";
   import { clientRenderFactory, type RouterFactoryReturn } from "#/templates/lib/base";
 
-  export const createRoutes: (opt?: { withPreload?: boolean }) => [];
+  export const createRoutes: () => [];
 
   export const hydrate: (
     r: () => RouterFactoryReturn<Promise<JSX.Element>>,
@@ -85,7 +80,7 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
     type RouterFactoryReturn,
   } from "#/templates/lib/base";
 
-  export const createRoutes: (o?: { withPreload?: boolean }) => [];
+  export const createRoutes: () => [];
 
   export const renderToString: RenderToStringWrapper<
     () => RouterFactoryReturn<Promise<JSX.Element>>,

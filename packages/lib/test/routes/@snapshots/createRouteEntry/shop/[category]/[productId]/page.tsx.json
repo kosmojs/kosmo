@@ -1,5 +1,5 @@
 {
-  "id": "shop_category_productId__3418786773",
+  "id": "pages_shop_category_productId__3418786773",
   "name": "shop/[category]/[productId]",
   "folder": "pages",
   "file": "shop/[category]/[productId]/page.tsx",

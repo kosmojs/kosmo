@@ -1,6 +1,6 @@
 {
   "page": {
-    "id": "search_3035683751",
+    "id": "pages_search_3035683751",
     "name": "search",
     "folder": "pages",
     "file": "search/page.tsx",
@@ -24,7 +24,7 @@
   "children": [
     {
       "layout": {
-        "id": "search_query__671801423",
+        "id": "pages_search_query__671801423",
         "name": "search/{query}",
         "folder": "pages",
         "file": "search/{query}/layout.tsx",
@@ -51,7 +51,7 @@
       "children": [
         {
           "page": {
-            "id": "search_query_page__1336136964",
+            "id": "pages_search_query_page__1336136964",
             "name": "search/{query}/{page}",
             "folder": "pages",
             "file": "search/{query}/{page}/page.tsx",

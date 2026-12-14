@@ -1,5 +1,5 @@
 {
-  "id": "projects_projectId_team_userId__445654051",
+  "id": "pages_projects_projectId_team_userId__445654051",
   "name": "projects/[projectId]/team/[userId]",
   "folder": "pages",
   "file": "projects/[projectId]/team/[userId]/page.tsx",

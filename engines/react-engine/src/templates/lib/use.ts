@@ -1,13 +1,9 @@
-import {
-  useLocation,
-  useMatches,
-  useParams as useRouterParams,
-} from "react-router";
+import { useLocation, useParams as useRouterParams } from "react-router";
 
-import { parseSearchParams, validatePage } from "./base";
+import { coercePageData, parseSearchParams } from "./base";
+import { usePageSchema } from "./PageSchema";
 
 import { pageRouteMap } from "{{ createImport 'libCore' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 import type {
   ParamsMap,
   QueryMap,
@@ -16,7 +12,7 @@ import type {
 /**
  * React Router exposes a splat as `params["*"]`;
  * the route contract names the segment (`path`, `articlePath`, ...).
- * Rename it before validation so the generated schema sees the declared property.
+ * Rename it before coercion so the generated schema sees the declared property.
  * */
 export const normalizeParams = (
   name: string | undefined,
@@ -42,21 +38,32 @@ export const normalizeParams = (
 };
 
 const usePageValues = () => {
-  const matches = useMatches();
+  const page = usePageSchema();
   const params = useRouterParams();
   const location = useLocation();
 
-  const name = matches.at(-1)?.id;
+  if (!page) {
+    // a layout has no page schema, so the hooks expose the router's raw values
+    return {
+      params,
+      query: parseSearchParams(location.search),
+    };
+  }
 
-  return validatePage(name ? validationSchemas[name] : undefined, {
-    params: normalizeParams(name, { ...params }),
+  /**
+   * Coercion is pure and cannot throw: the page loader already validated these values.
+   * It runs per render; there is no derived-value cache to keep in sync.
+   * */
+  return coercePageData(page.schema, {
+    params: normalizeParams(page.name, { ...params }),
     query: parseSearchParams(location.search),
   });
 };
 
 /**
- * The current route's params, validated and coerced with the page's `index.ts` contract.
- * The framework's own `useParams` is still available when raw router values are wanted.
+ * The current route's params, coerced with the page's `index.ts` contract.
+ * Values are already validated by the page loader.
+ * In a layout there is no page schema, so this returns raw router values.
  * */
 export const useParams = <
   T extends keyof ParamsMap = keyof ParamsMap,
@@ -65,7 +72,9 @@ export const useParams = <
 };
 
 /**
- * The current route's search params, validated and coerced with the page's `index.ts` contract.
+ * The current route's search params, coerced with the page's `index.ts` contract.
+ * Values are already validated by the page loader.
+ * In a layout there is no page schema, so this returns raw router values.
  * */
 export const useSearchParams = <
   T extends keyof QueryMap = keyof QueryMap,

@@ -11,10 +11,12 @@ import { setupTestProject } from "../setup";
 const BUDGET = { raw: 2500, gzip: 1000 };
 
 /**
- * Measures the real client asset output of adding one route,
- * in two separate projects: one for the API route and one for the page route.
- * Each project is built before and after the route is added,
- * and the `client/assets/` totals are compared.
+ * Measures the real client asset output of adding routes to one project.
+ *
+ * A baseline is measured first, then each route is added
+ * and built before comparing against the previous step.
+ * Route clients and page schemas are dynamic imports,
+ * so each route must also appear as its own emitted chunk.
  * */
 const API_ROUTE = "blog/[category]";
 const PAGE_ROUTE = "blog/{category}";
@@ -61,6 +63,7 @@ const pageRouteSource = `
 /**
  * A validation-enabled page exists before measurement, so the TypeBox runtime is already in the baseline.
  * Otherwise the first validated page route pays for the whole validator runtime, not just the route.
+ * It also imports fetch clients, so adding the API route emits its own client chunk.
  * */
 const baselinePageRouteSource = `
   import { defineRoute } from "_/pages";
@@ -70,14 +73,11 @@ const baselinePageRouteSource = `
   }>();
 `;
 
-// importing the client map makes the asset chunk part of the client build
-const apiPageComponentSource = `
+const baselinePageComponentSource = `
   import fetchClients from "_/fetch";
 
-  const client = fetchClients["${API_ROUTE}"];
-
   export default function Page() {
-    return <div>{typeof client.GET}</div>;
+    return <div>{Object.keys(fetchClients).length}</div>;
   }
 `;
 
@@ -92,7 +92,11 @@ type Size = {
   gzip: number;
 };
 
-const measureAssets = async (assetsDir: string): Promise<Size> => {
+type Assets = Size & {
+  files: Array<string>;
+};
+
+const measureAssets = async (assetsDir: string): Promise<Assets> => {
   const files = await glob("**/*", {
     cwd: assetsDir,
     absolute: true,
@@ -101,6 +105,7 @@ const measureAssets = async (assetsDir: string): Promise<Size> => {
 
   let raw = 0;
   let gzip = 0;
+  const emitted: Array<string> = [];
 
   for (const file of files) {
     const info = await stat(file);
@@ -109,9 +114,10 @@ const measureAssets = async (assetsDir: string): Promise<Size> => {
     }
     raw += info.size;
     gzip += gzipSync(await readFile(file)).length;
+    emitted.push(file);
   }
 
-  return { raw, gzip };
+  return { raw, gzip, files: emitted };
 };
 
 const delta = (one: Size, base: Size): Size => {
@@ -119,6 +125,10 @@ const delta = (one: Size, base: Size): Size => {
     raw: one.raw - base.raw,
     gzip: one.gzip - base.gzip,
   };
+};
+
+const addedFiles = (one: Assets, base: Assets): Array<string> => {
+  return one.files.filter((file) => !base.files.includes(file));
 };
 
 const expectWithin = (label: string, size: Size, budget: Size) => {
@@ -134,40 +144,7 @@ const expectWithin = (label: string, size: Size, budget: Size) => {
     .toBeLessThanOrEqual(budget.gzip);
 };
 
-const createApiProject = async () => {
-  const project = await setupTestProject({
-    frontend: "react",
-    backend: "hono",
-  });
-
-  const { createPath } = pathResolver(project.project, project.sourceFolder);
-  const assetsDir = createPath.distDir("client", "assets");
-
-  // the page importing the client map exists before the API route,
-  // so its own assets cancel out of the comparison
-  const teardown = await project.bootstrapProject(async () => {
-    await project.createPageRoutes([{ name: PAGE_ROUTE }], pageRouteSource);
-    await project.createPageRouteFiles(
-      [{ name: PAGE_ROUTE, file: "page" }],
-      async () => {
-        return () => apiPageComponentSource;
-      },
-    );
-  });
-
-  const withoutRoute = await measureAssets(assetsDir);
-
-  await project.createApiRoutes([{ name: API_ROUTE }], apiRouteSource);
-  await project.buildProject([project.sourceFolder]);
-
-  return {
-    teardown,
-    withoutRoute,
-    withRoute: await measureAssets(assetsDir),
-  };
-};
-
-const createPageProject = async () => {
+describe("measure assets size", async () => {
   const project = await setupTestProject({
     frontend: "react",
     backend: "hono",
@@ -184,53 +161,60 @@ const createPageProject = async () => {
     await project.createPageRouteFiles(
       [{ name: BASELINE_PAGE_ROUTE, file: "page" }],
       async () => {
-        return () => pageComponentSource;
+        return () => baselinePageComponentSource;
       },
     );
   });
 
-  const withoutRoute = await measureAssets(assetsDir);
-
-  await project.createPageRoutes([{ name: PAGE_ROUTE }], pageRouteSource);
-
-  await project.createPageRouteFiles(
-    [{ name: PAGE_ROUTE, file: "page" }],
-    async () => {
-      return () => pageComponentSource;
-    },
-  );
-
-  await project.buildProject([project.sourceFolder]);
-
-  return {
-    teardown,
-    withoutRoute,
-    withRoute: await measureAssets(assetsDir),
-  };
-};
-
-describe("generated assets", async () => {
-  const api = await createApiProject();
-  const pages = await createPageProject();
-
   afterAll(async () => {
-    await api.teardown();
-    await pages.teardown();
+    await teardown();
   });
 
-  test("adding the API route stays under the asset budget", () => {
-    expectWithin(
-      `API client/assets (${api.withoutRoute.raw}b -> ${api.withRoute.raw}b)`,
-      delta(api.withRoute, api.withoutRoute),
-      BUDGET,
-    );
-  });
+  test("each route stays within the asset budget and emits its own chunk", async () => {
+    const baseline = await measureAssets(assetsDir);
 
-  test("adding the page route stays under the asset budget", () => {
+    await project.createApiRoutes([{ name: API_ROUTE }], apiRouteSource);
+    await project.buildProject([project.sourceFolder]);
+
+    const withApi = await measureAssets(assetsDir);
+
     expectWithin(
-      `page client/assets (${pages.withoutRoute.raw}b -> ${pages.withRoute.raw}b)`,
-      delta(pages.withRoute, pages.withoutRoute),
+      `API client/assets (${baseline.raw}b -> ${withApi.raw}b)`,
+      delta(withApi, baseline),
       BUDGET,
     );
+
+    expect(
+      addedFiles(withApi, baseline).some((file) => {
+        return /api_.*blog/.test(file);
+      }),
+      "the API route is emitted as its own dynamic client asset",
+    ).toBe(true);
+
+    await project.createPageRoutes([{ name: PAGE_ROUTE }], pageRouteSource);
+
+    await project.createPageRouteFiles(
+      [{ name: PAGE_ROUTE, file: "page" }],
+      async () => {
+        return () => pageComponentSource;
+      },
+    );
+
+    await project.buildProject([project.sourceFolder]);
+
+    const withPage = await measureAssets(assetsDir);
+
+    expectWithin(
+      `page client/assets (${withApi.raw}b -> ${withPage.raw}b)`,
+      delta(withPage, withApi),
+      BUDGET,
+    );
+
+    expect(
+      addedFiles(withPage, withApi).some((file) => {
+        return /pages_.*blog/.test(file);
+      }),
+      "the page schema is emitted as its own dynamic client asset",
+    ).toBe(true);
   });
 });

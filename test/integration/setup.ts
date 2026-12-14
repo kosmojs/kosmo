@@ -63,6 +63,10 @@ export const setupTestProject = async (
     base?: string;
     skip?: boolean;
     cacheDir?: string | undefined;
+    /** Runs after the initial build, before any mode-specific server starts. */
+    beforeServe?: (context: {
+      createPath: ReturnType<typeof pathResolver>["createPath"];
+    }) => Promise<void>;
   },
   folderConfig?: {
     frontend?: Omit<NonNullable<FolderConfig["frontend"]>, "stack" | "base">;
@@ -259,6 +263,8 @@ export const setupTestProject = async (
     const sourceFolders = [await resolveSourceFolder(sourceFolder)];
 
     await chassis("build", { ...project, sourceFolders });
+
+    await setup.beforeServe?.({ createPath });
 
     let teardown = async () => {};
 

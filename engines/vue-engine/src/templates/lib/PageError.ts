@@ -6,12 +6,12 @@ import {
   useRouter,
 } from "vue-router";
 
-import { isOperationalError, validatePage } from "./base";
+import { isOperationalError, type PageSchemaLoader } from "./base";
+import { providePageSchema } from "./PageSchema";
 import type { RouterWithLoaderData } from "./router";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
-import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
 
 /**
  * A route-level error boundary that renders the nearest `error.<ext>`.
@@ -21,14 +21,14 @@ import { validationSchemas } from "{{ createImport 'libPages' 'schemas' }}";
  *
  * The router's loader guard validates the page contract before the page loader runs
  * and records the failure on the route.
- * This wrapper validates again during render as a safety net,
- * and a synchronous failure here reaches its own boundary.
+ * This wrapper also provides the validated page schema to the hooks through context;
+ * layouts pass no schema loader, so they keep the router's raw values.
  * */
 export const withOperationalErrorGuard = (
-  Page: unknown,
   name: string,
-  validate = true,
-  key = name,
+  key: string,
+  Page: unknown,
+  schemaLoader?: PageSchemaLoader,
 ) => {
   const pageOptions = { ...(Page as Record<string, any>) };
   const pageBeforeRouteUpdate = pageOptions.beforeRouteUpdate;
@@ -59,6 +59,13 @@ export const withOperationalErrorGuard = (
       const route = useRoute();
       const page = ref();
       const error = ref<unknown>(router.__pageError?.[key]);
+
+      if (schemaLoader) {
+        providePageSchema({
+          name,
+          schema: router.__pageSchemas?.[name],
+        });
+      }
 
       watch(
         () => route.fullPath,
@@ -115,21 +122,6 @@ export const withOperationalErrorGuard = (
 
         if (error.value && ErrorPage) {
           return errorPage(error.value);
-        }
-
-        if (validate) {
-          try {
-            validatePage(validationSchemas[name], {
-              params: route.params as Record<string, unknown>,
-              query: route.query as Record<string, unknown>,
-            });
-          } catch (caught) {
-            if (!ErrorPage || !isOperationalError(caught)) {
-              throw caught;
-            }
-            error.value = caught;
-            return errorPage(caught);
-          }
         }
 
         return h(Page as never, { ...props, ...attrs, ref: page });

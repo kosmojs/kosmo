@@ -1,12 +1,14 @@
 ---
 title: Application Structure
-description: Seeded foundation files for React, SolidJS, Vue, Svelte
+description: >-
+    Seeded foundation files for React, SolidJS, Vue, Svelte
     and MDX applications - root app component, AppProvider seam, router configuration
     and client entry point with SSR hydration support.
 head:
   - - meta
     - name: keywords
-      content: react app foundation, solidjs app structure, vue app, svelte app, mdx app,
+      content: >-
+        react app foundation, solidjs app structure, vue app, svelte app, mdx app,
         AppProvider, appProvider, provider seam, router integration, createRoot,
         hydration, app entry point, vite entry, solidjs router, vue router, react router.
 ---
@@ -296,7 +298,7 @@ import renderFactory, {
 
 import routerFactory from "../router";
 
-const routes = createRoutes({ withPreload: true });
+const routes = createRoutes();
 const { clientRouter } = routerFactory(routes);
 
 const root = document.getElementById("app");
@@ -328,7 +330,7 @@ import renderFactory, {
 
 import routerFactory from "../router";
 
-const routes = createRoutes({ withPreload: true });
+const routes = createRoutes();
 const { clientRouter } = routerFactory(routes);
 
 const root = document.getElementById("app");

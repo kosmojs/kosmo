@@ -1,5 +1,6 @@
 export { default as libApiModules } from "#templates/lib/api/modules.d.hbs";
-export { default as libAssetsRoute } from "#templates/lib/assets/route.hbs";
+export { default as libAssetsApiRoute } from "#templates/lib/assets/api-route.hbs";
+export { default as libAssetsPageRoute } from "#templates/lib/assets/page-route.hbs";
 export { default as libCoreConfig } from "#templates/lib/core/config.hbs";
 export { default as libCoreIndex } from "#templates/lib/core/index.hbs";
 export { default as libCoreRoutes } from "#templates/lib/core/routes.hbs";

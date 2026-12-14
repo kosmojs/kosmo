@@ -17,6 +17,7 @@
    * a page reads its route once, at init.
    * */
   import { setRouteContext, type LayoutsProps } from "./base";
+  import PageSchema from "./PageSchema.svelte";
 
   let { app, layouts, page, pageError, route }: LayoutsProps = $props();
 
@@ -34,7 +35,7 @@
   {:else}
     {@const Page = page}
     {#key route}
-      <Page {...(pageError ?? {})} />
+      <PageSchema Page={Page} {pageError} schema={route.schema} />
     {/key}
   {/if}
 {/snippet}
