@@ -136,7 +136,12 @@ export const readFolderOptions = async (
         printAnswer(message, options.sidecar ? "Yes" : "No");
       }
     } else if (tty) {
-      const answer = await readAnswer(prompts.confirm({ message }));
+      const answer = await readAnswer(
+        prompts.confirm({
+          message,
+          initialValue: false,
+        }),
+      );
       options.sidecar = answer as never;
     }
   }
