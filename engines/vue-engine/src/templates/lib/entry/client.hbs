@@ -1,12 +1,10 @@
-import { defineAsyncComponent, type App } from "vue";
-
-import { clientRenderFactory, type RouterFactoryReturn } from "../base";
-import { withOperationalErrorGuard } from "../PageError";
+import { createPageComponent } from "../base";
 
 {{#each pageEntries}}
-const {{id}} = () => import("{{ createImport 'pages' file }}");
+const {{id}}_component = () => import("{{ createImport 'pages' file }}");
 {{#unless layout}}
-const {{id}}_schema_loader = () => import("{{ createImport 'libAssets' id }}");
+const {{id}}_route = () => import("{{ createImport 'pages' name }}");
+const {{id}}_schemas = () => import("{{ createImport 'libAssets' id }}");
 {{/unless}}
 {{/each}}
 
@@ -25,20 +23,5 @@ export const createRoutes = () => {
   ];
 }
 
-export const hydrate = async (
-  resolver: () => RouterFactoryReturn<Promise<App>>,
-  root: HTMLElement,
-) => {
-  const { component } = await resolver();
-  component.mount(root, true);
-}
-
-export const mount = async (
-  resolver: () => RouterFactoryReturn<Promise<App>>,
-  root: HTMLElement,
-) => {
-  const { component } = await resolver();
-  component.mount(root);
-}
-
-export default clientRenderFactory();
+export * from "../csr";
+export { default } from "../csr";

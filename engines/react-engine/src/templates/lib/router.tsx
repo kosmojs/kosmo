@@ -1,16 +1,16 @@
-import type { JSX, ComponentType } from "react";
-
+import type { RouterFactoryReturn } from "kosmojs";
+import { createRouterFactory } from "kosmojs/pages";
+import type { ComponentType, JSX } from "react";
 import {
-  type RouteObject,
   createBrowserRouter,
   createStaticHandler,
   createStaticRouter,
+  type RouteObject,
   RouterProvider,
   StaticRouterProvider,
 } from "react-router";
 
 import { base } from "{{ createImport 'libCore' }}";
-import { createRouterFactory, type RouterFactoryReturn } from "./base";
 
 export const createRouters = (
   routes: Array<RouteObject>,
@@ -50,10 +50,9 @@ export const createRouters = (
     });
     const component = <RouterProvider router={router} />;
     return { component };
-  }
+  };
 
   const serverRouter = async (url: URL) => {
-
     const context = await handler.query(new Request(url.href));
 
     if (context instanceof Response) {
@@ -62,12 +61,14 @@ export const createRouters = (
     }
 
     const router = createStaticRouter(routeStack, context);
-    const component = <StaticRouterProvider router={router} context={context} />;
+    const component = (
+      <StaticRouterProvider router={router} context={context} />
+    );
 
     return { component };
-  }
+  };
 
-  return { clientRouter, serverRouter }
-}
+  return { clientRouter, serverRouter };
+};
 
 export default createRouterFactory<RouteObject, Promise<JSX.Element>>();

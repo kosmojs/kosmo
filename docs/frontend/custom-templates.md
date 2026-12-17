@@ -7,7 +7,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: react templates, solidjs templates, vue templates, svelte templates, mdx templates,
+      content: >-
+        react templates, solidjs templates, vue templates, svelte templates, mdx templates,
         route patterns, glob matching, template configuration, landing page templates
 ---
 
@@ -163,13 +164,20 @@ are all matched as `crud/settings`.
 
 ### index.tpl
 
-The route's `index.ts` is the same in every framework.
+The route's `index.ts` is the same in every framework -
+it owns the route contract and its optional `loader`.
 A template for it keeps the `defineRoute` call and its route name:
 
 ```ts [templates/crud/index.tpl]
 import { defineRoute } from "_/pages";
 
-export default defineRoute<"{{name}}">();
+export default defineRoute<"{{name}}">({
+  // staticParams: [[/* params for one variant */]],
+  // To add a loader, declare its data type as the fourth type argument:
+  // defineRoute<"{{name}}", [], {}, LoaderData>({
+  //   loader({ params, query, signal }) { ... }
+  // })
+});
 ```
 
 ### page.tpl

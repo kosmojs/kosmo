@@ -30,13 +30,11 @@ export const createTestGroups = ({
   index = ({ name, paramsVariants }) => {
     return paramsVariants.length
       ? `
-        import { defineRoute, defineStaticParams } from "${defaults.libPrefix}/pages";
+        import { defineRoute } from "${defaults.libPrefix}/pages";
 
-        export const staticParams = defineStaticParams<"${name}">(
-          ${JSON.stringify(paramsVariants)}
-        );
-
-        export default defineRoute<"${name}">();
+        export default defineRoute<"${name}">({
+          staticParams: ${JSON.stringify(paramsVariants)},
+        });
       `
       : "";
   },

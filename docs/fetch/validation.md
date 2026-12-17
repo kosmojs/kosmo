@@ -100,3 +100,5 @@ if (!validationSchemas.json.POST.check(actualPayload)) {
 
 await useFetch.POST([], actualPayload);
 ```
+
+<!-- @include: ../parts/validation/csp-headers.md -->

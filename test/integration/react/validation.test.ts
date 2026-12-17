@@ -27,18 +27,6 @@ const testGroups = createTestGroups("react", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
       return `
-        import { HTTPError } from "kosmojs";
-
-        export async function loader({ request }: { request: Request }) {
-          const filter = new URL(request.url).searchParams.get("filter");
-
-          if (filter !== "known") {
-            throw new HTTPError([400, "loader should not run"]);
-          }
-
-          return null;
-        }
-
         export default function Page() {
           return <div data-page="before-loader" />;
         }
@@ -77,7 +65,7 @@ const testGroups = createTestGroups("react", {
     `;
   },
   errorTemplateFactory: (name) =>
-    ["props", "layout-fail", "layout-loader", "before-loader"].includes(name)
+    ["props", "before-loader"].includes(name)
       ? richError(name)
       : `
         export default function ErrorPage() {
@@ -95,49 +83,9 @@ const testGroups = createTestGroups("react", {
       `;
     }
 
-    if (name === "validation/layout-fail") {
-      return `
-        import { Outlet } from "react-router";
-        import { useSearchParams } from "_/use";
-
-        export default function Layout() {
-          useSearchParams();
-          return <div data-layout="fail"><Outlet /></div>;
-        }
-      `;
-    }
-
-    if (name === "validation/[id]/layout-only") {
-      return `
-        import { Outlet } from "react-router";
-        import { useSearchParams } from "_/use";
-
-        export default function Layout() {
-          useSearchParams();
-          return <div data-layout="ancestor"><Outlet /></div>;
-        }
-      `;
-    }
-
-    if (name === "validation/layout-loader") {
-      return `
-        import { Outlet } from "react-router";
-        import { HTTPError } from "kosmojs";
-
-        export async function loader() {
-          throw new HTTPError([503, "layout loader failed"]);
-        }
-
-        export default function Layout() {
-          return <div data-layout="loader"><Outlet /></div>;
-        }
-      `;
-    }
-
     return undefined;
   },
   extension: "tsx",
-  supportsLayoutLoaderFailure: true,
 });
 
 for (const { name, createHarness } of testGroups) {

@@ -1,0 +1,13 @@
+import { defineRoute } from "_/pages";
+import { HTTPError } from "kosmojs";
+
+export default defineRoute<
+  "loader/error",
+  [],
+  {},
+  { id: number; page?: number; active?: boolean; calls: number }
+>({
+  loader() {
+    throw new HTTPError([503, "loader failed"]);
+  },
+});

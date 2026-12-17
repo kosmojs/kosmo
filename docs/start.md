@@ -111,12 +111,17 @@ Replace the seeded content with something real:
 ```ts
 // Hono: api/users/[id]/index.ts
 import { defineRoute } from "_/api";
+import type { User } from "@/types";
 
 export default defineRoute<"users/[id]">(({ GET }) => [
-  GET(async (ctx) => {
-    const { id } = ctx.req.param();
-    return ctx.json({ id, name: "Jane Smith", email: "jane@example.com" });
-  }),
+  GET<{
+    response: [200, "json", User];
+  }>(
+    async (ctx) => {
+      const { id } = ctx.req.param();
+      return ctx.json({ id, name: "Jane Smith", email: "jane@example.com" });
+    },
+  ),
 ]);
 ```
 
@@ -124,12 +129,17 @@ export default defineRoute<"users/[id]">(({ GET }) => [
 ```ts
 // H3: api/users/[id]/index.ts
 import { defineRoute } from "_/api";
+import type { User } from "@/types";
 
 export default defineRoute<"users/[id]">(({ GET }) => [
-  GET(async (ctx) => {
-    const { id } = ctx.context.params;
-    return { id, name: "Jane Smith", email: "jane@example.com" };
-  }),
+  GET<{
+    response: [200, "json", User];
+  }>(
+    async (ctx) => {
+      const { id } = ctx.context.params;
+      return { id, name: "Jane Smith", email: "jane@example.com" };
+    },
+  ),
 ]);
 ```
 
@@ -137,13 +147,27 @@ export default defineRoute<"users/[id]">(({ GET }) => [
 ```ts
 // Koa: api/users/[id]/index.ts
 import { defineRoute } from "_/api";
+import type { User } from "@/types";
 
 export default defineRoute<"users/[id]">(({ GET }) => [
-  GET(async (ctx) => {
-    const { id } = ctx.params;
-    ctx.body = { id, name: "Jane Smith", email: "jane@example.com" };
-  }),
+  GET<{
+    response: [200, "json", User];
+  }>(
+    async (ctx) => {
+      const { id } = ctx.params;
+      ctx.body = { id, name: "Jane Smith", email: "jane@example.com" };
+    },
+  ),
 ]);
+```
+
+== @/types.ts
+```ts
+export type User = {
+  id: number;
+  name: string;
+  email: VRefine<string, { format: "email" }>;
+};
 ```
 :::
 
@@ -152,70 +176,66 @@ Visit `http://localhost:4556/api/users/123`. You should see JSON.
 ## Create a page
 
 With the dev server still running, create an empty `pages/users/[id]/index.ts`.
+
 KosmoJS seeds it with the route definition,
 and seeds a placeholder component next to it in `page.tsx` (or `.vue` / `.svelte` / `.mdx`) -
-replace that component with a page that fetches from your API route.
-React and SolidJS fetch in the component here;
-Vue, Svelte and MDX read through a `loader` export instead (resolved before render),
-so they need no loading state:
+replace the route file with its loader and the page file with the component that renders the loaded data.
+
+The loader is defined once, the same way in every framework, in the route's `index.ts`:
+
+```ts
+// pages/users/[id]/index.ts
+import { defineRoute } from "_/pages";
+import fetchClients, { type ResponseT } from "_/fetch";
+
+const { GET } = fetchClients["users/[id]"];
+
+export default defineRoute<"users/[id]", [], {}, ResponseT["users/[id]"]["GET"]>({
+  loader({ params }) {
+    return GET([params.id]);
+  },
+});
+```
+
+The page reads the typed loader result with `useLoaderData` from `_/use`:
 
 :::tabs key:frontend variant:code
 == React
 ```tsx
 // React: pages/users/[id]/page.tsx
-import { useState, useEffect } from "react";
-import { useParams } from "react-router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
+import { useLoaderData } from "_/use";
 
 export default function UserPage() {
-  const { id } = useParams();
-  const [user, setUser] = useState(null);
-
-  useEffect(() => { GET([id]).then(setUser); }, [id]);
-
-  return user
-    ? <div><h1>{user.name}</h1><p>{user.email}</p></div>
-    : <div>Loading...</div>;
+  const user = useLoaderData<"users/[id]">();
+  return <div><h1>{user.name}</h1><p>{user.email}</p></div>;
 }
 ```
 
 == Solid
 ```tsx
 // Solid: pages/users/[id]/page.tsx
-import { useParams } from "@solidjs/router";
-import { createAsync } from "@solidjs/router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
+import { Suspense } from "solid-js";
+import { useLoaderData } from "_/use";
 
 export default function UserPage() {
-  const params = useParams();
-  const user = createAsync(() => GET([params.id]));
+  // Solid's hook returns a reactive accessor
+  const user = useLoaderData<"users/[id]">();
 
-  return user()
-    ? <div><h1>{user().name}</h1><p>{user().email}</p></div>
-    : <div>Loading...</div>;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <div><h1>{user()?.name}</h1><p>{user()?.email}</p></div>
+    </Suspense>
+  );
 }
 ```
 
 == Vue
 ```vue
 <!-- Vue: pages/users/[id]/page.vue -->
-<script lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-// a plain <script> block, since <script setup> cannot hold ES exports
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
 <script setup lang="ts">
 import { useLoaderData } from "_/use";
 
-const user = useLoaderData();
+const user = useLoaderData<"users/[id]">();
 </script>
 
 <template>
@@ -226,18 +246,10 @@ const user = useLoaderData();
 == Svelte
 ```svelte
 <!-- Svelte: pages/users/[id]/page.svelte -->
-<script module lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
 <script lang="ts">
 import { useLoaderData } from "_/use";
 
-const user = useLoaderData();
+const user = useLoaderData<"users/[id]">();
 </script>
 
 <div><h1>{user.name}</h1><p>{user.email}</p></div>
@@ -246,12 +258,7 @@ const user = useLoaderData();
 == MDX
 ```mdx
 {/* MDX: pages/users/[id]/page.mdx */}
-import fetchClients from "_/fetch";
 import { useLoaderData } from "_/use";
-
-export const { GET } = fetchClients["users/[id]"];
-
-export const loader = ({ params }) => GET([params.id]);
 
 export const UserPage = () => {
   const user = useLoaderData();
@@ -264,8 +271,9 @@ export const UserPage = () => {
 
 Visit `http://localhost:4556/users/123`. Your page renders with data from the API.
 
-The fetch client is fully typed - `user.name` and `user.email` autocomplete in your editor,
-and invalid parameters are caught before the request leaves the browser.
+The route loader and `useLoaderData` are typed from the API route - `user.name` and
+`user.email` autocomplete in your editor, and parameters are validated before the loader
+runs and before the request leaves the browser.
 
 ## What just happened
 

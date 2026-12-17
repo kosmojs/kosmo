@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: project structure, source folders, lib directory, derived code, path mappings,
+      content: >-
+        project structure, source folders, lib directory, derived code, path mappings,
         path aliases, tsconfig paths, dist output, kosmojs layout, var cache
 ---
 
@@ -68,14 +69,14 @@ src/front/
 ├── pages/                ── client side ───────────────────────────
 │   ├── 404.tsx           -> rendered for unmatched routes
 │   ├── index/
-│   │   ├── index.ts      -> the route  ->  /
-│   │   └── page.tsx      -> renders it
+│   │   ├── index.ts      -> the route contract + loader -> /
+│   │   └── page.tsx      -> renders it (UI only)
 │   └── users/
-│       ├── layout.tsx    -> wraps everything under /users
+│       ├── layout.tsx    -> wraps everything under /users (UI only)
 │       ├── error.tsx     -> renders data-layer failures under /users
 │       └── [id]/
-│           ├── index.ts  -> the route  ->  /users/:id
-│           └── page.tsx  -> renders it
+│           ├── index.ts  -> the route contract + loader -> /users/:id
+│           └── page.tsx  -> renders it (UI only)
 │
 ├── components/
 │   └── Link.tsx          -> type-safe navigation component
@@ -97,7 +98,8 @@ Things worth noticing:
 - **`api/` and `pages/` are siblings** with parallel trees,
 so an endpoint and its page are always one folder apart.
 Neither directory name appears in a URL.
-- **Only `index.ts` is a route.** In `pages/`, `page.*` renders it, `layout.*` wraps it,
+- **Only `index.ts` is a route.** In `pages/`, `index.ts` owns the route contract - schema,
+`staticParams` and the `loader` - `page.*` renders it as UI, `layout.*` wraps it as UI,
 and `error.*` renders its data-layer failures; everything else in a route folder is a colocated helper.
 [Rationale&nbsp;›](/routing/rationale)
 - **`app.*` is not a layout.** It sits at the folder root and wraps every route;
@@ -143,11 +145,11 @@ var/lib/
     ├── fetch/
     │   ├── index.ts      -> _/fetch        lazy client map + ResponseT
     │   └── transport.ts  -> server-side in-process dispatch
-    ├── pages/            -> _/pages        defineRoute, page schemas, types
+    ├── pages/            -> _/pages        defineRoute, page schemas, loader types
     ├── app.tsx           -> _/app          the AppProvider seam
     ├── router.tsx        -> _/router       routerFactory, createRouters
     ├── query.ts          -> _/query        TanStack client (when enabled)
-    ├── use.ts            -> _/use          validated hooks, all frameworks
+    ├── use.ts            -> _/use          useLoaderData + validated hooks, all frameworks
     ├── typebox.ts        -> validation schema factory
     ├── unwrap.ts         -> MaybeWrapped unwrapping
     ├── ssr/              -> server rendering helpers

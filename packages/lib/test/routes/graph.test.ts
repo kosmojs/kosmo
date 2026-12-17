@@ -21,18 +21,21 @@ describe("route graph", async () => {
     sourceFolder,
   );
 
-  const entries = new Map();
+  const apiEntries = new Map();
+  const pageEntries = new Map();
 
   for (const { handler } of resolvers.values()) {
     const { kind, entry } = await handler();
     if (kind === "apiRoute") {
-      entries.set(entry.name, entry);
+      apiEntries.set(entry.name, entry);
+    } else if (kind === "pageRoute") {
+      pageEntries.set(entry.name, entry);
     }
   }
 
   // a change in any file the validation types reach rebuilds the route
   test("lists every file the validation types reach, transitively", () => {
-    const entry = entries.get("discovery");
+    const entry = apiEntries.get("discovery");
 
     const files = entry.referencedFiles
       .map((file: string) => file.replace(`${project.root}/`, ""))
@@ -46,7 +49,7 @@ describe("route graph", async () => {
   });
 
   test("evaluates the validation types across those files", () => {
-    const entry = entries.get("discovery");
+    const entry = apiEntries.get("discovery");
 
     const json = entry.validationDefinitions.find(
       (def: { target: string }) => def.target === "json",
@@ -61,5 +64,20 @@ describe("route graph", async () => {
 
     // json is closed
     expect(users.properties.items.items.additionalProperties).toBe(false);
+  });
+
+  test("carries the loader data type from the fourth generic", () => {
+    const entry = pageEntries.get("dashboard/[view]");
+
+    expect(entry.loaderType).toEqual({
+      id: expect.stringMatching(/^LoaderDataT/),
+      text: "ViewData",
+    });
+    expect(entry.typeDeclarations).toEqual([
+      {
+        typeAliasDeclaration: { name: "ViewData" },
+        text: "type ViewData = {\n  count: number;\n};",
+      },
+    ]);
   });
 });

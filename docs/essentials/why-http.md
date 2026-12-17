@@ -1,22 +1,27 @@
 ---
 title: Why HTTP
-description: The industry spent two decades pulling server logic out of the page, and is now putting it back?
-    A look at what actually moved, and why KosmoJS keeps an explicit HTTP boundary while making it cost nothing during SSR -
-    one isomorphic fetch client, two transports, validation on both ends.
+description: >-
+    The industry spent two decades pulling server logic out of the page, and is now putting it back?
+    A look at what actually moved, and why KosmoJS keeps an explicit HTTP boundary
+    while making it cost nothing during SSR - one isomorphic fetch client,
+    two transports, validation on both ends.
 head:
   - - meta
     - name: keywords
-      content: why http api, isomorphic fetch, server actions vs api routes, rsc alternative,
+      content: >-
+        why http api, isomorphic fetch, server actions vs api routes, rsc alternative,
         use server, in-process dispatch, api boundary, client server separation, ajax history,
         end-to-end validation, kosmojs architecture
 ---
 
 A fair question, asked more than often:
 
-> The whole industry is moving server logic back **into the page** - server components, `"use server"`, server functions.
+> The whole industry is moving server logic back **into the page** -
+server components, `"use server"`, server functions.
 Why does KosmoJS still make me define an API route and call it over HTTP?
 
-It is a good question, and it deserves more than "because REST". The honest answer starts with a bit of déjà-vu.
+It is a good question, and it deserves more than "because REST".
+The honest answer starts with a bit of déjà-vu.
 
 ## We have been here before
 
@@ -116,7 +121,7 @@ import fetchClients from "_/fetch";
 
 const { GET } = fetchClients["users/[id]"];
 
-const user = await GET([123]); // identical code in a component and in a loader
+const user = await GET([123]); // identical code in a route loader and an event handler
 ```
 
 | Where it runs | Transport | Cost of the boundary |
@@ -136,8 +141,8 @@ reach the route exactly as they would over the network. Anything you set on the 
 up to the same five hops the fetch spec allows.
 - **Native `fetch` is not patched.** Only the fetch clients switch transports;
 every other fetch in your app behaves exactly as it always did.
-- **Nothing about the call site changes.** A loader is a loader; the framework's own data model -
-Solid's `createAsync`, React Router's `loader`, `useLoaderData` in Vue, Svelte and MDX - is what you write.
+- **Nothing about the call site changes.** A route loader in `index.ts` uses `GET(...)`;
+the page reads the result with `useLoaderData` from `_/use` in every framework.
 [Details&nbsp;›](/fetch/isomorphic-clients)
 
 So the trade the industry seems to be posing - *keep the architecture and pay a round trip, or drop the architecture and get the speed* -
@@ -145,7 +150,8 @@ turns out not to be the only option on the table.
 The round trip was never the point of the boundary; it was just the usual way of crossing it.
 
 ::: tip Where the fetch fires still matters
-In-process dispatch applies to requests made **during rendering** - loaders, preloads, `createAsync`.
+In-process dispatch applies to requests made **during rendering** - route loaders,
+and any fetch during component render.
 A fetch in `useEffect` / `onMounted` runs after hydration, in the browser, over the network -
 because that is where and when it naturally happens.
 :::

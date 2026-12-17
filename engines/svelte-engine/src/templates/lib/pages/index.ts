@@ -1,6 +1,5 @@
+import { createErrorPageFactory } from "kosmojs/pages";
 import type { Component } from "svelte";
-
-import { createErrorPageFactory } from "../base";
 
 export * from "{{ createImport 'libPages' 'base' }}";
 

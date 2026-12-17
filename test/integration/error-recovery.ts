@@ -109,7 +109,13 @@ export const createTestGroups = ({
 
           const variant = tsq ? "Tsq" : "";
 
-          await createPageRoutes([...routes]);
+          await createPageRoutes([...routes], ({ name }) => {
+            const endpoint = name === "recover/ok" ? "ok" : "fail";
+            const template = tsq
+              ? templates[`${frontend}IndexTsq` as never]
+              : templates.index;
+            return render(template, { name, endpoint });
+          });
           await createPageRouteFiles([...routes], async ({ name }) => {
             const endpoint = name === "recover/ok" ? "ok" : "fail";
             return () =>

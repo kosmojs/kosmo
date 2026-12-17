@@ -9,7 +9,7 @@
       "wsbuild/*",
       "docs/**/*.{ts,vue}",
       "test/**/*",
-      "{packages,engines}/*/{src,test}/**/*.ts",
+      "{packages,engines}/*/{src,test}/**/*.{ts,tsx}",
       "!{packages,engines}/*/test/**/@{fixtures,snapshots}/**/*",
       "!test/**/@{fixtures,snapshots}/**/*"
     ]

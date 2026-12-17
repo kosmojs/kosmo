@@ -1,31 +1,16 @@
-import type { JSX } from "react";
 import type { RouteObject } from "react-router";
 
-import {
-  renderToString as renderToStringOrig,
-  renderToReadableStream,
-} from "react-dom/server";
-
-import type { StaticHandlerContext } from "react-router";
-
+import { withPageSchema } from "../PageSchema";
 import {
   createOperationalErrorBoundary,
   loaderFactory,
-  serverRenderFactory,
-  type RenderToStringWrapper,
-  type RenderToStreamWrapper,
-  type RouterFactoryReturn,
-  type SSRRenderWrapper,
 } from "../base";
-import { withPageSchema } from "../PageSchema";
 
 {{#each pageEntries}}
-import * as {{id}} from "{{ createImport 'pages' file }}";
-const {{id}}_component = {{id}}.default;
-const {{id}}_loader = async () => {{id}};
+import { default as {{id}}_component } from "{{ createImport 'pages' file }}";
 {{#unless layout}}
-import * as {{id}}_schemas from "{{ createImport 'libAssets' id }}";
-const {{id}}_schema_loader = () => {{id}}_schemas.validationSchemas;
+import { default as {{id}}_route } from "{{ createImport 'pages' name }}";
+import { default as {{id}}_schemas } from "{{ createImport 'libAssets' id }}";
 {{/unless}}
 {{/each}}
 
@@ -44,28 +29,5 @@ export const createRoutes = (): Array<RouteObject> => {
   ];
 }
 
-export const renderWrapper: SSRRenderWrapper = (_context, render) => render();
-
-export const renderToString: RenderToStringWrapper<
-  () => RouterFactoryReturn<Promise<JSX.Element>>,
-  Parameters<typeof renderToStringOrig>[1]
-> = async (resolver, { headerTags = [], ...options } = {}) => {
-  const { component } = await resolver();
-  return {
-    head: [...headerTags].join("\n"),
-    html: renderToStringOrig(component, options),
-  };
-};
-
-export const renderToStream: RenderToStreamWrapper<
-  () => RouterFactoryReturn<Promise<JSX.Element>>,
-  Parameters<typeof renderToReadableStream>[1]
-> = async (resolver, { headerTags = [], ...options } = {}) => {
-  const { component } = await resolver();
-  return {
-    head: [...headerTags].join("\n"),
-    html: await renderToReadableStream(component, options),
-  };
-};
-
-export default serverRenderFactory();
+export * from "../ssr";
+export { default } from "../ssr";

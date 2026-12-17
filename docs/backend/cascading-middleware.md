@@ -200,8 +200,8 @@ define the parameters you might expect:
 
 ```txt
 api/users/
-├── [id]/index.ts    ← has 'id' param
-├── index.ts         ← NO 'id' param
+├── [id]/index.ts    <- has 'id' param
+├── index.ts         <- NO 'id' param
 └── use.ts
 ```
 

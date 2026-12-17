@@ -1,9 +1,12 @@
 import { useLocation, useParams as useRouterParams } from "@solidjs/router";
-import { createMemo } from "solid-js";
+import { parseSearchParams } from "kosmojs";
+import { coercePageData } from "kosmojs/pages";
+import { type Accessor, createMemo, useContext } from "solid-js";
 
-import { coercePageData, parseSearchParams, usePageSchema } from "./base";
+import { LoaderDataContext, usePageSchema } from "./base";
 
 import type {
+  LoaderDataMap,
   ParamsMap,
   QueryMap,
 } from "{{ createImport 'libPages' 'types' }}";
@@ -30,8 +33,8 @@ const usePageValues = () => {
 
   /**
    * Coercion is pure and cannot throw: the page loader already validated these values.
-   * Computing it in the memo keeps the proxy reactive to params, query and schema changes
-   * without a manual snapshot cache.
+   * Computing it in the memo keeps the proxy reactive to params,
+   * query and schema changes without a manual snapshot cache.
    * */
   return createMemo<ReturnType<typeof coercePageData>>(() => {
     return coercePageData(schema, {
@@ -39,6 +42,16 @@ const usePageValues = () => {
       query: parseSearchParams(location.search),
     });
   });
+};
+
+export const useLoaderData = <
+  T extends keyof LoaderDataMap = keyof LoaderDataMap,
+>(): Accessor<LoaderDataMap[T] | undefined> => {
+  const data = useContext(LoaderDataContext);
+  if (!data) {
+    throw new Error("useLoaderData must be used inside a route component");
+  }
+  return data as Accessor<LoaderDataMap[T] | undefined>;
 };
 
 /**

@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import Link from "{{link}}.vue";
+import { useLoaderData } from "_/use";
+
+const data = useLoaderData<"{{route}}">();
+</script>
+
+<template>
+  <div
+    data-testid="loaded"
+    :data-id="String(data?.id)"
+    :data-id-type="typeof data?.id"
+    :data-page="String(data?.page)"
+    :data-page-type="typeof data?.page"
+    :data-active="String(data?.active)"
+    :data-active-type="typeof data?.active"
+    :data-calls="String(data?.calls)"
+  >
+    <Link :to="['loader/[id]', 3]" data-testid="item-to-3">3</Link>
+  </div>
+</template>

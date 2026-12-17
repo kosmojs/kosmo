@@ -25,7 +25,7 @@ export default defineRoute<"users", [], {
 ```
 
 A request to `/users?page=abc` throws a `ValidationError` with `target: "query"`
-before the page's loader runs and before `page.tsx` renders.
+before the route's loader runs and before `page.tsx` renders.
 A request to `/users?page=2&sort=name` passes.
 
 Compare with an API route, where the query target is nested under the handler:

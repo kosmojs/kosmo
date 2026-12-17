@@ -1,11 +1,12 @@
+import type { RouterFactoryReturn } from "kosmojs";
+import { createRouterFactory } from "kosmojs/pages";
+
 import {
   type AnyComponent,
   createRouter,
-  createRouterFactory,
   type RawRoute,
   type Route,
   type RouteComponent,
-  type RouterFactoryReturn,
 } from "./base";
 import Layouts from "./Layouts.svelte";
 
@@ -13,13 +14,19 @@ export const createRouters = (
   routes: Array<RawRoute>,
   { app }: { app: AnyComponent },
 ): {
-  clientRouter: () => RouterFactoryReturn<Promise<RouteComponent>>;
+  clientRouter: () => RouterFactoryReturn<
+    Promise<RouteComponent>,
+    { routes: Array<RawRoute> }
+  >;
   serverRouter: (
     url: URL,
   ) => RouterFactoryReturn<Promise<RouteComponent>, { route: Route }>;
 } => {
-  // <Layouts> is injected here rather than imported by ./svelte, so the core
-  // router stays a plain module and there is no .ts <-> .svelte import cycle.
+  /**
+   * <Layouts> is injected here rather than imported by ./svelte,
+   * so the core router stays a plain module
+   * and there is no .ts <-> .svelte import cycle.
+   * */
   const router = createRouter(routes, app, Layouts);
 
   return {
@@ -35,5 +42,8 @@ export const createRouters = (
 export default createRouterFactory<
   RawRoute,
   Promise<RouteComponent>,
-  { server: { route: Route } }
+  {
+    client: { routes: Array<RawRoute> };
+    server: { route: Route };
+  }
 >();

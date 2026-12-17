@@ -22,6 +22,7 @@ describe("resolvePageSignature", () => {
     expect(signature.paramsRefinements).toBeUndefined();
     expect(signature.validationDefinitions).toEqual([]);
     expect(signature.typeDeclarations).toEqual([]);
+    expect(signature.loaderType).toBeUndefined();
   });
 
   test("params and query", ({ task }) => {
@@ -43,6 +44,53 @@ describe("resolvePageSignature", () => {
         },
       },
     ]);
+    expect(signature.loaderType).toBeUndefined();
+  });
+
+  test("loader data as the fourth generic", ({ task }) => {
+    const signature = resolvePageSignature(route, {
+      importPathResolver,
+      sourceFile: parseSource(
+        `${task.id}.ts`,
+        [
+          `type User = { id: number; name: string };`,
+          `export default defineRoute<"users/[id]", [number], {}, User>();`,
+        ].join("\n"),
+      ),
+    });
+
+    expect(signature.paramsRefinements).toEqual([{ index: 0, text: "number" }]);
+    expect(signature.validationDefinitions).toEqual([]);
+    expect(signature.loaderType).toEqual({
+      id: expect.stringMatching(/^LoaderDataT/),
+      text: "User",
+    });
+    expect(signature.typeDeclarations).toEqual([
+      {
+        typeAliasDeclaration: { name: "User" },
+        text: "type User = { id: number; name: string };",
+      },
+    ]);
+  });
+
+  test("loader data preserves complex inline types", ({ task }) => {
+    const signature = resolvePageSignature(route, {
+      importPathResolver,
+      sourceFile: parseSource(
+        `${task.id}.ts`,
+        `export default defineRoute<
+          "users/[id]",
+          [number],
+          { page?: number },
+          { user: User; items: Array<{ id: number }> }
+        >();`,
+      ),
+    });
+
+    expect(signature.loaderType).toEqual({
+      id: expect.stringMatching(/^LoaderDataT/),
+      text: "{ user: User; items: Array<{ id: number }> }",
+    });
   });
 
   test("keeps type declarations reachable from the query", ({ task }) => {

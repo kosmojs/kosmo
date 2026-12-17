@@ -1,6 +1,5 @@
 import { Suspense } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
-import { getQueryClient } from "_/query";
 import f from "_/fetch";
 import { formDataFactory } from "_/@testUtils";
 
@@ -16,11 +15,9 @@ const queryOptions = () => ({
   },
 });
 
-export const preload = () => getQueryClient().prefetchQuery(queryOptions());
-
 export default function Page() {
   const query = useQuery(() => queryOptions());
   return <Suspense>
-    <div id="{{file}}-data">{JSON.stringify(query.data)}</div>
+    <div id="page-data">{JSON.stringify(query.data)}</div>
   </Suspense>
 }

@@ -1,27 +1,31 @@
 ---
 title: Type-Safe Navigation
-description: Link component wrapping each framework's router, or a plain anchor on Svelte and MDX,
-  with compile-time route validation. Autocomplete navigation targets, parameter
-  enforcement, and query string handling for React, SolidJS, Vue, Svelte and MDX.
+description: >-
+    Link component wrapping each framework's router, or a plain anchor on Svelte and MDX,
+    with compile-time route validation. Autocomplete navigation targets, parameter
+    enforcement, and query string handling for React, SolidJS, Vue, Svelte and MDX.
 head:
   - - meta
     - name: keywords
-      content: react navigation, solidjs link, vue router link, svelte link, mdx link component,
+      content: >-
+        react navigation, solidjs link, vue router link, svelte link, mdx link component,
         type-safe links, route autocomplete, parameter validation, typed navigation.
 ---
 
 The `Link` component wraps each framework's router link with compile-time route validation.
-On Svelte and MDX, which have no third-party router, it renders a plain `<a>`
-that KosmoJS navigates client-side. [Details&nbsp;›](#client-side-navigation)
-It knows your complete route structure and parameters, delivering autocomplete and type checking throughout navigation code.
+
+It knows your complete route structure and parameters, delivering autocomplete
+and type checking throughout navigation code.
 
 The component is available at `components/Link.{tsx,vue,svelte}` in your source folder.
 
+On Svelte and MDX it renders a plain `<a>` that KosmoJS navigates client-side.
+[Details&nbsp;›](#client-side-navigation)
+
 ## Usage
 
-The API is consistent across all frameworks - a `to` prop accepting a
-typed tuple, an optional `query` prop for search parameters, and standard
-router props passed through:
+The API is consistent across all frameworks - a `to` prop accepting a typed tuple,
+an optional `query` prop for search parameters, and standard router props passed through:
 
 :::tabs variant:code
 == Menu.tsx
@@ -147,9 +151,9 @@ another source folder, or a missing page, which gets the server's 404;
 A browser that does not expose it navigates such a link client-side.
 
 A click that starts a newer navigation before the previous one rendered
-aborts the previous one: its loaders get an aborted `signal`,
+aborts the previous one: the route loader's context gets an aborted `signal`,
 and it never renders over the newer page.
-[Details&nbsp;›](/frontend/data-preload#cancelled-navigations)
+[Details&nbsp;›](/frontend/data-loaders#cancelled-navigations)
 
 If resolving fails - a route chunk that no longer exists after a deploy, a loader that throws -
 the page reloads, so the server renders the URL the address bar already shows.

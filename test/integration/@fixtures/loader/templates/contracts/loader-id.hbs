@@ -1,0 +1,25 @@
+import { defineRoute } from "_/pages";
+
+let calls = 0;
+
+export default defineRoute<
+  "loader/[id]",
+  [number],
+  { page?: number; active?: boolean },
+  { id: number; page?: number; active?: boolean; calls: number }
+>({
+  async loader({ params, query }) {
+    calls += 1;
+    const entry = String(params.id);
+    if (typeof window !== "undefined") {
+      const log = ((window as any).__loaderCalls ??= []);
+      log.push(query.page !== undefined ? entry + ":" + query.page : entry);
+    }
+    return {
+      id: params.id,
+      ...(query.page !== undefined ? { page: query.page } : {}),
+      ...(query.active !== undefined ? { active: query.active } : {}),
+      calls,
+    };
+  },
+});

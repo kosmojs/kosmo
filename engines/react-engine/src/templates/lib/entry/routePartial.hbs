@@ -15,15 +15,15 @@
   Component: withPageSchema(
     "{{name}}",
     {{component}}_component,
-    {{component}}_schema_loader,
+    {{component}}_schemas,
+  ),
+  loader: pageLoader(
+    "{{name}}",
+    {{component}}_route as never,
+    {{component}}_schemas,
   ),
   {{/if}}
   ErrorBoundary: createOperationalErrorBoundary("{{errorKey}}"),
-  loader: pageLoader(
-    "{{name}}",
-    {{component}}_loader as never{{#unless layout}},
-    {{component}}_schema_loader{{/unless}}
-  ),
   {{/if}}
   {{#if children.length}}
   children: [ {{#each children}}{{> routePartial}}, {{/each}}],

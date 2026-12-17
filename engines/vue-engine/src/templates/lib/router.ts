@@ -1,8 +1,21 @@
 import {
+  isOperationalError,
+  type MaybeLoader,
+  type PageRouteLoaderDefinition,
+  type PageValidationSchemas,
+  type RouterFactoryReturn,
+} from "kosmojs";
+import {
+  createRouterFactory,
+  resolveModule,
+  validatePage,
+} from "kosmojs/pages";
+import {
   type App,
   type Component,
   createApp,
   createSSRApp,
+  type InjectionKey,
   type Plugin,
 } from "vue";
 import {
@@ -13,106 +26,109 @@ import {
   type Router,
 } from "vue-router";
 
-import {
-  createRouterFactory,
-  isOperationalError,
-  type PageSchemaLoader,
-  type PageValidationSchemas,
-  type RouterFactoryReturn,
-  unwrapPageSchema,
-  validatePage,
-} from "./base";
-
 import { base } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
-export type RouterWithLoaderData = Router & {
-  __loaderData: Record<string, unknown>;
-  __pageError: Record<string, unknown>;
-  __pageSchemas: Record<string, PageValidationSchemas | undefined>;
+export type LoaderState = {
+  loaderData: Record<string, unknown>;
+  pageError: Record<string, unknown>;
+  pageSchemas: Record<string, PageValidationSchemas | undefined>;
 };
 
-const runLoader = async (
-  key: string,
-  route: unknown,
-  fetcher: (r: never) => Promise<unknown>,
-) => {
+export const LoaderStateKey: InjectionKey<LoaderState> = Symbol(
+  // unique per module
+  "kosmo-loader-state",
+);
+
+const createLoaderState = (): LoaderState => {
+  return { loaderData: {}, pageError: {}, pageSchemas: {} };
+};
+
+const runLoader = async (key: string, fetcher: () => unknown) => {
   if (typeof window === "undefined" || !window.__KOSMO_HYDRATION_DATA__) {
-    return fetcher(route as never);
+    return fetcher();
   }
   return key in window.__KOSMO_HYDRATION_DATA__
     ? window.__KOSMO_HYDRATION_DATA__[key]
-    : fetcher(route as never);
+    : fetcher();
 };
 
 /**
  * Installs a beforeResolve guard that validates each matched page's contract,
- * then runs its loader (layouts + leaf) before navigation commits,
+ * then runs its page loader before navigation commits,
  * so a rejected page never fetches and components read data synchronously at render -
  * no onServerPrefetch, no Suspense.
  *
  * A layout can wrap multiple pages with different contracts, so it has none of its own:
- * only routes carrying a `schemaLoader` validate,
- * and only the page wrapper provides that schema to the hooks.
+ * only page routes carry a `routeLoader` and `schemaLoader` - layouts are UI-only.
  * */
-const installLoaderGuard = (router: RouterWithLoaderData) => {
-  router.__loaderData = {};
-  router.__pageError = {};
-  router.__pageSchemas = {};
-
+const installLoaderGuard = (router: Router, state: LoaderState) => {
   router.beforeResolve(async (to) => {
-    const data: RouterWithLoaderData["__loaderData"] = {};
-    const schemas: RouterWithLoaderData["__pageSchemas"] = {};
+    const data: LoaderState["loaderData"] = {};
+    const schemas: LoaderState["pageSchemas"] = {};
 
-    router.__pageError = {};
+    state.pageError = {};
 
     for (const { name, meta } of to.matched) {
-      if (!name || typeof name !== "string" || !meta?.module) {
+      if (!name || typeof name !== "string" || !meta) {
         continue;
       }
 
-      const key = (meta?.errorKey as string | undefined) ?? name;
+      const routeSource = meta.routeLoader as
+        | MaybeLoader<PageRouteLoaderDefinition>
+        | undefined;
+
+      const schemaSource = meta.schemaLoader as
+        | MaybeLoader<PageValidationSchemas>
+        | undefined;
+
+      if (!routeSource && !schemaSource) {
+        continue;
+      }
+
+      const key = (meta.errorKey as string | undefined) ?? name;
 
       try {
         /**
          * Validate the page contract before its loader runs:
-         * a page that rejects its query must not fetch data for it,
+         * a page with invalid params or query must not fetch data for it,
          * and its failure must be the `ValidationError`,
          * not the `FetchError` of a request the loader should never have made.
          * */
-        if (meta.schemaLoader) {
-          const loaded = await (meta.schemaLoader as PageSchemaLoader)();
-          const schema = unwrapPageSchema(loaded);
+        let schema: PageValidationSchemas | undefined;
 
+        if (schemaSource) {
+          schema = await resolveModule(schemaSource);
           schemas[name] = schema;
-
-          validatePage(schema, {
-            params: to.params as Record<string, unknown>,
-            query: to.query as Record<string, unknown>,
-          });
         }
 
-        const { loader } =
-          typeof meta.module === "function" //
-            ? await meta.module()
-            : {};
+        const { params, query } = validatePage(schema, {
+          params: { ...to.params },
+          query: { ...to.query },
+        });
 
-        if (loader) {
-          await runLoader(name, to, loader as never).then((v) => {
+        if (routeSource) {
+          const { loader } = await resolveModule(routeSource);
+
+          if (typeof loader === "function") {
+            const value = await runLoader(name, () => {
+              return loader({ params, query, signal: undefined });
+            });
+
             // undefined does not survive JSON.stringify, thus null
-            data[name] = v ?? null;
-          });
+            data[name] = value ?? null;
+          }
         }
       } catch (error) {
         if (!errorPages[key] || !isOperationalError(error)) {
           throw error;
         }
-        router.__pageError[key] = error;
+        state.pageError[key] = error;
       }
     }
 
-    router.__loaderData = data;
-    router.__pageSchemas = schemas;
+    state.loaderData = data;
+    state.pageSchemas = schemas;
 
     // consumed: clear so client navigations refetch, and click-handlers don't reuse
     if (typeof window !== "undefined") {
@@ -147,13 +163,16 @@ export const createRouters = (
         ? createSSRApp(app)
         : createApp(app);
 
+      const state = createLoaderState();
+      component.provide(LoaderStateKey, state);
+
       const router = createRouter({
         history: createWebHistory(base),
         routes,
         strict: true,
       });
 
-      installLoaderGuard(router as never);
+      installLoaderGuard(router, state);
 
       component.use(router);
 
@@ -173,15 +192,18 @@ export const createRouters = (
     async serverRouter(url) {
       const component = createSSRApp(app);
 
+      const state = createLoaderState();
+      component.provide(LoaderStateKey, state);
+
       const router = createRouter({
         history: createMemoryHistory(base),
         routes,
         strict: true,
-      }) as RouterWithLoaderData;
+      });
 
       // must be installed before push - the initial navigation
       // would otherwise skip the guard
-      installLoaderGuard(router);
+      installLoaderGuard(router, state);
 
       let { pathname } = url;
 
@@ -221,7 +243,7 @@ export const createRouters = (
         }
       }
 
-      return { component, loaderData: router.__loaderData };
+      return { component, loaderData: state.loaderData };
     },
   };
 };

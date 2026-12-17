@@ -31,7 +31,12 @@ The file is `error.tsx`, `error.vue`, `error.svelte` or `error.mdx`,
 matching the folder's frontend stack.
 It is seeded when created empty, like `page.*` and `layout.*`.
 
-> Page validation runs before the loader, so an invalid page never runs its loader.
+Page validation runs before the route's loader, so an invalid page never runs its loader.
+
+::: tip Error files are UI-only
+They do not validate or load route data, and `useLoaderData()` is page-only -
+it has nothing to read in an error page.
+:::
 
 ## Nearest ancestor wins
 
@@ -58,14 +63,15 @@ Only **operational errors**:
 | `FetchError` | a fetch client call that returned a non-2xx status or failed in transport |
 | `HTTPError` | an explicitly thrown status/message from application code |
 
-The page contract is validated before the page's own loader,
+The page contract is validated before the route's loader in `index.ts` runs,
 so a `ValidationError` wins over anything that loader would have fetched.
 
 - React Router awaits loaders, so a loader throw reaches the route's `ErrorBoundary`.
 - Vue's loader guard awaits loaders and records operational failures for the route wrapper.
-- Svelte's and MDX's routers catch page loader failures alongside validation.
-- Solid's router does not await `preload` on the server; the route error boundary observes
-the route data promise, so a rejected loader still renders the error file.
+- Svelte's and MDX's routers catch route loader failures alongside validation.
+- Solid's router does not await the route loader on the server;
+the route error boundary observes the route data promise,
+so a rejected loader still renders the error file.
 
 A rendering bug is not caught. It continues to the layout's
 [error boundary](/frontend/error-boundaries), so the error file stays a data-layer page,
@@ -90,6 +96,13 @@ type PageErrorProps = {
   query?: Record<string, unknown>;
 };
 ```
+
+`params` and `query` are the **raw** values the router matched, in every framework -
+they are not validated or coerced like the loader context or the page's `_/use` hooks.
+
+A failed validation may never have produced coerced values at all,
+so params stay strings and query values keep the router's original strings and arrays.
+Treat them as diagnostic context for the failed request, not as typed route data.
 
 `error` is a real class instance, so `instanceof` works when you need class-specific fields:
 
@@ -185,7 +198,7 @@ class FetchError extends Error {
 
 ## HTTPError
 
-Throw `HTTPError` from application code - a page loader, a layout loader, or another component -
+Throw `HTTPError` from application code - a route loader in `index.ts`, or a component -
 when you want a specific status and message to reach the nearest error file:
 
 ```ts
@@ -226,9 +239,12 @@ export default errorPageFactory((props) => {
 });
 ```
 
-The page contract is validated in the route loader, before the page's own loader runs.
-The loader loads the page's schema, validates params/query, and then runs the page loader;
-it does not pass validated data downstream.
+The page contract is validated in the route loader wrapper,
+before the route's `loader` in `index.ts` runs.
+
+The wrapper loads the page's schema, validates params/query, and then calls the route loader
+with the validated context.
+
 A `ValidationError` reaches React Router's route `ErrorBoundary`, which renders the nearest `error.tsx`.
 
 `useParams()` / `useSearchParams()` only coerce the already-validated page values.
@@ -257,8 +273,11 @@ export default errorPageFactory((props) => {
 });
 ```
 
-The page contract is validated in the route `preload`, before the page's own `preload` runs.
-The `<ErrorBoundary>` observes the route data promise, so the error file renders even when the page never reads loader data.
+The page contract is validated in the route preload wrapper,
+before the route's `loader` in `index.ts` runs.
+
+The `<ErrorBoundary>` observes the route data promise,
+so the error file renders even when the page never reads loader data.
 
 `useParams()` / `useSearchParams()` only coerce the already-validated page values.
 
@@ -285,7 +304,9 @@ const props = defineProps<PageErrorProps>();
 </template>
 ```
 
-The page contract is validated in the router's loader guard, before the page's own loader runs.
+The page contract is validated in the router's loader guard,
+before the route's `loader` in `index.ts` runs.
+
 A `ValidationError` is recorded on the route, and the route wrapper renders the nearest `error.vue`.
 
 ### Imported prop types and TypeScript 7
@@ -331,7 +352,7 @@ const props = defineProps<PageErrorProps>();
 </section>
 ```
 
-The router validates the page contract and runs the page loader in one step.
+The router validates the page contract and runs the route loader in one step.
 
 An operational failure becomes `pageError` and renders the nearest `error.svelte` as the page,
 inside the route's layouts. Page hooks read the validated values; layouts get raw values.
@@ -366,7 +387,7 @@ the seeded `error.mdx` uses it to show the message and reset button.
 
 ## SSR and CSR
 
-Validation runs on both sides, before the page loader, so an invalid page never starts its fetch.
+Validation runs on both sides, before the route loader, so an invalid page never starts its fetch.
 Under SSR, the error file renders in the server pass where the framework boundary supports it:
 
 - React Router renders it from the loader error through the route `ErrorBoundary`;
@@ -380,9 +401,9 @@ so that case still falls back to the CSR shell and the error file renders on the
 An asynchronous loader failure follows the same framework rules:
 
 - Vue's loader guard records operational failures for the route wrapper.
-- Svelte's and MDX's routers record page loader failures alongside validation.
-- Solid's route error boundary observes the preload promise,
-so a rejected loader renders the error file even when the page never reads `props.data`.
+- Svelte's and MDX's routers record route loader failures alongside validation.
+- Solid's route error boundary observes the route data promise,
+so a rejected loader renders the error file even when the page never reads its data.
 
 A rendering failure still follows the normal
 [SSR&nbsp;recovery&nbsp;rules](/frontend/server-side-render#fetch-errors-and-recovery).

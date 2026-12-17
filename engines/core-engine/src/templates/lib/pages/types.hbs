@@ -26,6 +26,16 @@ export type QueryMap = {
 {{/each}}
 };
 
+export type LoaderDataMap = {
+{{#each routes}}
+  {{#if loaderType}}
+  "{{name}}": import("{{ createImport 'libPages' name 'types' }}").{{loaderType.id}};
+  {{else}}
+  "{{name}}": undefined;
+  {{/if}}
+{{/each}}
+};
+
 {{#if routes.length}}
 export type LinkProps =
   {{#each routes}}

@@ -1,8 +1,24 @@
-import type { StaticParamsMap } from "{{ createImport 'libCore' }}";
+import type { PageRouteLoaderDefinition } from "kosmojs";
+
+import type {
+  ParamsMap,
+  QueryMap,
+  StaticParamsMap,
+} from "{{ createImport 'libCore' }}";
 
 type ParamRefinementSlots<T extends readonly unknown[]> = {
   [K in keyof T]: unknown;
 };
+
+export type PageRouteDefinition<
+  Name extends keyof StaticParamsMap,
+  LoaderData = unknown,
+> = PageRouteLoaderDefinition<
+  ParamsMap[Name],
+  QueryMap[Name],
+  LoaderData,
+  StaticParamsMap[Name]
+>;
 
 export const defineRoute = <
   Name extends keyof StaticParamsMap,
@@ -12,8 +28,9 @@ export const defineRoute = <
     ? []
     : ParamRefinementSlots<StaticParamsMap[Name]>,
   _Query extends object = {},
->(): void => {};
-
-export const defineStaticParams = <T extends keyof StaticParamsMap>(
-  variants: Array<StaticParamsMap[T]>,
-) => variants;
+  LoaderData = unknown,
+>(
+  options?: PageRouteDefinition<Name, LoaderData>,
+): PageRouteDefinition<Name, LoaderData> => {
+  return options ?? ({} as PageRouteDefinition<Name, LoaderData>);
+};

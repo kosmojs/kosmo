@@ -159,19 +159,32 @@ describe("vitest harness: env files", async ({ afterAll }) => {
       `;
     });
 
-    await project.createPageRoutes([{ name: ROUTE }]);
+    await project.createPageRoutes([{ name: ROUTE }], () => {
+      return `
+        import { defineRoute } from "_/pages";
+
+        export default defineRoute<
+          "${ROUTE}",
+          [],
+          {},
+          { env: string | null; common: string | null }
+        >({
+          loader() {
+            return {
+              env: process.env.TEST_ENV ?? null,
+              common: process.env.COMMON_ENV ?? null,
+            };
+          },
+        });
+      `;
+    });
 
     await project.createPageRouteFiles(
       [{ name: ROUTE, file: "page" }],
       async () => {
         return () => {
           return `
-            import { useLoaderData } from "react-router";
-
-            export const loader = () => ({
-            env: process.env.TEST_ENV ?? null,
-            common: process.env.COMMON_ENV ?? null,
-            });
+            import { useLoaderData } from "_/use";
 
             export default function Page() {
             const { env, common } = useLoaderData();

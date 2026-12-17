@@ -8,7 +8,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: next.js migration, tanstack start, tanstack router, trpc, server actions, use server,
+      content: >-
+        next.js migration, tanstack start, tanstack router, trpc, server actions, use server,
         route groups, parallel routes, intercepting routes, loading.tsx, error.tsx, not-found.tsx,
         revalidatePath, revalidateTag, ISR, next/image, next/font, validateSearch, routeTree.gen.ts,
         middleware.ts, createServerFn, RSC, react server components, app router equivalent
@@ -125,9 +126,10 @@ layout or [app.*](/frontend/layouts#global-layout-via-app-file) level.
 Backend errors are separate and centralize in [api/errors.ts](/backend/error-handling).
 
 ::: tip Suspense is your responsibility
-KosmoJS ships no `<Suspense>` boundary on purpose - one app-wide boundary collapses the whole page to a single fallback.
+KosmoJS ships no `<Suspense>` boundary on purpose -
+one app-wide boundary collapses the whole page to a single fallback.
 Scope it yourself.
-[Details&nbsp;›](/frontend/data-preload#suspense-is-your-responsibility)
+[Details&nbsp;›](/frontend/data-loaders#solidjs-and-suspense)
 :::
 
 ### Nested layouts, and do they persist state?
@@ -140,8 +142,9 @@ It remounts only when navigation leaves its subtree.
 
 ### `beforeLoad` and `validateSearch`
 
-There is no proprietary `beforeLoad`-style hook - your framework's primitives are untouched,
-so use React Router's `loader`, Solid Router's `preload`, or Vue Router's navigation guards directly.
+There is no proprietary `beforeLoad`-style hook - route loaders are the framework-neutral data hook,
+defined in the route's `defineRoute` options in `pages/**/index.ts`.
+Vue Router's navigation guards remain available for framework-level pre-load checks and redirects.
 
 Page routes validate search params through the third `defineRoute` argument in `pages/**/index.ts`:
 
@@ -152,10 +155,10 @@ export default defineRoute<"users", [], {
 }>();
 ```
 
-The values are coerced and checked before the page renders;
+The values are coerced and checked before the route loader and page render;
 failures reach the nearest [error&nbsp;file](/frontend/validation/errors).
-This is runtime validation, not a typed `useSearch()` -
-the framework's own hook still returns the router's values.
+This is runtime validation, not a `validateSearch`-style typed hook replacement -
+the framework's own native hook still returns the router's raw values.
 
 [Details&nbsp;›](/frontend/validation/query)
 
@@ -194,13 +197,16 @@ so you get the API boundary without the round-trip cost.
 
 ### Loaders, and `loaderDeps` / staleness
 
-Loaders work the way you expect: `export loader` on React, Vue, Svelte and MDX,
-`export preload` on SolidJS - the loader simply being your fetch client's method exported under the name the router expects.
+Loaders and `staticParams` are defined once in the route's `index.ts` as properties of `defineRoute`,
+the same in every framework, and read with `useLoaderData` from `_/use`.
+The fourth type argument is the loaded data type; the loader receives validated,
+typed `params`, `query` and an optional abort `signal` where the framework's router exposes one.
 
 There is **no built-in loader cache** and no `loaderDeps`/staleness model.
-React and Solid reuse the in-flight result for that navigation; Solid's `preload` results are reused by `createAsync`.
+React and Solid reuse the in-flight result for that navigation;
+the other frameworks serialize and reuse it across hydration.
 For real caching, enable [TanStack Query](/frontend/tanstack-query) - a first-class option.
-[Details&nbsp;›](/frontend/data-preload#page-integration)
+[Details&nbsp;›](/frontend/data-loaders)
 
 ### `revalidatePath` / `revalidateTag` / ISR
 

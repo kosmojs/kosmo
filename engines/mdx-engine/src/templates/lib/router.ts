@@ -1,12 +1,12 @@
+import type { RouterFactoryReturn } from "kosmojs";
+import { createRouterFactory } from "kosmojs/pages";
 import type { ComponentType } from "preact";
 
 import {
   createRouter,
-  createRouterFactory,
   type RawRoute,
   type Route,
   type RouteComponent,
-  type RouterFactoryReturn,
 } from "./base";
 
 export const createRouters = (
@@ -19,7 +19,10 @@ export const createRouters = (
     components: Record<string, ComponentType<never>>;
   },
 ): {
-  clientRouter: () => RouterFactoryReturn<Promise<RouteComponent>>;
+  clientRouter: () => RouterFactoryReturn<
+    Promise<RouteComponent>,
+    { routes: Array<RawRoute> }
+  >;
   serverRouter: (
     url: URL,
   ) => RouterFactoryReturn<Promise<RouteComponent>, { route: Route }>;
@@ -39,5 +42,5 @@ export const createRouters = (
 export default createRouterFactory<
   RawRoute,
   Promise<RouteComponent>,
-  { server: { route: Route } }
+  { client: { routes: Array<RawRoute> }; server: { route: Route } }
 >();

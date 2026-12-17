@@ -1,6 +1,5 @@
+import type { PageValidationSchemas } from "kosmojs";
 import { type InjectionKey, inject, provide } from "vue";
-
-import type { PageValidationSchemas } from "./base";
 
 type PageSchemaContextValue = {
   name: string;

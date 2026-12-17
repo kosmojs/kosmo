@@ -12,10 +12,9 @@ import { pathExists } from "../paths";
 import { renderToFile } from "../render";
 
 /**
- * Cache version;
- * used to invalidate stale cache files when cache schema updated
+ * Cache version; used to invalidate stale cache files when cache schema updated.
  * */
-const VERSION = "002";
+const VERSION = "003";
 
 export const cacheFactory: RouteResolverCacheFactory = ({
   projectRoot,

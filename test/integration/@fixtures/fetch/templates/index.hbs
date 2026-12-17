@@ -1,0 +1,14 @@
+import { defineRoute } from "_/pages";
+import f from "_/fetch";
+import { formDataFactory } from "_/@testUtils";
+
+export default defineRoute<"{{name}}", [], {}, any>({
+  loader() {
+    return f["{{route}}"].{{method}}(
+      {{params}},
+      {
+        {{#each payload}}"{{key}}": {{val}},{{/each}}
+      },
+    );
+  },
+});

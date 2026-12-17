@@ -134,6 +134,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["env.d.ts", templates.libEnvD],
         ["PageSchema.tsx", templates.libPageSchema],
         ["use.ts", templates.libUse],
+        ["csr/index.ts", templates.libCsr],
+        ["ssr/index.ts", templates.libSsr],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],
         ["pageSamples/page.tsx", templates.libPageSamplesPage],

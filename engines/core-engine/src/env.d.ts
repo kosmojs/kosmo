@@ -1,5 +1,6 @@
 declare module "{{ createImport 'libCore' }}" {
   export type ParamsMap = Record<string, Record<string, unknown>>;
+  export type QueryMap = Record<string, Record<string, unknown>>;
   export type StaticParamsMap = Record<string, readonly unknown[]>;
 }
 

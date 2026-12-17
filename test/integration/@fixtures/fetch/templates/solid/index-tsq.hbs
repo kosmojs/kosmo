@@ -1,0 +1,22 @@
+import { defineRoute } from "_/pages";
+import { getQueryClient } from "_/query";
+import f from "_/fetch";
+import { formDataFactory } from "_/@testUtils";
+
+const queryOptions = () => ({
+  queryKey: ["{{route}}:{{loaderHash}}"],
+  queryFn: () => {
+    return f["{{route}}"].{{method}}(
+      {{params}},
+      {
+        {{#each payload}}"{{key}}": {{val}},{{/each}}
+      },
+    );
+  },
+});
+
+export default defineRoute<"{{name}}", [], {}, void>({
+  loader() {
+    return getQueryClient().prefetchQuery(queryOptions());
+  },
+});

@@ -35,6 +35,8 @@ export const redirects = [
   ["/cli/sidecar.html", "/cli/folder.html"],
   // fetch utilities moved to routing utilities
   ["/fetch/utilities.html", "/routing/utilities.html"],
+
+  ["/frontend/data-preload.html", "/frontend/data-loaders.html"],
 ];
 
 /*
@@ -514,8 +516,8 @@ export default defineConfig({
               link: "/frontend/layouts",
             },
             {
-              text: "Data / Preload",
-              link: "/frontend/data-preload",
+              text: "Data Loaders",
+              link: "/frontend/data-loaders",
             },
             {
               text: "Validation",
@@ -542,7 +544,7 @@ export default defineConfig({
               ],
             },
             {
-              text: "The _/use Hooks",
+              text: "_/use Hooks",
               docFooterText: "Frontend - _/use Hooks",
               link: "/frontend/hooks",
             },

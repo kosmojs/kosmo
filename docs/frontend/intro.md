@@ -1,12 +1,14 @@
 ---
 title: Frontend Overview
-description: Integrate KosmoJS directory-based routing with React, SolidJS, Vue, Svelte, or MDX.
-  Automatic route configuration, type-safe navigation, and optimized lazy loading
-  for modern frontend applications.
+description: >-
+    Integrate KosmoJS directory-based routing with React, SolidJS, Vue, Svelte, or MDX.
+    Automatic route configuration, type-safe navigation,
+    and optimized lazy loading for modern frontend applications.
 head:
   - - meta
     - name: keywords
-      content: react, solidjs, vue, svelte, mdx,
+      content: >-
+        react, solidjs, vue, svelte, mdx,
         automated routing, code splitting, type-safe navigation, lazy loading
 ---
 
@@ -71,9 +73,10 @@ src/<folder>/
 
 | File | What&nbsp;it&nbsp;is |
 |---|---|
-| `<route>/index.ts` | **The route**. Its folder path becomes the URL. |
-| `<route>/page.*` | Renders the route. Only works **next to an `index.ts`**. |
-| `<route>/layout.*` | Wraps that folder and everything beneath it. Only works **inside a route folder**. [Details&nbsp;›](/frontend/layouts) |
+| `<route>/index.ts` | **The route**. Its folder path becomes the URL; declares params/query schema, `staticParams` and the optional `loader`. |
+| `<route>/page.*` | Renders the route as UI only. Only works **next to an `index.ts`**. |
+| `<route>/layout.*` | Wraps that folder and everything beneath it as UI only. Only works **inside a route folder**. [Details&nbsp;›](/frontend/layouts) |
+| `<route>/error.*` | Renders data-layer failures for that route and its descendants. |
 | `404.*` | The catch-all [error page](/frontend/error-pages) for unmatched URLs. |
 | anything&nbsp;else | A colocated helper - never a route. |
 

@@ -2,7 +2,7 @@ import type { RequestContext } from "kosmojs/fetch/transport";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { store } from "{{ createImport 'lib' 'ssr/store' }}";
-import { renderWrapper } from "{{ createImport 'libEntry' 'server' }}";
+import { renderWrapper } from "{{ createImport 'lib' 'ssr' }}";
 
 export { default as backendApp } from "virtual:kosmo/backend-app";
 

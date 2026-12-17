@@ -10,8 +10,9 @@ export type NavigationTemplates = {
   layout: () => string;
   // links to the item pages, a link out of the app, a data-reload link
   index: (data: { missingHref: string }) => string;
-  // nav/[id] - a loader echoing the id (slow for id "slow"), a click counter,
-  // links to siblings and a navigate() button
+  // nav/[id] route contract - a loader echoing the id (slow for id "slow")
+  itemIndex: () => string;
+  // nav/[id] page - a click counter, links to siblings and a navigate() button
   item: () => string;
 };
 
@@ -44,7 +45,9 @@ export const createNavigationTests = async (
   const base = sourceFolder.config.frontend?.base || "/";
 
   const teardown = await bootstrapProject(async () => {
-    await createPageRoutes([...routes]);
+    await createPageRoutes([...routes], ({ name }) => {
+      return name === "nav/[id]" ? templates.itemIndex() : "";
+    });
     await createPageRouteFiles([...routes], async ({ name, file }) => {
       return () => {
         if (file === "layout") {

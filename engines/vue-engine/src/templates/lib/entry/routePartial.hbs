@@ -7,41 +7,22 @@
   name: "{{name}}",
   {{/if}}
   {{#if component}}
-  {{#if @root.lazyLoad}}
-  component: defineAsyncComponent(
-    async () => withOperationalErrorGuard(
-      "{{name}}",
-      "{{errorKey}}",
-      await {{component}}().then((e) => e.default),
-      {{#unless layout}}
-      {{component}}_schema_loader,
-      {{/unless}}
-    ),
-  ),
+  component: createPageComponent({
+    name: "{{name}}",
+    key: "{{errorKey}}",
+    component: {{component}}_component,
+    {{#unless layout}}
+    schemaLoader: {{component}}_schemas,
+    {{/unless}}
+    lazy: {{#if @root.lazyLoad}}true{{else}}false{{/if}},
+  }),
   meta: {
-    module: {{component}},
     errorKey: "{{errorKey}}",
     {{#unless layout}}
-    schemaLoader: {{component}}_schema_loader,
+    routeLoader: {{component}}_route,
+    schemaLoader: {{component}}_schemas,
     {{/unless}}
   },
-  {{else}}
-  component: withOperationalErrorGuard(
-    "{{name}}",
-    "{{errorKey}}",
-    {{component}}.default,
-    {{#unless layout}}
-    {{component}}_schema_loader,
-    {{/unless}}
-  ),
-  meta: {
-    module: async () => {{component}},
-    errorKey: "{{errorKey}}",
-    {{#unless layout}}
-    schemaLoader: {{component}}_schema_loader,
-    {{/unless}}
-  },
-  {{/if}}
   {{/if}}
   {{#if children.length}}
   children: [ {{#each children}}{{> routePartial}}, {{/each}}],

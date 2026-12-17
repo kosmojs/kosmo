@@ -1,6 +1,5 @@
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query";
-import { useLoaderData } from "react-router";
-import { getQueryClient } from "_/query";
+import { HydrationBoundary, useQuery } from "@tanstack/react-query";
+import { useLoaderData } from "_/use";
 import f from "_/fetch";
 import { formDataFactory } from "_/@testUtils";
 
@@ -16,15 +15,9 @@ const queryOptions = () => ({
   },
 });
 
-export const loader = async () => {
-  const client = getQueryClient();
-  await client.prefetchQuery(queryOptions());
-  return dehydrate(client);
-};
-
 function Reader() {
   const { data } = useQuery(queryOptions());
-  return <div id="{{file}}-data">{JSON.stringify(data)}</div>;
+  return <div id="page-data">{JSON.stringify(data)}</div>;
 }
 
 export default function Page() {

@@ -94,6 +94,8 @@ export type PageRoute = Omit<RouteEntry, "honoPattern" | "h3Pattern"> & {
   };
   typeDeclarations?: Array<TypeDeclaration>;
   validationDefinitions?: Array<PageValidationDefinition>;
+  // the fourth `defineRoute` generic - the loader's data type
+  loaderType: { id: string; text: string } | undefined;
   // absolute path to referenced files
   referencedFiles?: Array<string>;
 };
@@ -103,6 +105,24 @@ export type PageFile = RouteEntry;
 export type PageLayout = RouteEntry;
 
 export type PageError = RouteEntry;
+
+export type PageRouteLoaderDefinition<
+  Params = Record<string, unknown>,
+  Query = Record<string, unknown>,
+  LoaderData = unknown,
+  StaticParams = unknown,
+> = {
+  staticParams?: Array<StaticParams>;
+  loader?: (context: {
+    params: Params;
+    query: Query;
+    signal?: AbortSignal | undefined;
+  }) => LoaderData | Promise<LoaderData>;
+};
+
+export type LazyLoader<T> = () => Promise<{ default: T }>;
+
+export type MaybeLoader<T> = T | LazyLoader<T>;
 
 /**
  * Props every per-route `error.<ext>` component receives.
@@ -166,7 +186,10 @@ export type ApiRouteResolverCache = {
 export type PageRouteResolverCache = {
   hash: number;
   referencedFiles: Record<string, number>;
-} & Pick<PageRoute, "params" | "typeDeclarations" | "validationDefinitions">;
+} & Pick<
+  PageRoute,
+  "params" | "typeDeclarations" | "validationDefinitions" | "loaderType"
+>;
 
 export type RouteResolverCacheFactory = <
   T extends "api" | "pages",

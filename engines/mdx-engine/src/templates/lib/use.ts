@@ -1,15 +1,12 @@
+import type { PageValidationSchemas } from "kosmojs";
+import { coercePageData, navigateHref } from "kosmojs/pages";
 import { useContext } from "preact/hooks";
 
-import {
-  coercePageData,
-  navigateHref,
-  PageErrorContext,
-  PageSchemaContext,
-  RouterContext,
-} from "./base";
+import { PageErrorContext, PageSchemaContext, RouterContext } from "./base";
 
 import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
 import type {
+  LoaderDataMap,
   ParamsMap,
   QueryMap,
 } from "{{ createImport 'libPages' 'types' }}";
@@ -32,7 +29,10 @@ export function usePageError() {
 
 const usePageValues = () => {
   const route = useRoute();
-  const schema = useContext(PageSchemaContext);
+
+  const schema = useContext<PageValidationSchemas | undefined>(
+    PageSchemaContext,
+  );
 
   if (!schema) {
     // a layout has no page schema, so the hooks expose the router's raw values
@@ -73,14 +73,14 @@ export function useSearchParams<
 }
 
 /**
- * Reads loader data for the current page or one of its layouts.
- * Without a key, returns the page's own data.
- * For a layout, pass its path-qualified name (e.g. "dashboard/layout") -
- * a hook can't tell which layout it runs in.
+ * Reads the current page's loader data from the loader defined in its `index.ts`.
+ * Page-only: layouts and error pages have no route loader data.
  * */
-export const useLoaderData = <T>(key?: string): T | undefined => {
+export const useLoaderData = <
+  T extends keyof LoaderDataMap = keyof LoaderDataMap,
+>(): LoaderDataMap[T] => {
   const route = useRoute();
-  return route.loaderData?.[key || route.name] as T;
+  return route.loaderData?.[route.name] as LoaderDataMap[T];
 };
 
 /**

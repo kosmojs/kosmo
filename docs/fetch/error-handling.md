@@ -7,7 +7,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: fetch error handling, ValidationError, error boundary, try-catch,
+      content: >-
+        fetch error handling, ValidationError, error boundary, try-catch,
         network errors, loader errors, tanstack query errors, throwOnError
 ---
 
@@ -211,8 +212,8 @@ failed load should hand off to the same layout-level boundary as everything else
 
 ### Route loaders
 
-A fetch call inside a route `loader` (React Router), `preload` (Solid), a Vue guard,
-or the Svelte/MDX router reaches the route's data-error channel.
+A fetch call inside the route's `loader` in `index.ts` reaches the route's data-error channel
+in every framework.
 
 If the route or an ancestor has an [`error.<ext>`](/frontend/validation/errors) file,
 it renders the `FetchError` there.

@@ -1,0 +1,13 @@
+<script lang="ts">
+  import type { PageErrorProps } from "kosmojs";
+
+  let { kind, error }: PageErrorProps = $props();
+  const e = error as any;
+</script>
+
+<div
+  data-loader-error
+  data-kind={kind}
+  data-target={String(e.target ?? "")}
+  data-message={e.message ?? ""}
+></div>

@@ -23,7 +23,7 @@ export default defineRoute<"users/[id]", [
 ```
 
 `pages/users/[id]/page.tsx` renders the page.
-A request to `/users/abc` throws a `ValidationError` before the page's loader runs
+A request to `/users/abc` throws a `ValidationError` before the route's loader runs
 and before that component mounts; the nearest [error file](/frontend/validation/errors) renders it.
 
 ## Numeric coercion

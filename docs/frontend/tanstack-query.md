@@ -1,12 +1,14 @@
 ---
 title: TanStack Query
-description: Integrate TanStack Query with KosmoJS. Build your app around the query
+description: >-
+    Integrate TanStack Query with KosmoJS. Build your app around the query
     provider using the client from _/query, prefetch in loaders for warm SSR with no
     duplicated payload, and read with useQuery. Per-framework guides for React, SolidJS, Vue and Svelte.
 head:
   - - meta
     - name: keywords
-      content: tanstack query, react query, solid query, vue query, svelte query,
+      content: >-
+        tanstack query, react query, solid query, vue query, svelte query,
         AppProvider, QueryClientProvider, VueQueryPlugin,
         getQueryClient, createQueryClient, dehydrate, hydrate, HydrationBoundary,
         generateHydrationScript, ssr warmup, hydration, useQuery, mutations, invalidateQueries
@@ -57,8 +59,8 @@ Beyond these two, KosmoJS does not wrap TanStack's SSR machinery in a
 proprietary helper - warm SSR uses TanStack's own `dehydrate` and
 `HydrationBoundary` directly, shown per framework in [SSR Warmup](#ssr-warmup-advanced) below.
 
-MDX folders render static HTML with no client runtime, so TanStack Query is not
-available there - fetch data with an MDX `loader` instead (see [MDX](/frontend/mdx)).
+TanStack Query is not available on MDX folders,
+fetch data with a route [loader](/frontend/data-loaders) instead.
 
 ## Basic Usage
 
@@ -176,9 +178,11 @@ you wire it yourself with TanStack Query's own SSR primitives -
 
 This is intentional: KosmoJS provides the client and gets out of the way,
 so you use TanStack's documented, framework-native APIs directly.
+
 The mechanism is the same across frameworks -
-prefetch into the request client, `dehydrate` it, carry the snapshot to the client,
-`hydrate` (or wrap in `HydrationBoundary`) - but the exact idiom is each adapter's own.
+prefetch into the request client inside the route `loader` in `index.ts`, `dehydrate` it,
+carry the snapshot to the client, `hydrate` (or wrap in `HydrationBoundary`) -
+but the exact idiom is each adapter's own.
 Follow your framework's official SSR guide:
 
 - React - https://tanstack.com/query/latest/docs/framework/react/guides/ssr
@@ -186,8 +190,8 @@ Follow your framework's official SSR guide:
 - Vue - https://tanstack.com/query/latest/docs/framework/vue/guides/ssr
 - Svelte - https://tanstack.com/query/latest/docs/framework/svelte/ssr
 
-The one KosmoJS-specific detail: get the request-scoped client from
-`getQueryClient()` (import from `_/query`) in your loader,
+The one KosmoJS-specific detail: get the request-scoped client from `getQueryClient()`
+(import from `_/query`) in the route loader in `index.ts`,
 so the client you prefetch into is the same one the render reads.
 
 Use one shared query-options helper in both the loader and the component so the `queryKey` matches -
@@ -197,36 +201,37 @@ Sketches per framework - see the official guides above for the full picture:
 
 :::tabs key:frontend variant:code
 == React
+```ts
+// React: pages/users/[id]/index.ts
+import { dehydrate, type DehydratedState } from "@tanstack/react-query";
+import { defineRoute } from "_/pages";
+import { getQueryClient } from "_/query";
+import { queryOptions } from "@/queries/users";
+
+export default defineRoute<"users/[id]", [number], {}, DehydratedState>({
+  async loader({ params }) {
+    const client = getQueryClient();
+    await client.prefetchQuery(queryOptions(params.id));
+    return dehydrate(client);
+  },
+});
+```
+
 ```tsx
 // React: pages/users/[id]/page.tsx
-// Prefetch in the loader, dehydrate, then wrap the page in HydrationBoundary.
-// https://tanstack.com/query/latest/docs/framework/react/guides/ssr
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query";
-import { useLoaderData, useParams } from "react-router";
-import { getQueryClient } from "_/query";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-const queryOptions = (id: string) => ({
-  queryKey: ["users", id] as const,
-  queryFn: () => GET([id]),
-});
-
-export const loader = async ({ params }: { params: { id: string } }) => {
-  const client = getQueryClient();
-  await client.prefetchQuery(queryOptions(params.id));
-  return dehydrate(client);
-};
+// Wrap the page in HydrationBoundary; useLoaderData comes from _/use.
+import { HydrationBoundary, useQuery } from "@tanstack/react-query";
+import { useLoaderData, useParams } from "_/use";
+import { queryOptions } from "@/queries/users";
 
 function User() {
-  const { id } = useParams() as { id: string };
+  const { id } = useParams<"users/[id]">();
   const { data } = useQuery(queryOptions(id));
   return <div>{data?.name}</div>;
 }
 
 export default function Page() {
-  const state = useLoaderData();
+  const state = useLoaderData<"users/[id]">();
   return (
     <HydrationBoundary state={state}>
       <User />
@@ -236,71 +241,64 @@ export default function Page() {
 ```
 
 == Solid
+```ts
+// Solid: pages/users/[id]/index.ts
+// Solid Query rehydrates through Solid's generateHydrationScript(),
+// which the SSR entry already emits - there is no HydrationBoundary.
+import { defineRoute } from "_/pages";
+import { getQueryClient } from "_/query";
+import { queryOptions } from "@/queries/users";
+
+export default defineRoute<"users/[id]", [number], {}, void>({
+  loader({ params }) {
+    return getQueryClient().prefetchQuery(queryOptions(params.id));
+  },
+});
+```
+
 ```tsx
 // Solid: pages/users/[id]/page.tsx
-// Solid Query rehydrates through Solid's generateHydrationScript(),
-// which the SSR entry already emits - so there is no HydrationBoundary to place.
-// Prefetch into the request client and the cache crosses to the browser automatically.
-// https://tanstack.com/query/latest/docs/framework/solid/guides/ssr
 import { useQuery } from "@tanstack/solid-query";
-import { useParams } from "@solidjs/router";
-import { getQueryClient } from "_/query";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-const queryOptions = (id: string) => ({
-  queryKey: ["users", id],
-  queryFn: () => GET([id]),
-});
-
-export const preload = ({ params }: { params: { id: string } }) =>
-  getQueryClient().prefetchQuery(queryOptions(params.id));
+import { useParams } from "_/use";
+import { queryOptions } from "@/queries/users";
 
 export default function Page() {
-  // Solid folders read params through Solid Router's own hook
-  const params = useParams();
+  const params = useParams<"users/[id]">();
   const query = useQuery(() => queryOptions(params.id));
   return <div>{query.data?.name}</div>;
 }
 ```
 
 == Vue
+```ts
+// Vue: pages/users/[id]/index.ts
+import { dehydrate, type DehydratedState } from "@tanstack/vue-query";
+import { defineRoute } from "_/pages";
+import { getQueryClient } from "_/query";
+import { queryOptions } from "@/queries/users";
+
+export default defineRoute<"users/[id]", [number], {}, DehydratedState>({
+  async loader({ params }) {
+    const client = getQueryClient();
+    await client.prefetchQuery(queryOptions(params.id));
+    return dehydrate(client);
+  },
+});
+```
+
 ```vue
 <!-- Vue: pages/users/[id]/page.vue -->
-<!-- Prefetch + dehydrate in the loader; hydrate the page's script setup.
-     https://tanstack.com/query/latest/docs/framework/vue/guides/ssr -->
-<script lang="ts">
-import { dehydrate } from "@tanstack/vue-query";
-import { getQueryClient } from "_/query";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-export const queryOptions = (id: string) => ({
-  queryKey: ["users", id],
-  queryFn: () => GET([id]),
-});
-
-export const loader = async ({ params }: { params: { id: string } }) => {
-  const client = getQueryClient();
-  await client.prefetchQuery(queryOptions(params.id));
-  return dehydrate(client);
-};
-</script>
-
 <script setup lang="ts">
 import { hydrate, useQuery } from "@tanstack/vue-query";
-import { useRoute } from "vue-router";
 import { getQueryClient } from "_/query";
-import { useLoaderData } from "_/use";
+import { useLoaderData, useParams } from "_/use";
+import { queryOptions } from "@/queries/users";
 
-hydrate(getQueryClient(), useLoaderData());
+const state = useLoaderData<"users/[id]">();
+hydrate(getQueryClient(), state);
 
-// Vue folders read params through Vue Router's own hook;
-// `_/use` on Vue exports useLoaderData only
-const route = useRoute();
-const { data } = useQuery(queryOptions(route.params.id as string));
+const { id } = useParams<"users/[id]">();
+const { data } = useQuery(queryOptions(id));
 </script>
 
 <template>
@@ -309,48 +307,45 @@ const { data } = useQuery(queryOptions(route.params.id as string));
 ```
 
 == Svelte
+```ts
+// Svelte: pages/users/[id]/index.ts
+import { dehydrate, type DehydratedState } from "@tanstack/svelte-query";
+import { defineRoute } from "_/pages";
+import { getQueryClient } from "_/query";
+import { queryOptions } from "@/queries/users";
+
+export default defineRoute<"users/[id]", [number], {}, DehydratedState>({
+  async loader({ params }) {
+    const client = getQueryClient();
+    await client.prefetchQuery(queryOptions(params.id));
+    return dehydrate(client);
+  },
+});
+```
+
 ```svelte
 <!-- Svelte: pages/users/[id]/page.svelte -->
-<!-- Prefetch + dehydrate in the loader; wrap the page in HydrationBoundary.
-     https://tanstack.com/query/latest/docs/framework/svelte/ssr -->
-<script module lang="ts">
-import { dehydrate } from "@tanstack/svelte-query";
-import { getQueryClient } from "_/query";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-export const queryOptions = (id: string) => ({
-  queryKey: ["users", id],
-  queryFn: () => GET([id]),
-});
-
-export const loader = async ({ params }: { params: { id: string } }) => {
-  const client = getQueryClient();
-  await client.prefetchQuery(queryOptions(params.id));
-  return dehydrate(client);
-};
-</script>
-
 <script lang="ts">
 import { HydrationBoundary, createQuery, useQueryClient } from "@tanstack/svelte-query";
 import { useParams, useLoaderData } from "_/use";
+import { queryOptions } from "@/queries/users";
 
 const params = useParams<"users/[id]">();
 const query = createQuery(() => queryOptions(params.id));
+const state = useLoaderData<"users/[id]">();
 </script>
 
-<HydrationBoundary state={useLoaderData()} queryClient={useQueryClient()}>
+<HydrationBoundary {state} queryClient={useQueryClient()}>
   <div>{query.data?.name}</div>
 </HydrationBoundary>
 ```
 :::
 
-`dehydrate` returns a snapshot of the request client's cache; import it from your
-`@tanstack/{framework}-query` package.
+`dehydrate` returns a snapshot of the request client's cache;
+import it from your `@tanstack/{framework}-query` package.
 
 On React, Vue and Svelte you carry that snapshot to the client
-(via the loader data) and hand it to `HydrationBoundary` or `hydrate`,
+(via the route loader data) and hand it to `HydrationBoundary` or `hydrate`,
 which merges it into the client cache before components read.
 
 Solid needs none of this - `generateHydrationScript()` carries the cache for you.

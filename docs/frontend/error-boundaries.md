@@ -1,11 +1,13 @@
 ---
 title: Error Boundaries
-description: Catch rendering errors with each framework's native error boundary at the layout level.
+description: >-
+    Catch rendering errors with each framework's native error boundary at the layout level.
     How boundaries behave during client rendering versus server-side rendering.
 head:
   - - meta
     - name: keywords
-      content: error boundary, react error boundary, getDerivedStateFromError,
+      content: >-
+        error boundary, react error boundary, getDerivedStateFromError,
         solidjs ErrorBoundary, vue onErrorCaptured, svelte boundary, preact useErrorBoundary,
         ssr error handling, render error, layout error boundary, kosmojs error boundaries
 ---
@@ -14,7 +16,7 @@ When a component throws while rendering, an error boundary catches it and shows 
 instead of letting the failure tear down the surrounding tree.
 
 This page is about **render errors**. Data-layer failures - params or query validation,
-a loader, a fetch client - are handled by a per-route
+the route loader, a fetch client - are handled by a per-route
 [`error.<ext>` file](/frontend/validation/errors) instead.
 
 KosmoJS doesn't ship its own boundary component or wrap your app in one -
@@ -190,8 +192,9 @@ But don't lean on it to turn a hard server-render failure into a graceful server
 a page that throws synchronously at the top of its render will not produce boundary fallback HTML on the server.
 
 Handle those at the source: guard the code that can throw,
-resolve data in a [loader or preload](/frontend/data-preload) so a failure surfaces through
-the framework's data channel before render, and keep the boundary for the in-tree errors it catches well.
+resolve data in the route's [loader](/frontend/data-loaders)
+so a failure surfaces through the framework's data channel before render,
+and keep the boundary for the in-tree errors it catches well.
 
 ## Where This Fits
 

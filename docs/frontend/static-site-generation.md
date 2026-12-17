@@ -1,13 +1,16 @@
 ---
 title: Static Site Generation
 description: >-
-    Pre-render React, SolidJS, Vue, Svelte and MDX pages to static HTML at build time with the KosmoJS SSG setup.
-    Declaring staticParams for dynamic routes per framework, building in CI against production data, output layout,
+    Pre-render React, SolidJS, Vue, Svelte and MDX pages to static HTML
+    at build time with the KosmoJS SSG setup.
+    Declaring staticParams for dynamic routes per framework,
+    building in CI against production data, output layout,
     and deploying to a static host or CDN.
 head:
   - - meta
     - name: keywords
-      content: ssg, static site generation, prerender, staticParams, react ssg, vue ssg, svelte ssg,
+      content: >-
+        ssg, static site generation, prerender, staticParams, react ssg, vue ssg, svelte ssg,
         solid ssg, mdx ssg, static html, cdn deploy, kosmojs ssg, ci workflow, build environment,
         build time data, prerender fails build
 ---
@@ -42,37 +45,41 @@ a dynamic route without `staticParams` is skipped - no file is written for it.
 `staticParams` is a list of variants, each one positional in the route's parameter order.
 A splat parameter takes an array of segments.
 
-It lives in the route's `index.ts` - the same contract file that declares `defineRoute` -
-and works identically on every frontend stack:
+It is a property of the route definition in `index.ts` and works identically on every frontend:
 
 ```ts [pages/docs/[slug]/index.ts]
-import { defineRoute, defineStaticParams } from "_/pages";
+import { defineRoute } from "_/pages";
 
-export const staticParams = defineStaticParams<"docs/[slug]">([
-  ["getting-started"],
-  ["routing"],
-  ["validation"],
-]);
-
-export default defineRoute<"docs/[slug]">();
+export default defineRoute<"docs/[slug]">({
+  staticParams: [
+    ["getting-started"], // [!code hl:3]
+    ["routing"],
+    ["validation"],
+  ],
+});
 ```
 
-Values are stringified into the path, so numbers are fine: `[[1], [2], [42]]` renders `items/1`, `items/2`, `items/42`.
+Values are stringified into the path, so numbers are fine: `[[1], [2], [42]]` renders
+- `items/1`
+- `items/2`
+- `items/42`
 
-Data loading works as usual - the page's `loader` runs once per variant, with that variant's parameters,
-against the API bundled into the SSR server.
+Data loading works as usual - the route's `loader` in `index.ts` runs once per variant,
+with that variant's typed parameters, against the API bundled into the SSR server.
 
 ## Where to Build
 
 Pre-rendering runs your API.
 
 The build starts a disposable SSR server, requests every declared path from it,
-and each page's `loader` reaches the backend [in-process](/fetch/isomorphic-clients#ssg-runs-the-same-path-at-build-time) -
+and each route's `loader` reaches the backend [in-process](/fetch/isomorphic-clients#ssg-runs-the-same-path-at-build-time) -
 the same handlers, middleware and data sources that would answer a live request.
 
-So the build machine needs the access production has: the database, the CMS, the upstream services your routes read.
+So the build machine needs the access production has: the database, the CMS,
+the upstream services your routes read.
 This is why SSG belongs in a **CI workflow** rather than on a laptop.
-A workflow that ships the sources to the production environment (or to a runner holding the same credentials and network reach),
+A workflow that ships the sources to the production environment
+(or to a runner holding the same credentials and network reach),
 installs there, and runs `build` there.
 
 Pages are then rendered against exactly the data production would have served,

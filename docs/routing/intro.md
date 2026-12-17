@@ -1,11 +1,14 @@
 ---
 title: "Routing: Overview"
-description: KosmoJS uses directory-based routing to map file system structure directly to URL paths.
+description: >-
+    KosmoJS uses directory-based routing to map file system structure directly to URL paths.
     Folder names become path segments, and an index.ts in a folder defines the route.
 head:
   - - meta
     - name: keywords
-      content: directory-based routing, url mapping, api routes, page routes, route organization
+      content: >-
+        directory-based routing, url mapping, api routes,
+        page routes, route organization
 ---
 
 With directory-based routing, folder names become URL path segments,
@@ -88,9 +91,9 @@ The payoff is that you keep the full, native routing of whatever framework you c
 nothing is wrapped, shimmed, or reimplemented:
 
 * **Backend** - Hono/H3/Koa router handles your routes natively.
-* **Frontend** - React Router, Solid Router, and Vue Router each receive standard route
-  definitions, so nested layouts, lazy loading, loaders/preloads, and navigation guards
-  all behave exactly as documented by those frameworks.
+* **Frontend** - React Router, Solid Router, and Vue Router each receive standard route definitions,
+so nested layouts, lazy loading, route loaders, and navigation guards
+all behave exactly as documented by those frameworks.
 
 **KosmoJS is the chassis, not the engine.**
 

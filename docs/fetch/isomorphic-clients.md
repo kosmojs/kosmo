@@ -1,12 +1,14 @@
 ---
 title: Isomorphic Clients
-description: One fetch client, two transports - a same-origin request in the browser
+description: >-
+    One fetch client, two transports - a same-origin request in the browser
     and an in-process dispatch into your API during SSR. What decides which one runs,
     what the in-process path actually does, how hydration reuses the result, and what happens when an SSR fetch fails.
 head:
   - - meta
     - name: keywords
-      content: isomorphic fetch, ssr fetch, in-process dispatch, no network hop, fetch transport,
+      content: >-
+        isomorphic fetch, ssr fetch, in-process dispatch, no network hop, fetch transport,
         hydration reuse, ssr fallback to csr, ssg build time fetch, same-origin request,
         kosmojs fetch client
 ---
@@ -18,7 +20,7 @@ import fetchClients from "_/fetch";
 
 const { GET } = fetchClients["users/[id]"];
 
-const user = await GET([123]); // a component, a loader, a preload - same call
+const user = await GET([123]); // a route loader, an event handler, a query - same call
 ```
 
 What changes underneath is the **transport**:
@@ -49,7 +51,7 @@ Not a setting - **where and when the call happens**:
 |---|---|
 | `pnpm dev`, any folder | Network. The dev server is always [client-rendered](/dev-build-run/development-workflow#dev-renders-client-side), so there is no SSR pass to dispatch in |
 | Production CSR folder | Network |
-| SSR folder, call made **during render** - `loader`, `preload`, `createAsync` | In-process |
+| SSR folder, call made **during render** - the route's `loader` in `index.ts` | In-process |
 | SSR folder, call made **after hydration** - `useEffect`, `onMounted`, an event handler | Network |
 | SSG build | In-process (see [below](#ssg-runs-the-same-path-at-build-time)) |
 
@@ -87,10 +89,12 @@ so it is disabled automatically and validation runs on the API endpoint only.
 A request made during SSR is not repeated in the browser:
 
 - **React and Solid** reuse the result through their built-in hydration.
-- **Vue, Svelte and MDX** reuse it through the loader:
-the result is serialized into the page during SSR and read on the client before the loader would run.
+- **Vue, Svelte and MDX** reuse the serialized loader result:
+the route loader's result is written into the page during SSR and read on the client
+before the loader would run again.
 
-So the common pattern - a loader that fetches, a component that renders it - costs exactly one call,
+So the common pattern - a route loader in `index.ts` that fetches,
+a page component that renders the result via `useLoaderData` - costs exactly one call,
 made in the server's process, and the browser starts from the finished result.
 
 ## When an SSR fetch fails
@@ -163,8 +167,9 @@ pre-rendering goes through every path, and if any of them failed it writes nothi
 
 - **Types.** The same `ResponseT` and parameter types apply on both sides;
 nothing about the call signature depends on where it runs.
-- **Your framework's data model.** Loaders, `createAsync`, `useLoaderData` -
-the client is a plain promise-returning function and the framework owns everything above it.
+- **Route loaders and `useLoaderData`.** The loader is defined once in `index.ts`
+and the page reads it through `_/use` in every framework -
+the client is a plain promise-returning function underneath.
 [Details&nbsp;›](/fetch/integration)
 
 ---

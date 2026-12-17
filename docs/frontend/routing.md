@@ -9,7 +9,7 @@ head:
     - name: keywords
       content: >-
         react routing, solidjs routing, vue routing, svelte routing, mdx routing,
-        lazy components, loader integration, preload function, route parameters,
+        lazy components, route loader integration, useLoaderData, route parameters,
         code splitting, dynamic imports, nested routes, layout components,
         route hierarchy, outlet pattern, router view, kosmojs routing
 ---
@@ -59,7 +59,7 @@ Four filenames carry meaning inside `pages/`:
 
 | File | Role |
 |---|---|
-| `index.ts` | Defines the route. Its folder path is the URL. Also declares params/query validation. |
+| `index.ts` | Defines the route. Its folder path is the URL. Also declares params/query validation and, optionally, the route's loader. |
 | `page.<ext>` | Renders the route. |
 | `layout.<ext>` | Wraps this folder's route and everything beneath it. |
 | `error.<ext>` | Renders operational failures for this route and its descendants. |
@@ -70,19 +70,30 @@ delete the `index.ts` and the folder is no longer a route, whatever else is in i
 Everything else in a route folder - components, styles, types, tests - is yours.
 It is never scanned and never mistaken for a route.
 
-`index.ts` is plain TypeScript in every framework, and it only declares the route -
-the URL, and optionally the params and query contract:
+`index.ts` is plain TypeScript in every framework,
+and it declares the whole route - its URL, params/query contract and optional loader:
 
 ```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
+import fetchClients from "_/fetch";
+import type { User } from "@/types";
+
+const { GET } = fetchClients["users/[id]"];
 
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}>();
+}, User>({
+  loader({ params, query }) {
+    return GET([params.id], { query });
+  },
+});
 ```
 
-The page's own data loading stays in `page.*`; `index.ts` is the route contract.
-[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro) · [Error&nbsp;files&nbsp;›](/frontend/validation/errors)
+The page file is UI only - it never exports a loader or schema.
+
+[Data&nbsp;loaders&nbsp;›](/frontend/data-loaders) ·
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro) ·
+[Error&nbsp;files&nbsp;›](/frontend/validation/errors)
 
 The page and layout extensions depend on the framework the source folder runs.
 
@@ -229,19 +240,40 @@ There is nothing to configure.
 
 ## Data loading on navigation
 
-Every framework ties data fetching to the route lifecycle through a page-level export,
-so data is requested on navigation intent rather than after the component mounts:
+Every framework defines a route loader the same way -
+as the `loader` property of the route's `defineRoute` call in `index.ts` -
+and reads its typed result with `useLoaderData` from `_/use`.
 
-| | Export | Read it with | Notes |
+Data is requested on navigation intent rather than after the component mounts:
+
+```ts [pages/users/[id]/index.ts]
+export default defineRoute<"users/[id]", [number], {}, User>({
+  loader({ params }) {
+    return GET([params.id]);
+  },
+});
+```
+
+```tsx [pages/users/[id]/page.tsx]
+import { useLoaderData } from "_/use";
+
+export default function Page() {
+  const user = useLoaderData<"users/[id]">();
+  return <h1>{user.name}</h1>;
+}
+```
+
+| | Where the loader lives | Read it with | Notes |
 |---|---|---|---|
-| React | `loader` | `useLoaderData` (react-router) | Runs on initial load, link hover and navigation start |
-| Solid | `preload` | `createAsync` | Wrap the fetch in `query()` so both share one cache key; needs `<Suspense>` |
-| Vue | `loader` | `useLoaderData()` from `_/use` | Runs in a navigation guard, before render |
-| Svelte | `loader` | `useLoaderData()` from `_/use` | Exported from the module `<script>` block |
-| MDX | `loader` | `useLoaderData()` from `_/use` | Runs before render |
+| React | route `index.ts` | `useLoaderData` from `_/use` | Runs on initial load, link hover and navigation start |
+| Solid | route `index.ts` | `useLoaderData` from `_/use` | Returns a reactive accessor; needs `<Suspense>` |
+| Vue | route `index.ts` | `useLoaderData` from `_/use` | Runs in a navigation guard, before render |
+| Svelte | route `index.ts` | `useLoaderData` from `_/use` | Readable in markup; works the same as every other framework |
+| MDX | route `index.ts` | `useLoaderData` from `_/use` | Runs before render; `.mdx` calls it untyped |
 
-Loader results are serialized during SSR and reused on hydration, so a request made on the server is not repeated on the client.
-[Details&nbsp;›](/frontend/data-preload)
+Loader results are serialized during SSR and reused on hydration,
+so a request made on the server is not repeated on the client.
+[Details&nbsp;›](/frontend/data-loaders)
 
 ## Navigating between routes
 
@@ -268,9 +300,10 @@ which the seeded boilerplate already wires up.
 * **Svelte, MDX** - there is no third-party router, so KosmoJS supplies the matcher and emits its own `RawRoute` shape.
 
 Because the output is native, everything your router documents keeps working:
-lazy loading, nested layouts, navigation guards, `loader` and `preload`, error elements.
-`path-to-regexp` runs only at build time; at runtime the routes are registered with the framework's own router.
+lazy loading, nested layouts, navigation guards, route loaders, error elements.
 
+`path-to-regexp` runs only at build time;
+at runtime the routes are registered with the framework's own router.
 [Details&nbsp;›](/routing/intro#native-routing-under-the-hood)
 
 ## Quick reference
@@ -281,6 +314,6 @@ lazy loading, nested layouts, navigation guards, `loader` and `preload`, error e
 | The root page `/` | `pages/index/index.ts` and `pages/index/page.tsx` |
 | A required / optional / catch-all segment | `[id]` / `{id}` / `{...path}` |
 | Shared UI for a section | A `layout.<ext>` in that section's folder |
-| Data before render | A `loader` (`preload` in Solid) export on the page |
+| Data before render | `loader` inside the route's `defineRoute` options in `index.ts` |
 | A typed link | `<Link to={["users/[id]", 123]} />` |
 | A helper next to a page | Any file other than `index.ts` / `page.<ext>` / `layout.<ext>` |

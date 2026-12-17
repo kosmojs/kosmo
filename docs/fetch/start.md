@@ -1,11 +1,13 @@
 ---
 title: Quick Start
-description: Import and use KosmoJS fetch clients with full TypeScript typing.
+description: >-
+    Import and use KosmoJS fetch clients with full TypeScript typing.
     Access routes directly or through a centralized map with automatic parameter and payload validation.
 head:
   - - meta
     - name: keywords
-      content: fetch client, typed fetch, api client, http methods, route parameters,
+      content: >-
+        fetch client, typed fetch, api client, http methods, route parameters,
         payload typing, response types, typescript api client
 ---
 
@@ -70,7 +72,7 @@ The call above needs no variant for the server. In the browser it issues a same-
 during SSR it dispatches to the API route in-process:
 
 ```ts [pages/example/page.tsx]
-// identical in a client component and in an SSR loader
+// identical in a route loader and in a component event handler
 const response = await fetchClients["users/[id]"].GET([123]);
 ```
 

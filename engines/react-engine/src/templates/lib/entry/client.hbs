@@ -1,26 +1,17 @@
-import { lazy, type JSX } from "react";
+import { lazy } from "react";
 import type { RouteObject } from "react-router";
 
+import { withPageSchema } from "../PageSchema";
 import {
-  createRoot,
-  hydrateRoot,
-  type HydrationOptions,
-  type RootOptions,
-} from "react-dom/client";
-
-import {
-  clientRenderFactory,
   createOperationalErrorBoundary,
   loaderFactory,
-  type RouterFactoryReturn,
 } from "../base";
-import { withPageSchema } from "../PageSchema";
 
 {{#each pageEntries}}
 const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));
-const {{id}}_loader = () => import("{{ createImport 'pages' file }}");
 {{#unless layout}}
-const {{id}}_schema_loader = () => import("{{ createImport 'libAssets' id }}");
+const {{id}}_route = () => import("{{ createImport 'pages' name }}");
+const {{id}}_schemas = () => import("{{ createImport 'libAssets' id }}");
 {{/unless}}
 {{/each}}
 
@@ -39,22 +30,5 @@ export const createRoutes = (): Array<RouteObject> => {
   ];
 }
 
-export const hydrate = async (
-  resolver: () => RouterFactoryReturn<Promise<JSX.Element>>,
-  root: HTMLElement,
-  options?: HydrationOptions,
-) => {
-  const { component } = await resolver();
-  hydrateRoot(root, component, options);
-}
-
-export const mount = async (
-  resolver: () => RouterFactoryReturn<Promise<JSX.Element>>,
-  root: HTMLElement,
-  options?: RootOptions,
-) => {
-  const { component } = await resolver();
-  createRoot(root, options).render(component);
-}
-
-export default clientRenderFactory();
+export * from "../csr";
+export { default } from "../csr";

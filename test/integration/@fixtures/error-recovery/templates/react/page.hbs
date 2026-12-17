@@ -1,9 +1,4 @@
-import { useLoaderData } from "react-router";
-import f from "_/fetch";
-
-export const loader = () => {
-  return f["{{endpoint}}"].GET();
-};
+import { useLoaderData } from "_/use";
 
 export default function Page() {
   const data = useLoaderData();

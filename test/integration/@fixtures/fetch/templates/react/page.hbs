@@ -1,17 +1,6 @@
-import { useLoaderData } from "react-router";
-import f from "_/fetch";
-import { formDataFactory } from "_/@testUtils";
-
-export const loader = () => {
-  return f["{{route}}"].{{method}}(
-    {{params}},
-    {
-      {{#each payload}}"{{key}}": {{val}},{{/each}}
-    },
-  );
-}
+import { useLoaderData } from "_/use";
 
 export default function Page() {
   const data = useLoaderData();
-  return <div id="{{file}}-data">{JSON.stringify(data)}</div>;
+  return <div id="page-data">{JSON.stringify(data)}</div>;
 }

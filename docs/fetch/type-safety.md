@@ -6,8 +6,9 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: fetch type safety, ResponseT, typed response, response type, end-to-end types,
-        typed api client, type inference, useLoaderData types, createAsync types
+      content: >-
+        fetch type safety, ResponseT, typed response, response type, end-to-end types,
+        typed api client, type inference, useLoaderData types, LoaderDataMap
 ---
 
 The fetch client mirrors your backend route exactly.
@@ -35,8 +36,10 @@ to that route's response, no annotation needed. So most of the time you never na
 type at all; you just use the result.
 
 What you occasionally need is the response type *out of band* - away from the call,
-where there's no awaited result to infer from. Typing a Solid `createAsync` accessor,
-a `useLoaderData()` result, a store, a component prop, or a shared helper are the common cases.
+where there's no awaited result to infer from.
+
+Typing a store, a component prop, or a shared helper are the common cases.
+A page's loader result is already typed via `useLoaderData<RouteName>()`, from `LoaderDataMap`.
 
 For those, KosmoJS derives a `ResponseT` map, exported from `_/fetch`.
 
@@ -141,24 +144,36 @@ ResponseT["users"]["POST"]; // User | { queued: true }
 
 ## Using Response Types
 
-The out-of-band cases in practice - the hook that needs annotating at its untyped boundary -
-and a shared helper naming the type once. `helpers.ts` is the same file for every framework.
+Loaders live in `index.ts`, and the fourth `defineRoute` type argument feeds `LoaderDataMap`,
+so `useLoaderData<"users/[id]">()` is typed without annotating the hook call or the loader method.
 
-:::tabs variant:code
-== React
-```tsx
-// React: pages/users/[id]/page.tsx
-import { useLoaderData } from "react-router";
+`ResponseT` remains useful out of band - for props, stores and shared helpers -
+and for naming the fetch client's result type once.
+
+```ts
+// pages/users/[id]/index.ts
+import { defineRoute } from "_/pages";
 import f from "_/fetch";
-import { formatUser, type User } from "./helpers";
+import type { User } from "./helpers";
 
 const { GET } = f["users/[id]"];
 
-export const loader = ({ params }) => GET([params.id]);
+export default defineRoute<"users/[id]", [number], {}, User>({
+  loader({ params }) {
+    return GET([params.id]);
+  },
+});
+```
+
+:::tabs key:frontend variant:code
+== React
+```tsx
+// React: pages/users/[id]/page.tsx
+import { useLoaderData } from "_/use";
+import { formatUser } from "./helpers";
 
 export default function UserProfile() {
-  // useLoaderData is untyped at the boundary - annotate it with User type
-  const user = useLoaderData<User>();
+  const user = useLoaderData<"users/[id]">();
   return <div>{formatUser(user)}</div>;
 }
 ```
@@ -167,21 +182,11 @@ export default function UserProfile() {
 ```tsx
 // Solid: pages/users/[id]/page.tsx
 import { Show, Suspense } from "solid-js";
-import { createAsync, query, useParams } from "@solidjs/router";
-import f from "_/fetch";
-import { formatUser, type User } from "./helpers";
-
-const { GET } = f["users/[id]"];
-
-// createAsync infers from the fetcher, so there is no boundary to annotate -
-// User earns its keep on the query wrapper and on helper signatures
-const getUser = query((id: string): Promise<User> => GET([id]), "user");
-
-export const preload = ({ params }) => getUser(params.id);
+import { useLoaderData } from "_/use";
+import { formatUser } from "./helpers";
 
 export default function UserProfile() {
-  const params = useParams();
-  const user = createAsync(() => getUser(params.id));
+  const user = useLoaderData<"users/[id]">();
   return (
     <Suspense>
       <Show when={user()}>{(u) => <div>{formatUser(u())}</div>}</Show>
@@ -193,49 +198,29 @@ export default function UserProfile() {
 == Vue
 ```vue
 <!-- Vue: pages/users/[id]/page.vue -->
-<script lang="ts">
-import f from "_/fetch";
-
-const { GET } = f["users/[id]"];
-
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
 <script setup lang="ts">
 import { useLoaderData } from "_/use";
-import { formatUser, type User } from "./helpers";
+import { formatUser } from "./helpers";
 
-// useLoaderData takes the type argument - it returns User | undefined
-const user = useLoaderData<User>();
+const user = useLoaderData<"users/[id]">();
 </script>
 
 <template>
-  <div v-if="user">{{ formatUser(user) }}</div>
+  <div>{{ formatUser(user) }}</div>
 </template>
 ```
 
 == Svelte
 ```svelte
 <!-- Svelte: pages/users/[id]/page.svelte -->
-<script module lang="ts">
-import f from "_/fetch";
-
-const { GET } = f["users/[id]"];
-
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
 <script lang="ts">
 import { useLoaderData } from "_/use";
-import { formatUser, type User } from "./helpers";
+import { formatUser } from "./helpers";
 
-// useLoaderData takes the type argument - it returns User | undefined
-const user = useLoaderData<User>();
+const user = useLoaderData<"users/[id]">();
 </script>
 
-{#if user}
-  <div>{formatUser(user)}</div>
-{/if}
+<div>{formatUser(user)}</div>
 ```
 
 == ./helpers.ts
@@ -255,9 +240,9 @@ export const formatUser = (user: User) => {
 > MDX is absent here on purpose: `.mdx` is not TypeScript,
 so it has no type arguments and no type imports - an MDX page reads `useLoaderData()` untyped.
 
-The type flows from the backend route through the client to wherever you consume it.
-Change the route's `response` shape and every consumer - loaders, resources, helpers, props -
+The type flows from the backend route through the client and loader to wherever you consume it.
+Change the route's `response` shape and every consumer - loaders, helpers, props -
 updates with it, surfacing mismatches at compile time instead of in production.
 
 See [Fetch&nbsp;Client&nbsp;Integration](/fetch/integration) for the full set of framework patterns,
-and [Response&nbsp;Validation](/backend/validation/response) for declaring the `response` schema on the backend.
+and [Response&nbsp;Validation](/backend/validation/response) for declaring the `response` schema.

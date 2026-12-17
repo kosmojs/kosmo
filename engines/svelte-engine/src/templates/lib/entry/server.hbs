@@ -1,68 +1,29 @@
-import { render as renderOrig } from "svelte/server";
-
-import {
-  createRoute,
-  serverRenderFactory,
-  type Route,
-  type RouteComponent,
-  type RenderToStringWrapper,
-  type RouterFactoryReturn,
-  type SSRRenderWrapper,
-} from "../base";
+import { createRoute } from "../base";
 
 {{#each files}}
-import * as {{id}} from "{{ createImport 'pages' file }}";
-import * as {{id}}_schemas from "{{ createImport 'libAssets' id }}";
-const {{id}}_schema_loader = () => {{id}}_schemas.validationSchemas;
+import { default as {{id}}_component } from "{{ createImport 'pages' file }}";
+import { default as {{id}}_route } from "{{ createImport 'pages' name }}";
+import { default as {{id}}_schemas } from "{{ createImport 'libAssets' id }}";
 {{/each}}
 {{#each layouts}}
-import * as {{id}}_layout from "{{ createImport 'pages' file }}";
+import { default as {{id}}_layout } from "{{ createImport 'pages' file }}";
 {{/each}}
 
 export const createRoutes = () => {
   return [
     {{#each files}}
-    createRoute("{{name}}", "{{pathPattern}}", async () => {{id}}, [
-      {{#each layouts}}["{{name}}", async () => {{id}}_layout], {{/each}}
-    ], {{id}}_schema_loader),
+    createRoute({
+      name: "{{name}}",
+      pathPattern: "{{pathPattern}}",
+      lazy: false,
+      component: {{id}}_component,
+      routeLoader: {{id}}_route,
+      schemaLoader: {{id}}_schemas,
+      layouts: [{{#each layouts}}{{id}}_layout, {{/each}}],
+    }),
     {{/each}}
   ];
 };
 
-const createHydrationScript = (loaderData: Route["loaderData"]) => {
-  return loaderData
-    ? `<script>
-        window.__KOSMO_HYDRATION_DATA__ = JSON.parse(
-          ${JSON.stringify(JSON.stringify(loaderData))}
-        );
-      </script>`
-    : undefined;
-};
-
-export const renderWrapper: SSRRenderWrapper = (_context, render) => render();
-
-export const renderToString: RenderToStringWrapper<
-  () => RouterFactoryReturn<Promise<RouteComponent>, { route: Route }>
-> = async (resolver, { headerTags = [] } = {}) => {
-  const { component, route } = await resolver();
-
-  // svelte/server render() returns `head` - everything the page and its
-  // layouts put in <svelte:head> - plus `body`. That covers what MDX builds
-  // from frontmatter, so there is no generateHeaderTags() counterpart here.
-  const { head, body } = await renderOrig(component.Component, {
-    props: component.props,
-  });
-
-  const script = createHydrationScript(route.loaderData);
-
-  return {
-    head: [...headerTags, head, ...(script ? [script] : [])]
-      .filter(Boolean)
-      .join("\n"),
-    html: body,
-  }
-}
-
-// svelte/server exposes only render() - no web-stream renderer -
-// so this folder is string-only SSR.
-export default serverRenderFactory<false>();
+export * from "../ssr";
+export { default } from "../ssr";

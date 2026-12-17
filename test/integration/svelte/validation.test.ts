@@ -25,25 +25,7 @@ const richError = (name: string) => `
 const testGroups = createTestGroups("svelte", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
-      return `
-        <script module lang="ts">
-          import { HTTPError } from "kosmojs";
-
-          export const loader = ({
-            searchParams,
-          }: {
-            searchParams: Record<string, unknown>;
-          }) => {
-            if (searchParams.filter !== "known") {
-              throw new HTTPError([400, "loader should not run"]);
-            }
-
-            return null;
-          };
-        </script>
-
-        <div data-page="before-loader"></div>
-      `;
+      return `<div data-page="before-loader"></div>`;
     }
 
     if (name === "validation/no-hooks") {

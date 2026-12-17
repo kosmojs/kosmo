@@ -1,6 +1,4 @@
 <script module lang="ts">
-import { dehydrate } from "@tanstack/svelte-query";
-import { getQueryClient } from "_/query";
 import f from "_/fetch";
 import { formDataFactory } from "_/@testUtils";
 
@@ -15,12 +13,6 @@ export const queryOptions = () => ({
     );
   },
 });
-
-export const loader = async () => {
-  const client = getQueryClient();
-  await client.prefetchQuery(queryOptions());
-  return dehydrate(client);
-};
 </script>
 
 <script lang="ts">
@@ -31,5 +23,5 @@ const query = createQuery(() => queryOptions());
 </script>
 
 <HydrationBoundary state={useLoaderData()} queryClient={useQueryClient()}>
-  <div id="{{file}}-data">{JSON.stringify(query.data)}</div>
+  <div id="page-data">{JSON.stringify(query.data)}</div>
 </HydrationBoundary>

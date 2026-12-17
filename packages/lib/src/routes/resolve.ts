@@ -175,6 +175,7 @@ export const resolverFactory = (
             typeDeclarations = [],
             paramsRefinements = [],
             validationDefinitions = [],
+            loaderType,
           } = { ...signature };
 
           const paramsId = ["ParamsTPage", crc(name)].join("");
@@ -186,10 +187,11 @@ export const resolverFactory = (
             resolvedType: undefined,
           };
 
-          const typesFileContent = renderRouteTypeDefinitions({
+          const typesFileContent = renderRouteTypeDefinitions<PageRoute>({
             params,
             typeDeclarations,
             validationDefinitions,
+            loaderType,
           });
 
           const { resolvedTypes, referencedFiles } = typeResolver.resolveTypes(
@@ -237,6 +239,7 @@ export const resolverFactory = (
                 },
               };
             }),
+            loaderType,
           };
 
           cache = cacheStore
@@ -255,6 +258,7 @@ export const resolverFactory = (
           params: cache.params,
           typeDeclarations: cache.typeDeclarations || [],
           validationDefinitions: cache.validationDefinitions || [],
+          loaderType: cache?.loaderType,
           referencedFiles: Object.keys(cache.referencedFiles).map(
             // expand referenced files path,
             // they are stored as relative in cache
@@ -367,7 +371,7 @@ export const resolverFactory = (
             resolvedType: undefined,
           };
 
-          const typesFileContent = renderRouteTypeDefinitions({
+          const typesFileContent = renderRouteTypeDefinitions<ApiRoute>({
             params,
             typeDeclarations,
             validationDefinitions,

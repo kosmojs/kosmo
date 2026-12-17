@@ -485,7 +485,7 @@ validation: {
 
   settings: {
     maxErrors: 8,                     // cap buffered diagnostics (DoS guard)
-    useEval: true,                    // disable where unsafe-eval is blocked by CSP
+    useAcceleration: true,            // disable where unsafe-eval is blocked by CSP
     exactOptionalPropertyTypes: false,
     immutableTypes: false,
   },
@@ -496,8 +496,8 @@ validation: {
 it changes every message globally, unlike the per-field [custom error messages](/backend/validation/error-handling#custom-error-messages) you set on a handler.
 - **`refineTypeName`** renames `VRefine` if it collides with something in your codebase.
 The name is global and import-free either way. [Details&nbsp;›](/validation/refine)
-- **`settings.useEval: false`** is the option to reach for when a strict Content Security Policy forbids `unsafe-eval`;
-validation falls back to dynamic checking.
+- **`settings.useAcceleration: false`** disables runtime code evaluation and falls back to dynamic checking;
+useful when a strict Content-Security-Policy forbids `unsafe-eval`.
 - **`settings.exactOptionalPropertyTypes: true`** aligns runtime check semantics with the TypeScript flag of the same name.
 
 ## What the scaffolder writes

@@ -3,80 +3,36 @@ import {
   createPathMatcher,
   isOperationalError,
   join,
+  type LazyLoader,
+  type MaybeLoader,
   type PageErrorProps,
+  type PageRouteLoaderDefinition,
   type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
-import { getNavigationScope, validatePage } from "kosmojs/pages";
+import { getNavigationScope, resolveModule, validatePage } from "kosmojs/pages";
 import { type ComponentType, createContext, h, type VNode } from "preact";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
-export type {
-  PageRouteSerialized,
-  PageValidationSchemas,
-  RenderToStringWrapper,
-  RoutePathMethods,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "kosmojs";
-export {
-  clientRenderFactory,
-  coercePageData,
-  createErrorPageFactory,
-  createNavigationListener,
-  createRouterFactory,
-  navigateHref,
-  serverRenderFactory,
-  validatePage,
-  withNavigationScope,
-} from "kosmojs/pages";
-
-export type PageSchemaModule = {
-  validationSchemas: PageValidationSchemas;
+export type ComponentModule = {
+  default: ComponentType;
+  frontmatter?: Record<string, unknown>;
 };
 
-export type PageSchemaLoader = () =>
-  | PageValidationSchemas
-  | PageSchemaModule
-  | Promise<PageValidationSchemas | PageSchemaModule>;
-
-export const unwrapPageSchema = (
-  value: PageValidationSchemas | PageSchemaModule,
-): PageValidationSchemas => {
-  return "validationSchemas" in value ? value.validationSchemas : value;
-};
+type ComponentModuleSource = ComponentModule | (() => Promise<ComponentModule>);
 
 export type RawRoute = {
   name: string;
   regexp: RegExp;
   extractParams: (path: string) => Route["params"];
-  loader: () => Promise<RouteModule>;
-  layouts: Array<[name: string, source: () => Promise<LayoutModule>]>;
-  schema?: PageSchemaLoader | undefined;
-};
-
-type Loader = (
-  route: Pick<Route, "name" | "params" | "paramsEntries" | "searchParams"> & {
-    /**
-     * Aborts once a newer navigation starts - pass it on to the fetch client.
-     * Undefined on the server and on the initial client render.
-     * */
-    signal?: AbortSignal | undefined;
-  },
-) => Promise<unknown> | undefined;
-
-type LayoutModule = {
-  default: ComponentType;
-  loader?: Loader;
-};
-
-type RouteModule = {
-  default: ComponentType;
-  frontmatter: Route["frontmatter"];
-  loader?: Loader;
+  lazy: boolean;
+  component: ComponentModuleSource;
+  layouts: Array<MaybeLoader<ComponentType>>;
+  routeLoader?: MaybeLoader<PageRouteLoaderDefinition> | undefined;
+  schemaLoader?: MaybeLoader<PageValidationSchemas> | undefined;
 };
 
 export type RouteComponent = VNode<{ value: Route }>;
@@ -109,7 +65,8 @@ export const PageErrorProvider = PageErrorContext.Provider;
 
 /**
  * The page's validation schema, provided only around the page.
- * Layouts are folded above it, so they get no schema and their hooks return raw route values.
+ * Layouts are folded above it, so they get no schema
+ * and their hooks return raw route values.
  * */
 export const PageSchemaContext = createContext<
   PageValidationSchemas | undefined
@@ -122,14 +79,15 @@ export const createRouter = (
   app: ComponentType,
   opt: { components?: Record<string, ComponentType<never>> },
 ) => {
-  const catchallRoute = createRoute(
-    "NotFound",
-    "",
-    () => import("{{ createImport 'pages' '404.mdx' }}"),
-    [],
-  );
+  const catchallRoute = createRoute({
+    name: "NotFound",
+    pathPattern: "",
+    lazy: true,
+    component: () => import("{{ createImport 'pages' '404.mdx' }}"),
+    layouts: [],
+  });
 
-  const runLoader = async (key: string, fetcher: () => ReturnType<Loader>) => {
+  const runLoader = async (key: string, fetcher: () => unknown) => {
     if (typeof window === "undefined" || !window.__KOSMO_HYDRATION_DATA__) {
       return fetcher();
     }
@@ -197,14 +155,24 @@ export const createRouter = (
 
       let pageError: PageErrorProps | undefined;
       let pageSchema: PageValidationSchemas | undefined;
-      let routeModule!: RouteModule;
+      let routeModule!: ComponentModule;
+
+      const loaderData: Record<string, unknown> = {};
+
+      const resolveComponentModule = (
+        source: ComponentModuleSource,
+      ): ComponentModule | Promise<ComponentModule> => {
+        return matchedRoute.lazy
+          ? (source as () => Promise<ComponentModule>)()
+          : (source as ComponentModule);
+      };
 
       try {
-        const schemaLoader = matchedRoute.schema;
+        const { schemaLoader, routeLoader } = matchedRoute;
 
         if (schemaLoader) {
           const loaded = await withCurrentNavigation(() => {
-            return schemaLoader();
+            return resolveModule(schemaLoader);
           });
 
           if (!loaded) {
@@ -213,20 +181,42 @@ export const createRouter = (
             );
           }
 
-          pageSchema = unwrapPageSchema(loaded);
-
-          if (!pageSchema) {
-            throw new Error(`Page validation schema for "${name}" is missing`);
-          }
-
-          validatePage(pageSchema, {
-            params,
-            query: searchParams,
-          });
+          pageSchema = loaded;
         }
 
+        /**
+         * Validate the page contract before its loader runs:
+         * a page with invalid params or query must not fetch data for it,
+         * and its failure must be the `ValidationError`,
+         * not the `FetchError` of a request the loader should never have made.
+         * */
+        const validated = validatePage(pageSchema, {
+          params,
+          query: searchParams,
+        });
+
+        const routeDefinition = routeLoader
+          ? await withCurrentNavigation(() => {
+              return resolveModule(routeLoader);
+            })
+          : undefined;
+
         routeModule = await withCurrentNavigation(() => {
-          return matchedRoute.loader();
+          return resolveComponentModule(matchedRoute.component);
+        });
+
+        const loader = routeDefinition?.loader;
+
+        loaderData[name] = await withCurrentNavigation(() => {
+          return runLoader(name, () => {
+            return loader
+              ? loader({
+                  params: validated.params,
+                  query: validated.query,
+                  signal,
+                })
+              : undefined; // should not survive serialization if no loader defined
+          });
         });
       } catch (error) {
         const kind = isOperationalError(error);
@@ -263,86 +253,18 @@ export const createRouter = (
         };
       }
 
-      const loaderData: Record<string, unknown> = {};
-
-      if (!pageError) {
-        try {
-          loaderData[name] = await withCurrentNavigation(() => {
-            return runLoader(name, () => {
-              return routeModule.loader
-                ? routeModule.loader({
-                    name,
-                    params,
-                    paramsEntries,
-                    searchParams,
-                    signal,
-                  })
-                : undefined; // should not survive serialization if no loader defined
-            });
-          });
-        } catch (error) {
-          const kind = isOperationalError(error);
-
-          if (!errorPages[name] || !kind) {
-            throw error;
-          }
-
-          if (typeof error === "object" && error) {
-            handledErrors.set(error, true);
-          }
-
-          const cause = (error as { cause?: unknown } | undefined)?.cause;
-
-          if (cause && typeof cause === "object") {
-            handledErrors.set(cause, true);
-          }
-
-          pageError = {
-            kind,
-            error: error as never,
-            reset: () => {
-              if (typeof window !== "undefined") {
-                window.location.reload();
-              }
-            },
-            params,
-            query: searchParams,
-          };
-
-          routeModule = {
-            default: errorPages[name] as never,
-            frontmatter: {},
-          };
-        }
-      }
-
       const { frontmatter = {} } = routeModule;
 
-      const layouts: Array<{
-        name: string;
-        component: LayoutModule["default"];
-      }> = [];
+      const layouts: Array<ComponentType> = [];
 
-      for (const [name, source] of matchedRoute.layouts || []) {
-        const layoutModule = await withCurrentNavigation(() => source());
-
-        layouts.push({ name, component: layoutModule.default });
-
-        const key = `${name}/layout`;
-
-        loaderData[key] = await withCurrentNavigation(() => {
-          return runLoader(key, () => {
-            return layoutModule.loader
-              ? layoutModule.loader({
-                  name,
-                  params,
-                  paramsEntries,
-                  searchParams,
-                  signal,
-                })
-              : undefined; // should not survive serialization if no loader defined
-          });
+      for (const source of matchedRoute.layouts || []) {
+        const layout = await withCurrentNavigation(() => {
+          return matchedRoute.lazy
+            ? resolveModule<ComponentType>(source as LazyLoader<ComponentType>)
+            : (source as ComponentType);
         });
+
+        layouts.push(layout);
       }
 
       const route: Route = {
@@ -374,12 +296,9 @@ export const createRouter = (
         ? h(PageErrorProvider, { value: pageError }, pageWithSchema)
         : pageWithSchema;
 
-      const component = [{ name: "", component: app }, ...layouts].reduce(
-        (children, { component }) => {
-          return h(component, { children } as never);
-        },
-        tree,
-      );
+      const component = [app, ...layouts].reduce((children, component) => {
+        return h(component, { children } as never);
+      }, tree);
 
       return {
         component: h(
@@ -388,18 +307,31 @@ export const createRouter = (
           h(MDXProvider, opt as never, component),
         ),
         route,
+        routes,
       };
     },
   };
 };
 
-export const createRoute = (
-  name: string,
-  pathPattern: string,
-  loader: RawRoute["loader"],
-  layouts: RawRoute["layouts"],
-  schema?: PageSchemaLoader,
-): RawRoute => {
+export type CreateRouteOptions = {
+  name: string;
+  pathPattern: string;
+  lazy: boolean;
+  component: ComponentModuleSource;
+  layouts: Array<MaybeLoader<ComponentType>>;
+  routeLoader?: MaybeLoader<PageRouteLoaderDefinition> | undefined;
+  schemaLoader?: MaybeLoader<PageValidationSchemas> | undefined;
+};
+
+export const createRoute = ({
+  name,
+  pathPattern,
+  lazy,
+  component,
+  layouts,
+  routeLoader,
+  schemaLoader,
+}: CreateRouteOptions): RawRoute => {
   const path = join(base, pathPattern);
 
   const { regexp, matcher } = createPathMatcher<Route["params"]>(path);
@@ -411,8 +343,10 @@ export const createRoute = (
       const match = matcher(path);
       return match ? match.params : {};
     },
-    loader,
+    lazy,
+    component,
     layouts,
-    schema,
+    routeLoader,
+    schemaLoader,
   };
 };

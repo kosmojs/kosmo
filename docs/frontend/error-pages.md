@@ -7,7 +7,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: 404 page, not found page, custom 404, unmatched route, catch-all route,
+      content: >-
+        404 page, not found page, custom 404, unmatched route, catch-all route,
         not-found.tsx equivalent, error pages, 404.tsx, 404.vue, 404.svelte, 404.mdx,
         operational error pages, error.tsx, error.vue, error.svelte, error.mdx,
         ssr 404 status, spa fallback, kosmojs error pages
@@ -21,7 +22,7 @@ rendered by the router's catch-all when no route matches.
 rendered when the route matched but its data layer failed.
 
 They answer different questions: the 404 handles "there is no such route",
-while an `error.*` file handles "the route exists, but validation, a loader,
+while an `error.*` file handles "the route exists, but validation, its loader,
 or a fetch call failed before the page could render".
 
 ## Operational error pages
@@ -34,6 +35,8 @@ a `FetchError` from a loader or fetch client, or an explicit `HTTPError` - not r
 
 The nearest error file at or above the failed route wins, so one file can cover a whole subtree.
 It receives `kind`, `error`, `reset`, `params`, and `query`, and renders inside the route's layouts.
+`params` and `query` are the router's raw, uncoerced values - not the validated loader context.
+Error files are UI-only: they do not load route data and `useLoaderData()` is page-only.
 
 Operational error pages are how data-layer failures stay on the page:
 during SSR a handled failure keeps the server-rendered HTML instead of falling back to CSR,

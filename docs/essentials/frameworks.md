@@ -44,8 +44,8 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 | [Page validation](/frontend/validation/intro) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Renders children with | `<Outlet/>` | `props.children` | `<RouterView/>` | `{@render children()}` | `props.children` |
 | `jsxImportSource` | `react` | `solid-js` | `vue` *(JSX only)* | n/a | `preact` |
-| Data loading export | `loader` | `preload` | `loader` | `loader` | `loader` |
-| Reading loaded data | `useLoaderData` *(react-router)* | `createAsync` | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* |
+| Loader definition | `defineRoute` in `index.ts` (4th type arg = data) | same | same | same | same |
+| Reading loaded data | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, accessor)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, untyped)* |
 | Needs `<Suspense>` | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [Client-side navigation](/frontend/link-navigation#client-side-navigation) | react-router | @solidjs/router | vue-router | Navigation API | Navigation API |
 | [_/use module](/frontend/hooks) | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -60,14 +60,17 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 ### Reading the exceptions
 
 - **SolidJS is the only frontend that needs a `<Suspense>` boundary** in the common case.
-`createAsync` suspends; the other frameworks' loaders resolve before render.
+Its `useLoaderData` wraps `createAsync` and returns a reactive accessor, so it suspends;
+the other frameworks' loaders resolve before render.
 KosmoJS ships no boundary for you - scoping it is your call.
-[Why&nbsp;›](/frontend/data-preload#suspense-is-your-responsibility)
+[Why&nbsp;›](/frontend/data-loaders#solidjs-and-suspense)
 - **Svelte and MDX render to strings only.** They implement `renderToString` but not `renderToStream`,
 and their folders don't accept the streaming [renderMode](/frontend/server-side-render#selecting-the-render-mode).
-- **MDX has no client runtime**, so TanStack Query is unavailable there. Fetch with an MDX `loader` instead.
+- **MDX has no TypeScript**, and no TanStack Query support;
+its `.mdx` page reads a route loader untyped and fetches through the loader in `index.ts`.
 - **Svelte does not use SvelteKit.** KosmoJS uses only Svelte's UI layer,
-so data loading is the `loader` export, not SvelteKit's `load`, and there are no `+page` files.
+so data loading is the route `loader` in `index.ts`, not SvelteKit's `load`,
+and there are no `+page` files.
 
 ## Routing Syntax Support
 

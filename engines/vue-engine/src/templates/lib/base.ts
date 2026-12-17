@@ -1,35 +1,33 @@
-import type { PageValidationSchemas } from "kosmojs";
+import type { LazyLoader, MaybeLoader, PageValidationSchemas } from "kosmojs";
+import { resolveModule } from "kosmojs/pages";
+import { type Component, defineAsyncComponent } from "vue";
 
-export type {
-  PageRouteSerialized,
-  PageValidationSchemas,
-  RenderToStreamWrapper,
-  RenderToStringWrapper,
-  RoutePathMethods,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "kosmojs";
-export { isOperationalError } from "kosmojs";
-export {
-  clientRenderFactory,
-  coercePageData,
-  createErrorPageFactory,
-  createRouterFactory,
-  serverRenderFactory,
-  validatePage,
-} from "kosmojs/pages";
+import { withOperationalErrorGuard } from "./PageError";
 
-export type PageSchemaModule = {
-  validationSchemas: PageValidationSchemas;
-};
+type PageComponentOptions = {
+  name: string;
+  key: string;
+  schemaLoader?: MaybeLoader<PageValidationSchemas>;
+} & (
+  | {
+      lazy: true;
+      component: LazyLoader<Component>;
+    }
+  | {
+      lazy: false;
+      component: Component;
+    }
+);
 
-export type PageSchemaLoader = () =>
-  | PageValidationSchemas
-  | PageSchemaModule
-  | Promise<PageValidationSchemas | PageSchemaModule>;
+export const createPageComponent = (options: PageComponentOptions) => {
+  const { name, key, schemaLoader } = options;
 
-export const unwrapPageSchema = (
-  value: PageValidationSchemas | PageSchemaModule,
-): PageValidationSchemas => {
-  return "validationSchemas" in value ? value.validationSchemas : value;
+  if (options.lazy) {
+    return defineAsyncComponent(async () => {
+      const page = await resolveModule(options.component);
+      return withOperationalErrorGuard(name, key, page, schemaLoader);
+    });
+  }
+
+  return withOperationalErrorGuard(name, key, options.component, schemaLoader);
 };

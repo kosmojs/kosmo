@@ -1,33 +1,36 @@
 import {
-  createMemo,
-  createResource,
-  createSignal,
-  ErrorBoundary,
-  Show,
-} from "solid-js";
-import { useLocation, useParams } from "@solidjs/router";
+  type RouteSectionProps,
+  useLocation,
+  useParams,
+} from "@solidjs/router";
+import { isOperationalError, parseSearchParams } from "kosmojs";
+import { type Component, createMemo, ErrorBoundary, Show } from "solid-js";
 
-import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import { useRouteDataError } from "./base";
+
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
-import {
-  isOperationalError,
-  parseSearchParams,
-} from "./base";
+import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 /**
  * A route-level error boundary that renders the nearest `error.<ext>`.
  *
- * Validation happens in the route loader;
+ * Validation and data loading belong to the page data handler;
  * this boundary surfaces loader failures (FetchError, HTTPError)
  * and other operational errors to the route's error file.
  * */
-export const withOperationalErrorBoundary = (Page: any, key: string) => {
-  return function PageErrorBoundary(props: any) {
+export const withOperationalErrorBoundary = (
+  key: string,
+  Page: Component<RouteSectionProps>,
+) => {
+  return function PageErrorBoundary(props: RouteSectionProps) {
     const params = useParams();
     const location = useLocation();
+    const routeData = useRouteDataError();
 
     const fallback = (error: unknown, reset: () => void) => {
+      // biome-ignore lint/suspicious/noExplicitAny: error pages are user components with framework-specific props
       const ErrorPage = errorPages[key] as any;
+
       const kind = isOperationalError(error);
 
       if (!ErrorPage || !kind) {
@@ -55,20 +58,6 @@ export const withOperationalErrorBoundary = (Page: any, key: string) => {
       );
     };
 
-    const [dismissed, setDismissed] = createSignal(false);
-
-    /**
-     * Solid Router only surfaces a preload rejection when its `data` is read.
-     * Observe it here without suspending the page:
-     * rendering the page immediately keeps a redirect discovered
-     * while it resolves inside the SSR shell, where the response status can still change.
-     * A rejected loader replaces the page with the route's error file instead.
-     * */
-    const [data] = createResource(
-      () => props.data,
-      (value) => value,
-    );
-
     /**
      * The page must render while its route data is still pending,
      * otherwise a redirect discovered during render misses the SSR shell.
@@ -78,7 +67,9 @@ export const withOperationalErrorBoundary = (Page: any, key: string) => {
      * show the route's error file, unless its `reset` dismissed it.
      * */
     const routeError = createMemo(() => {
-      return dismissed() ? undefined : data.error;
+      return routeData?.dismissed()
+        ? undefined
+        : (routeData?.error() ?? undefined);
     });
 
     return (
@@ -90,7 +81,7 @@ export const withOperationalErrorBoundary = (Page: any, key: string) => {
           </ErrorBoundary>
         }
       >
-        {(error) => fallback(error(), () => setDismissed(true))}
+        {(error) => fallback(error(), () => routeData?.dismiss())}
       </Show>
     );
   };

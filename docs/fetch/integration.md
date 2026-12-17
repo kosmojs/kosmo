@@ -1,76 +1,82 @@
 ---
 title: Integration
-description: Integrate KosmoJS fetch clients with SolidJS query/createAsync,
-    React, Vue and Svelte useLoaderData, and MDX hooks. Type safety flows through all framework abstractions.
+description: >-
+    Integrate KosmoJS fetch clients with route loaders in index.ts and useLoaderData
+    from _/use across React, SolidJS, Vue, Svelte and MDX, or call them directly in
+    components, events and TanStack Query.
 head:
   - - meta
     - name: keywords
-      content: solidjs integration, react hooks, createAsync, preload, useLoaderData,
+      content: >-
+        solidjs integration, react hooks, createAsync, preload, useLoaderData,
         fetch client integration, vue loader, svelte loader, mdx loader, typescript hooks,
         isomorphic fetch, ssr hydration, in-process fetch, suspense boundary, error boundary
 ---
 
-The fetch client returns standard promises, so it fits naturally into whatever async pattern your framework uses.
+Fetch clients return standard promises, so they work wherever async code runs.
+
+Route data loading has one convention across every framework:
+the fetch happens inside the route's `loader` in `index.ts`,
+and the page reads the result with `useLoaderData` from `_/use`.
+
+## Route loader integration
+
+The loader is defined once in the route's `index.ts` -
+the same file and the same shape in every framework:
+
+```ts
+// pages/users/[id]/index.ts
+import { defineRoute } from "_/pages";
+import fetchClients from "_/fetch";
+import type { User } from "@/types";
+
+const { GET } = fetchClients["users/[id]"];
+
+export default defineRoute<"users/[id]", [number], {}, User>({
+  loader({ params }) {
+    return GET([params.id]);
+  },
+});
+```
+
+The page then reads the typed result:
 
 :::tabs key:frontend variant:code
 == React
 ```tsx
-// React: pages/users/[id]/page.tsx
-import { useLoaderData } from "react-router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-// React Router passes { params, request } into the loader; read params the
-// native way and pass them to the client as an array
-export const loader = ({ params }) => GET([params.id]);
+// pages/users/[id]/page.tsx
+import { useLoaderData } from "_/use";
 
 export default function UserProfile() {
-  const user = useLoaderData();
+  const user = useLoaderData<"users/[id]">();
   return <div>{user.name}</div>;
 }
 ```
 
 == Solid
 ```tsx
-// Solid: pages/users/[id]/page.tsx
+// pages/users/[id]/page.tsx
 import { Suspense } from "solid-js";
-import { createAsync, query, useParams } from "@solidjs/router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-// wrap the fetch in query() so preload and createAsync share one cache key -
-// both call getUser with the same arg and the result is fetched once
-const getUser = query((id: string) => GET([id]), "user");
-
-// SolidJS Router calls preload on navigation intent; read params from its arg
-export const preload = ({ params }) => getUser(params.id);
+import { useLoaderData } from "_/use";
 
 export default function UserProfile() {
-  const params = useParams();
-  const user = createAsync(() => getUser(params.id));
-  return <Suspense>{user()?.name}</Suspense>;
+  // Solid's hook returns a reactive accessor
+  const user = useLoaderData<"users/[id]">();
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <div>{user()?.name}</div>
+    </Suspense>
+  );
 }
 ```
 
 == Vue
 ```vue
-<!-- Vue: pages/users/[id]/page.vue -->
-<script lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-// the loader is a module-level export, so it lives in a plain <script> block -
-// <script setup> compiles to setup() and cannot hold ES exports
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
+<!-- pages/users/[id]/page.vue -->
 <script setup lang="ts">
 import { useLoaderData } from "_/use";
 
-const user = useLoaderData();
+const user = useLoaderData<"users/[id]">();
 </script>
 
 <template>
@@ -80,20 +86,11 @@ const user = useLoaderData();
 
 == Svelte
 ```svelte
-<!-- Svelte: pages/users/[id]/page.svelte -->
-<script module lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-// the loader lives in the module <script> block; the instance <script> can't hold ES exports
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
+<!-- pages/users/[id]/page.svelte -->
 <script lang="ts">
 import { useLoaderData } from "_/use";
 
-const user = useLoaderData();
+const user = useLoaderData<"users/[id]">();
 </script>
 
 <div>{user.name}</div>
@@ -101,63 +98,74 @@ const user = useLoaderData();
 
 == MDX
 ```mdx
-{/* MDX: pages/users/[id]/page.mdx */}
-import fetchClients from "_/fetch";
+{/* pages/users/[id]/page.mdx */}
 import { useLoaderData } from "_/use";
 
-export const { GET } = fetchClients["users/[id]"];
-export const loader = ({ params }) => GET([params.id]);
-
-export const user = () => useLoaderData();
-
 export const User = () => {
-  return <div>{user()?.name}</div>;
+  const user = useLoaderData();
+  return <div>{user.name}</div>;
 };
 
 <User />
 ```
 :::
 
-Types flow through these abstractions - loaders, resources, hooks, and components automatically
-know the response shape from your API definition.
+Types flow from the API route through the loader into the page automatically.
+The loader is defined once in `index.ts` and read with `useLoaderData` from `_/use` in every framework;
+page components hold only UI.
 
-KosmoJS only owns the envelope - the typed fetch client and how requests cross the wire.
-Everything above it is the framework's own model: Solid's `query`/`createAsync`, React Router's
-`loader` and `useLoaderData`, Vue's `useLoaderData`, Svelte's `useLoaderData`, MDX's `useLoaderData` -
-each reads through its native patterns, with no proprietary abstraction layered on top.
+## Fetching outside loaders
 
-The client is just a typed function that takes the params array you build and returns a promise; where and how
-you call it is entirely the framework's.
+Fetch clients are ordinary promise-returning functions, so mutations,
+interactive fetches, effects and TanStack Query use the same client directly:
 
-## These Integrations Work Under SSR Too
+```ts
+const { POST } = fetchClients["contact"];
+
+const submit = async (payload: ContactPayload) => {
+  await POST([], { json: payload });
+};
+```
+
+```ts
+const { data, isPending } = useQuery({
+  queryKey: ["users", id],
+  queryFn: () => GET([id]),
+});
+```
+
+[TanStack Query integration&nbsp;›](/frontend/tanstack-query)
+
+## These integrations work under SSR too
 
 The client returns standard promises, so nothing above changes when the page is server-rendered.
+Loaders run during the SSR render, take the in-process path,
+and their results are serialized into the page and reused on hydration instead of being fetched again.
 
-What matters is **when** the fetch fires: loaders and preloaded resources run during the SSR render,
-so they take the in-process path and their result is reused on hydration rather than refetched.
-
-A fetch in `useEffect` / `onMounted` does not run during SSR - it fetches in the browser after hydration, like a plain CSR app.
+A fetch in `useEffect` / `onMounted` does not run during SSR -
+it fetches in the browser after hydration, like a plain CSR app.
 
 [Isomorphic clients&nbsp;›](/fetch/isomorphic-clients)
 
 ## Suspense Is Your Responsibility
 
-Solid's `createAsync` (like `createResource`) suspends: it reports its pending
-state to the nearest `<Suspense>` boundary and propagates errors to the nearest `<ErrorBoundary>`.
+Solid's `useLoaderData` wraps `createAsync` internally, which suspends:
+it reports its pending state to the nearest `<Suspense>` boundary
+and propagates errors to the nearest `<ErrorBoundary>`.
 
 KosmoJS does not provide either for you - the seeded `App` boilerplate renders its children directly,
 deliberately not wrapping the app in `<Suspense>`, because one app-wide boundary is an anti-pattern:
-any pending fetch anywhere collapses the whole page to a single fallback and unrelated async work shares one loading state.
+any pending fetch anywhere collapses the whole page to a single fallback
+and unrelated async work shares one loading state.
 
 Scope the boundary to the data component or a sensible subtree yourself:
 
 ```tsx [SolidJS]
 import { Suspense } from "solid-js";
-import { createAsync, useParams } from "@solidjs/router";
+import { useLoaderData } from "_/use";
 
 export default function UserProfile() {
-  const params = useParams();
-  const user = createAsync(() => getUser(params.id));
+  const user = useLoaderData<"users/[id]">();
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -167,13 +175,13 @@ export default function UserProfile() {
 }
 ```
 
-React's `loader`/`useLoaderData` resolves before render and does not suspend,
+React's loader and `useLoaderData` resolve before render and do not suspend,
 so it needs no boundary unless you reach for `React.lazy` or a promise-throwing `use()`.
 
 The same holds for Vue, Svelte, and MDX loaders - they resolve before render,
-so only Solid's `createAsync` needs a boundary in the common case.
+so only Solid needs a boundary in the common case.
 
 Wrapping the whole app in one boundary does work if you accept the tradeoff -
 it is your call, not a default KosmoJS makes for you.
 
-See [Data&nbsp;Preloading](/frontend/data-preload#suspense-is-your-responsibility) for the full breakdown.
+See [Data&nbsp;Loaders](/frontend/data-loaders#solidjs-and-suspense) for the full breakdown.

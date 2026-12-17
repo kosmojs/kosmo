@@ -8,7 +8,7 @@ declare module "{{ createImport 'lib' 'ssg:routes' }}" {
   const modules: Record<
     string,
     {
-      module: { staticParams?: StaticParams };
+      module: { default?: { staticParams?: StaticParams } };
       pathPattern: string;
       params: PageRoute["params"];
     }

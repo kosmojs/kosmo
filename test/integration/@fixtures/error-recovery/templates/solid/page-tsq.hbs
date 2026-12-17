@@ -1,14 +1,11 @@
 import { Suspense } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
-import { getQueryClient } from "_/query";
 import f from "_/fetch";
 
 const queryOptions = () => ({
   queryKey: ["{{endpoint}}"],
   queryFn: () => f["{{endpoint}}"].GET(),
 });
-
-export const preload = () => getQueryClient().prefetchQuery(queryOptions());
 
 export default function Page() {
   const query = useQuery(() => queryOptions());

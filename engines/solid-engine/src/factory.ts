@@ -142,10 +142,13 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["base.ts", templates.libBase],
         ["router.tsx", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
+        ["PageData.tsx", templates.libPageData],
         ["PageError.tsx", templates.libPageError],
         ["PageSchema.tsx", templates.libPageSchema],
         ["use.ts", templates.libUse],
         ["unwrap.ts", templates.libUnwrap],
+        ["csr/index.ts", templates.libCsr],
+        ["ssr/index.ts", templates.libSsr],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],
         ["pageSamples/page.tsx", templates.libPageSamplesPage],
@@ -160,7 +163,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
               ["query.ts", "/** tanstack query disabled */"],
             ]),
       ]) {
-        await deployLibFile(createPath.lib(file), template, {});
+        await deployLibFile(createPath.lib(file), template);
       }
 
       await deployLibFile(

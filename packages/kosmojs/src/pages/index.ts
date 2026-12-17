@@ -6,6 +6,7 @@ import type {
 } from "../types";
 
 export * from "./navigation";
+export * from "./resolve";
 export * from "./validation";
 
 export const createErrorPageFactory = <T>() => {

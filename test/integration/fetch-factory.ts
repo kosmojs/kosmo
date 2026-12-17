@@ -134,34 +134,32 @@ export const createTestGroups = (opt: {
                       crc(route + JSON.stringify([params, payload])),
                     ].join("/");
 
-                    await createPageRoutes([{ name: path }]);
+                    const fileData = {
+                      frontend: frontend as never,
+                      tsq,
+                      route: route as never,
+                      path,
+                      method,
+                      params: JSON.stringify(params),
+                      headers,
+                      payload,
+                    };
 
-                    for (const file of ["page", "layout"] as const) {
-                      await createPageRouteFiles(
-                        [{ name: path, file }],
-                        async () => {
-                          return () => {
-                            return renderPageFile({
-                              frontend: frontend as never,
-                              tsq,
-                              route: route as never,
-                              path,
-                              method,
-                              params: JSON.stringify(params),
-                              headers,
-                              payload,
-                              file,
-                            });
-                          };
-                        },
-                      );
-                    }
+                    await createPageRoutes([{ name: path }], () => {
+                      return renderIndexFile(fileData);
+                    });
+
+                    await createPageRouteFiles(
+                      [{ name: path, file: "page" }],
+                      async () => {
+                        return () => renderPageFile(fileData);
+                      },
+                    );
 
                     tests.push([
                       `[${mode}] ${path}`,
                       createTestRunner({
                         withPageContent,
-                        route,
                         path,
                         params: params as never,
                         headers,
@@ -202,7 +200,6 @@ const createTestRunner = ({
   withPageContent: Awaited<
     ReturnType<typeof setupTestProject>
   >["withPageContent"];
-  route: string;
   path: string;
   params: Array<string | Array<string>>;
   headers?: Record<string, string> | undefined;
@@ -221,71 +218,60 @@ const createTestRunner = ({
       console.log([$("#app").html()]);
     }
 
-    for (const origin of ["page", "layout"]) {
-      const {
-        //
-        requestOrigin,
-        ...response
-      } = JSON.parse($(`#${origin}-data`).html() ?? "");
+    const {
+      //
+      requestOrigin,
+      ...response
+    } = JSON.parse($("#page-data").html() ?? "");
 
+    expect(requestOrigin, JSON.stringify(requestOrigin, undefined, 2)).toEqual(
+      "route",
+    );
+
+    // the server reports a splat with no segments as absent
+    const expectedParams = params.filter((param) => {
+      return !Array.isArray(param) || param.length > 0;
+    });
+
+    expect(
+      Object.values(response.params),
+      JSON.stringify([params, response.params], undefined, 2),
+    ).toEqual(expectedParams);
+
+    if (headers) {
       expect(
-        origin,
-        JSON.stringify([origin, requestOrigin], undefined, 2),
-      ).toEqual(requestOrigin);
+        response.headers,
+        JSON.stringify([headers, response.headers], undefined, 2),
+      ).toMatchObject(headers);
+    }
 
-      // the server reports a splat with no segments as absent
-      const expectedParams = params.filter((param) => {
-        return !Array.isArray(param) || param.length > 0;
-      });
-
+    if (cookies) {
       expect(
-        Object.values(response.params),
-        JSON.stringify([origin, params, response.params], undefined, 2),
-      ).toEqual(expectedParams);
+        response.cookies,
+        JSON.stringify([cookies, response.cookies], undefined, 2),
+      ).toMatchObject(cookies);
+    }
 
-      if (headers) {
+    for (const [target, targetPayload] of Object.entries(payload)) {
+      if (response[target].type === "Buffer") {
         expect(
-          response.headers,
-          JSON.stringify([origin, headers, response.headers], undefined, 2),
-        ).toMatchObject(headers);
-      }
-
-      if (cookies) {
-        expect(
-          response.cookies,
-          JSON.stringify([origin, cookies, response.cookies], undefined, 2),
-        ).toMatchObject(cookies);
-      }
-
-      for (const [target, targetPayload] of Object.entries(payload)) {
-        if (response[target].type === "Buffer") {
-          expect(
-            Buffer.from(response[target]),
-            JSON.stringify(
-              [origin, targetPayload, response[target]],
-              undefined,
-              2,
-            ),
-          ).toEqual(Buffer.from(targetPayload as never));
-        } else if (target === "form") {
-          for (const entry of targetPayload as Array<object>) {
-            for (const prop of Object.keys(entry)) {
-              expect(
-                response[target],
-                JSON.stringify([origin, prop, response[target]], undefined, 2),
-              ).toHaveProperty(prop);
-            }
+          Buffer.from(response[target]),
+          JSON.stringify([targetPayload, response[target]], undefined, 2),
+        ).toEqual(Buffer.from(targetPayload as never));
+      } else if (target === "form") {
+        for (const entry of targetPayload as Array<object>) {
+          for (const prop of Object.keys(entry)) {
+            expect(
+              response[target],
+              JSON.stringify([prop, response[target]], undefined, 2),
+            ).toHaveProperty(prop);
           }
-        } else {
-          expect(
-            response[target],
-            JSON.stringify(
-              [origin, targetPayload, response[target]],
-              undefined,
-              2,
-            ),
-          ).toEqual(targetPayload as never);
         }
+      } else {
+        expect(
+          response[target],
+          JSON.stringify([targetPayload, response[target]], undefined, 2),
+        ).toEqual(targetPayload as never);
       }
     }
   };
@@ -309,7 +295,7 @@ const renderApiFile = (
   });
 };
 
-const renderPageFile = (data: {
+type PageFileData = {
   frontend: keyof typeof FRONTENDS;
   tsq: boolean;
   route: keyof typeof routes;
@@ -318,8 +304,9 @@ const renderPageFile = (data: {
   params: string;
   headers: Record<string, unknown> | undefined;
   payload: Record<string, unknown>;
-  file: "page" | "layout";
-}) => {
+};
+
+const renderFileContext = (data: PageFileData) => {
   const payload = Object.entries(data.payload).map(([key, val]) => {
     if (key === "form") {
       const [a1, a2] = (val as Array<unknown>).map((e) => JSON.stringify(e));
@@ -328,24 +315,40 @@ const renderPageFile = (data: {
     return { key, val: JSON.stringify(val) };
   });
 
-  const template =
-    data.file === "page" //
-      ? data.tsq
-        ? `${data.frontend}PageTsq`
-        : `${data.frontend}Page`
-      : data.tsq
-        ? `${data.frontend}LayoutTsq`
-        : `${data.frontend}Layout`;
-
-  return render(templates[template as never], {
+  return {
     ...data,
+    name: data.path,
     payload: [
       ...payload,
       {
         key: "headers",
-        val: JSON.stringify({ ...data.headers, "x-request-origin": data.file }),
+        val: JSON.stringify({
+          ...data.headers,
+          "x-request-origin": "route",
+        }),
       },
     ],
-    loaderHash: crc(JSON.stringify(data)),
-  });
+    loaderHash: crc(
+      JSON.stringify({
+        route: data.route,
+        path: data.path,
+        method: data.method,
+        params: data.params,
+        headers: data.headers,
+        payload: data.payload,
+      }),
+    ),
+  };
+};
+
+const renderIndexFile = (data: PageFileData) => {
+  const template = data.tsq ? `${data.frontend}IndexTsq` : "index";
+  return render(templates[template as never], renderFileContext(data));
+};
+
+const renderPageFile = (data: PageFileData) => {
+  const template = data.tsq
+    ? `${data.frontend}PageTsq`
+    : `${data.frontend}Page`;
+  return render(templates[template as never], renderFileContext(data));
 };

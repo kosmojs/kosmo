@@ -1,17 +1,9 @@
-import { render, hydrate as hydrateOrig } from "preact";
-
-import {
-  createRoute,
-  clientRenderFactory,
-  createNavigationListener,
-  withNavigationScope,
-  type RouteComponent,
-  type RouterFactoryReturn,
-} from "../base";
+import { createRoute } from "../base";
 
 {{#each files}}
-const {{id}} = () => import("{{ createImport 'pages' file }}");
-const {{id}}_schema_loader = () => import("{{ createImport 'libAssets' id }}");
+const {{id}}_component = () => import("{{ createImport 'pages' file }}");
+const {{id}}_route = () => import("{{ createImport 'pages' name }}");
+const {{id}}_schemas = () => import("{{ createImport 'libAssets' id }}");
 {{/each}}
 {{#each layouts}}
 const {{id}}_layout = () => import("{{ createImport 'pages' file }}");
@@ -20,52 +12,18 @@ const {{id}}_layout = () => import("{{ createImport 'pages' file }}");
 export const createRoutes = () => {
   return [
     {{#each files}}
-    createRoute("{{name}}", "{{pathPattern}}", {{id}}, [
-      {{#each layouts}}["{{name}}", {{id}}_layout], {{/each}}
-    ], {{id}}_schema_loader),
+    createRoute({
+      name: "{{name}}",
+      pathPattern: "{{pathPattern}}",
+      lazy: true,
+      component: {{id}}_component,
+      routeLoader: {{id}}_route,
+      schemaLoader: {{id}}_schemas,
+      layouts: [{{#each layouts}}{{id}}_layout, {{/each}}],
+    }),
     {{/each}}
   ];
 };
 
-type Resolver = () => RouterFactoryReturn<Promise<RouteComponent>>;
-
-/**
- * Re-render on client-side navigation: resolve the destination
- * with the same resolver the first render used,
- * then render the new tree over the mounted one.
- *
- * Only this folder's own routes are matched, the catch-all excluded:
- * other source folders and missing pages load from the server.
- * */
-const listen = (resolver: Resolver, root: HTMLElement) => {
-  const routes = createRoutes();
-  return createNavigationListener({
-    match(url) {
-      return routes.some(({ regexp }) => regexp.test(url.pathname));
-    },
-    async render(url, signal) {
-      const { component } = await withNavigationScope(
-        { url, signal },
-        resolver,
-      );
-      signal.throwIfAborted();
-      // synchronous - the DOM shows the new page once it returns
-      render(component, root);
-    },
-  });
-};
-
-export const hydrate = async (resolver: Resolver, root: HTMLElement) => {
-  const { component } = await resolver();
-  hydrateOrig(component, root);
-  window.__KOSMO_HYDRATION_DATA__ = undefined;
-  listen(resolver, root);
-}
-
-export const mount = async (resolver: Resolver, root: HTMLElement) => {
-  const { component } = await resolver();
-  render(component, root);
-  listen(resolver, root);
-}
-
-export default clientRenderFactory();
+export * from "../csr";
+export { default } from "../csr";

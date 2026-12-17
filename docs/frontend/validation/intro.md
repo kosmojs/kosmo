@@ -1,8 +1,9 @@
 ---
 title: Frontend Validation
 description: >-
-  Validate page route params and query before a page's loader runs - declare the contract
-  in pages/**/index.ts, let KosmoJS derive the runtime schema, and render failures with a per-route error file.
+    Validate page route params and query before the route's loader runs -
+    declare the contract in pages/**/index.ts, let KosmoJS derive the runtime schema,
+    and render failures with a per-route error file.
 head:
   - - meta
     - name: keywords
@@ -36,15 +37,20 @@ It does not declare the contract - `index.ts` does.
 | params tuple | refinements for each URL param, in path order |
 | query type | the URL search params shape, taken directly |
 
-Params and query are validated before the page's loader runs and before it renders,
+Params and query are validated before the route's loader runs and before the page renders,
 so an invalid page never starts its fetch.
-A failure throws a [`ValidationError`](/backend/validation/error-handling#validationerror-properties)
-with `target` set to `params` or `query`; the nearest [error file](/frontend/validation/errors) renders it.
 
-## Reading the values in a page
+A failure throws a [`ValidationError`](/backend/validation/error-handling#validationerror-properties)
+with `target` set to `params` or `query`;
+the nearest [error&nbsp;file](/frontend/validation/errors) renders it.
+
+The loader's context receives the validated, coerced values directly.
+[Route loaders&nbsp;›](/frontend/data-loaders#loader-context)
+
+## Reading the values
 
 `useParams()` and `useSearchParams()` from `_/use` are the unified readers.
-They coerce the values the page loader already validated,
+They coerce the values the route loader already validated,
 so `id` is a `number` and `tab` is the declared literal union -
 the framework's own hooks still return raw router values.
 
@@ -76,7 +82,8 @@ export default function UserPage() {
 ```
 
 In Solid, read `params.id` and `query.tab` at render time.
-Destructuring at setup takes a one-time value, and Solid can reuse the page component for same-route navigation.
+Destructuring at setup takes a one-time value,
+and Solid can reuse the page component for same-route navigation.
 
 == Vue
 ```vue
@@ -129,9 +136,13 @@ Every framework can still reach raw router values through its own hook.
 
 ::: tip Layouts are different
 A layout can wrap multiple pages, and those pages can declare different contracts.
+
 Validating every wrapped page from the layout would be ambiguous, easy to get wrong, and hard to debug.
-Validation therefore belongs to the page, which owns the `index.ts` contract.
-A layout has no page schema, so the same hooks return the router's raw values.
+Validation therefore belongs to the page, which owns the contract.
+
+A layout has no page schema, so the same hooks return the router's raw values;
+wiring the framework's native hooks in a layout is an intentional escape hatch,
+not part of validation.
 :::
 
 ## On failure
@@ -144,7 +155,7 @@ Both targets fail before the page mounts, and both use the same error-file machi
 /users/123?tab=posts -> renders page.tsx with id = 123, tab = "posts"
 ```
 
-In every framework the contract is checked before the page's data hook (`loader`/`preload`) runs,
+In every framework the contract is checked before the route's loader runs,
 so an invalid URL never starts its fetch.
 The router does not commit the navigation until that validation step resolves,
 so the page component is not created with rejected values.
@@ -158,16 +169,17 @@ Validation is async and always completes before the page component renders.
 
 | Framework | Where page validation runs |
 |---|---|
-| React | route `loader` |
-| Solid | route `preload` |
+| React | route loader wrapper |
+| Solid | route preload wrapper |
 | Vue | router `beforeResolve` guard |
 | Svelte | `createRouter().resolve` |
 | MDX | `createRouter().resolve` |
 
 Each step loads the page's validation schema, validates params/query,
-and only then runs the page's own data hook (`loader` / `preload`).
+and only then runs the route's loader (`loader` in `index.ts`) with the validated context.
+
 Navigation does not commit for an invalid page,
-so the page component is never created with rejected data.
+so the page component is never created with rejected data and the loader never runs.
 
 `useParams()` / `useSearchParams()` are readers, not validators.
 In a page they coerce the already-validated values;
@@ -177,7 +189,7 @@ in a layout they return the router's raw values.
 so there is no single page contract for it to validate or coerce.
 
 A `ValidationError` thrown in that step renders the nearest [error file](/frontend/validation/errors);
-the same machinery handles `FetchError` and `HTTPError` from the page or layout loader.
+the same machinery handles `FetchError` and `HTTPError` thrown by the route loader.
 
 Schema loading differs by environment:
 - in the browser each page's schema is a per-route asset loaded on demand
@@ -192,21 +204,8 @@ Values are coerced with the same rules as the backend before checking:
 | params | ✅ coerced | ❌ |
 | query | ✅ coerced | ✅ coerced (`"true"` / `"false"`) |
 
-Page validation is enabled by default for any folder with a frontend.
-Set the folder's `validation` option to `false` to disable it.
+Validation is enabled by default for any folder with a frontend.
+Set [validation: false](/essentials/config#validation) to disable it.
 With it off, `index.ts` still types the route, but no runtime schema is built.
 
-## What pages do not validate
-
-Body targets (`json`, `form`, `raw`), `headers`, `cookies` and `response` belong to the API contract.
-The page's third type argument is always the query shape - there is no target object to put those keys in.
-[Backend validation&nbsp;›](/backend/validation/intro)
-
-## In this section
-
-- [Params](/frontend/validation/params) - tuple refinements, optional and splat params.
-- [Query](/frontend/validation/query) - the direct query shape and coercion.
-- [Error Files](/frontend/validation/errors) - `error.<ext>`, `ValidationError` and `FetchError`.
-
-Shared concepts live in the general validation section:
-[VRefine](/validation/refine) · [Type names](/validation/type-names) · [Performance](/validation/performance).
+<!-- @include: ../../parts/validation/csp-headers.md -->

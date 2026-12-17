@@ -1,102 +1,42 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: props are contravariant; any accepts every component's props
 import {
   createPathMatcher,
   isOperationalError,
   join,
+  type LazyLoader,
+  type MaybeLoader,
   type PageErrorProps,
+  type PageRouteLoaderDefinition,
   type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
-import { getNavigationScope, validatePage } from "kosmojs/pages";
+import { getNavigationScope, resolveModule, validatePage } from "kosmojs/pages";
 import { type Component, createContext } from "svelte";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
-export type {
-  PageErrorProps,
-  PageRouteSerialized,
-  PageValidationSchemas,
-  RenderToStringWrapper,
-  RoutePathMethods,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "kosmojs";
-export {
-  clientRenderFactory,
-  coercePageData,
-  createErrorPageFactory,
-  createNavigationListener,
-  createRouterFactory,
-  navigateHref,
-  serverRenderFactory,
-  validatePage,
-  withNavigationScope,
-} from "kosmojs/pages";
-
-export type PageSchemaModule = {
-  validationSchemas: PageValidationSchemas;
-};
-
-export type PageSchemaLoader = () =>
-  | PageValidationSchemas
-  | PageSchemaModule
-  | Promise<PageValidationSchemas | PageSchemaModule>;
-
-export const unwrapPageSchema = (
-  value: PageValidationSchemas | PageSchemaModule,
-): PageValidationSchemas => {
-  return "validationSchemas" in value ? value.validationSchemas : value;
-};
-
 /**
  * Svelte context key for the page schema.
- *
- * Layouts provide nothing under it, so their hooks fall back to raw route values.
  * */
 export const PAGE_SCHEMA_KEY = Symbol("kosmo-page-schema");
 
 /**
- * The loose component type for anything resolved dynamically from a `.svelte`
- * module's default export.
- *
- * It must be `any`-propped, not `never`-propped: a `Component<never>` is a
- * function accepting `never`, so - by parameter contravariance - no real
- * component is assignable to it and `<Layout />` fails to typecheck.
+ * The loose component type for anything resolved dynamically
+ * from a `.svelte` module's default export.
  * */
-export type AnyComponent = Component<any, any, any>;
+export type AnyComponent = Component<any, Record<string, unknown>, string>;
 
 export type RawRoute = {
   name: string;
   regexp: RegExp;
   extractParams: (path: string) => Route["params"];
-  loader: () => Promise<RouteModule>;
-  layouts: Array<[name: string, source: () => Promise<LayoutModule>]>;
-  schema?: PageSchemaLoader | undefined;
-};
-
-type Loader = (
-  route: Pick<Route, "name" | "params" | "paramsEntries" | "searchParams"> & {
-    /**
-     * Aborts once a newer navigation starts - pass it on to the fetch client.
-     * Undefined on the server and on the initial client render.
-     * */
-    signal?: AbortSignal | undefined;
-  },
-) => Promise<unknown> | undefined;
-
-/**
- * `.svelte` modules export their component as `default`; an optional data
- * `loader` comes from a `<script module>` block.
- * */
-type LayoutModule = {
-  default: AnyComponent;
-  loader?: Loader;
-};
-
-type RouteModule = {
-  default: AnyComponent;
-  loader?: Loader;
+  lazy: boolean;
+  component: MaybeLoader<AnyComponent>;
+  layouts: Array<MaybeLoader<AnyComponent>>;
+  routeLoader?: MaybeLoader<PageRouteLoaderDefinition> | undefined;
+  schemaLoader?: MaybeLoader<PageValidationSchemas> | undefined;
 };
 
 /**
@@ -111,10 +51,10 @@ export type LayoutsProps = {
 };
 
 /**
- * Preact can prebuild the whole tree and hand back a VNode; Svelte cannot -
- * components are constructors, not values. So the resolved "component" is a
- * (constructor, props) pair and the entry templates feed it to
- * mount()/hydrate()/render().
+ * Preact can prebuild the whole tree and hand back a VNode;
+ * Svelte cannot - components are constructors, not values.
+ * So the resolved "component" is a (constructor, props) pair
+ * and the entry templates feed it to mount()/hydrate()/render().
  * */
 export type RouteComponent = {
   Component: Component<LayoutsProps>;
@@ -131,12 +71,10 @@ export type Route = {
 };
 
 /**
- * Route context, the Svelte counterpart to MDX's Preact RouterContext.
+ * Route context.
  *
- * Holds a getter rather than the value: <Layouts> receives `route` as a prop,
- * and reading a prop into a non-reactive position at init is exactly what
- * Svelte's `state_referenced_locally` check flags.
- * The getter also keeps reads current across client-side navigations,
+ * Holds a getter rather than the value.
+ * The getter keeps reads current across client-side navigations,
  * which reuse the mounted <Layouts> and only swap its props.
  *
  * `createContext` returns a typed [get, set] pair and `get` throws when no parent called `set`,
@@ -149,14 +87,15 @@ export const createRouter = (
   app: AnyComponent,
   Layouts: Component<LayoutsProps>,
 ) => {
-  const catchallRoute = createRoute(
-    "NotFound",
-    "",
-    () => import("{{ createImport 'pages' '404.svelte' }}"),
-    [],
-  );
+  const catchallRoute = createRoute({
+    name: "NotFound",
+    pathPattern: "",
+    lazy: true,
+    component: () => import("{{ createImport 'pages' '404.svelte' }}"),
+    layouts: [],
+  });
 
-  const runLoader = async (key: string, fetcher: () => ReturnType<Loader>) => {
+  const runLoader = async (key: string, fetcher: () => unknown) => {
     if (typeof window === "undefined" || !window.__KOSMO_HYDRATION_DATA__) {
       return fetcher();
     }
@@ -221,14 +160,24 @@ export const createRouter = (
 
       let pageError: PageErrorProps | undefined;
       let pageSchema: PageValidationSchemas | undefined;
-      let routeModule!: RouteModule;
+      let pageComponent!: AnyComponent;
+
+      const loaderData: Record<string, unknown> = {};
+
+      const resolveComponent = (
+        source: MaybeLoader<AnyComponent>,
+      ): AnyComponent | Promise<AnyComponent> => {
+        return matchedRoute.lazy
+          ? resolveModule<AnyComponent>(source as LazyLoader<AnyComponent>)
+          : (source as AnyComponent);
+      };
 
       try {
-        const schemaLoader = matchedRoute.schema;
+        const { schemaLoader, routeLoader } = matchedRoute;
 
         if (schemaLoader) {
           const loaded = await withCurrentNavigation(() => {
-            return schemaLoader();
+            return resolveModule(schemaLoader);
           });
 
           if (!loaded) {
@@ -237,20 +186,42 @@ export const createRouter = (
             );
           }
 
-          pageSchema = unwrapPageSchema(loaded);
-
-          if (!pageSchema) {
-            throw new Error(`Page validation schema for "${name}" is missing`);
-          }
-
-          validatePage(pageSchema, {
-            params,
-            query: searchParams,
-          });
+          pageSchema = loaded;
         }
 
-        routeModule = await withCurrentNavigation(() => {
-          return matchedRoute.loader();
+        /**
+         * Validate the page contract before its loader runs:
+         * a page with invalid params or query must not fetch data for it,
+         * and its failure must be the `ValidationError`,
+         * not the `FetchError` of a request the loader should never have made.
+         * */
+        const validated = validatePage(pageSchema, {
+          params,
+          query: searchParams,
+        });
+
+        const routeDefinition = routeLoader
+          ? await withCurrentNavigation(() => {
+              return resolveModule(routeLoader);
+            })
+          : undefined;
+
+        pageComponent = await withCurrentNavigation(() => {
+          return resolveComponent(matchedRoute.component);
+        });
+
+        const loader = routeDefinition?.loader;
+
+        loaderData[name] = await withCurrentNavigation(() => {
+          return runLoader(name, () => {
+            return loader
+              ? loader({
+                  params: validated.params,
+                  query: validated.query,
+                  signal,
+                })
+              : undefined; // should not survive serialization if no loader defined
+          });
         });
       } catch (error) {
         const kind = isOperationalError(error);
@@ -281,81 +252,16 @@ export const createRouter = (
           query: searchParams,
         };
 
-        routeModule = { default: errorPages[name] as never };
-      }
-
-      const loaderData: Record<string, unknown> = {};
-
-      if (!pageError) {
-        try {
-          loaderData[name] = await withCurrentNavigation(() => {
-            return runLoader(name, () => {
-              return routeModule.loader
-                ? routeModule.loader({
-                    name,
-                    params,
-                    paramsEntries,
-                    searchParams,
-                    signal,
-                  })
-                : undefined; // should not survive serialization if no loader defined
-            });
-          });
-        } catch (error) {
-          const kind = isOperationalError(error);
-
-          if (!errorPages[name] || !kind) {
-            throw error;
-          }
-
-          if (typeof error === "object" && error) {
-            handledErrors.set(error, true);
-          }
-
-          const cause = (error as { cause?: unknown } | undefined)?.cause;
-
-          if (cause && typeof cause === "object") {
-            handledErrors.set(cause, true);
-          }
-
-          pageError = {
-            kind,
-            error: error as never,
-            reset: () => {
-              if (typeof window !== "undefined") {
-                window.location.reload();
-              }
-            },
-            params,
-            query: searchParams,
-          };
-
-          routeModule = { default: errorPages[name] as never };
-        }
+        pageComponent = errorPages[name] as AnyComponent;
       }
 
       const layouts: Array<AnyComponent> = [];
 
-      for (const [layoutName, source] of matchedRoute.layouts || []) {
-        const layoutModule = await withCurrentNavigation(() => source());
-
-        layouts.push(layoutModule.default);
-
-        const key = `${layoutName}/layout`;
-
-        loaderData[key] = await withCurrentNavigation(() => {
-          return runLoader(key, () => {
-            return layoutModule.loader
-              ? layoutModule.loader({
-                  name: layoutName,
-                  params,
-                  paramsEntries,
-                  searchParams,
-                  signal,
-                })
-              : undefined; // should not survive serialization if no loader defined
-          });
+      for (const source of matchedRoute.layouts || []) {
+        const layout = await withCurrentNavigation(() => {
+          return resolveComponent(source);
         });
+        layouts.push(layout);
       }
 
       const route: Route = {
@@ -368,31 +274,42 @@ export const createRouter = (
       };
 
       return {
-        // <Layouts> folds [app, ...layouts] around the page - Svelte has no
-        // vnode children to reduce over the way `h(layout, { children })` does.
         component: {
           Component: Layouts,
           props: {
             app,
             layouts,
-            page: routeModule.default,
+            page: pageComponent,
             pageError,
             route,
           },
         } satisfies RouteComponent,
         route,
+        routes,
       };
     },
   };
 };
 
-export const createRoute = (
-  name: string,
-  pathPattern: string,
-  loader: RawRoute["loader"],
-  layouts: RawRoute["layouts"],
-  schema?: PageSchemaLoader,
-): RawRoute => {
+export type CreateRouteOptions = {
+  name: string;
+  pathPattern: string;
+  lazy: boolean;
+  component: MaybeLoader<AnyComponent>;
+  layouts: Array<MaybeLoader<AnyComponent>>;
+  routeLoader?: MaybeLoader<PageRouteLoaderDefinition> | undefined;
+  schemaLoader?: MaybeLoader<PageValidationSchemas> | undefined;
+};
+
+export const createRoute = ({
+  name,
+  pathPattern,
+  lazy,
+  component,
+  layouts,
+  routeLoader,
+  schemaLoader,
+}: CreateRouteOptions): RawRoute => {
   const path = join(base, pathPattern);
 
   const { regexp, matcher } = createPathMatcher<Route["params"]>(path);
@@ -404,8 +321,10 @@ export const createRoute = (
       const match = matcher(path);
       return match ? match.params : {};
     },
-    loader,
+    lazy,
+    component,
     layouts,
-    schema,
+    routeLoader,
+    schemaLoader,
   };
 };

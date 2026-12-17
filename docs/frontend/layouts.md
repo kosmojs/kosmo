@@ -1,12 +1,14 @@
 ---
 title: Nested Layouts
-description: Compose shared UI at any level of the route hierarchy using layout files.
-    Navigation, sidebars, auth shells, and data loading scoped to route subtrees
+description: >-
+    Compose shared UI at any level of the route hierarchy using layout files.
+    Navigation, sidebars, auth shells, and UI-only wrappers with no loaders or validation
     for React, SolidJS, Vue, Svelte and MDX applications.
 head:
   - - meta
     - name: keywords
-      content: nested layouts, layout components, route hierarchy, shared ui,
+      content: >-
+        nested layouts, layout components, route hierarchy, shared ui,
         react outlet, vue router view, solidjs children, svelte layouts, mdx layouts,
         layout data loading, kosmojs layouts
 ---
@@ -23,12 +25,12 @@ Nest layouts by nesting folders.
 ```
 pages/
   dashboard/
-    layout.tsx         ← wraps all /dashboard/* pages
+    layout.tsx         <- wraps all /dashboard/* pages
     settings/
-      layout.tsx       ← wraps all /dashboard/settings/* pages
+      layout.tsx       <- wraps all /dashboard/settings/* pages
       profile/
         index.ts
-        page.tsx       ← wrapped by both layouts
+        page.tsx       <- wrapped by both layouts
       index.ts
       page.tsx
     index.ts
@@ -177,147 +179,41 @@ Svelte renders `{@render children()}`, and Vue uses `<RouterView />`.
 
 ## Data Loading in Layouts
 
-Layout data loading follows the same per-framework patterns as page components,
-but how a layout's data stays distinct from its child page's differs:
+**Layouts are UI-only.** They do not define loaders, do not validate params or query,
+and do not consume route loader data.
 
-- **React** scopes structurally - each route (layouts included) owns its `loader`,
-    and `useLoaderData()` returns the calling route's data.
-    No key; the route tree carries the identity.
-- **SolidJS** keys by the `query()` cache string you supply (`"dashboard/data"` here),
-    so the key lives in the `query()` wrapper, not the hook read.
-- **Vue, Svelte, and MDX** share one per-route store keyed by route name, so the layout
-  passes its path-qualified name to `useLoaderData` (a page passes nothing) -
-  the hook can't tell which layout it runs in.
+A layout can wrap multiple pages with different `index.ts` contracts,
+so there is no single page contract or loader result it could own.
 
-A layout stays mounted across navigations within it, and its loader runs again on each.
-On Svelte, `useLoaderData` returns a snapshot taken at init;
-a layout that should follow the route reads `useRoute().loaderData[key]` in markup or `$derived`.
-[Details&nbsp;›](/frontend/hooks#hooks-in-a-layout)
-
-:::tabs key:frontend variant:code
-== React
-```tsx
-// React: pages/dashboard/layout.tsx
-import { Outlet, useLoaderData } from "react-router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["dashboard/data"];
-
-export const loader = () => GET();
-
-export default function Layout() {
-  const data = useLoaderData();
-  // ...
-  return <Outlet />;
-}
-```
-
-== Solid
-```tsx
-// Solid: pages/dashboard/layout.tsx
-import { Suspense, type ParentComponent } from "solid-js";
-import { createAsync, query } from "@solidjs/router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["dashboard/data"];
-
-// wrap in query() so preload and createAsync share one cache key
-const getData = query(() => GET(), "dashboard/data");
-
-export const preload = () => getData();
-
-const Layout: ParentComponent = (props) => {
-  const data = createAsync(() => getData());
-  // ...
-  return <Suspense>{props.children}</Suspense>;
-};
-
-export default Layout;
-```
-
-== Vue
-```vue
-<!-- Vue: pages/dashboard/layout.vue -->
-<script lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["dashboard/data"];
-
-// loader export lives in a plain <script> block
-export const loader = () => GET();
-</script>
-
-<script setup lang="ts">
-import { useLoaderData } from "_/use";
-
-// a layout passes its path-qualified name to read its own data
-const data = useLoaderData("dashboard/layout");
-</script>
-
-<template>
-  ...
-</template>
-```
-
-== Svelte
-```svelte
-<!-- Svelte: pages/dashboard/layout.svelte -->
-<script module lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["dashboard/data"];
-
-// loader export lives in the module <script> block
-export const loader = () => GET();
-</script>
-
-<script lang="ts">
-import { useLoaderData } from "_/use";
-
-let { children } = $props();
-
-// a layout passes its path-qualified name to read its own data
-const data = useLoaderData("dashboard/layout");
-</script>
-
-<nav>{data.title}</nav>
-<main>
-  {@render children()}
-</main>
-```
-
-== MDX
-```mdx
-{/* MDX: pages/dashboard/layout.mdx */}
-import fetchClients from "_/fetch";
-import { useLoaderData } from "_/use";
-
-export const { GET } = fetchClients["dashboard/data"];
-
-export const loader = () => GET();
-
-export const Nav = () => {
-  // a layout passes its path-qualified name to read its own data
-  const data = useLoaderData("dashboard/layout");
-  return <nav>{data.title}</nav>;
-};
-
-<Nav />
-<main>
-  {props.children}
-</main>
-```
+::: tip **Layouts stay mounted across param/query changes - by design**
+A layout persists across navigation within its subtree.
+Params and query changes re-run the validation and loader and re-render the page,
+while the layout stays mounted.
 :::
 
-Loader/preload runs before the layout renders, so its data is available immediately
-and shared across every child route without a duplicate fetch.
+Attaching loader data to a layout would force that stable UI shell to re-render
+and refetch on every param/query change - which is wrong.
 
-The read is a hook (`useLoaderData` / `createAsync`) rather than a prop -
-`props` carries only `children`/`<Outlet />`.
+**`useLoaderData()` is page-only.** If a layout deliberately needs to react to current params/query,
+wire the framework's native `useParams` / location hooks directly -
+that is an intentional escape hatch, not the loader/validation architecture.
 
-Keeping a layout's data distinct from its page's is automatic in React (per-route)
-and Solid (via the `query()` key); in Vue, Svelte, and MDX you pass the layout's
-path-qualified name (e.g. `"dashboard/layout"` for `pages/dashboard/layout.*`) to the hook.
+> If some part of a layout should render based on a param or query,
+move that part into the page - keep layouts lean and stable.
+
+Loading data belongs to the page route's `index.ts`;
+the page component reads it with `useLoaderData<RouteName>()`.
+Keep `useLoaderData()` out of layouts - there is no page loader data for a layout to read.
+
+Similarly, `useParams()` and `useSearchParams()` from `_/use` return the router's raw values in a layout,
+not validated or coerced page values.
+
+If a layout genuinely needs data, it may call a fetch client directly.
+Prefer a presentational layout, with each page loading what it needs in its own `index.ts` loader;
+shared UI state can live in components or props passed within the page tree.
+
+Error files follow the same rule: they are UI layers that receive raw `params`
+and `query` props, not page loader data.
 
 ## Global Layout via app File
 
@@ -327,7 +223,7 @@ or error boundaries.
 
 ```txt
 front/
-├── app.tsx              ← wraps everything
+├── app.tsx              <- wraps everything
 └── pages/
     ├── dashboard/
     │   └── layout.tsx
@@ -342,16 +238,16 @@ For a deeply nested route like `/dashboard/settings/security`:
 
 ```txt
 front/
-├── app.tsx                        ← Level 1: global wrapper
+├── app.tsx                        <- Level 1: global wrapper
 └── pages/
     └── dashboard/
-        ├── layout.tsx             ← Level 2: dashboard wrapper
+        ├── layout.tsx             <- Level 2: dashboard wrapper
         └── settings/
-            ├── layout.tsx         ← Level 3: settings wrapper
+            ├── layout.tsx         <- Level 3: settings wrapper
             └── security/
-                ├── layout.tsx     ← Level 4: security wrapper
-                ├── index.ts       ← the route
-                └── page.tsx       ← Level 5: page component
+                ├── layout.tsx     <- Level 4: security wrapper
+                ├── index.ts       <- the route
+                └── page.tsx       <- Level 5: page component
 ```
 
 Renders as:
@@ -366,17 +262,26 @@ App
 
 ## Best Practices
 
-- **Keep layouts focused.** Each layout handles concerns for its own scope - dashboard navigation in the dashboard layout, not global auth state.
-- **Fetch shared data at the right level.** If multiple child routes need the same data, load it in their common parent layout rather than duplicating the fetch.
-- **Use layouts for shared behavior.** Beyond UI structure, layouts suit shared logic: permission checks, analytics, or subscription state scoped to a route group.
-- **Avoid deep nesting without purpose.** Three or four levels is reasonable. Beyond that, consider whether the hierarchy reflects genuine UI structure or accidental complexity.
-- **Handle loading states explicitly.** Loader/preload data resolves before render, but a `createAsync` read that suspends (SolidJS) still wants a `<Suspense>` fallback scoped to the data component - see the data-preload guide.
+- **Keep layouts focused.** Each layout handles concerns for its own scope -
+dashboard navigation in the dashboard layout, not global auth state.
+- **Keep layouts presentational.** Load data in each page route's `index.ts` loader
+and read it with `useLoaderData()` in the page; never read route loader data in a layout or error page.
+- **Use layouts for shared behavior.** Beyond UI structure, layouts suit shared logic:
+permission checks, analytics, or subscription state scoped to a route group.
+- **Avoid deep nesting without purpose.** Three or four levels is reasonable.
+Beyond that, consider whether the hierarchy reflects genuine UI structure or accidental complexity.
+- **Handle loading states explicitly.** Route loader data resolves before render in React,
+Vue, Svelte and MDX; Solid's `useLoaderData` wraps `createAsync` and returns a reactive accessor,
+so it still wants a `<Suspense>` fallback scoped to the data component.
+[Data&nbsp;Loaders](/frontend/data-loaders#solidjs-and-suspense).
 
 ## Common Pitfalls
 
 - **Case sensitivity.** Only `layout.{tsx,vue,svelte,mdx}` are recognized as layout files.
-- **Framework file isolation.** `.vue`/`.svelte` files in a React/SolidJS/MDX folder are ignored, and `.tsx/.mdx` files in a Vue/Svelte folder are ignored.
-- **No layout opt-out.** Child routes always inherit parent layouts. Routes that shouldn't share a layout belong in a different directory branch.
-- **Data loading uses hooks, not props.** All frameworks load layout data through a `loader`/`preload` export read with a hook (`useLoaderData`/`createAsync`).
-Keeping a layout's data separate from its page's is automatic in React (per-route) and Solid (via the `query()` key);
-in Vue, Svelte, and MDX the layout passes its path-qualified name to `useLoaderData` (a page passes nothing).
+- **Framework file isolation.** `.vue`/`.svelte` files in a React/SolidJS/MDX folder are ignored,
+and `.tsx/.mdx` files in a Vue/Svelte folder are ignored.
+- **No layout opt-out.** Child routes always inherit parent layouts.
+Routes that shouldn't share a layout belong in a different directory branch.
+- **No page loader data in layouts.** `useLoaderData<RouteName>()` reads a page route's loader data
+and belongs in the page component. Layouts and error files are UI-only;
+a layout that truly needs data may call a fetch client directly.

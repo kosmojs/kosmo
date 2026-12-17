@@ -361,68 +361,95 @@ Each framework redirects its own way:
 
 :::tabs key:frontend variant:code
 == React
-```tsx
-// React: pages/old/page.tsx
+```ts
+// React: pages/old/index.ts
+import { defineRoute } from "_/pages";
 import { redirect } from "react-router";
 
-// React Router's own redirect, thrown from the loader
-export const loader = () => {
-  throw redirect("/new", 301);
-};
+// React Router's own redirect, thrown from the route loader
+export default defineRoute<"old", [], {}, never>({
+  loader() {
+    throw redirect("/new", 301);
+  },
+});
+```
 
+```tsx
+// React: pages/old/page.tsx
 export default function Page() {
   return null;
 }
 ```
 
+React router takes a path it resolves against the folder's `base`.
+A thrown `Response` carries its `Location` as is, so it includes the base -
+`/app/new` in a folder whose base is `/app`.
+
 == Solid
+```ts
+// Solid: pages/old/index.ts
+import { defineRoute } from "_/pages";
+
+export default defineRoute<"old">();
+```
+
 ```tsx
 // Solid: pages/old/page.tsx
 import { Navigate } from "@solidjs/router";
 
-// <Navigate>, navigate() and a query returning redirect() all redirect on the server
 export default function Page() {
   return <Navigate href="/new" />;
 }
 ```
 
+`<Navigate>`, `navigate()` and a query returning `redirect()` all do redirect on the server.
+A&nbsp;loader redirect via `redirect()` / `navigate()` also works with Solid router.
+
 == Vue
+```ts
+// Vue: pages/old/index.ts
+import { defineRoute } from "_/pages";
+
+// a Response thrown from the route loader - its Location goes out as given
+export default defineRoute<"old", [], {}, never>({
+  loader() {
+    throw new Response(null, {
+      status: 301,
+      headers: { Location: "/app/new" },
+    });
+  },
+});
+```
+
 ```vue
 <!-- Vue: pages/old/page.vue -->
-<script lang="ts">
-// a Response thrown from the loader - its Location goes out as given
-export const loader = () => {
-  throw new Response(null, {
-    status: 301,
-    headers: { Location: "/app/new" },
-  });
-};
-</script>
-
 <template><div /></template>
 ```
 
+Vue also redirects from a navigation guard that returns a location, `beforeRouteEnter` say.
+
 == Svelte
+```ts
+// Svelte: pages/old/index.ts
+import { defineRoute } from "_/pages";
+
+// a Response thrown from the route loader - its Location goes out as given
+export default defineRoute<"old", [], {}, never>({
+  loader() {
+    throw new Response(null, {
+      status: 301,
+      headers: { Location: "/app/new" },
+    });
+  },
+});
+```
+
 ```svelte
 <!-- Svelte: pages/old/page.svelte -->
-<script module lang="ts">
-// a Response thrown from the loader - its Location goes out as given
-export const loader = () => {
-  throw new Response(null, {
-    status: 301,
-    headers: { Location: "/app/new" },
-  });
-};
-</script>
+<div />
 ```
 :::
 
-- **React and Solid** take a path their router resolves against the folder's `base`,
-as they do in the browser.
-A thrown `Response` carries its `Location` as is, so it includes the base -
-`/app/new` in a folder whose base is `/app`.
-- **Vue** also redirects from a navigation guard that returns another location,
-`beforeRouteEnter` say.
 - **The status** is one of `301`, `302`, `303`, `307` or `308`.
 Solid Router answers every server redirect with a `302`:
 `<Navigate>` takes no status, and a `query` redirect drops the one given.
@@ -517,7 +544,7 @@ Where the shell ends depends on the framework:
 - **React** - React Router loaders run before the render,
 and the shell is everything outside Suspense boundaries.
 A failed loader fetch falls back, and so does a throw outside any Suspense boundary.
-- **Vue** - page loaders run before the render, so a failed loader fetch falls back.
+- **Vue** - route loaders run before the render, so a failed loader fetch falls back.
 The render itself streams, so a component that throws while rendering is past the shell.
 - **Solid** renders lazily: its queries run as the page streams, past the shell.
 

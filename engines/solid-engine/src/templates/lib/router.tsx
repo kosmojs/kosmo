@@ -1,8 +1,9 @@
+import { type RouteDefinition, Router } from "@solidjs/router";
+import type { RouterFactoryReturn } from "kosmojs";
+import { createRouterFactory } from "kosmojs/pages";
 import type { JSX, ParentComponent } from "solid-js";
-import { Router, type RouteDefinition } from "@solidjs/router";
 
 import { base } from "{{ createImport 'libCore' }}";
-import { createRouterFactory, type RouterFactoryReturn } from "./base";
 
 export const createRouters = (
   routes: Array<RouteDefinition>,
@@ -18,7 +19,7 @@ export const createRouters = (
       </Router>
     );
     return { component };
-  }
+  };
 
   const serverRouter = (url: URL) => {
     const component = (
@@ -27,9 +28,9 @@ export const createRouters = (
       </Router>
     );
     return { component };
-  }
+  };
 
   return { clientRouter, serverRouter };
-}
+};
 
 export default createRouterFactory<RouteDefinition, JSX.Element>();

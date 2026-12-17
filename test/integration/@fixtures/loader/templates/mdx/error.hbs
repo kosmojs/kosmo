@@ -1,0 +1,19 @@
+import { usePageError } from "_/use";
+
+export const ErrorDetails = () => {
+  const pageError = usePageError();
+  if (!pageError) return null;
+  const { kind, error } = pageError;
+  const e = error;
+
+  return (
+    <div
+      data-loader-error
+      data-kind={kind}
+      data-target={String(e.target ?? "")}
+      data-message={e.message ?? ""}
+    />
+  );
+};
+
+<ErrorDetails />

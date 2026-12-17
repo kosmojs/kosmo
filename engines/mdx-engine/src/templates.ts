@@ -1,5 +1,6 @@
 export { default as libApp } from "#templates/lib/app";
 export { default as libBase } from "#templates/lib/base";
+export { default as libCsr } from "#templates/lib/csr/index";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";
 export { default as libEnvD } from "#templates/lib/env.d";
@@ -9,6 +10,7 @@ export { default as libPageSamplesStyles } from "#templates/lib/pageSamples/styl
 export { default as libPageSamplesWelcome } from "#templates/lib/pageSamples/welcome.hbs";
 export { default as libPagesIndex } from "#templates/lib/pages/index";
 export { default as libRouter } from "#templates/lib/router";
+export { default as libSsr } from "#templates/lib/ssr/index";
 export { default as libUse } from "#templates/lib/use";
 export { default as srcApp } from "#templates/src/app.mdx";
 export { default as srcComponentsLink } from "#templates/src/components/Link";

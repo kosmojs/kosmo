@@ -17,6 +17,6 @@ const getData = query(loader, "{{route}}:{{loaderHash}}");
 export default function Page() {
   const data = createAsync(() => getData());
   return <Suspense>
-    <div id="{{file}}-data">{JSON.stringify(data())}</div>
+    <div id="page-data">{JSON.stringify(data())}</div>
   </Suspense>
 }

@@ -259,10 +259,10 @@ Nothing breaks visibly.
 The URL comes from `window.location`, which already shows the destination by then,
 and a superseded navigation still never renders over a newer one.
 
-What is lost is the [signal](/frontend/data-preload#cancelled-navigations): loaders get none,
+What is lost is the [signal](/frontend/data-loaders#cancelled-navigations): route loaders get none,
 so a superseded navigation's requests run to the end instead of being cancelled.
 
-To await something first, do it in `entry/client.ts` before mounting, or in a loader,
+To await something first, do it in `entry/client.ts` before mounting, or in a route loader,
 and leave `clientRouter()` to call the derived router straight away.
 
 ## Application Entry

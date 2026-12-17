@@ -137,6 +137,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["PageSchema.ts", templates.libPageSchema],
         ["unwrap.ts", templates.libUnwrap],
         ["use.ts", templates.libUse],
+        ["csr/index.ts", templates.libCsr],
+        ["ssr/index.ts", templates.libSsr],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.vue", templates.libPageSamplesWelcome],
         ["pageSamples/page.vue", templates.libPageSamplesPage],

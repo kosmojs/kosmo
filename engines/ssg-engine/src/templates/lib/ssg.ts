@@ -33,7 +33,7 @@ export default Object.entries(routes)
       return [pathPattern.replace(/^index\/?/, "")];
     }
 
-    const { staticParams } = module;
+    const staticParams = module.default?.staticParams;
 
     // a dynamic route without staticParams has nothing to pre-render
     if (!Array.isArray(staticParams)) {

@@ -7,7 +7,7 @@ import * as {{id}} from "{{ createImport 'pages' file }}";
 export type StaticParams = Array<Array<string | number | Array<string | number>>>;
 
 type SSGRoute = {
-  module: { staticParams?: StaticParams };
+  module: { default?: { staticParams?: StaticParams } };
   pathPattern: string;
   params: PageRoute["params"];
 };

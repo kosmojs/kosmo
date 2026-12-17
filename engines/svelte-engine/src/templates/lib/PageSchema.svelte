@@ -1,12 +1,8 @@
 <script lang="ts">
+  import type { PageErrorProps, PageValidationSchemas } from "kosmojs";
   import { setContext } from "svelte";
 
-  import {
-    type AnyComponent,
-    PAGE_SCHEMA_KEY,
-    type PageErrorProps,
-    type PageValidationSchemas,
-  } from "./base";
+  import { type AnyComponent, PAGE_SCHEMA_KEY } from "./base";
 
   /**
    * Wraps the page only - layouts live above it, so they never see this context.

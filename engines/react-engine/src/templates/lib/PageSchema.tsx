@@ -1,17 +1,17 @@
+import type { MaybeLoader, PageValidationSchemas } from "kosmojs";
+import { resolveModule } from "kosmojs/pages";
 import {
+  type ComponentProps,
+  type ComponentType,
   createContext,
   Suspense,
+  use,
   useContext,
   useState,
-  use,
 } from "react";
 
-import {
-  type PageSchemaLoader,
-  type PageSchemaModule,
-  type PageValidationSchemas,
-  unwrapPageSchema,
-} from "./base";
+type PageComponent = ComponentType<Record<string, unknown>>;
+type PageProps = ComponentProps<PageComponent>;
 
 type PageSchemaContextValue = {
   name: string;
@@ -32,10 +32,10 @@ export const usePageSchema = () => {
 };
 
 type PageSchemaValueProps = {
-  Page: any;
+  Page: PageComponent;
   name: string;
   schema: PageValidationSchemas | undefined;
-  pageProps: any;
+  pageProps: PageProps;
 };
 
 const PageSchemaValue = ({
@@ -54,20 +54,19 @@ const PageSchemaValue = ({
 };
 
 type PageSchemaAsyncProps = Omit<PageSchemaValueProps, "schema"> & {
-  promise: Promise<PageValidationSchemas | PageSchemaModule>;
+  promise: Promise<PageValidationSchemas>;
 };
 
 const PageSchemaAsync = ({ promise, ...props }: PageSchemaAsyncProps) => {
-  const schema = unwrapPageSchema(use(promise));
-
+  const schema = use(promise);
   return <PageSchemaValue {...props} schema={schema} />;
 };
 
 type PageSchemaProviderProps = {
-  Page: any;
+  Page: PageComponent;
   name: string;
-  load: PageSchemaLoader;
-  pageProps: any;
+  load: MaybeLoader<PageValidationSchemas>;
+  pageProps: PageProps;
 };
 
 const PageSchemaProvider = ({
@@ -82,7 +81,7 @@ const PageSchemaProvider = ({
    * while the client loader returns the per-route asset import.
    * No cross-route cache is kept; the dynamic import itself is cached by ESM.
    * */
-  const [loaded] = useState(() => load());
+  const [loaded] = useState(() => resolveModule(load));
 
   if (loaded instanceof Promise) {
     return (
@@ -98,12 +97,14 @@ const PageSchemaProvider = ({
   }
 
   return (
-    <PageSchemaValue
-      Page={Page}
-      name={name}
-      pageProps={pageProps}
-      schema={unwrapPageSchema(loaded)}
-    />
+    <Suspense fallback={null}>
+      <PageSchemaValue
+        Page={Page}
+        name={name}
+        pageProps={pageProps}
+        schema={loaded}
+      />
+    </Suspense>
   );
 };
 
@@ -119,10 +120,10 @@ const PageSchemaProvider = ({
  * */
 export const withPageSchema = (
   name: string,
-  Page: any,
-  load: PageSchemaLoader,
-) => {
-  return function PageWithSchema(props: any) {
+  Page: PageComponent,
+  load: MaybeLoader<PageValidationSchemas>,
+): ComponentType<PageProps> => {
+  return function PageWithSchema(props: PageProps) {
     return (
       <PageSchemaProvider
         Page={Page}

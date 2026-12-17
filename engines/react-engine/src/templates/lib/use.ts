@@ -1,10 +1,16 @@
-import { useLocation, useParams as useRouterParams } from "react-router";
+import { parseSearchParams } from "kosmojs";
+import { coercePageData } from "kosmojs/pages";
+import {
+  useLocation,
+  useLoaderData as useRouterLoaderData,
+  useParams as useRouterParams,
+} from "react-router";
 
-import { coercePageData, parseSearchParams } from "./base";
 import { usePageSchema } from "./PageSchema";
 
 import { pageRouteMap } from "{{ createImport 'libCore' }}";
 import type {
+  LoaderDataMap,
   ParamsMap,
   QueryMap,
 } from "{{ createImport 'libPages' 'types' }}";
@@ -58,6 +64,17 @@ const usePageValues = () => {
     params: normalizeParams(page.name, { ...params }),
     query: parseSearchParams(location.search),
   });
+};
+
+/**
+ * The current route's loader data, from the loader in its `index.ts`.
+ * Page-only: layouts and error pages have no route loader data.
+ * */
+export const useLoaderData = <
+  T extends keyof LoaderDataMap = keyof LoaderDataMap,
+>(): LoaderDataMap[T] => {
+  const data = useRouterLoaderData();
+  return (data === null ? undefined : data) as LoaderDataMap[T];
 };
 
 /**

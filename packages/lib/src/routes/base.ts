@@ -351,10 +351,12 @@ export const sortRoutesForResolution = (
   const shorter = a.pathTokens.length < b.pathTokens.length ? a : b;
   const longer = shorter === a ? b : a;
 
-  // Equal-weight shared prefix approximates "no earlier difference decides":
-  // when prefix weights differ, sortRoutes orders by that difference anyway,
-  // and same-weight-different-static prefixes are disjoint patterns,
-  // where relative order is immaterial for first-match.
+  /**
+   * Equal-weight shared prefix approximates "no earlier difference decides":
+   * when prefix weights differ, sortRoutes orders by that difference anyway,
+   * and same-weight-different-static prefixes are disjoint patterns,
+   * where relative order is immaterial for first-match.
+   * */
   if (
     a.pathTokens.length !== b.pathTokens.length &&
     shorter.pathTokens.every((token, i) => {
@@ -410,14 +412,17 @@ export const extractTypesFromValidationDefinitions = (
   });
 };
 
-export const renderRouteTypeDefinitions = ({
+export const renderRouteTypeDefinitions = <T extends ApiRoute | PageRoute>({
   params,
   typeDeclarations,
   validationDefinitions = [],
-}: Pick<
-  ApiRoute | PageRoute,
-  "params" | "typeDeclarations" | "validationDefinitions"
->) => {
+  ...rest
+}: T extends PageRoute
+  ? Pick<
+      T,
+      "params" | "typeDeclarations" | "validationDefinitions" | "loaderType"
+    >
+  : Pick<T, "params" | "typeDeclarations" | "validationDefinitions">) => {
   return render(templates.typesFile, {
     params,
     paramsSchema: params.schema.map((param, index) => {
@@ -432,5 +437,6 @@ export const renderRouteTypeDefinitions = ({
     validationTypes: extractTypesFromValidationDefinitions(
       validationDefinitions,
     ),
+    ...rest,
   });
 };

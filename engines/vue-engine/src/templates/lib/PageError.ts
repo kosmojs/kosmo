@@ -1,14 +1,26 @@
-import { defineComponent, h, onErrorCaptured, ref, watch } from "vue";
 import {
+  isOperationalError,
+  type MaybeLoader,
+  type PageValidationSchemas,
+} from "kosmojs";
+import {
+  type Component,
+  defineComponent,
+  h,
+  inject,
+  onErrorCaptured,
+  ref,
+  watch,
+} from "vue";
+import {
+  type NavigationGuard,
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
   useRoute,
-  useRouter,
 } from "vue-router";
 
-import { isOperationalError, type PageSchemaLoader } from "./base";
 import { providePageSchema } from "./PageSchema";
-import type { RouterWithLoaderData } from "./router";
+import { LoaderStateKey } from "./router";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
@@ -24,20 +36,26 @@ import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
  * This wrapper also provides the validated page schema to the hooks through context;
  * layouts pass no schema loader, so they keep the router's raw values.
  * */
+type RouteComponentOptions = {
+  beforeRouteUpdate?: NavigationGuard;
+  beforeRouteLeave?: NavigationGuard;
+};
+
 export const withOperationalErrorGuard = (
   name: string,
   key: string,
-  Page: unknown,
-  schemaLoader?: PageSchemaLoader,
+  Page: Component,
+  schemaLoader?: MaybeLoader<PageValidationSchemas>,
 ) => {
-  const pageOptions = { ...(Page as Record<string, any>) };
-  const pageBeforeRouteUpdate = pageOptions.beforeRouteUpdate;
-  const pageBeforeRouteLeave = pageOptions.beforeRouteLeave;
+  const routeOptions = Page as Component & RouteComponentOptions;
+  const pageBeforeRouteUpdate = routeOptions.beforeRouteUpdate;
+  const pageBeforeRouteLeave = routeOptions.beforeRouteLeave;
+  const pageOptions: Record<string, unknown> = { ...routeOptions };
 
   /**
    * The wrapper inherits the page's options,
    * so `beforeRouteEnter` - which has no composition API equivalent - is already on the route component.
-   * Setup/render are replaced; update/leave are registered below with the page instance as `this`.
+   * setup/render are replaced; update/leave are registered below with the page instance as `this`.
    * */
   for (const option of [
     "beforeRouteUpdate",
@@ -55,22 +73,27 @@ export const withOperationalErrorGuard = (
     ...pageOptions,
     name: "PageWithOperationalError",
     setup(props, { attrs }) {
-      const router = useRouter() as RouterWithLoaderData;
+      const state = inject(LoaderStateKey);
+      if (!state) {
+        throw new Error(
+          "withOperationalErrorGuard must be used inside the app",
+        );
+      }
       const route = useRoute();
       const page = ref();
-      const error = ref<unknown>(router.__pageError?.[key]);
+      const error = ref<unknown>(state.pageError[key]);
 
       if (schemaLoader) {
         providePageSchema({
           name,
-          schema: router.__pageSchemas?.[name],
+          schema: state.pageSchemas[name],
         });
       }
 
       watch(
         () => route.fullPath,
         () => {
-          error.value = router.__pageError?.[key];
+          error.value = state.pageError[key];
         },
       );
 
@@ -110,7 +133,7 @@ export const withOperationalErrorGuard = (
           error: caught,
           reset: () => {
             error.value = undefined;
-            delete router.__pageError?.[key];
+            delete state.pageError[key];
           },
           params: route.params,
           query: route.query,
@@ -124,7 +147,18 @@ export const withOperationalErrorGuard = (
           return errorPage(error.value);
         }
 
-        return h(Page as never, { ...props, ...attrs, ref: page });
+        return h(Page as never, {
+          ...props,
+          ...attrs,
+          /**
+           * Vue reuses the page component when only params or query change.
+           * Keying page routes by fullPath remounts the page
+           * so its setup reads the new loader data;
+           * layouts have no schemaLoader and stay mounted.
+           * */
+          ...(schemaLoader ? { key: route.fullPath } : {}),
+          ref: page,
+        });
       };
     },
   });

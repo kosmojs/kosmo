@@ -1,0 +1,15 @@
+<script lang="ts">
+  import Link from "{{link}}.svelte";
+
+  const query = { page: 5, active: true };
+</script>
+
+<div data-testid="index">
+  <Link to={["loader/[id]", 2]} data-testid="to-2">2</Link>
+  <Link to={["loader/[id]", 3]} data-testid="to-3">3</Link>
+  <Link
+    to={["loader/[id]", 4]}
+    {query}
+    data-testid="to-query"
+  >query</Link>
+</div>

@@ -140,17 +140,17 @@ a `layout.mdx` file wraps all pages and nested layouts within its folder:
 pages/
 ├── index/
 │   ├── index.ts
-│   └── page.mdx          ← wrapped by root layout
+│   └── page.mdx          <- wrapped by root layout
 ├── docs/
-│   ├── layout.mdx        ← wraps all docs/* pages
+│   ├── layout.mdx        <- wraps all docs/* pages
 │   ├── links/
 │   │   ├── index.ts
-│   │   └── page.mdx      ← wrapped by root + docs layout
+│   │   └── page.mdx      <- wrapped by root + docs layout
 │   └── guide/
-│       ├── layout.mdx    ← wraps all docs/guide/* pages
+│       ├── layout.mdx    <- wraps all docs/guide/* pages
 │       └── setup/
 │           ├── index.ts
-│           └── page.mdx  ← wrapped by root + docs + guide layout
+│           └── page.mdx  <- wrapped by root + docs + guide layout
 ```
 
 For `/docs/guide/setup` the render order is:
@@ -214,7 +214,7 @@ analytics scripts:
 
 ```txt
 src/content/
-├── app.mdx              ← wraps everything
+├── app.mdx              <- wraps everything
 └── pages/
     ├── layout.mdx
     └── index/
@@ -291,16 +291,25 @@ export default function Breadcrumb() {
 
 ## Data Fetching
 
-Pages can fetch data during render via a `loader` export - a function that
-runs before the page is rendered, on both the server and the client.
-It receives the resolved route as first argument, and its return value is read
-inside the page with the `useLoaderData()` hook - `props` stays entirely yours.
+The loader lives in the route's `index.ts`, exactly as in every other framework.
+
+MDX files don't export loaders; `page.mdx` only reads the result with `useLoaderData()`.
+
+```ts [pages/users/index.ts]
+import { defineRoute } from "_/pages";
+import f from "_/fetch";
+
+const { GET } = f["users"];
+
+export default defineRoute<"users", [], {}, { msg: string }>({
+  loader() {
+    return GET();
+  },
+});
+```
 
 ```mdx [pages/users/page.mdx]
-import f from "_/fetch";
 import { useLoaderData } from "_/use";
-
-export const loader = f["users"].GET;
 
 export const Message = () => {
   const data = useLoaderData();
@@ -312,42 +321,30 @@ export const Message = () => {
 <Message />
 ```
 
-`loader` fetches through the same client used elsewhere in the project,
-so a request made during SSR is captured and replayed on hydration instead of firing twice -
-no extra wiring needed on the page.
+`loader` runs before the page renders, on both the server and the client,
+and fetches through the same client used elsewhere in the project,
+so a request made during SSR is captured and replayed on hydration instead of firing twice.
 
 ### Loaders with Route Parameters
 
-`loader` runs before the page tree exists, so it can't use `useParams()`/`useRoute()` -
-those are hooks, and hooks only work while Preact is actually
-rendering a component. Instead, `loader` receives the resolved route object
-directly as first argument:
+Because the loader is in `index.ts`, it receives the route's validated,
+typed params and query directly in its context - no hooks and no route object reconstruction:
 
-```ts
-// the object passed to `loader` - a subset of the route context:
-// no frontmatter (loaded with the module by then, but not passed to loaders)
-// and no loaderData (not resolved yet at loader time)
-type LoaderRoute = {
-  name: string;
-  params: Record<string, string | Array<string>>;
-  paramsEntries: [keys: Array<string>, values: Array<unknown>];
-  searchParams: Record<string, unknown>;
-};
+```ts [pages/blog/[slug]/index.ts]
+import { defineRoute } from "_/pages";
+import f from "_/fetch";
+
+const { GET } = f["blog/[slug]"];
+
+export default defineRoute<"blog/[slug]", [], {}, { title: string }>({
+  loader({ params }) {
+    return GET([params.slug]);
+  },
+});
 ```
 
-`paramsEntries` is a `[keys, values]` tuple, both in the same order the route
-declares its parameters - the same order `GET` expect:
-
 ```mdx [pages/blog/[slug]/page.mdx]
-import f from "_/fetch";
 import { useLoaderData } from "_/use";
-
-export const { GET } = f["blog/[slug]"];
-
-export const loader = ({ paramsEntries }) => {
-  const [keys, params] = paramsEntries;
-  return GET(params);
-};
 
 export const Title = () => {
   const data = useLoaderData();
@@ -357,24 +354,13 @@ export const Title = () => {
 <Title />
 ```
 
-Pass `params` straight to a parametrized endpoint when only positional values
-are needed; `keys` is there alongside it for cases like building a request
-body or a cache key from the parameter names themselves. Either way, there's
-no need to reconstruct an array from `params`/`useParams()` by hand.
+The `params` map in `index.ts` is typed and positional;
+pass `params.slug` straight to a parameterized endpoint or use the whole `params` object.
+No `paramsEntries` object or hook comes into it.
 
-> **Don't** reach for `Object.keys(route.params)`/`Object.values(route.params)`
-> as a substitute. It happens to work today because JS object key order
-> usually follows insertion order, but that's an implicit contract, not a
-> guarantee tied to how the route declares its parameters - it can silently
-> break for multi-param or splat routes, or if matching internals ever
-> change. `paramsEntries` derives its order from the route's own declared
-> parameter list, so it's correct by construction instead of by coincidence.
-
-> **Important:** `loader` runs during resolution, before the component tree
-> is built, so it never has access to `useParams()`, `useRoute()`, or any
-> other hook - only to the `Route` object passed as its argument. Hooks
-> remain the right tool inside actual components;
-> `loader` is a pre-render step, not a rendered component.
+> **Important:** Hooks like `useParams()` and `useLoaderData()` run only during component render.
+The loader runs before the component tree exists and lives in `index.ts`,
+so it uses the loader context (`params`, `query`, `signal`) instead.
 
 ## Navigation with `Link`
 
@@ -440,17 +426,17 @@ keeping project structure consistent:
 
 ```txt
 src/content/
-├── app.mdx                ← global layout
-├── router.ts              ← routes wired into the native router
-├── index.html             ← HTML shell with placeholders
+├── app.mdx                <- global layout
+├── router.ts              <- routes wired into the native router
+├── index.html             <- HTML shell with placeholders
 ├── components/
-│   ├── Link.tsx           ← navigation component
-│   └── mdx.ts             ← MDXProvider component overrides
+│   ├── Link.tsx           <- navigation component
+│   └── mdx.ts             <- MDXProvider component overrides
 ├── entry/
-│   ├── client.ts          ← minimal client entry
-│   └── server.ts          ← SSR rendering with Preact
+│   ├── client.ts          <- minimal client entry
+│   └── server.ts          <- SSR rendering with Preact
 └── pages/
-    └── *.mdx              ← content pages, optionally exporting `loader`
+    └── **/                <- index.ts route contract (loader, params/query) + page.mdx content
 ```
 
 ### Router Configuration
@@ -565,9 +551,13 @@ with occasional content, use React/Vue/Solid.
 
 ## Common Pitfalls
 
-- **No TypeScript in MDX.** Keep typed code in `.tsx` files and import into MDX. MDX only supports plain JavaScript expressions.
-- **Hooks at module scope.** `export const x = useHook()` runs on import, not during render. Always call hooks inside component functions.
-- **`loader` can't use hooks.** `useParams()`, `useRoute()`, and any other hook only work inside a rendered component.
-`loader` runs before the tree exists - use the `Route` object passed as its argument (`params`, `paramsEntries`, `searchParams`) instead.
-- **Curly braces in prose.** `{...spread}` in markdown text is parsed as a JSX expression. Use backticks for code containing curly braces: `` `{...spread}` ``.
-- **Layouts must be `.mdx`.** Plain `.md` files cannot render `{props.children}` and will not work as layouts.
+- **No TypeScript in MDX.** Keep typed code in `.tsx` files and import into MDX.
+MDX only supports plain JavaScript expressions.
+- **Hooks at module scope.** `export const x = useHook()` runs on import, not during render.
+Always call hooks inside component functions.
+- **Loaders are not exported from MDX.** The loader lives in the sibling `index.ts`
+and receives validated `params`, `query` and `signal` through its context - never hooks.
+- **Curly braces in prose.** `{...spread}` in markdown text is parsed as a JSX expression.
+Use backticks for code containing curly braces: `` `{...spread}` ``.
+- **Layouts must be `.mdx`.** Plain `.md` files cannot render `{props.children}`
+and will not work as layouts.

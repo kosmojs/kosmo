@@ -4,23 +4,29 @@
   info: {
     name: "{{name}}",
     {{#unless layout}}
-    schemaLoader: {{component}}_schema_loader,
+    schemaLoader: {{component}}_schemas,
     {{/unless}}
   },
+  {{#if layout}}
   component: withOperationalErrorBoundary(
-    {{#if layout}}
-    {{component}}_component,
-    {{else}}
-    withPageSchema({{component}}_component),
-    {{/if}}
     "{{errorKey}}",
+    {{component}}_component,
   ),
-  preload: pagePreload(
-    {{component}}_loader as never,
-    {{#unless layout}}
-    {{component}}_schema_loader,
-    {{/unless}}
+  {{else}}
+  component: withPageData(
+    "{{component}}",
+    withOperationalErrorBoundary(
+      "{{errorKey}}",
+      withPageSchema({{component}}_component),
+    ),
+    {{component}}_route as never,
+    {{component}}_schemas,
   ),
+  preload: pageLoader(
+    {{component}}_route as never,
+    {{component}}_schemas,
+  ),
+  {{/if}}
   {{/if}}
   {{#if children.length}}
   children: [ {{#each children}}{{> routePartial}}, {{/each}}],

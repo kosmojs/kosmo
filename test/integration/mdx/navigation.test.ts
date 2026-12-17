@@ -50,17 +50,23 @@ export const Index = () => (
 <Index />
 `,
 
+    itemIndex: () => `
+import { defineRoute } from "${defaults.libPrefix}/pages";
+
+export default defineRoute<"nav/[id]", [string], {}, { id: string }>({
+  async loader({ params }) {
+    if (params.id === "slow") {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+    return { id: params.id };
+  },
+});
+`,
+
     item: () => `
 import { useState } from "preact/hooks";
 import Link from "${Link}";
 import { navigate, useLoaderData, useParams } from "${use}";
-
-export const loader = async ({ params }) => {
-  if (params.id === "slow") {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-  }
-  return { id: params.id };
-};
 
 export const Item = () => {
   const { id } = useParams();

@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: vite tutorial, typescript api tutorial, kosmojs walkthrough,
+      content: >-
+        vite tutorial, typescript api tutorial, kosmojs walkthrough,
         hono, h3, koa, solidjs, react, vue, svelte, mdx
 ---
 
@@ -362,25 +363,37 @@ No imports in route files, no repetition. Parent `use.ts` files wrap child route
 
 ## Fetch Clients
 
-Fetch clients are fully typed and validated client-side using the same high-performance
-TypeBox validators as the server - identical results, no duplication, no drift.
+Fetch clients are fully typed and validated client-side,
+using the same high-performance TypeBox validators as the server - identical results,
+no duplication, no drift.
+Invalid requests are caught before they leave the browser.
 
-Invalid requests are caught before they leave the browser:
+The best practice is to use fetch clients in the loader -
+defined identically in every framework:
+
+```ts [pages/users/[id]/index.ts]
+import { defineRoute } from "_/pages";
+import fetchClients from "_/fetch";
+
+const { GET } = fetchClients["users/[id]"];
+
+export default defineRoute<"users/[id]", [number]>({
+  loader({ params }) {
+    return GET([params.id]);
+  },
+});
+```
+
+The page reads the result with `useLoaderData` from `_/use`:
 
 :::tabs key:frontend variant:code
 == React
 ```tsx
 // React: pages/users/[id]/page.tsx
-import { useState, useEffect } from "react";
-import { useParams } from "react-router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
+import { useLoaderData } from "_/use";
 
 export default function UserPage() {
-  const params = useParams();
-  const [user, setUser] = useState(null);
-  useEffect(() => { GET([params.id]).then(setUser); }, [params.id]);
+  const user = useLoaderData<"users/[id]">();
   // ...
 }
 ```
@@ -388,34 +401,26 @@ export default function UserPage() {
 == Solid
 ```tsx
 // Solid: pages/users/[id]/page.tsx
-import { useParams, createAsync } from "@solidjs/router";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
+import { Suspense } from "solid-js";
+import { useLoaderData } from "_/use";
 
 export default function UserPage() {
-  const params = useParams();
-  const user = createAsync(() => GET([params.id]));
-  // ...
+  const user = useLoaderData<"users/[id]">();
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <h1>{user()?.name}</h1>
+    </Suspense>
+  );
 }
 ```
 
 == Vue
 ```vue
 <!-- Vue: pages/users/[id]/page.vue -->
-<script lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-// a plain <script> block, since <script setup> cannot hold ES exports
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
 <script setup lang="ts">
 import { useLoaderData } from "_/use";
 
-const user = useLoaderData();
+const user = useLoaderData<"users/[id]">();
 // ...
 </script>
 ```
@@ -423,18 +428,10 @@ const user = useLoaderData();
 == Svelte
 ```svelte
 <!-- Svelte: pages/users/[id]/page.svelte -->
-<script module lang="ts">
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
-
-export const loader = ({ params }) => GET([params.id]);
-</script>
-
 <script lang="ts">
 import { useLoaderData } from "_/use";
 
-const user = useLoaderData();
+const user = useLoaderData<"users/[id]">();
 // ...
 </script>
 ```
@@ -442,12 +439,7 @@ const user = useLoaderData();
 == MDX
 ```mdx
 {/* MDX: pages/users/[id]/page.mdx */}
-import fetchClients from "_/fetch";
 import { useLoaderData } from "_/use";
-
-export const { GET } = fetchClients["users/[id]"];
-
-export const loader = ({ params }) => GET([params.id]);
 
 export const User = () => {
   const user = useLoaderData();
@@ -458,7 +450,8 @@ export const User = () => {
 ```
 :::
 
-Server-side validation still runs even when endpoints are called directly - client validation is additive, not a substitute.
+Server-side validation still runs even when endpoints are called directly -
+client validation is additive, not a substitute.
 
 [Details&nbsp;›](/fetch/intro)
 
@@ -473,9 +466,9 @@ Add a layout for shared UI across route groups - create `pages/users/layout.tsx`
 ```txt
 pages/
 └── users/
-    ├── layout.tsx    ← wraps all pages under /users
-    ├── index.ts      ← the route
-    └── page.tsx      ← renders it
+    ├── layout.tsx    <- wraps all pages under /users
+    ├── index.ts      <- the route
+    └── page.tsx      <- renders it
 ```
 
 Layouts can be nested - deeper layouts wrap inner layouts, matching your route hierarchy.

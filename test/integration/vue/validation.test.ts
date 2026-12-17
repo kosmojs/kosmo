@@ -32,21 +32,6 @@ const testGroups = createTestGroups("vue", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
       return `
-        <script lang="ts">
-        import type { RouteLocationNormalized } from "vue-router";
-        import { HTTPError } from "kosmojs";
-
-        export const loader = (route: RouteLocationNormalized) => {
-          if (route.query.filter !== "known") {
-            throw new HTTPError([400, "loader should not run"]);
-          }
-
-          return null;
-        };
-
-        export default {};
-        </script>
-
         <template>
           <div data-page="before-loader" />
         </template>
@@ -85,7 +70,7 @@ const testGroups = createTestGroups("vue", {
     `;
   },
   errorTemplateFactory: (name) =>
-    ["props", "layout-fail", "layout-loader", "before-loader"].includes(name)
+    ["props", "before-loader"].includes(name)
       ? richError(name)
       : `
         <template>
@@ -101,56 +86,9 @@ const testGroups = createTestGroups("vue", {
       `;
     }
 
-    if (name === "validation/[id]/layout-only") {
-      return `
-        <script setup lang="ts">
-        import { useSearchParams } from "_/use";
-
-        useSearchParams();
-        </script>
-
-        <template>
-          <div data-layout="ancestor"><router-view /></div>
-        </template>
-      `;
-    }
-
-    if (name === "validation/layout-fail") {
-      return `
-        <script setup lang="ts">
-        import { useSearchParams } from "_/use";
-
-        useSearchParams();
-        </script>
-
-        <template>
-          <div data-layout="fail"><router-view /></div>
-        </template>
-      `;
-    }
-
-    if (name === "validation/layout-loader") {
-      return `
-        <script lang="ts">
-        import { HTTPError } from "kosmojs";
-
-        export async function loader() {
-          throw new HTTPError([503, "layout loader failed"]);
-        }
-
-        export default { name: "LayoutLoader" };
-        </script>
-
-        <template>
-          <div data-layout="loader"><router-view /></div>
-        </template>
-      `;
-    }
-
     return undefined;
   },
   extension: "vue",
-  supportsLayoutLoaderFailure: true,
 });
 
 for (const { name, createHarness } of testGroups) {

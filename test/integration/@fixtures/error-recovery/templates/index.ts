@@ -1,5 +1,11 @@
 export { default as honoFail } from "./hono/fail.hbs?raw";
 export { default as honoOk } from "./hono/ok.hbs?raw";
+export { default as index } from "./index.hbs?raw";
+
+export { default as reactIndexTsq } from "./react/index-tsq.hbs?raw";
+export { default as vueIndexTsq } from "./vue/index-tsq.hbs?raw";
+export { default as svelteIndexTsq } from "./svelte/index-tsq.hbs?raw";
+export { default as solidIndexTsq } from "./solid/index-tsq.hbs?raw";
 
 export { default as mdxError } from "./mdx/error.hbs?raw";
 export { default as mdxPage } from "./mdx/page.hbs?raw";

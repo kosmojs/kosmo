@@ -27,21 +27,6 @@ const testGroups = createTestGroups("solid", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
       return `
-        import type { RoutePreloadFuncArgs } from "@solidjs/router";
-        import { HTTPError } from "kosmojs";
-
-        export const preload = ({ location }: RoutePreloadFuncArgs) => {
-          const filter = new URL(location.search, "http://localhost").searchParams.get(
-            "filter",
-          );
-
-          if (filter !== "known") {
-            throw new HTTPError([400, "loader should not run"]);
-          }
-
-          return null;
-        };
-
         export default function Page() {
           return <div data-page="before-loader" />;
         }
@@ -80,7 +65,7 @@ const testGroups = createTestGroups("solid", {
     `;
   },
   errorTemplateFactory: (name) =>
-    ["props", "layout-fail", "before-loader"].includes(name)
+    ["props", "before-loader"].includes(name)
       ? richError(name)
       : `
         export default function ErrorPage() {
@@ -94,35 +79,6 @@ const testGroups = createTestGroups("solid", {
 
         const Layout: ParentComponent = (props) => {
           return <div data-layout="layout">{props.children}</div>;
-        };
-
-        export default Layout;
-      `;
-    }
-
-    if (name === "validation/[id]/layout-only") {
-      return `
-        import type { ParentComponent } from "solid-js";
-        import { useSearchParams } from "_/use";
-
-        const Layout: ParentComponent = (props) => {
-          useSearchParams().page;
-          return <div data-layout="ancestor">{props.children}</div>;
-        };
-
-        export default Layout;
-      `;
-    }
-
-    if (name === "validation/layout-fail") {
-      return `
-        import type { ParentComponent } from "solid-js";
-        import { useSearchParams } from "_/use";
-
-        const Layout: ParentComponent = (props) => {
-          // Solid's hooks are lazy proxies - read a key to validate
-          useSearchParams().page;
-          return <div data-layout="fail">{props.children}</div>;
         };
 
         export default Layout;

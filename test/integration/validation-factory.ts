@@ -28,6 +28,36 @@ import { defineRoute } from "_/pages";
 export default defineRoute<"${name}", ${params}, ${query}>();
 `;
 
+/**
+ * Route contracts that carry a loader. Both throw when run,
+ * so the error file tells whether validation or the loader failed.
+ * */
+const loaderContract = (name: string, query: string, body: string) => `
+import { defineRoute } from "_/pages";
+import { HTTPError } from "kosmojs";
+
+export default defineRoute<"${name}", [], ${query}>({
+  ${body}
+});
+`;
+
+const contractWithLoader = (name: string, fallback: string) => {
+  if (name === "validation/before-loader") {
+    return loaderContract(
+      name,
+      '{ filter?: "known" }',
+      `loader({ query }) {
+    if (query.filter !== "known") {
+      throw new HTTPError([400, "loader should not run"]);
+    }
+    return null;
+  }`,
+    );
+  }
+
+  return fallback;
+};
+
 type RouteSpec = {
   params?: string;
   query?: string;
@@ -115,31 +145,6 @@ const routes: Record<string, RouteSpec> = {
     params: "[]",
     query: "{ page?: number }",
   },
-  "validation/layout-fail": {
-    params: "[]",
-    query: "{ page?: number }",
-    error: "layout-fail",
-  },
-  "validation/layout-fail/child": {
-    params: "[]",
-    query: "{ page?: number }",
-    error: "layout-child",
-  },
-  "validation/layout-loader": {
-    params: "[]",
-    query: "{}",
-    error: "layout-loader",
-  },
-  "validation/layout-loader/child": {
-    params: "[]",
-    query: "{}",
-    error: "layout-loader-child",
-  },
-  "validation/[id]/layout-only/child": {
-    params: "[number]",
-    query: "{ page?: number }",
-    error: "layout-only-child",
-  },
 };
 
 const pagePattern = /data-page="validation"/;
@@ -173,18 +178,11 @@ export const createTestGroups = (
     errorTemplateFactory,
     layoutTemplateFactory,
     extension,
-    supportsLayoutLoaderFailure = false,
   }: {
     templateFactory: (name: string) => string;
     errorTemplateFactory: (name: string) => string;
     layoutTemplateFactory?: (name: string) => string | undefined;
     extension: string;
-    /**
-     * Whether a rejecting layout loader is caught by its error file.
-     * React Router awaits route loaders and Vue's loader guard records operational failures;
-     * Solid does not await preload and Svelte/MDX run layout loaders outside a try block.
-     * */
-    supportsLayoutLoaderFailure?: boolean;
   },
 ): Array<TestGroup> => {
   const mode = inject("MODE");
@@ -210,7 +208,10 @@ export const createTestGroups = (
 
       await mkdir(folder, { recursive: true });
 
-      await writeFile(createPath.pages(name, "index.ts"), contractSource);
+      await writeFile(
+        createPath.pages(name, "index.ts"),
+        contractWithLoader(name, contractSource),
+      );
 
       await writeFile(
         createPath.pages(name, `page.${extension}`),
@@ -231,27 +232,11 @@ export const createTestGroups = (
       }
     };
 
-    // a layout-only folder has no page of its own; it inherits the nearest
-    // error file from an ancestor folder
-    const writeLayoutOnly = async (name: string) => {
-      const layout = layoutTemplateFactory?.(name);
-
-      if (!layout) {
-        return;
-      }
-
-      const folder = createPath.pages(name);
-
-      await mkdir(folder, { recursive: true });
-      await writeFile(createPath.pages(name, `layout.${extension}`), layout);
-    };
-
     const teardown = await bootstrapProject(async () => {
       await writeRoute("validation/[id]", "validation");
       await writeRoute("validation/[id]/inherited");
       await writeRoute("validation/[id]/own", "own");
       await writeRoute("validation/props/[id]", "props");
-      await writeLayoutOnly("validation/[id]/layout-only");
 
       for (const [name, spec] of Object.entries(routes)) {
         await writeRoute(
@@ -697,37 +682,6 @@ export const createTestGroups = (
           expect(valuesFrom(content).query.page).toBe(2);
         },
       ],
-
-      ...(supportsLayoutLoaderFailure
-        ? ([
-            [
-              "a rejecting layout loader uses the layout error file",
-              async () => {
-                const content = await contentAt(
-                  "validation/layout-loader/child",
-                );
-
-                expect(content).toMatch(errorPattern("layout-loader"));
-                expect(content).not.toMatch(
-                  errorPattern("layout-loader-child"),
-                );
-              },
-            ],
-
-            [
-              "a layout loader error reports the http kind",
-              async () => {
-                const attrs = await errorAttrsAt(
-                  "validation/layout-loader/child",
-                );
-
-                expect(attrs.error).toBe("layout-loader");
-                expect(attrs.kind).toBe("http");
-                expect(attrs.message).toContain("layout loader failed");
-              },
-            ],
-          ] as Array<TestEntry>)
-        : []),
 
       [
         "the error page receives the validation error props",

@@ -1,24 +1,30 @@
-import { useRoute, useRouter } from "vue-router";
+import { coercePageData } from "kosmojs/pages";
+import { inject } from "vue";
+import { useRoute } from "vue-router";
 
-import { coercePageData } from "./base";
 import { usePageSchema } from "./PageSchema";
-import type { RouterWithLoaderData } from "./router";
+import { LoaderStateKey } from "./router";
 
 import type {
+  LoaderDataMap,
   ParamsMap,
   QueryMap,
 } from "{{ createImport 'libPages' 'types' }}";
 
 /**
- * Reads loader data for the current page or one of its layouts.
- * Without a key, returns the page's own data.
- * For a layout, pass its path-qualified name (e.g. "dashboard/layout") -
- * a hook can't tell which layout it runs in.
+ * The current route's loader data, from the loader in its `index.ts`.
+ * Page-only: layouts and error pages have no route loader data.
  * */
-export const useLoaderData = <T>(key?: string): T | undefined => {
-  const router = useRouter() as RouterWithLoaderData;
+export const useLoaderData = <
+  T extends keyof LoaderDataMap = keyof LoaderDataMap,
+>(): LoaderDataMap[T] => {
+  const state = inject(LoaderStateKey);
+  if (!state) {
+    throw new Error("useLoaderData must be used inside a route component");
+  }
   const route = useRoute();
-  return router.__loaderData?.[key || (route.name as string)] as T;
+  const data = state.loaderData[route.name as string];
+  return (data === null ? undefined : data) as LoaderDataMap[T];
 };
 
 const usePageValues = () => {

@@ -1,6 +1,4 @@
 <script lang="ts">
-import { dehydrate } from "@tanstack/vue-query";
-import { getQueryClient } from "_/query";
 import f from "_/fetch";
 import { formDataFactory } from "_/@testUtils";
 
@@ -15,12 +13,6 @@ export const queryOptions = () => ({
     );
   },
 });
-
-export const loader = async () => {
-  const client = getQueryClient();
-  await client.prefetchQuery(queryOptions());
-  return dehydrate(client);
-};
 </script>
 
 <script setup lang="ts">
@@ -34,5 +26,5 @@ const { data } = useQuery(queryOptions());
 </script>
 
 <template>
-<div id="{{file}}-data" v-html="JSON.stringify(data)"></div>
+<div id="page-data" v-html="JSON.stringify(data)"></div>
 </template>

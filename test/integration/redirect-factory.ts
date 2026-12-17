@@ -24,87 +24,114 @@ type Frontend = Exclude<keyof typeof FRONTENDS, "mdx">;
 const TARGET_ROUTE = "redirect/target";
 const TARGET_MARKER = "redirect-target-page";
 
+type RedirectFiles = {
+  index?: string;
+  page: string;
+};
+
+type RedirectFactory = (a: {
+  route: string;
+  location: string;
+  status: number;
+}) => RedirectFiles;
+
 /**
  * Each framework's own way to redirect while a page resolves on the server:
- * - react: React Router's `redirect()`, thrown from the route loader;
+ * - react: React Router's `redirect()`, thrown from the route loader in `index.ts`;
  * - solid: Solid Router's `redirect()`, returned by a `query`, and `<Navigate>`;
- * - vue: a Response thrown from the page loader, and a navigation guard returning another location;
- * - svelte: a Response thrown from the page loader.
+ * - vue: a Response thrown from the route loader in `index.ts`,
+ *   and a navigation guard returning another location;
+ * - svelte: a Response thrown from the route loader in `index.ts`.
  * `location` is the path to redirect to, as the framework takes it:
  * a router resolves it against its own base, a thrown Response carries it as is.
  * */
-const redirectPages: Record<
-  Frontend,
-  Record<string, (location: string, status: number) => string>
-> = {
+const redirectFiles: Record<Frontend, Record<string, RedirectFactory>> = {
   react: {
-    loader: (location, status) => `
-      import { redirect } from "react-router";
-      export const loader = () => {
-        throw redirect(${JSON.stringify(location)}, ${status});
-      };
-      export default function Page() {
-        return <div>redirect source</div>;
-      }
-    `,
+    loader: ({ route, location, status }) => ({
+      index: `
+        import { defineRoute } from "_/pages";
+        import { redirect } from "react-router";
+        export default defineRoute<"${route}", [], {}, never>({
+          loader() {
+            throw redirect(${JSON.stringify(location)}, ${status});
+          },
+        });
+      `,
+      page: `
+        export default function Page() {
+          return <div>redirect source</div>;
+        }
+      `,
+    }),
   },
   solid: {
-    query: (location, status) => `
-      import { Suspense } from "solid-js";
-      import { createAsync, query, redirect } from "@solidjs/router";
-      const getData = query(async () => {
-        throw redirect(${JSON.stringify(location)}, ${status});
-      }, "redirect-source");
-      export default function Page() {
-        const data = createAsync(() => getData());
-        return <Suspense><div>{String(data())}</div></Suspense>;
-      }
-    `,
-    navigate: (location) => `
-      import { Navigate } from "@solidjs/router";
-      export default function Page() {
-        return <Navigate href={${JSON.stringify(location)}} />;
-      }
-    `,
+    query: ({ location, status }) => ({
+      page: `
+        import { Suspense } from "solid-js";
+        import { createAsync, query, redirect } from "@solidjs/router";
+        const getData = query(async () => {
+          throw redirect(${JSON.stringify(location)}, ${status});
+        }, "redirect-source");
+        export default function Page() {
+          const data = createAsync(() => getData());
+          return <Suspense><div>{String(data())}</div></Suspense>;
+        }
+      `,
+    }),
+    navigate: ({ location }) => ({
+      page: `
+        import { Navigate } from "@solidjs/router";
+        export default function Page() {
+          return <Navigate href={${JSON.stringify(location)}} />;
+        }
+      `,
+    }),
   },
   vue: {
-    loader: (location, status) => `
-      <script lang="ts">
-      export const loader = () => {
-        throw new Response(null, {
-          status: ${status},
-          headers: { Location: ${JSON.stringify(location)} },
+    loader: ({ route, location, status }) => ({
+      index: `
+        import { defineRoute } from "_/pages";
+        export default defineRoute<"${route}", [], {}, never>({
+          loader() {
+            throw new Response(null, {
+              status: ${status},
+              headers: { Location: ${JSON.stringify(location)} },
+            });
+          },
         });
-      };
-      </script>
-      <script setup lang="ts">
-      const label = "redirect source";
-      </script>
-      <template><div>{{ label }}</div></template>
-    `,
-    guard: (location) => `
-      <script lang="ts">
-      export default {
-        beforeRouteEnter() {
-          return ${JSON.stringify(location)};
-        },
-      };
-      </script>
-      <template><div>redirect source</div></template>
-    `,
+      `,
+      page: `
+        <template><div>redirect source</div></template>
+      `,
+    }),
+    guard: ({ location }) => ({
+      page: `
+        <script lang="ts">
+        export default {
+          beforeRouteEnter() {
+            return ${JSON.stringify(location)};
+          },
+        };
+        </script>
+        <template><div>redirect source</div></template>
+      `,
+    }),
   },
   svelte: {
-    loader: (location, status) => `
-      <script module lang="ts">
-      export const loader = () => {
-        throw new Response(null, {
-          status: ${status},
-          headers: { Location: ${JSON.stringify(location)} },
+    loader: ({ route, location, status }) => ({
+      index: `
+        import { defineRoute } from "_/pages";
+        export default defineRoute<"${route}", [], {}, never>({
+          loader() {
+            throw new Response(null, {
+              status: ${status},
+              headers: { Location: ${JSON.stringify(location)} },
+            });
+          },
         });
-      };
-      </script>
-      <div>redirect source</div>
-    `,
+      `,
+      page: `<div>redirect source</div>`,
+    }),
   },
 };
 
@@ -155,11 +182,26 @@ export const createTestGroups = (frontend: Frontend) => {
       const base = sourceFolder.config.frontend?.base ?? "/";
       const targetPath = join(base, TARGET_ROUTE);
 
-      const cases = Object.keys(redirectPages[frontend]).flatMap((way) => {
+      const cases = Object.keys(redirectFiles[frontend]).flatMap((way) => {
         return statusesFor(frontend, way).map((status) => {
           return { way, status, route: `redirect/${way}-${status}` };
         });
       });
+
+      const filesFor = (route: string) => {
+        const { way, status } = cases.find((e) => e.route === route) ?? {};
+        const factory = way ? redirectFiles[frontend][way] : undefined;
+        if (!factory || status === undefined) {
+          return undefined;
+        }
+        return factory({
+          route,
+          location: routerRelative(frontend, way)
+            ? `/${TARGET_ROUTE}`
+            : targetPath,
+          status,
+        });
+      };
 
       const teardown = await bootstrapProject(async () => {
         await createPageRoutes([{ name: TARGET_ROUTE }]);
@@ -169,18 +211,14 @@ export const createTestGroups = (frontend: Frontend) => {
             return () => targetPages[frontend];
           },
         );
-        await createPageRoutes(cases.map(({ route }) => ({ name: route })));
+        await createPageRoutes(
+          cases.map(({ route }) => ({ name: route })),
+          ({ name }) => filesFor(name)?.index ?? "",
+        );
         await createPageRouteFiles(
           cases.map(({ route }) => ({ name: route, file: "page" })),
           async ({ name }) => {
-            const { way, status } = cases.find((e) => e.route === name) ?? {};
-            return () =>
-              redirectPages[frontend][way as string](
-                routerRelative(frontend, way as string)
-                  ? `/${TARGET_ROUTE}`
-                  : targetPath,
-                status as number,
-              );
+            return () => filesFor(name)?.page ?? "";
           },
         );
       });

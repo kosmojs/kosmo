@@ -1,0 +1,17 @@
+import { defineRoute } from "_/pages";
+import { dehydrate, type DehydratedState } from "@tanstack/svelte-query";
+import { getQueryClient } from "_/query";
+import f from "_/fetch";
+
+const queryOptions = () => ({
+  queryKey: ["{{endpoint}}"],
+  queryFn: () => f["{{endpoint}}"].GET(),
+});
+
+export default defineRoute<"{{name}}", [], {}, DehydratedState>({
+  async loader() {
+    const client = getQueryClient();
+    await client.prefetchQuery(queryOptions());
+    return dehydrate(client);
+  },
+});

@@ -7,12 +7,14 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: llm agent, ai coding agent, kosmojs for agents, codegen rules, agent checklist,
+      content: >-
+        llm agent, ai coding agent, kosmojs for agents, codegen rules, agent checklist,
         silent validation failure, builtin type collision, literal brackets, boilerplate seeding,
         llms.txt, llms-full.txt, cursor, copilot, claude code
 ---
 
-This page is for **LLM agents** writing KosmoJS code - and for anyone who wants the failure modes in one place.
+This page is for **LLM agents** writing KosmoJS code -
+and for anyone who wants the failure modes in one place.
 The conventions here are dense, and most of them fail *silently*: the code typechecks, the server starts, and the wrong thing happens at runtime.
 
 ::: tip Prefer the source over memory
@@ -33,14 +35,27 @@ Read `src/<folder>/kosmo.config.ts` first - the `frontend` and `backend` blocks 
 
 The frontend answer decides more than syntax - data preload, child rendering, layout filenames,
 `jsxImportSource` and mixed-segment support all differ per framework.
+
 Consult the [support matrix](/essentials/frameworks) rather than guessing from one example.
 
-**Route or page?** A route is the `index.ts` of a folder, in `api/` and in `pages/` alike.
-An API route default-exports `defineRoute(...)` returning an array of method handlers.
-A page route default-exports `defineRoute<...>()` from `_/pages`,
-and its sibling `page.*` renders it: the page default-exports a component -
-a **named function**, never an anonymous arrow, which breaks Vite's HMR.
-A `page.*` without an `index.ts` beside it is not part of any route.
+### Route or page?
+
+A route is the `index.ts` of a folder, in `api/` and in `pages/` alike.
+
+An API route default-exports `defineRoute(...)` from `_/api`, returning an array of handlers.
+
+A page route default-exports `defineRoute(...)` from `_/pages`,
+returning the route's params/query schema, an optional loader, and the optional `staticParams`.
+
+### Specifics
+
+- `page.*` renders the page as **UI only**:
+a `page.*` without an `index.ts` is not a route.
+- `page.*` default-exports a component - <span class="text-nowrap">a **named function**</span>,
+never an anonymous arrow, which may break Vite's HMR.
+- Never export a `loader`/`preload` from `page.*`.
+- Layouts are UI-only too - they do not load or validate route data.
+- `useLoaderData()` is page-only.
 
 ## Never write the boilerplate yourself
 
@@ -135,21 +150,45 @@ The typed [Link](/frontend/link-navigation) takes a tuple of route name then par
 `to={["users/[id]", 123]}` - plus an optional `query` prop.
 TypeScript enforces the param types, so renaming a route folder surfaces an error at every stale `Link`.
 
-`_/use` exists in **all five frameworks**. `useParams()` and `useSearchParams()` from `_/use`
-are the unified, validated, coerced readers; each framework's native router hooks remain
-available for raw values. Vue exports `useLoaderData`; Svelte and MDX add `useRoute`,
-`useParamsEntries`, `navigate`, and MDX adds `useFrontmatter` and `usePageError`.
-`useLoaderData` returns `T | undefined`, and a **layout** must pass its path-qualified name
-(`useLoaderData("dashboard/layout")`) where a page passes nothing.
+### `_/use` exists in **all supported frameworks**.
+
+`useLoaderData()`, `useParams()` and `useSearchParams()` from `_/use` are the unified readers:
+
+- `useLoaderData` returns the typed result of the route's `loader` in `index.ts`
+- `useParams`/`useSearchParams` return validated, coerced page values.
+
+Each framework's native router hooks remain available for raw values.
+
+Solid's `useLoaderData` returns a reactive accessor (`data()`);
+Svelte reads its hooks in markup or `$derived`.
 [Details&nbsp;›](/frontend/hooks)
 
 In a Svelte layout, never destructure `useRoute()`, `useParams()` or `useSearchParams()` -
-read them in markup or `$derived`, and read layout data through `useRoute().loaderData[key]`.
+read them in markup or `$derived`, so the live route data follows navigation.
 [Details&nbsp;›](/frontend/hooks#hooks-in-a-layout)
+
+Svelte and MDX add `useRoute`, `useParamsEntries`, `navigate`, and MDX adds `useFrontmatter` and
+`usePageError`.
+
+### Layouts specifics
+
+Layouts, just like error pages, are UI-only: they do not define loaders, do not validate page contracts,
+and have no route loader data - never call `useLoaderData()` in them.
+
+> A layout stays mounted across param/query changes;
+giving it loader data would force it to re-render and refetch on every change.
+
+If a layout deliberately needs live params/location,
+use the framework's native hooks directly - an explicit escape hatch.
+If it genuinely needs data, fetch clients are possible but an anti-pattern.
+
+If some part of a layout should render based on a param,
+move that part into the page - keep layouts lean.
 
 ## The dev server never shows the SSR path
 
 Dev is **always** client-rendered - Vite with HMR - whether or not `frontend.ssr` is on.
-The server entry (`renderToString` / `renderToStream`) and any SSG output exist only in a production build.
-Do not reason about "the SSR code path" from what the dev server does; run `pnpm preview` to see the real thing.
+The server entry and any SSG output exist only in a production build or via preview.
+Do not reason about "the SSR code path" from what the dev server does;
+run `pnpm preview` to see the real thing.
 [Details&nbsp;›](/dev-build-run/production-preview)

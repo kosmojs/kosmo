@@ -1,25 +1,12 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
-import type { PageValidationSchemas } from "kosmojs";
+import type {
+  MaybeLoader,
+  PageRouteLoaderDefinition,
+  PageValidationSchemas,
+} from "kosmojs";
 import { parseSearchParams } from "kosmojs";
-import { validatePage } from "kosmojs/pages";
-import { createContext, useContext } from "solid-js";
-
-export type { PageValidationSchemas } from "kosmojs";
-
-export type PageSchemaModule = {
-  validationSchemas: PageValidationSchemas;
-};
-
-export type PageSchemaLoader = () =>
-  | PageValidationSchemas
-  | PageSchemaModule
-  | Promise<PageValidationSchemas | PageSchemaModule>;
-
-export const unwrapPageSchema = (
-  value: PageValidationSchemas | PageSchemaModule,
-): PageValidationSchemas => {
-  return "validationSchemas" in value ? value.validationSchemas : value;
-};
+import { resolveModule, validatePage } from "kosmojs/pages";
+import { type Accessor, createContext, useContext } from "solid-js";
 
 /**
  * The page's validation schema, provided by the page wrapper.
@@ -34,66 +21,99 @@ export const usePageSchema = () => {
   return useContext(PageSchemaContext);
 };
 
-export type {
-  PageRouteSerialized,
-  RenderToStreamWrapper,
-  RenderToStringWrapper,
-  RoutePathMethods,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
-} from "kosmojs";
-export { isOperationalError, parseSearchParams } from "kosmojs";
-export {
-  clientRenderFactory,
-  coercePageData,
-  createErrorPageFactory,
-  createRouterFactory,
-  serverRenderFactory,
-  validatePage,
-} from "kosmojs/pages";
-
-export type ComponentLoader = () => Promise<{
-  preload?: (args: RoutePreloadFuncArgs) => unknown;
-}>;
+/**
+ * The current route's loader data source, provided by the route wrapper.
+ * `useLoaderData` wraps it with `createAsync` and returns a reactive accessor.
+ * */
+export const LoaderDataContext = createContext<Accessor<unknown> | undefined>(
+  undefined,
+);
 
 /**
- * Route-level `preload` for a page module.
- *
- * Solid Router calls it with `{ params, location, intent }`
- * when the route renders and, with link preloading, on hover or focus;
- * whatever it returns reaches the page as `props.data`.
- * It imports the page module, then runs the page's own `preload` export with those arguments -
- * so the data fetch starts ahead of the component, once the page chunk is in.
- * When the route has a page contract, it loads and validates the schema first.
+ * The current route's data error state, provided by the page data handler.
+ * PageError uses it to swap the page for the route's error file and dismiss it.
+ * The dismissed flag resets when the data source refreshes for new params/query.
  * */
-export const preloadFactory = () => {
+export type RouteDataErrorState = {
+  error: Accessor<unknown>;
+  dismissed: Accessor<boolean>;
+  dismiss: () => void;
+};
+
+export const RouteDataErrorContext = createContext<
+  RouteDataErrorState | undefined
+>(undefined);
+
+export const useRouteDataError = () => {
+  return useContext(RouteDataErrorContext);
+};
+
+/**
+ * The current route's validation schema resource, provided by the page data handler.
+ * PageSchema reads it to provide the schema context for hook coercion.
+ * */
+export const RouteDataSchemaContext = createContext<
+  Accessor<PageValidationSchemas | undefined> | undefined
+>(undefined);
+
+export const useRouteDataSchema = () => {
+  return useContext(RouteDataSchemaContext);
+};
+
+/**
+ * Resolves a route's data: loads and validates the schema when present,
+ * coerces params/query, then calls the loader defined by `defineRoute`.
+ * Shared by the Solid Router preload and same-route param/query refreshes.
+ * */
+export const loadRouteData = async (
+  routeLoader: MaybeLoader<PageRouteLoaderDefinition>,
+  schemaLoader: MaybeLoader<PageValidationSchemas>,
+  input: {
+    params: Record<string, unknown>;
+    location: { search: string };
+  },
+) => {
+  /**
+   * Capture the router values synchronously; the reactive router proxies may move
+   * while the schema or route module is loading.
+   * */
+  const paramsInput = { ...input.params };
+  const search = input.location.search;
+
+  /**
+   * Load and validate the route contract before its loader runs,
+   * so a page that rejects its params or query never starts the fetch.
+   * The schema is loaded dynamically on the client and imported statically on the server;
+   * */
+  const schema = await resolveModule(schemaLoader);
+
+  const { params, query } = validatePage(schema, {
+    params: paramsInput,
+    query: parseSearchParams(search),
+  });
+
+  const route = await resolveModule(routeLoader);
+  const loader = route?.loader;
+
+  return typeof loader === "function"
+    ? loader({ params, query, signal: undefined })
+    : undefined;
+};
+
+/**
+ * Route-level preload wrapper for a page route's `index.ts`.
+ *
+ * Loads the route's schema, validates and coerces the router's params and query against it,
+ * then calls the loader defined by `defineRoute` with `{ params, query, signal: undefined }`
+ * and returns its result as the route data.
+ * */
+export const loaderFactory = () => {
   return (
-    componentLoader: ComponentLoader,
-    schemaLoader?: PageSchemaLoader,
+    routeLoader: MaybeLoader<PageRouteLoaderDefinition>,
+    schemaLoader: MaybeLoader<PageValidationSchemas>,
   ) => {
     return (args: RoutePreloadFuncArgs) => {
-      const result = (async () => {
-        /**
-         * Load and validate the route contract before its preload runs,
-         * so a page that rejects its params or query never starts the fetch.
-         * The loader is dynamic on the client and resolves the static
-         * server schema on SSR; unwrapPageSchema accepts either shape.
-         * */
-        if (schemaLoader) {
-          const loaded = await schemaLoader();
-          const schema = unwrapPageSchema(loaded);
-          validatePage(schema, {
-            params: { ...args.params },
-            query: parseSearchParams(args.location.search),
-          });
-        }
-
-        const component = await componentLoader();
-
-        return typeof component.preload === "function" //
-          ? component.preload(args)
-          : undefined;
-      })();
+      const result = loadRouteData(routeLoader, schemaLoader, args);
 
       /**
        * Solid Router stores the returned promise as the route's `data`

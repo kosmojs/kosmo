@@ -171,6 +171,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["base.ts", templates.libBase],
         ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
+        ["csr/index.ts", templates.libCsr],
+        ["ssr/index.ts", templates.libSsr],
         ["use.ts", templates.libUse],
         ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
         ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],

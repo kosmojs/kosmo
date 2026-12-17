@@ -147,6 +147,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["base.ts", templates.libBase],
         ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
+        ["csr/index.ts", templates.libCsr],
+        ["ssr/index.ts", templates.libSsr],
         ["state.svelte.ts", templates.libStateSvelte],
         ["Layouts.svelte", templates.libLayouts],
         ["PageSchema.svelte", templates.libPageSchema],

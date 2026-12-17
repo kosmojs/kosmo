@@ -30,18 +30,7 @@ export const ErrorDetails = () => {
 const testGroups = createTestGroups("mdx", {
   templateFactory: (name) => {
     if (name === "validation/before-loader") {
-      return `import { HTTPError } from "kosmojs";
-
-export const loader = ({ searchParams }) => {
-  if (searchParams.filter !== "known") {
-    throw new HTTPError([400, "loader should not run"]);
-  }
-
-  return null;
-};
-
-<div data-page="before-loader" />
-`;
+      return `<div data-page="before-loader" />`;
     }
 
     if (name === "validation/no-hooks") {

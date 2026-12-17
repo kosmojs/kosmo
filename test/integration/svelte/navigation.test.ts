@@ -47,25 +47,27 @@ describe("navigation", async ({ afterAll }) => {
       </div>
     `,
 
-    item: () => `
-      <script module lang="ts">
-        export const loader = async (
-          { params }: { params: Record<string, unknown> },
-        ) => {
+    itemIndex: () => `
+      import { defineRoute } from "${defaults.libPrefix}/pages";
+
+      export default defineRoute<"nav/[id]", [string], {}, { id: string }>({
+        async loader({ params }) {
           if (params.id === "slow") {
             await new Promise((resolve) => setTimeout(resolve, 800));
           }
           return { id: params.id };
-        };
-      </script>
+        },
+      });
+    `,
 
+    item: () => `
       <script lang="ts">
         import Link from "${Link}";
         import { navigate, useLoaderData, useParams } from "${use}";
 
         // snapshots - fine in a page, mounted anew on every navigation
         const { id } = useParams<"nav/[id]">();
-        const data = useLoaderData<{ id: string }>();
+        const data = useLoaderData<"nav/[id]">();
 
         let clicks = $state(0);
       </script>

@@ -1,12 +1,14 @@
 ---
 title: Features
-description: Explore KosmoJS features including multiple source folders,
+description: >-
+    Explore KosmoJS features including multiple source folders,
     directory-based routing, end-to-end type safety, derived fetch clients,
     OpenAPI specs, and framework freedom - Hono, H3, Koa, React, Solid, Svelte, Vue, MDX.
 head:
   - - meta
     - name: keywords
-      content: typescript validation, vite multi-app, type-safe routing,
+      content: >-
+        typescript validation, vite multi-app, type-safe routing,
         isomorphic fetch clients, ssr, streaming ssr, openapi 3.1,
         tanstack query, react query, solidjs, react, vue, mdx, hono, h3, koa
 ---
@@ -63,14 +65,21 @@ export default defineRoute<"users">(({ POST }) => [
 ]);
 ```
 
-Page routes use the same model for their own contract - params and query are validated
-before the page renders:
+Page routes use the same model for their own contract -
+params and query are validated before the route's loader runs,
+and the loader lives in the same `defineRoute` call:
 
 ```ts
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}>();
+}, User>({
+  loader({ params, query }) {
+    return GET([params.id], { query });
+  },
+});
 ```
+
+The page reads the typed result through `useLoaderData` from `_/use` in every framework.
 
 ### Per-Route Error Files
 
@@ -107,7 +116,11 @@ so the request is not repeated on the client.
 ```ts
 // runs on the server during SSR, on the client during navigation -
 // same call, same types, no network hop on the server
-export const loader = ({ params }) => fetchClients["users/[id]"].GET([params.id]);
+export default defineRoute<"users/[id]", [number], {}, User>({
+  loader({ params }) {
+    return fetchClients["users/[id]"].GET([params.id]);
+  },
+});
 ```
 
 [Details&nbsp;›](/fetch/isomorphic-clients)
@@ -180,9 +193,9 @@ compose shared UI (nav, sidebars, auth shells) at any level of the route hierarc
 ```
 pages/
   app/
-    layout.tsx        ← wraps all /app/* pages
+    layout.tsx        <- wraps all /app/* pages
     dashboard/
-      layout.tsx      ← wraps all /app/dashboard/* pages
+      layout.tsx      <- wraps all /app/dashboard/* pages
       index.ts
       page.tsx
       settings/

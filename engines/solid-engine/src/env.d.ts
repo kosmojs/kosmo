@@ -15,19 +15,8 @@ declare module "{{ createImport 'lib' 'app' }}" {
 }
 
 declare module "{{ createImport 'lib' 'router' }}" {
-  import type { JSX, ParentComponent } from "solid-js";
-  import type { RouteDefinition } from "@solidjs/router";
-  import { createRouterFactory, type RouterFactoryReturn } from "#/templates/lib/base";
-
-  export const createRouters: (
-    routes: Array<RouteDefinition>,
-    assets: { app: ParentComponent, url?: URL },
-  ) => {
-    clientRouter: () => RouterFactoryReturn<JSX.Element>;
-    serverRouter: (url: URL) => RouterFactoryReturn<JSX.Element>;
-  }
-
-  export default createRouterFactory<RouteDefinition, JSX.Element>();
+  export * from "#/templates/lib/router"
+  export { default } from "#/templates/lib/router"
 }
 
 declare module "{{ createImport 'libPages' 'base' }}" {
@@ -40,6 +29,7 @@ declare module "{{ createImport 'libPages' 'errors' }}" {
 declare module "{{ createImport 'libPages' 'types' }}" {
   export type ParamsMap = Record<string, unknown>;
   export type QueryMap = Record<string, unknown>;
+  export type LoaderDataMap = Record<string, unknown>;
 }
 
 declare module "{{ createImport 'libPages' }}" {
@@ -47,52 +37,15 @@ declare module "{{ createImport 'libPages' }}" {
 }
 
 declare module "{{ createImport 'libEntry' 'client' }}" {
-  import type { JSX } from "solid-js";
-  import { clientRenderFactory, type RouterFactoryReturn } from "#/templates/lib/base";
-
+  export * from "#/templates/lib/csr";
+  export { default } from "#/templates/lib/csr";
   export const createRoutes: () => [];
-
-  export const hydrate: (
-    r: () => RouterFactoryReturn<JSX.Element>,
-    e: HTMLElement,
-  ) => Promise<void>;
-
-  export const mount: (
-    r: () => RouterFactoryReturn<JSX.Element>,
-    e: HTMLElement,
-  ) => Promise<void>;
-
-  export default clientRenderFactory();
 }
 
 declare module "{{ createImport 'libEntry' 'server' }}" {
-  import type { JSX } from "solid-js";
-
-  import type {
-    renderToStringAsync,
-    renderToStream as renderToStreamOrig,
-  } from "solid-js/web";
-
-  import {
-    serverRenderFactory,
-    type RenderToStringWrapper,
-    type RenderToStreamWrapper,
-    type RouterFactoryReturn,
-  } from "#/templates/lib/base";
-
+  export * from "#/templates/lib/ssr";
+  export { default } from "#/templates/lib/ssr";
   export const createRoutes: () => [];
-
-  export const renderToString: RenderToStringWrapper<
-    () => RouterFactoryReturn<JSX.Element>,
-    Parameters<renderToStringAsync>[1]
-  >;
-
-  export const renderToStream: RenderToStreamWrapper<
-    () => RouterFactoryReturn<JSX.Element>,
-    Parameters<renderToStreamOrig>[1]
-  >;
-
-  export default serverRenderFactory();
 }
 
 declare module "{{ createImport 'lib' 'pageSamples/404.tsx' }}" {

@@ -1,13 +1,8 @@
 import { Suspense } from "solid-js";
-import { query, createAsync } from "@solidjs/router";
-import f from "_/fetch";
-
-const loader = () => f["{{endpoint}}"].GET();
-
-const getData = query(loader, "{{endpoint}}");
+import { useLoaderData } from "_/use";
 
 export default function Page() {
-  const data = createAsync(() => getData());
+  const data = useLoaderData<"{{name}}">();
   return <Suspense>
     <div data-ok>{data()?.message}</div>
   </Suspense>

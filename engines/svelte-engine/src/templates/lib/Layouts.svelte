@@ -2,13 +2,11 @@
   /**
    * Folds [app, ...layouts] around the page component.
    *
-   * MDX does this with `reduce((children, layout) => h(layout, { children }))`.
-   * Svelte has no vnode children to reduce over, so the chain is walked with a
-   * recursive snippet and the page is rendered at the leaf.
+   * The chain is walked with a recursive snippet and the page is rendered at the leaf.
    *
-   * Layouts receive nothing but their `children` snippet - same as MDX, where
-   * a layout gets only `props.children`. Route data is read from context via
-   * useRoute()/useParams()/useLoaderData().
+   * Layouts receive nothing but their `children` snippet.
+   * Layouts are UI-only: route data is read from context via useRoute()/useParams()/useSearchParams();
+   * loader data belongs to the page and is read with useLoaderData().
    *
    * On client-side navigation this component stays mounted and its props change.
    * A layout at the same depth in both routes is the same component,

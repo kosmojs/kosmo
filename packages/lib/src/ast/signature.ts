@@ -60,7 +60,8 @@ export const resolveRouteSignature = (
 
 /**
  * What a page route's `index.ts` declares: its type-level declarations,
- * the params refinements, and the query validation definition.
+ * the params refinements, the query validation definition,
+ * and the loader data type declared as the fourth generic.
  * Read from the syntax alone - nothing is type checked.
  * */
 export const resolvePageSignature = (
@@ -80,9 +81,16 @@ export const resolvePageSignature = (
     ? extractParamsRefinements(defaultExport)
     : undefined;
 
-  const [, , queryNode] = defaultExport
+  const [, , queryNode, loaderDataNode] = defaultExport
     ? extractGenerics(defaultExport.node)
     : [];
+
+  const loaderType = loaderDataNode
+    ? {
+        id: `LoaderDataT${crc(route.id)}`,
+        text: textOf(sourceFile, loaderDataNode),
+      }
+    : undefined;
 
   const validationDefinitions = extractPageValidationDefinitions(
     route,
@@ -94,6 +102,7 @@ export const resolvePageSignature = (
     typeDeclarations,
     paramsRefinements,
     validationDefinitions,
+    loaderType,
   };
 };
 
