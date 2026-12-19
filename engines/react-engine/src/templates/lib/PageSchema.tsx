@@ -1,4 +1,4 @@
-import type { MaybeLoader, PageValidationSchemas } from "kosmojs";
+import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
 import { resolveModule } from "kosmojs/pages";
 import {
   type ComponentProps,
@@ -54,18 +54,18 @@ const PageSchemaValue = ({
 };
 
 type PageSchemaAsyncProps = Omit<PageSchemaValueProps, "schema"> & {
-  promise: Promise<PageValidationSchemas>;
+  promise: Promise<PageAssets>;
 };
 
 const PageSchemaAsync = ({ promise, ...props }: PageSchemaAsyncProps) => {
-  const schema = use(promise);
-  return <PageSchemaValue {...props} schema={schema} />;
+  const assets = use(promise);
+  return <PageSchemaValue {...props} schema={assets.validationSchemas} />;
 };
 
 type PageSchemaProviderProps = {
   Page: PageComponent;
   name: string;
-  load: MaybeLoader<PageValidationSchemas>;
+  load: MaybeLoader<PageAssets>;
   pageProps: PageProps;
 };
 
@@ -102,7 +102,7 @@ const PageSchemaProvider = ({
         Page={Page}
         name={name}
         pageProps={pageProps}
-        schema={loaded}
+        schema={loaded.validationSchemas}
       />
     </Suspense>
   );
@@ -121,7 +121,7 @@ const PageSchemaProvider = ({
 export const withPageSchema = (
   name: string,
   Page: PageComponent,
-  load: MaybeLoader<PageValidationSchemas>,
+  load: MaybeLoader<PageAssets>,
 ): ComponentType<PageProps> => {
   return function PageWithSchema(props: PageProps) {
     return (

@@ -1,9 +1,5 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
-import type {
-  MaybeLoader,
-  PageRouteLoaderDefinition,
-  PageValidationSchemas,
-} from "kosmojs";
+import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
 import { parseSearchParams } from "kosmojs";
 import { resolveModule, validatePage } from "kosmojs/pages";
 import { type Accessor, createContext, useContext } from "solid-js";
@@ -66,8 +62,7 @@ export const useRouteDataSchema = () => {
  * Shared by the Solid Router preload and same-route param/query refreshes.
  * */
 export const loadRouteData = async (
-  routeLoader: MaybeLoader<PageRouteLoaderDefinition>,
-  schemaLoader: MaybeLoader<PageValidationSchemas>,
+  assetsLoader: MaybeLoader<PageAssets>,
   input: {
     params: Record<string, unknown>;
     location: { search: string };
@@ -85,15 +80,14 @@ export const loadRouteData = async (
    * so a page that rejects its params or query never starts the fetch.
    * The schema is loaded dynamically on the client and imported statically on the server;
    * */
-  const schema = await resolveModule(schemaLoader);
+  const assets = await resolveModule(assetsLoader);
 
-  const { params, query } = validatePage(schema, {
+  const { params, query } = validatePage(assets.validationSchemas, {
     params: paramsInput,
     query: parseSearchParams(search),
   });
 
-  const route = await resolveModule(routeLoader);
-  const loader = route?.loader;
+  const loader = assets.loader;
 
   return typeof loader === "function"
     ? loader({ params, query, signal: undefined })
@@ -108,12 +102,9 @@ export const loadRouteData = async (
  * and returns its result as the route data.
  * */
 export const loaderFactory = () => {
-  return (
-    routeLoader: MaybeLoader<PageRouteLoaderDefinition>,
-    schemaLoader: MaybeLoader<PageValidationSchemas>,
-  ) => {
+  return (assetsLoader: MaybeLoader<PageAssets>) => {
     return (args: RoutePreloadFuncArgs) => {
-      const result = loadRouteData(routeLoader, schemaLoader, args);
+      const result = loadRouteData(assetsLoader, args);
 
       /**
        * Solid Router stores the returned promise as the route's `data`

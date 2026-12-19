@@ -1,11 +1,16 @@
 export type ResponseT = {
 {{#each apiRoutes}}
   "{{name}}": {
-    {{#each client.responseTypes}}{{method}}:
+    {{#each client.responseMethods}}
+    {{method}}:
+    {{#if types.length}}
     {{#each types}}
     | import("{{ createImport 'libApi' ../../name 'types' }}").{{id}}
-    {{/each}};
+    {{/each}}
+    {{else}}
+    unknown
+    {{/if}};
     {{/each}}
   };
 {{/each}}
-}
+};

@@ -45,15 +45,15 @@ A route is the `index.ts` of a folder, in `api/` and in `pages/` alike.
 An API route default-exports `defineRoute(...)` from `_/api`, returning an array of handlers.
 
 A page route default-exports `defineRoute(...)` from `_/pages`,
-returning the route's params/query schema, an optional loader, and the optional `staticParams`.
+returning the route's params/query schema, an optional loader via `load`,
+and the optional `staticParams`.
 
 ### Specifics
 
-- `page.*` renders the page as **UI only**:
-a `page.*` without an `index.ts` is not a route.
+- `page.*` renders the page as **UI only**: a `page.*` without an `index.ts` is not a route.
 - `page.*` default-exports a component - <span class="text-nowrap">a **named function**</span>,
 never an anonymous arrow, which may break Vite's HMR.
-- Never export a `loader`/`preload` from `page.*`.
+- Never export route data loading from `page.*` - the loader belongs in `index.ts` as `defineRoute`'s `load` option.
 - Layouts are UI-only too - they do not load or validate route data.
 - `useLoaderData()` is page-only.
 
@@ -154,7 +154,7 @@ TypeScript enforces the param types, so renaming a route folder surfaces an erro
 
 `useLoaderData()`, `useParams()` and `useSearchParams()` from `_/use` are the unified readers:
 
-- `useLoaderData` returns the typed result of the route's `loader` in `index.ts`
+- `useLoaderData` returns the typed result of the route's `load` in `index.ts`
 - `useParams`/`useSearchParams` return validated, coerced page values.
 
 Each framework's native router hooks remain available for raw values.

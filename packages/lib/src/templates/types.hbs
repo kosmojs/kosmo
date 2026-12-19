@@ -12,7 +12,7 @@ export type {{params.id}} = {
   {{/each}}
 };
 
-{{#if loaderType}}export type {{loaderType.id}} = {{loaderType.text}};
+{{#if loaderType.id}}export type {{loaderType.id}} = {{loaderType.text}};
 {{/if}}
 {{#each validationTypes}}export type {{id}} = {{text}};
 {{/each}}

@@ -2,8 +2,7 @@ import { createRoute } from "../base";
 
 {{#each files}}
 import * as {{id}}_component from "{{ createImport 'pages' file }}";
-import { default as {{id}}_route } from "{{ createImport 'pages' name }}";
-import { default as {{id}}_schemas } from "{{ createImport 'libAssets' id }}";
+import { default as {{id}}_assets } from "{{ createImport 'libAssets' id }}";
 {{/each}}
 {{#each layouts}}
 import { default as {{id}}_layout } from "{{ createImport 'pages' file }}";
@@ -17,8 +16,7 @@ export const createRoutes = () => {
       pathPattern: "{{pathPattern}}",
       lazy: false,
       component: {{id}}_component,
-      routeLoader: {{id}}_route,
-      schemaLoader: {{id}}_schemas,
+      assetsLoader: {{id}}_assets,
       layouts: [{{#each layouts}}{{id}}_layout, {{/each}}],
     }),
     {{/each}}

@@ -367,8 +367,8 @@ import { defineRoute } from "_/pages";
 import { redirect } from "react-router";
 
 // React Router's own redirect, thrown from the route loader
-export default defineRoute<"old", [], {}, never>({
-  loader() {
+export default defineRoute<"old">({
+  load(): never {
     throw redirect("/new", 301);
   },
 });
@@ -411,8 +411,8 @@ A&nbsp;loader redirect via `redirect()` / `navigate()` also works with Solid rou
 import { defineRoute } from "_/pages";
 
 // a Response thrown from the route loader - its Location goes out as given
-export default defineRoute<"old", [], {}, never>({
-  loader() {
+export default defineRoute<"old">({
+  load(): never {
     throw new Response(null, {
       status: 301,
       headers: { Location: "/app/new" },
@@ -434,8 +434,8 @@ Vue also redirects from a navigation guard that returns a location, `beforeRoute
 import { defineRoute } from "_/pages";
 
 // a Response thrown from the route loader - its Location goes out as given
-export default defineRoute<"old", [], {}, never>({
-  loader() {
+export default defineRoute<"old">({
+  load(): never {
     throw new Response(null, {
       status: 301,
       headers: { Location: "/app/new" },

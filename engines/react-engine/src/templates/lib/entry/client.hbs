@@ -10,8 +10,7 @@ import {
 {{#each pageEntries}}
 const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));
 {{#unless layout}}
-const {{id}}_route = () => import("{{ createImport 'pages' name }}");
-const {{id}}_schemas = () => import("{{ createImport 'libAssets' id }}");
+const {{id}}_assets = () => import("{{ createImport 'libAssets' id }}");
 {{/unless}}
 {{/each}}
 

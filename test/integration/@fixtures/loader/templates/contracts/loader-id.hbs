@@ -5,10 +5,17 @@ let calls = 0;
 export default defineRoute<
   "loader/[id]",
   [number],
-  { page?: number; active?: boolean },
-  { id: number; page?: number; active?: boolean; calls: number }
+  { page?: number; active?: boolean }
 >({
-  async loader({ params, query }) {
+  async load({
+    params,
+    query,
+  }): Promise<{
+    id: number;
+    page?: number;
+    active?: boolean;
+    calls: number;
+  }> {
     calls += 1;
     const entry = String(params.id);
     if (typeof window !== "undefined") {

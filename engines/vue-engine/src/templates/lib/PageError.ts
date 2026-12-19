@@ -1,8 +1,4 @@
-import {
-  isOperationalError,
-  type MaybeLoader,
-  type PageValidationSchemas,
-} from "kosmojs";
+import { isOperationalError, type MaybeLoader, type PageAssets } from "kosmojs";
 import {
   type Component,
   defineComponent,
@@ -45,7 +41,7 @@ export const withOperationalErrorGuard = (
   name: string,
   key: string,
   Page: Component,
-  schemaLoader?: MaybeLoader<PageValidationSchemas>,
+  assetsLoader?: MaybeLoader<PageAssets>,
 ) => {
   const routeOptions = Page as Component & RouteComponentOptions;
   const pageBeforeRouteUpdate = routeOptions.beforeRouteUpdate;
@@ -83,7 +79,7 @@ export const withOperationalErrorGuard = (
       const page = ref();
       const error = ref<unknown>(state.pageError[key]);
 
-      if (schemaLoader) {
+      if (assetsLoader) {
         providePageSchema({
           name,
           schema: state.pageSchemas[name],
@@ -154,9 +150,9 @@ export const withOperationalErrorGuard = (
            * Vue reuses the page component when only params or query change.
            * Keying page routes by fullPath remounts the page
            * so its setup reads the new loader data;
-           * layouts have no schemaLoader and stay mounted.
+           * layouts have no assetsLoader and stay mounted.
            * */
-          ...(schemaLoader ? { key: route.fullPath } : {}),
+          ...(assetsLoader ? { key: route.fullPath } : {}),
           ref: page,
         });
       };

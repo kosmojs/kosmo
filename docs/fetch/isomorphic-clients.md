@@ -51,7 +51,7 @@ Not a setting - **where and when the call happens**:
 |---|---|
 | `pnpm dev`, any folder | Network. The dev server is always [client-rendered](/dev-build-run/development-workflow#dev-renders-client-side), so there is no SSR pass to dispatch in |
 | Production CSR folder | Network |
-| SSR folder, call made **during render** - the route's `loader` in `index.ts` | In-process |
+| SSR folder, call made **during render** - the route's `load` in `index.ts` | In-process |
 | SSR folder, call made **after hydration** - `useEffect`, `onMounted`, an event handler | Network |
 | SSG build | In-process (see [below](#ssg-runs-the-same-path-at-build-time)) |
 

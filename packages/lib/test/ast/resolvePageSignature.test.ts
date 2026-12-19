@@ -47,14 +47,33 @@ describe("resolvePageSignature", () => {
     expect(signature.loaderType).toBeUndefined();
   });
 
-  test("loader data as the fourth generic", ({ task }) => {
+  test("a route name load option", ({ task }) => {
+    const signature = resolvePageSignature(route, {
+      importPathResolver,
+      sourceFile: parseSource(
+        `${task.id}.ts`,
+        `export default defineRoute<"users/[id]">({ load: "users/[id]" });`,
+      ),
+    });
+
+    expect(signature.loaderType).toEqual({
+      kind: "route",
+      text: "users/[id]",
+    });
+  });
+
+  test("a function load option with an explicit return type", ({ task }) => {
     const signature = resolvePageSignature(route, {
       importPathResolver,
       sourceFile: parseSource(
         `${task.id}.ts`,
         [
           `type User = { id: number; name: string };`,
-          `export default defineRoute<"users/[id]", [number], {}, User>();`,
+          `export default defineRoute<"users/[id]", [number]>({`,
+          `  load(): User {`,
+          `    return { id: 1, name: "Ada" };`,
+          `  },`,
+          `});`,
         ].join("\n"),
       ),
     });
@@ -62,6 +81,7 @@ describe("resolvePageSignature", () => {
     expect(signature.paramsRefinements).toEqual([{ index: 0, text: "number" }]);
     expect(signature.validationDefinitions).toEqual([]);
     expect(signature.loaderType).toEqual({
+      kind: "function",
       id: expect.stringMatching(/^LoaderDataT/),
       text: "User",
     });
@@ -73,23 +93,37 @@ describe("resolvePageSignature", () => {
     ]);
   });
 
-  test("loader data preserves complex inline types", ({ task }) => {
+  test("an async arrow load option preserves its return type", ({ task }) => {
     const signature = resolvePageSignature(route, {
       importPathResolver,
       sourceFile: parseSource(
         `${task.id}.ts`,
-        `export default defineRoute<
-          "users/[id]",
-          [number],
-          { page?: number },
-          { user: User; items: Array<{ id: number }> }
-        >();`,
+        `export default defineRoute<"users/[id]">({ load: async (): Promise<{ id: number }> => ({ id: 1 }) });`,
       ),
     });
 
     expect(signature.loaderType).toEqual({
+      kind: "function",
       id: expect.stringMatching(/^LoaderDataT/),
-      text: "{ user: User; items: Array<{ id: number }> }",
+      text: "Promise<{ id: number }>",
+    });
+  });
+
+  test("a function load option without a return type uses unknown", ({
+    task,
+  }) => {
+    const signature = resolvePageSignature(route, {
+      importPathResolver,
+      sourceFile: parseSource(
+        `${task.id}.ts`,
+        `export default defineRoute<"users/[id]">({ load() { return { id: 1 }; } });`,
+      ),
+    });
+
+    expect(signature.loaderType).toEqual({
+      kind: "function",
+      id: expect.stringMatching(/^LoaderDataT/),
+      text: "unknown",
     });
   });
 

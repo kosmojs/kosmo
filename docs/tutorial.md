@@ -368,21 +368,22 @@ using the same high-performance TypeBox validators as the server - identical res
 no duplication, no drift.
 Invalid requests are caught before they leave the browser.
 
-The best practice is to use fetch clients in the loader -
-defined identically in every framework:
+The best practice is to load through the route contract -
+defined identically in every framework.
+
+For a GET API route that mirrors the page, just name it in `load` -
+KosmoJS calls its typed fetch client with the validated params and query:
 
 ```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
-import fetchClients from "_/fetch";
-
-const { GET } = fetchClients["users/[id]"];
 
 export default defineRoute<"users/[id]", [number]>({
-  loader({ params }) {
-    return GET([params.id]);
-  },
+  load: "users/[id]",
 });
 ```
+
+For custom logic, pass a function instead and annotate its return type
+so `useLoaderData` stays typed.
 
 The page reads the result with `useLoaderData` from `_/use`:
 

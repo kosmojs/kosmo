@@ -75,19 +75,16 @@ and it declares the whole route - its URL, params/query contract and optional lo
 
 ```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
-import fetchClients from "_/fetch";
-import type { User } from "@/types";
-
-const { GET } = fetchClients["users/[id]"];
 
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}, User>({
-  loader({ params, query }) {
-    return GET([params.id], { query });
-  },
+}>({
+  load: "users/[id]",
 });
 ```
+
+A route-name `load` points at a matching GET API route;
+a function `load({ params, query, signal })` handles custom loading logic.
 
 The page file is UI only - it never exports a loader or schema.
 
@@ -241,16 +238,15 @@ There is nothing to configure.
 ## Data loading on navigation
 
 Every framework defines a route loader the same way -
-as the `loader` property of the route's `defineRoute` call in `index.ts` -
+with `defineRoute`'s `load` option in `index.ts` -
 and reads its typed result with `useLoaderData` from `_/use`.
+`load` can name a compatible GET API route or be a function.
 
 Data is requested on navigation intent rather than after the component mounts:
 
 ```ts [pages/users/[id]/index.ts]
-export default defineRoute<"users/[id]", [number], {}, User>({
-  loader({ params }) {
-    return GET([params.id]);
-  },
+export default defineRoute<"users/[id]", [number]>({
+  load: "users/[id]",
 });
 ```
 
@@ -314,6 +310,6 @@ at runtime the routes are registered with the framework's own router.
 | The root page `/` | `pages/index/index.ts` and `pages/index/page.tsx` |
 | A required / optional / catch-all segment | `[id]` / `{id}` / `{...path}` |
 | Shared UI for a section | A `layout.<ext>` in that section's folder |
-| Data before render | `loader` inside the route's `defineRoute` options in `index.ts` |
+| Data before render | `load` inside the route's `defineRoute` options in `index.ts` |
 | A typed link | `<Link to={["users/[id]", 123]} />` |
 | A helper next to a page | Any file other than `index.ts` / `page.<ext>` / `layout.<ext>` |

@@ -181,21 +181,23 @@ KosmoJS seeds it with the route definition,
 and seeds a placeholder component next to it in `page.tsx` (or `.vue` / `.svelte` / `.mdx`) -
 replace the route file with its loader and the page file with the component that renders the loaded data.
 
-The loader is defined once, the same way in every framework, in the route's `index.ts`:
+The loader is defined once, the same way in every framework,
+in the route's `index.ts` using `defineRoute`'s `load` option:
 
 ```ts
 // pages/users/[id]/index.ts
 import { defineRoute } from "_/pages";
-import fetchClients, { type ResponseT } from "_/fetch";
 
-const { GET } = fetchClients["users/[id]"];
-
-export default defineRoute<"users/[id]", [], {}, ResponseT["users/[id]"]["GET"]>({
-  loader({ params }) {
-    return GET([params.id]);
-  },
+export default defineRoute<"users/[id]">({
+  load: "users/[id]",
 });
 ```
+
+Naming the API route wires its GET client automatically:
+validated page params and query are forwarded,
+and the result type comes from the API route's declared response.
+
+For custom logic, pass a function to `load` instead.
 
 The page reads the typed loader result with `useLoaderData` from `_/use`:
 
@@ -271,9 +273,12 @@ export const UserPage = () => {
 
 Visit `http://localhost:4556/users/123`. Your page renders with data from the API.
 
-The route loader and `useLoaderData` are typed from the API route - `user.name` and
-`user.email` autocomplete in your editor, and parameters are validated before the loader
-runs and before the request leaves the browser.
+The route loader and `useLoaderData` are typed from the API route -
+`user.name` and `user.email` autocomplete in your editor,
+and parameters are validated before the loader runs and before the request leaves the browser.
+
+The route-name `load` is checked at compile time:
+the API route must expose GET and match the page's params and query contract.
 
 ## What just happened
 

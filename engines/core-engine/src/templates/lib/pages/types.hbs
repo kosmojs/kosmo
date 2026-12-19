@@ -29,7 +29,7 @@ export type QueryMap = {
 export type LoaderDataMap = {
 {{#each routes}}
   {{#if loaderType}}
-  "{{name}}": import("{{ createImport 'libPages' name 'types' }}").{{loaderType.id}};
+  "{{name}}": Awaited<ReturnType<typeof import("{{ createImport 'libAssets' id }}").loader>>;
   {{else}}
   "{{name}}": undefined;
   {{/if}}

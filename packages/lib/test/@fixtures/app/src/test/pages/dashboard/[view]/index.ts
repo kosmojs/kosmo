@@ -4,4 +4,8 @@ type ViewData = {
   count: number;
 };
 
-export default defineRoute<"dashboard/[view]", [string], {}, ViewData>({});
+export default defineRoute<"dashboard/[view]", [string]>({
+  load(): ViewData {
+    return { count: 0 };
+  },
+});

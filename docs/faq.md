@@ -335,8 +335,8 @@ and it becomes `/products`.
 KosmoJS seeds the route definition into it, and a placeholder component into its page file
 that you replace with your own.
 
-Pages define their data loading in the route's `index.ts` (`defineRoute<...>({ loader() {} })`)
-and read the typed result with `useLoaderData` from `_/use`.
+Pages define their data loading in the route's `index.ts` with `defineRoute<...>({ load: ... })` -
+an API route name or a function - and read the typed result with `useLoaderData` from `_/use`.
 [Details&nbsp;›](/routing/intro#route-file-requirements)
 
 ### What does the `_/` prefix and `_/api` map to?
@@ -942,8 +942,8 @@ On the page route, in the framework step that resolves the page before it render
 React's route loader wrapper, Solid's route preload wrapper, Vue's router `beforeResolve` guard,
 and `createRouter().resolve` in Svelte and MDX.
 
-That step loads the page's schema from `pages/**/index.ts`, validates params/query,
-and only then runs the route's `loader` from `index.ts` with the validated context.
+That step loads the page's assets module from `pages/**/index.ts`, validates params/query,
+and only then runs the route's `load` loader from `index.ts` with the validated context.
 An invalid page never starts its loader fetch or mounts its component;
 the nearest `error.<ext>` renders instead.
 [Details&nbsp;›](/frontend/validation/intro#runtime-workflow)
@@ -1312,7 +1312,7 @@ anything else is a network or server error.
 [Details&nbsp;›](/fetch/error-handling#catching-errors)
 
 ### How does it integrate with framework data patterns?
-Clients return standard promises, so they drop into the route's `loader` in `index.ts`
+Clients return standard promises, so they drop into the route's `load` in `index.ts`
 (read with `useLoaderData` from `_/use`), TanStack Query `queryFn`, or a `useEffect` hook.
 Types flow through these abstractions automatically.
 Render-time loaders also run during SSR in-process; a `useEffect` fetch only runs on the client.
@@ -1327,8 +1327,8 @@ const user = await fetchClients["users"].GET([123])
 
 For out-of-band typing - a prop, a shared helper, or a fetch client's result type -
 import `ResponseT` from `_/fetch`, keyed by route name then method: `ResponseT["users"]["GET"]`.
-`useLoaderData<RouteName>()` is already typed from the fourth `defineRoute` type argument
-in the route's `index.ts`.
+`useLoaderData<RouteName>()` is already typed from the route's loader declaration -
+`ResponseT[route]["GET"]` for a route-name `load`, or the explicit return annotation for a function loader.
 [Details&nbsp;›](/fetch/type-safety#response-types)
 
 ### What does a fetch client return if the handler declares no `response`?
@@ -1487,15 +1487,15 @@ turning refactors into an automated checklist.
 
 ### How does route-level preloading work per framework?
 
-It works the same way in every framework: the fetch happens in the route's `loader` in `index.ts`,
+It works the same way in every framework: the loader is declared with `defineRoute`'s `load` option in `index.ts`,
 and the page reads the typed result with `useLoaderData<RouteName>()` from `_/use`.
 
 ```ts
 // pages/users/data/index.ts
-export default defineRoute<"users/data", [], {}, UserData>({
-  loader() {
-    return GET();
-  },
+import { defineRoute } from "_/pages";
+
+export default defineRoute<"users/data">({
+  load: "users/data",
 });
 ```
 
@@ -1601,7 +1601,7 @@ Import Preact components directly.
 
 ### Is `_/use` available in my framework?
 Yes - every frontend folder gets a `_/use` module, with the same hooks in every framework.
-All frameworks export `useLoaderData<RouteName>()` - typed from the route's `loader` in `index.ts` -
+All frameworks export `useLoaderData<RouteName>()` - typed from the route's `load` declaration in `index.ts` -
 and the unified `useParams()` and `useSearchParams()`, which return validated, coerced page values.
 Solid's `useLoaderData` returns a reactive accessor.
 
@@ -1619,16 +1619,19 @@ own `useParams` - `useRoute()` also carries the route name and frontmatter, not 
 [Details&nbsp;›](/frontend/mdx#route-parameters)
 
 ### How do I fetch data in MDX?
-Define the `loader` in the route's sibling `index.ts`, exactly as in every other framework:
+Define the loader with `defineRoute`'s `load` option in the route's sibling `index.ts`,
+exactly as in every other framework:
 
 ```ts
 // pages/users/index.ts
-export default defineRoute<"users", [], {}, { msg: string }>({
-  loader() {
-    return GET();
-  },
+import { defineRoute } from "_/pages";
+
+export default defineRoute<"users">({
+  load: "users",
 });
 ```
+
+Name a GET API route, or pass a function with an explicit return type for custom logic.
 
 It runs before the page renders, through the same fetch client used elsewhere in the project.
 [Details&nbsp;›](/frontend/mdx#data-fetching)
@@ -1643,23 +1646,6 @@ export const Msg = () => {
 }
 ```
 [Details&nbsp;›](/frontend/mdx#data-fetching)
-
-### How do I use route name/params inside an MDX loader?
-The loader is not in the `.mdx` file - it's in the sibling `index.ts`,
-a plain TypeScript route contract.
-It receives validated, typed `params` and `query` in its context,
-and the fourth `defineRoute` type argument types the data,
-so no hooks or `Route` object reconstruction are involved:
-
-```ts
-export default defineRoute<"blog/[slug]", [], {}, { title: string }>({
-  loader({ params }) {
-    return GET([params.slug]);
-  },
-});
-```
-
-[Details&nbsp;›](/frontend/mdx#loaders-with-route-parameters)
 
 ### Why can't I write TypeScript in MDX?
 MDX only supports plain JavaScript expressions.
@@ -1677,11 +1663,11 @@ the same convention as VitePress, no new syntax.
 [Details&nbsp;›](/frontend/mdx#frontmatter-head-injection)
 
 ### What are the common MDX pitfalls?
-No TypeScript in MDX (keep it in `.tsx`); hooks must be called inside components,
-not at module scope (`export const x = useParams()` runs on import and fails);
-the loader lives in `index.ts`, not the `.mdx` page, and receives `params`/`query` in its context;
-curly braces in prose are parsed as JSX - wrap in backticks;
-layouts must be `.mdx` not `.md` (`.md` can't render `{props.children}`).
+- No TypeScript in MDX (keep it in `.tsx`)
+- hooks must be called inside components, not at module scope (`export const x = useParams()` runs on import and fails);
+- curly braces in prose are parsed as JSX - wrap in backticks;
+- layouts must be `.mdx` not `.md` (`.md` can't render `{props.children}`).
+
 [Details&nbsp;›](/frontend/mdx#common-pitfalls)
 
 ## SSR
@@ -1763,7 +1749,7 @@ Use error boundaries so a server error doesn't terminate the process.
 [Details&nbsp;›](/frontend/server-side-render#technical-considerations)
 
 ### How do I fetch data during SSR?
-Put the fetch in the route's `loader` in `index.ts` - the same place in every framework.
+Declare the loader with the route's `load` option in `index.ts` - the same place in every framework.
 During SSR the fetch client dispatches to the API route in-process,
 so there's no network hop, just the full validation/handler chain,
 and the page reads the result with `useLoaderData` from `_/use`.
@@ -1791,10 +1777,10 @@ All of this is about serving a live request. SSG has no such fallback: nobody is
 [Details&nbsp;›](/frontend/static-site-generation#error-handling)
 
 ### How do I redirect during SSR?
-- React Router's `redirect()` thrown from the route's `loader` in `index.ts`
+- React Router's `redirect()` thrown from a function `load` in `index.ts`
 - Solid's `<Navigate>`, `navigate()` or a loader returning `redirect()`
 - Vue navigation guard
-- or a `Response` with a `Location` thrown from the route's `loader` in `index.ts` (Vue or Svelte)
+- or a `Response` with a `Location` thrown from a function `load` in `index.ts` (Vue or Svelte)
 
 On the server, each goes out as a real 3xx with a `Location` header,
 in string and stream mode alike.
@@ -1856,7 +1842,7 @@ export default defineRoute<"docs/[slug]">({
 [Details&nbsp;›](/frontend/static-site-generation#declaring-staticparams)
 
 ### How do I fetch data for pre-rendered pages?
-The same route `loader` in `index.ts` you'd use otherwise, combined with `staticParams`:
+The same route `load` in `index.ts` you'd use otherwise, combined with `staticParams`:
 it runs **once per declared entry**, with that entry's validated typed `params` context,
 and the fetched data is baked into that entry's pre-rendered HTML.
 
@@ -2106,7 +2092,7 @@ package boundaries, internal dependency graphs, or build-cache configs.
 
 ### Why does a page route need an `index.ts` besides its `page.tsx`?
 Only `index.ts` is the route, in `pages/` as in `api/`; it owns the route contract -
-params/query schema, `staticParams` and the optional `loader`.
+params/query schema, `staticParams` and the optional `load` loader.
 `page.*` and `layout.*` are its UI assets, and every other sibling is a colocated helper.
 Delete the `index.ts` and the folder is no longer a route, whatever else is in it.
 [Details&nbsp;›](/routing/rationale)
@@ -2203,10 +2189,12 @@ Backend errors are separate - they centralize in `api/errors.ts`.
 [Details&nbsp;›](/frontend/layouts#global-layout-via-app-file)
 
 ### `beforeLoad` / search-param validation hook?
-KosmoJS has one framework-neutral data hook: the route `loader` inside
-`defineRoute<...>({ loader() {} })` in `pages/**/index.ts`.
-It receives validated, typed `params`, `query` and an optional `signal`
-where the framework's router exposes one;
+KosmoJS has one framework-neutral data hook: the route's `load` option in
+`defineRoute<...>({ load: ... })` in `pages/**/index.ts`.
+
+`load` can name a compatible GET API route or be a function;
+function loaders receive validated, typed `params`, `query` and an optional `signal`
+where the framework's router exposes one, while route-name loaders forward them to the GET client;
 
 For a page route, search params are validated with the third `defineRoute` argument
 in `pages/**/index.ts` - `{ page?: number }` - before the route loader and page render.
@@ -2254,13 +2242,14 @@ without a separate server-function primitive.
 Not the RSC way - data flows through the API layer, not direct DB access in the page.
 But during SSR that isn't a network hop: the isomorphic fetch client dispatches to the
 API route in-process (no socket), so you get the API boundary without the round-trip cost.
-The de-facto model is API routes + fetch clients + the route's `loader` in `index.ts`.
+The de-facto model is API routes + fetch clients + the route's `load` in `index.ts`.
 [Details&nbsp;›](/fetch/isomorphic-clients)
 
 ### Loaders like TanStack Start/Router?
 Yes - with one convention for every framework:
-`loader` is a property of `defineRoute<...>({ loader() {} })` in the route's `index.ts`,
-with the data type as the fourth type argument.
+`load` is an option of `defineRoute<...>({ load: ... })` in the route's `index.ts`.
+It can name a compatible GET API route or be a function with an explicit return type;
+the loaded data type comes from `ResponseT` or that annotation.
 Pages read its typed result with `useLoaderData` from `_/use`.
 [Details&nbsp;›](/frontend/data-loaders)
 
@@ -2292,7 +2281,7 @@ you wire it yourself with TanStack's own primitives -
 following your framework's official SSR guide.
 
 The one KosmoJS-specific detail: get the request-scoped client from `getQueryClient()`
-inside the route's `loader` in `index.ts`, so you prefetch into the same client the render reads,
+inside the route's `load` function in `index.ts`, so you prefetch into the same client the render reads,
 and share one query-options helper between loader and component so the `queryKey` matches.
 
 (Solid needs no boundary - its `generateHydrationScript()` carries the cache automatically.)
@@ -2316,7 +2305,7 @@ Create the custom client in your `app.{tsx,vue,svelte}` and provide it as a prop
 ### Does SSR data fetching work without extra plumbing?
 Yes - the fetch client is isomorphic.
 
-During SSR a fetch in the route's `loader` in `index.ts` dispatches to the API route in-process,
+During SSR a fetch made by the route's `load` in `index.ts` dispatches to the API route in-process,
 and the framework's own hydration carries the result to the client:
 every framework reuses the server-rendered data without re-fetching.
 
@@ -2336,7 +2325,7 @@ SSG is full static generation. After a mutation, refetch or invalidate your own 
 [Details&nbsp;›](/openapi/intro)
 
 ### Preload on link hover/intent - which frameworks?
-The route `loader` in `index.ts` runs on load/hover/navigation in React,
+The route's `load` in `index.ts` runs on load/hover/navigation in React,
 before render in Vue, Svelte and MDX,
 and on hover/intent in SolidJS where `useLoaderData` returns a cached reactive accessor.
 The route loader makes data ready before render, eliminating route-level spinners.

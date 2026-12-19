@@ -291,20 +291,16 @@ export default function Breadcrumb() {
 
 ## Data Fetching
 
-The loader lives in the route's `index.ts`, exactly as in every other framework.
+The loader is declared in the route's `index.ts` with `defineRoute`'s `load` option,
+exactly as in every other framework. Name a GET API route, or pass a function for custom logic.
 
-MDX files don't export loaders; `page.mdx` only reads the result with `useLoaderData()`.
+Then `page.mdx` reads the result with `useLoaderData()`.
 
 ```ts [pages/users/index.ts]
 import { defineRoute } from "_/pages";
-import f from "_/fetch";
 
-const { GET } = f["users"];
-
-export default defineRoute<"users", [], {}, { msg: string }>({
-  loader() {
-    return GET();
-  },
+export default defineRoute<"users">({
+  load: "users",
 });
 ```
 
@@ -321,27 +317,25 @@ export const Message = () => {
 <Message />
 ```
 
-`loader` runs before the page renders, on both the server and the client,
-and fetches through the same client used elsewhere in the project,
+The loader runs before the page renders, on both the server and the client.
+A route-name loader calls the API route's GET client for you,
 so a request made during SSR is captured and replayed on hydration instead of firing twice.
 
 ### Loaders with Route Parameters
 
-Because the loader is in `index.ts`, it receives the route's validated,
-typed params and query directly in its context - no hooks and no route object reconstruction:
+Because the loader is in `index.ts`, the route-name form maps the page's validated typed params
+into the API route's GET client automatically - no hooks and no route object reconstruction:
 
 ```ts [pages/blog/[slug]/index.ts]
 import { defineRoute } from "_/pages";
-import f from "_/fetch";
 
-const { GET } = f["blog/[slug]"];
-
-export default defineRoute<"blog/[slug]", [], {}, { title: string }>({
-  loader({ params }) {
-    return GET([params.slug]);
-  },
+export default defineRoute<"blog/[slug]">({
+  load: "blog/[slug]",
 });
 ```
+
+For custom logic, pass a function with an explicit return type -
+it receives `{ params, query, signal }` from the validated route contract.
 
 ```mdx [pages/blog/[slug]/page.mdx]
 import { useLoaderData } from "_/use";
@@ -355,7 +349,8 @@ export const Title = () => {
 ```
 
 The `params` map in `index.ts` is typed and positional;
-pass `params.slug` straight to a parameterized endpoint or use the whole `params` object.
+route-name loaders pass param values positionally to the API route's GET client,
+and function loaders can use `params.slug` directly.
 No `paramsEntries` object or hook comes into it.
 
 > **Important:** Hooks like `useParams()` and `useLoaderData()` run only during component render.
@@ -555,9 +550,6 @@ with occasional content, use React/Vue/Solid.
 MDX only supports plain JavaScript expressions.
 - **Hooks at module scope.** `export const x = useHook()` runs on import, not during render.
 Always call hooks inside component functions.
-- **Loaders are not exported from MDX.** The loader lives in the sibling `index.ts`
-and receives validated `params`, `query` and `signal` through its context - never hooks.
 - **Curly braces in prose.** `{...spread}` in markdown text is parsed as a JSX expression.
 Use backticks for code containing curly braces: `` `{...spread}` ``.
-- **Layouts must be `.mdx`.** Plain `.md` files cannot render `{props.children}`
-and will not work as layouts.
+- **Layouts must be `.mdx`.** Plain `.md` files cannot render `{props.children}` and will not work as layouts.

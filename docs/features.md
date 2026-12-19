@@ -67,18 +67,19 @@ export default defineRoute<"users">(({ POST }) => [
 
 Page routes use the same model for their own contract -
 params and query are validated before the route's loader runs,
-and the loader lives in the same `defineRoute` call:
+and the loader lives in the same `defineRoute` call.
+`load` can name a matching GET API route or be a function:
 
 ```ts
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}, User>({
-  loader({ params, query }) {
-    return GET([params.id], { query });
-  },
+}>({
+  load: "users/[id]",
 });
 ```
 
+A route-name loader calls that API route's typed GET client, forwarding validated params/query;
+a function loader receives `{ params, query, signal }` for custom logic.
 The page reads the typed result through `useLoaderData` from `_/use` in every framework.
 
 ### Per-Route Error Files
@@ -115,11 +116,9 @@ so the request is not repeated on the client.
 
 ```ts
 // runs on the server during SSR, on the client during navigation -
-// same call, same types, no network hop on the server
-export default defineRoute<"users/[id]", [number], {}, User>({
-  loader({ params }) {
-    return fetchClients["users/[id]"].GET([params.id]);
-  },
+// same route loader, same types, no network hop on the server
+export default defineRoute<"users/[id]", [number]>({
+  load: "users/[id]",
 });
 ```
 

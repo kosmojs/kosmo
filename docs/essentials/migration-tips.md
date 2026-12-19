@@ -197,10 +197,11 @@ so you get the API boundary without the round-trip cost.
 
 ### Loaders, and `loaderDeps` / staleness
 
-Loaders and `staticParams` are defined once in the route's `index.ts` as properties of `defineRoute`,
+Loaders and `staticParams` are defined once in the route's `index.ts` as options of `defineRoute`,
 the same in every framework, and read with `useLoaderData` from `_/use`.
-The fourth type argument is the loaded data type; the loader receives validated,
-typed `params`, `query` and an optional abort `signal` where the framework's router exposes one.
+`load` can name a compatible GET API route or be a function with an explicit return type;
+function loaders receive validated, typed `params`, `query` and an optional abort `signal`
+where the framework's router exposes one.
 
 There is **no built-in loader cache** and no `loaderDeps`/staleness model.
 React and Solid reuse the in-flight result for that navigation;

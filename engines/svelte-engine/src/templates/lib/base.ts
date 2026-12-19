@@ -5,8 +5,8 @@ import {
   join,
   type LazyLoader,
   type MaybeLoader,
+  type PageAssets,
   type PageErrorProps,
-  type PageRouteLoaderDefinition,
   type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
@@ -35,8 +35,7 @@ export type RawRoute = {
   lazy: boolean;
   component: MaybeLoader<AnyComponent>;
   layouts: Array<MaybeLoader<AnyComponent>>;
-  routeLoader?: MaybeLoader<PageRouteLoaderDefinition> | undefined;
-  schemaLoader?: MaybeLoader<PageValidationSchemas> | undefined;
+  assetsLoader?: MaybeLoader<PageAssets> | undefined;
 };
 
 /**
@@ -173,20 +172,22 @@ export const createRouter = (
       };
 
       try {
-        const { schemaLoader, routeLoader } = matchedRoute;
+        const { assetsLoader } = matchedRoute;
+        let loader: PageAssets["loader"];
 
-        if (schemaLoader) {
-          const loaded = await withCurrentNavigation(() => {
-            return resolveModule(schemaLoader);
+        if (assetsLoader) {
+          const assets = await withCurrentNavigation(() => {
+            return resolveModule(assetsLoader);
           });
 
-          if (!loaded) {
+          if (!assets?.validationSchemas) {
             throw new Error(
-              `Page validation schema loader for "${name}" returned no schema`,
+              `Page assets loader for "${name}" returned no validation schemas`,
             );
           }
 
-          pageSchema = loaded;
+          pageSchema = assets.validationSchemas;
+          loader = assets.loader;
         }
 
         /**
@@ -200,17 +201,9 @@ export const createRouter = (
           query: searchParams,
         });
 
-        const routeDefinition = routeLoader
-          ? await withCurrentNavigation(() => {
-              return resolveModule(routeLoader);
-            })
-          : undefined;
-
         pageComponent = await withCurrentNavigation(() => {
           return resolveComponent(matchedRoute.component);
         });
-
-        const loader = routeDefinition?.loader;
 
         loaderData[name] = await withCurrentNavigation(() => {
           return runLoader(name, () => {
@@ -297,8 +290,7 @@ export type CreateRouteOptions = {
   lazy: boolean;
   component: MaybeLoader<AnyComponent>;
   layouts: Array<MaybeLoader<AnyComponent>>;
-  routeLoader?: MaybeLoader<PageRouteLoaderDefinition> | undefined;
-  schemaLoader?: MaybeLoader<PageValidationSchemas> | undefined;
+  assetsLoader?: MaybeLoader<PageAssets> | undefined;
 };
 
 export const createRoute = ({
@@ -307,8 +299,7 @@ export const createRoute = ({
   lazy,
   component,
   layouts,
-  routeLoader,
-  schemaLoader,
+  assetsLoader,
 }: CreateRouteOptions): RawRoute => {
   const path = join(base, pathPattern);
 
@@ -324,7 +315,6 @@ export const createRoute = ({
     lazy,
     component,
     layouts,
-    routeLoader,
-    schemaLoader,
+    assetsLoader,
   };
 };

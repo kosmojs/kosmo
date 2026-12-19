@@ -175,8 +175,8 @@ Validation is async and always completes before the page component renders.
 | Svelte | `createRouter().resolve` |
 | MDX | `createRouter().resolve` |
 
-Each step loads the page's validation schema, validates params/query,
-and only then runs the route's loader (`loader` in `index.ts`) with the validated context.
+Each step loads the page's assets module (validation schema and optional loader), validates params/query,
+and only then runs the route's loader (`load` in `index.ts`) with the validated context.
 
 Navigation does not commit for an invalid page,
 so the page component is never created with rejected data and the loader never runs.
@@ -191,9 +191,9 @@ so there is no single page contract for it to validate or coerce.
 A `ValidationError` thrown in that step renders the nearest [error file](/frontend/validation/errors);
 the same machinery handles `FetchError` and `HTTPError` thrown by the route loader.
 
-Schema loading differs by environment:
-- in the browser each page's schema is a per-route asset loaded on demand
-- in the SSR bundle page schemas are imported statically
+Schema and loader loading differ by environment:
+- in the browser each page's schema and optional loader are a per-route assets module loaded on demand
+- in the SSR bundle those assets modules are imported statically
 
 That keeps client startup lean and lets the server validate before render.
 

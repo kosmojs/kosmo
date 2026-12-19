@@ -1,9 +1,8 @@
 import {
   isOperationalError,
   type MaybeLoader,
+  type PageAssets,
   type PageErrorProps,
-  type PageRouteLoaderDefinition,
-  type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
 import { resolveModule, validatePage } from "kosmojs/pages";
@@ -22,31 +21,26 @@ import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 export const loaderFactory = () => {
-  return (
-    name: string,
-    routeLoader: MaybeLoader<PageRouteLoaderDefinition>,
-    schemaLoader?: MaybeLoader<PageValidationSchemas>,
-  ) => {
+  return (name: string, assetsLoader: MaybeLoader<PageAssets>) => {
     return async (arg: LoaderFunctionArgs) => {
       const normalizedParams = normalizeParams(name, { ...arg.params });
       const query = parseSearchParams(arg.request.url);
+      const assets = await resolveModule(assetsLoader);
 
       /**
        * Validate the contract before the route loader runs,
        * so an invalid page never starts its fetch,
        * and the `ValidationError` reaches the route's `ErrorBoundary`.
        * */
-      const schema = schemaLoader
-        ? await resolveModule(schemaLoader)
-        : undefined;
+      const { params, query: coercedQuery } = validatePage(
+        assets.validationSchemas,
+        {
+          params: normalizedParams,
+          query,
+        },
+      );
 
-      const { params, query: coercedQuery } = validatePage(schema, {
-        params: normalizedParams,
-        query,
-      });
-
-      const route = await resolveModule(routeLoader);
-      const loader = route?.loader;
+      const loader = assets.loader;
 
       /**
        * Return null, not undefined, when a route has no loader.

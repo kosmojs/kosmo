@@ -1,7 +1,7 @@
 import {
   isOperationalError,
   type MaybeLoader,
-  type PageRouteLoaderDefinition,
+  type PageAssets,
   type PageValidationSchemas,
   type RouterFactoryReturn,
 } from "kosmojs";
@@ -60,7 +60,7 @@ const runLoader = async (key: string, fetcher: () => unknown) => {
  * no onServerPrefetch, no Suspense.
  *
  * A layout can wrap multiple pages with different contracts, so it has none of its own:
- * only page routes carry a `routeLoader` and `schemaLoader` - layouts are UI-only.
+ * only page routes carry an `assetsLoader` - layouts are UI-only.
  * */
 const installLoaderGuard = (router: Router, state: LoaderState) => {
   router.beforeResolve(async (to) => {
@@ -74,15 +74,11 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
         continue;
       }
 
-      const routeSource = meta.routeLoader as
-        | MaybeLoader<PageRouteLoaderDefinition>
+      const assetsSource = meta.assetsLoader as
+        | MaybeLoader<PageAssets>
         | undefined;
 
-      const schemaSource = meta.schemaLoader as
-        | MaybeLoader<PageValidationSchemas>
-        | undefined;
-
-      if (!routeSource && !schemaSource) {
+      if (!assetsSource) {
         continue;
       }
 
@@ -95,29 +91,25 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
          * and its failure must be the `ValidationError`,
          * not the `FetchError` of a request the loader should never have made.
          * */
-        let schema: PageValidationSchemas | undefined;
+        const assets = await resolveModule(assetsSource);
+        const schema = assets.validationSchemas;
 
-        if (schemaSource) {
-          schema = await resolveModule(schemaSource);
-          schemas[name] = schema;
-        }
+        schemas[name] = schema;
 
         const { params, query } = validatePage(schema, {
           params: { ...to.params },
           query: { ...to.query },
         });
 
-        if (routeSource) {
-          const { loader } = await resolveModule(routeSource);
+        const { loader } = assets;
 
-          if (typeof loader === "function") {
-            const value = await runLoader(name, () => {
-              return loader({ params, query, signal: undefined });
-            });
+        if (typeof loader === "function") {
+          const value = await runLoader(name, () => {
+            return loader({ params, query, signal: undefined });
+          });
 
-            // undefined does not survive JSON.stringify, thus null
-            data[name] = value ?? null;
-          }
+          // undefined does not survive JSON.stringify, thus null
+          data[name] = value ?? null;
         }
       } catch (error) {
         if (!errorPages[key] || !isOperationalError(error)) {

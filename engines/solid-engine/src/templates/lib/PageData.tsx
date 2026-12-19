@@ -3,11 +3,7 @@ import {
   useLocation,
   useParams,
 } from "@solidjs/router";
-import type {
-  MaybeLoader,
-  PageRouteLoaderDefinition,
-  PageValidationSchemas,
-} from "kosmojs";
+import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
 import { resolveModule } from "kosmojs/pages";
 import {
   type Component,
@@ -44,8 +40,7 @@ type RouteSource = {
 export const withPageData = (
   routeId: string,
   Page: Component<RouteSectionProps>,
-  routeLoader: MaybeLoader<PageRouteLoaderDefinition>,
-  schemaLoader: MaybeLoader<PageValidationSchemas>,
+  assetsLoader: MaybeLoader<PageAssets>,
 ) => {
   return function PageDataProvider(props: RouteSectionProps) {
     const params = useParams();
@@ -59,19 +54,20 @@ export const withPageData = (
     const [schema] = isServer
       ? [
           () => {
-            const loaded = resolveModule(schemaLoader);
+            const loaded = resolveModule(assetsLoader);
             if (loaded instanceof Promise) {
               throw new Error(
-                `Page validation schema loader for "${routeId}" must be synchronous on the server`,
+                `Page assets loader for "${routeId}" must be synchronous on the server`,
               );
             }
-            return loaded;
+            return loaded.validationSchemas;
           },
         ]
       : createResource(
-          () => schemaLoader,
-          (loader: MaybeLoader<PageValidationSchemas>) => {
-            return resolveModule(loader);
+          () => assetsLoader,
+          async (loader: MaybeLoader<PageAssets>) => {
+            const assets = await resolveModule(loader);
+            return assets.validationSchemas;
           },
           { name: `schema:${routeId}` },
         );
@@ -106,7 +102,7 @@ export const withPageData = (
           return props.data;
         }
         setDismissed(false);
-        return loadRouteData(routeLoader, schemaLoader, {
+        return loadRouteData(assetsLoader, {
           params: input.params,
           location: { search: input.search },
         });

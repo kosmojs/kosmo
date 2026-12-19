@@ -1,24 +1,47 @@
-import type { PageRouteLoaderDefinition } from "kosmojs";
-
 import type {
+  ApiParamsMap,
   ParamsMap,
   QueryMap,
   StaticParamsMap,
 } from "{{ createImport 'libCore' }}";
+import type { ResponseT } from "{{ createImport 'libFetch' 'types' }}";
 
 type ParamRefinementSlots<T extends readonly unknown[]> = {
   [K in keyof T]: unknown;
 };
 
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false;
+
+type LoadContext<Name extends keyof StaticParamsMap> = {
+  params: ParamsMap[Name];
+  query: QueryMap[Name];
+  signal?: AbortSignal | undefined;
+};
+
+type LoadFunction<Name extends keyof StaticParamsMap> = (
+  context: LoadContext<Name>,
+) => unknown | Promise<unknown>;
+
+type ApiRouteNameFor<Name extends keyof StaticParamsMap> = {
+  [K in keyof ApiParamsMap & string]: K extends keyof ResponseT
+    ? "GET" extends keyof ResponseT[K]
+      ? Equal<StaticParamsMap[Name], ApiParamsMap[K]> extends true
+        ? K
+        : never
+      : never
+    : never;
+}[keyof ApiParamsMap & string];
+
 export type PageRouteDefinition<
   Name extends keyof StaticParamsMap,
-  LoaderData = unknown,
-> = PageRouteLoaderDefinition<
-  ParamsMap[Name],
-  QueryMap[Name],
-  LoaderData,
-  StaticParamsMap[Name]
->;
+  Load = ApiRouteNameFor<Name> | LoadFunction<Name>,
+> = {
+  staticParams?: Array<StaticParamsMap[Name]>;
+  load?: Load;
+};
 
 export const defineRoute = <
   Name extends keyof StaticParamsMap,
@@ -28,9 +51,9 @@ export const defineRoute = <
     ? []
     : ParamRefinementSlots<StaticParamsMap[Name]>,
   _Query extends object = {},
-  LoaderData = unknown,
+  Options extends PageRouteDefinition<Name> = PageRouteDefinition<Name>,
 >(
-  options?: PageRouteDefinition<Name, LoaderData>,
-): PageRouteDefinition<Name, LoaderData> => {
-  return options ?? ({} as PageRouteDefinition<Name, LoaderData>);
+  options?: Options,
+): Options => {
+  return options ?? ({} as Options);
 };

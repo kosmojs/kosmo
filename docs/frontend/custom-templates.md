@@ -165,7 +165,7 @@ are all matched as `crud/settings`.
 ### index.tpl
 
 The route's `index.ts` is the same in every framework -
-it owns the route contract and its optional `loader`.
+it owns the route contract and its optional loader via `load`.
 A template for it keeps the `defineRoute` call and its route name:
 
 ```ts [templates/crud/index.tpl]
@@ -173,10 +173,10 @@ import { defineRoute } from "_/pages";
 
 export default defineRoute<"{{name}}">({
   // staticParams: [[/* params for one variant */]],
-  // To add a loader, declare its data type as the fourth type argument:
-  // defineRoute<"{{name}}", [], {}, LoaderData>({
-  //   loader({ params, query, signal }) { ... }
-  // })
+  // To add a loader, name a compatible GET API route:
+  // load: "{{name}}",
+  // Or pass a function with an explicit return type:
+  // async load({ params, query, signal }): Promise<LoaderData> { ... },
 });
 ```
 

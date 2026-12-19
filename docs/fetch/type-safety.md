@@ -144,105 +144,67 @@ ResponseT["users"]["POST"]; // User | { queued: true }
 
 ## Using Response Types
 
-Loaders live in `index.ts`, and the fourth `defineRoute` type argument feeds `LoaderDataMap`,
-so `useLoaderData<"users/[id]">()` is typed without annotating the hook call or the loader method.
+`ResponseT` gives you a route's response body type by name and method,
+so you can type anything that holds, returns or receives that data without repeating its shape.
+Import the type from `_/fetch` wherever you need it.
 
-`ResponseT` remains useful out of band - for props, stores and shared helpers -
-and for naming the fetch client's result type once.
+### Typing props and helpers
 
-```ts
-// pages/users/[id]/index.ts
+```tsx [components/UserCard.tsx]
+import type { ResponseT } from "_/fetch";
+
+type User = ResponseT["users/[id]"]["GET"];
+
+export function UserCard({ user }: { user: User }) {
+  return <div>{formatUser(user)}</div>;
+}
+
+export function formatUser(user: User) {
+  return `${user.name} [${user.email}]`;
+}
+```
+
+The same alias works in a shared helper, a store, or any other module
+that needs the route's response type without making a request.
+
+### Typing stores and shared state
+
+```ts [stores/users.ts]
+import type { ResponseT } from "_/fetch";
+
+type User = ResponseT["users/[id]"]["GET"];
+
+export const users = new Map<number, User>();
+
+export function upsertUser(user: User) {
+  users.set(user.id, user);
+}
+```
+
+Calling a fetch client directly usually needs no annotation - returned value already infers this exact type.
+`ResponseT` is for places where the type must be named without a call: props, stores, callbacks and shared module state.
+
+### In loaders
+
+Loaders use the same type underneath: a route-name `load` takes its result type from `ResponseT`,
+and `useLoaderData<RouteName>()` exposes the resolved result to the page.
+
+Function loaders need an explicit return annotation - KosmoJS reads it from
+source to type `LoaderDataMap` - so `ResponseT` is a natural name to use:
+
+```ts [pages/users/[id]/index.ts]
 import { defineRoute } from "_/pages";
-import f from "_/fetch";
-import type { User } from "./helpers";
+import fetchClients, { type ResponseT } from "_/fetch";
 
-const { GET } = f["users/[id]"];
+type User = ResponseT["users/[id]"]["GET"];
 
-export default defineRoute<"users/[id]", [number], {}, User>({
-  loader({ params }) {
-    return GET([params.id]);
+export default defineRoute<"users/[id]", [number]>({
+  async load({ params }): Promise<User> {
+    return fetchClients["users/[id]"].GET([params.id]);
   },
 });
 ```
 
-:::tabs key:frontend variant:code
-== React
-```tsx
-// React: pages/users/[id]/page.tsx
-import { useLoaderData } from "_/use";
-import { formatUser } from "./helpers";
-
-export default function UserProfile() {
-  const user = useLoaderData<"users/[id]">();
-  return <div>{formatUser(user)}</div>;
-}
-```
-
-== Solid
-```tsx
-// Solid: pages/users/[id]/page.tsx
-import { Show, Suspense } from "solid-js";
-import { useLoaderData } from "_/use";
-import { formatUser } from "./helpers";
-
-export default function UserProfile() {
-  const user = useLoaderData<"users/[id]">();
-  return (
-    <Suspense>
-      <Show when={user()}>{(u) => <div>{formatUser(u())}</div>}</Show>
-    </Suspense>
-  );
-}
-```
-
-== Vue
-```vue
-<!-- Vue: pages/users/[id]/page.vue -->
-<script setup lang="ts">
-import { useLoaderData } from "_/use";
-import { formatUser } from "./helpers";
-
-const user = useLoaderData<"users/[id]">();
-</script>
-
-<template>
-  <div>{{ formatUser(user) }}</div>
-</template>
-```
-
-== Svelte
-```svelte
-<!-- Svelte: pages/users/[id]/page.svelte -->
-<script lang="ts">
-import { useLoaderData } from "_/use";
-import { formatUser } from "./helpers";
-
-const user = useLoaderData<"users/[id]">();
-</script>
-
-<div>{formatUser(user)}</div>
-```
-
-== ./helpers.ts
-```ts
-// helpers.ts - framework-agnostic, identical in every folder
-import type { ResponseT } from "_/fetch";
-
-// name the type once, reuse it across components
-export type User = ResponseT["users/[id]"]["GET"];
-
-export const formatUser = (user: User) => {
-  return `${user.name} [${user.email}]`;
-}
-```
-:::
-
-> MDX is absent here on purpose: `.mdx` is not TypeScript,
-so it has no type arguments and no type imports - an MDX page reads `useLoaderData()` untyped.
-
-The type flows from the backend route through the client and loader to wherever you consume it.
-Change the route's `response` shape and every consumer - loaders, helpers, props -
-updates with it, surfacing mismatches at compile time instead of in production.
-
-See [Fetch&nbsp;Client&nbsp;Integration](/fetch/integration) for the full set of framework patterns,
-and [Response&nbsp;Validation](/backend/validation/response) for declaring the `response` schema.
+`ResponseT` is the single source for the response shape:
+change the route's `response` definition and every prop, store, helper and loader typed through it updates,
+surfacing mismatches at compile time instead of in production.

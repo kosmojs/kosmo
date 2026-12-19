@@ -6,10 +6,14 @@ let calls = 0;
 export default defineRoute<
   "loader/validate/[id]",
   [number],
-  { page?: number },
-  { id: number; page?: number; active?: boolean; calls: number }
+  { page?: number }
 >({
-  loader({ params, query }) {
+  load({ params, query }): {
+    id: number;
+    page?: number;
+    active?: boolean;
+    calls: number;
+  } {
     calls += 1;
     if (query.page !== 2) {
       throw new HTTPError([400, "loader should not run"]);

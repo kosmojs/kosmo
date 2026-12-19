@@ -180,7 +180,7 @@ This is intentional: KosmoJS provides the client and gets out of the way,
 so you use TanStack's documented, framework-native APIs directly.
 
 The mechanism is the same across frameworks -
-prefetch into the request client inside the route `loader` in `index.ts`, `dehydrate` it,
+prefetch into the request client inside the route's `load` function in `index.ts`, `dehydrate` it,
 carry the snapshot to the client, `hydrate` (or wrap in `HydrationBoundary`) -
 but the exact idiom is each adapter's own.
 Follow your framework's official SSR guide:
@@ -191,7 +191,7 @@ Follow your framework's official SSR guide:
 - Svelte - https://tanstack.com/query/latest/docs/framework/svelte/ssr
 
 The one KosmoJS-specific detail: get the request-scoped client from `getQueryClient()`
-(import from `_/query`) in the route loader in `index.ts`,
+(import from `_/query`) in the route's `load` function in `index.ts`,
 so the client you prefetch into is the same one the render reads.
 
 Use one shared query-options helper in both the loader and the component so the `queryKey` matches -
@@ -208,8 +208,8 @@ import { defineRoute } from "_/pages";
 import { getQueryClient } from "_/query";
 import { queryOptions } from "@/queries/users";
 
-export default defineRoute<"users/[id]", [number], {}, DehydratedState>({
-  async loader({ params }) {
+export default defineRoute<"users/[id]", [number]>({
+  async load({ params }): Promise<DehydratedState> {
     const client = getQueryClient();
     await client.prefetchQuery(queryOptions(params.id));
     return dehydrate(client);
@@ -249,8 +249,8 @@ import { defineRoute } from "_/pages";
 import { getQueryClient } from "_/query";
 import { queryOptions } from "@/queries/users";
 
-export default defineRoute<"users/[id]", [number], {}, void>({
-  loader({ params }) {
+export default defineRoute<"users/[id]", [number]>({
+  load({ params }): Promise<void> {
     return getQueryClient().prefetchQuery(queryOptions(params.id));
   },
 });
@@ -277,8 +277,8 @@ import { defineRoute } from "_/pages";
 import { getQueryClient } from "_/query";
 import { queryOptions } from "@/queries/users";
 
-export default defineRoute<"users/[id]", [number], {}, DehydratedState>({
-  async loader({ params }) {
+export default defineRoute<"users/[id]", [number]>({
+  async load({ params }): Promise<DehydratedState> {
     const client = getQueryClient();
     await client.prefetchQuery(queryOptions(params.id));
     return dehydrate(client);
@@ -314,8 +314,8 @@ import { defineRoute } from "_/pages";
 import { getQueryClient } from "_/query";
 import { queryOptions } from "@/queries/users";
 
-export default defineRoute<"users/[id]", [number], {}, DehydratedState>({
-  async loader({ params }) {
+export default defineRoute<"users/[id]", [number]>({
+  async load({ params }): Promise<DehydratedState> {
     const client = getQueryClient();
     await client.prefetchQuery(queryOptions(params.id));
     return dehydrate(client);

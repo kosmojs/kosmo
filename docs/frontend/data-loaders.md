@@ -1,38 +1,86 @@
 ---
 title: Data Loaders
 description: >-
-    Loaders are part of a page route's contract in index.ts - defineRoute owns the loader,
+    Loaders are part of a page route's contract in index.ts -
+    defineRoute's load option names an API route or provides a function,
     and every framework reads its typed result with useLoaderData from _/use in the page.
 head:
   - - meta
     - name: keywords
       content: >-
-        route loader, defineRoute, useLoaderData, data loading, preloading, SSR data,
-        loaders in index.ts, solid suspense, cancellation signal
+        route loader, defineRoute, load option, useLoaderData, data loading, preloading,
+        SSR data, loaders in index.ts, route-name loader, solid suspense, cancellation signal
 ---
 
-A loader is part of the **route contract**. Every page route has an `index.ts` - the route
-contract - and its sibling `page.*` renders it. The loader lives in `index.ts`, alongside
-the route's params and query schema. Its loaded data type is the fourth `defineRoute`
-type argument:
+A loader is part of the **route contract**. Every page route has an `index.ts` -
+the route contract - and its sibling `page.*` renders it.
+
+The loader lives in `index.ts`, alongside the route's params and query schema,
+and is declared with `defineRoute`'s `load` option.
+
+The same file shape and the same loader exist in every frontend folder -
+React, Solid, Vue, Svelte and MDX alike. Page and layout files stay UI only.
+
+## API route loaders
+
+Most loaders fetch a single GET endpoint that mirrors the page. Name that API route in `load`:
 
 ```ts
 // pages/users/data/index.ts
 import { defineRoute } from "_/pages";
+
+export default defineRoute<"users/data">({
+  load: "users/data",
+});
+```
+
+KosmoJS wires the page to the named API route's GET client for you:
+
+- validated page params are mapped positionally into the API route's params
+- the validated page query and optional `signal` are forwarded to the GET call
+- the loader result type comes from `ResponseT["users/data"]["GET"]`
+
+There is no fetch client import or wrapper function to write.
+
+The route name is filtered at compile time. `load: "..."` only accepts an API route that:
+
+- exists and exposes a `GET` method
+- has params in the same positions and with the same types as the page's params tuple
+
+Query compatibility is not part of the type check:
+the validated page query is still forwarded to the GET client,
+and the API route's own query schema validates it at runtime.
+
+A stale route name, a params type mismatch or a missing GET method is a type error on `load`.
+
+If the API handler declares no `response` type, the loaded data type falls back to `unknown` -
+<span class="text-nowrap">[declare a response](/backend/validation/response)</span> to type it end to end.
+
+## Function loaders
+
+When the page needs custom logic - combining requests, prefetching into another cache,
+transforming data, redirecting - pass a function instead.
+Annotate its return type; KosmoJS reads the annotation to type the page:
+
+```ts
+// pages/users/[id]/index.ts
+import { defineRoute } from "_/pages";
 import fetchClients from "_/fetch";
-import type { UserData } from "./types";
+import type { User } from "@/types";
 
-const { GET } = fetchClients["users/data"];
+const { GET } = fetchClients["users/[id]"];
 
-export default defineRoute<"users/data", [], {}, UserData>({
-  loader() {
-    return GET();
+export default defineRoute<"users/[id]", [number]>({
+  async load({ params }): Promise<User> {
+    return GET([params.id]);
   },
 });
 ```
 
-The same file shape and the same loader exist in every frontend folder -
-React, Solid, Vue, Svelte and MDX alike. Page and layout files stay UI only.
+The annotation may describe a direct value or a `Promise`.
+Without an explicit annotation, the loaded data type falls back to `unknown`.
+
+## Reading loader data
 
 The sibling `page.*` reads the loader result:
 
@@ -115,9 +163,16 @@ export const Users = () => {
 In React, Vue, Svelte and MDX it returns the typed loader result directly;
 in Solid it returns a reactive accessor.
 
+::: tip No `useLoaderData` in layouts
+Layouts and error pages are UI-only and have no route loader data to read;
+calling the hook there returns nothing usable and should be avoided.
+[Details&nbsp;›](#layouts-and-error-pages-are-ui-only)
+:::
+
 ## Loader context
 
-The loader receives validated, coerced request data from the route contract:
+Function loaders receive validated, coerced request data from the route contract.
+Route-name loaders forward that same validated data to the API route's GET client.
 
 ```ts
 // pages/users/[id]/index.ts
@@ -129,8 +184,8 @@ const { GET } = fetchClients["users/[id]"];
 
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}, User>({
-  loader({ params, query, signal }) {
+}>({
+  async load({ params, query, signal }): Promise<User> {
     // params and query are validated (and coerced) by contract above
     return GET([params.id], { query }, { signal });
   },
@@ -149,36 +204,38 @@ Both validation and loaders run on the server and in the browser.
 
 ## Typed loader data
 
-The fourth `defineRoute` type argument is the loader's data type - the resolved value
-`useLoaderData` returns. KosmoJS records it in `LoaderDataMap` under the route name:
+KosmoJS records the loader's resolved value type in `LoaderDataMap` under the route name:
 
 ```ts
 useLoaderData<"users/[id]">(): LoaderDataMap["users/[id]"]
 ```
 
-The loader callback may return that type directly or as a `Promise`; its return value is
-checked against the fourth type argument, and no return annotation is needed on the method:
+The type comes from the loader declaration:
+
+- **API route loader** - `ResponseT[apiRoute]["GET"]` for the named API route.
+- **Function loader** - the function's explicit return annotation,
+with `Promise<T>` unwrapped to `T` for `useLoaderData`.
 
 ```ts
-export default defineRoute<"users/[id]", [number], {}, User>({
-  loader({ params }) {
-    return GET([params.id]); // GET is Promise<User>
-  },
+// Typed from the API route's GET response
+export default defineRoute<"users/[id]", [number]>({
+  load: "users/[id]",
 });
 ```
 
-Since type arguments are positional, supply `[], {}` when the route has no params or query.
-
 ```ts
-defineRoute<"users/data", [], {}, UserData>({
-  loader() {
+// Typed from the function's return annotation
+export default defineRoute<"users/data">({
+  async load(): Promise<UserData> {
     return GET();
   },
 });
 ```
 
-<details>
-<summary>Why the loader lives in index.ts</summary>
+Type arguments are positional: when declaring a query type for a route with no params,
+supply `[]` in the params slot.
+
+::: details Why the loader lives in index.ts
 
 Keeping the loader in `index.ts` alongside the schema:
 
@@ -186,8 +243,7 @@ Keeping the loader in `index.ts` alongside the schema:
 - lets the loader read validated, typed params and query;
 - keeps `page.*` and `layout.*` component-only, so React Fast Refresh works;
 - makes `index.ts` the route on the frontend as it already is on the backend.
-
-</details>
+:::
 
 ## Layouts and error pages are UI-only
 
@@ -258,8 +314,11 @@ it is your call, not a default KosmoJS makes for you.
 ## Cancelled navigations
 
 KosmoJS stays close to each router's native behavior and does not invent a navigation signal.
-Where the router exposes an abort signal to loaders, the loader receives it as an optional `signal`;
-pass it to the fetch client so a superseded navigation's request is cancelled too:
+Where the router exposes an abort signal to loaders, the loader receives it as an optional `signal`.
+
+API route loaders forward `signal` to the GET client automatically.
+Function loaders receive it in their context - pass it to the fetch client
+so a superseded navigation's request is cancelled too:
 
 ```ts
 import fetchClients from "_/fetch";
@@ -269,8 +328,8 @@ const { GET } = fetchClients["users/[id]"];
 
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}, User>({
-  loader({ params, query, signal }) {
+}>({
+  async load({ params, query, signal }): Promise<User> {
     return GET([params.id], { query }, { signal });
   },
 });
@@ -294,11 +353,11 @@ in-flight requests run to completion unless your application cancels them.
 
 ## Loader results are SSR-aware
 
-The loader runs through the same fetch client everywhere.
+API route loaders call the fetch client for you, and function loaders can call it directly.
 During SSR that call dispatches to the API in-process,
 and the result is serialized into the page so hydration does not repeat it.
 [Details&nbsp;›](/fetch/isomorphic-clients)
 
-A loader failure - a `FetchError` or `ValidationError` - is an operational error
+A loader failure - a `FetchError`, `HTTPError` or `ValidationError` - is an operational error
 and renders the nearest [error&nbsp;file](/frontend/validation/errors).
 A rendering bug is still handled by the layout's [error&nbsp;boundary](/frontend/error-boundaries).

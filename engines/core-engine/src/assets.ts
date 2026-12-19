@@ -224,6 +224,15 @@ export const createAssetsFactory = (
         return {
           optionalParams: entry.optionalParams,
           routeMethods,
+          responseMethods: routeMethods.map(({ method }) => {
+            return {
+              method,
+              types:
+                responseTypes.find((e) => {
+                  return e.method === method;
+                })?.types ?? [],
+            };
+          }),
           responseTypes,
         };
       };
@@ -272,6 +281,16 @@ export const createAssetsFactory = (
             queryBoolean: JSON.stringify(
               query?.schema.resolvedType?.booleanProperties ?? [],
             ),
+            hasLoader: Boolean(entry.loaderType),
+            loaderRoute:
+              entry.loaderType?.kind === "route"
+                ? entry.loaderType.text
+                : undefined,
+            loaderParams: entry.params.schema.map((param) => param.name),
+            loaderFunction:
+              entry.loaderType?.kind === "function"
+                ? entry.loaderType
+                : undefined,
           },
         ];
       });

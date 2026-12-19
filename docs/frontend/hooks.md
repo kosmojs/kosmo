@@ -66,12 +66,10 @@ Reads the typed result of the loader declared in that route's `index.ts`:
 
 ```ts
 // pages/users/[id]/index.ts
-import type { User } from "@/types";
+import { defineRoute } from "_/pages";
 
-export default defineRoute<"users/[id]", [number], {}, User>({
-  loader({ params }) {
-    return GET([params.id]);
-  },
+export default defineRoute<"users/[id]", [number]>({
+  load: "users/[id]",
 });
 ```
 
@@ -85,9 +83,11 @@ export default function UserPage() {
 }
 ```
 
-`LoaderDataMap` is derived from the fourth `defineRoute` type argument -
-the loader's data type - so the hook result matches what the loader resolves to,
-with no annotation at the call site or return annotation on the loader.
+`LoaderDataMap` is derived from the route's `load` declaration -
+the named API route's `ResponseT[...]["GET"]`,
+or a function loader's explicit return annotation -
+so the hook result matches what the loader resolves to,
+with no annotation at the call site.
 
 :::tabs key:frontend variant:code
 == React

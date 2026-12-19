@@ -15,13 +15,9 @@
   Component: withPageSchema(
     "{{name}}",
     {{component}}_component,
-    {{component}}_schemas,
+    {{component}}_assets,
   ),
-  loader: pageLoader(
-    "{{name}}",
-    {{component}}_route as never,
-    {{component}}_schemas,
-  ),
+  loader: pageLoader("{{name}}", {{component}}_assets as never),
   {{/if}}
   ErrorBoundary: createOperationalErrorBoundary("{{errorKey}}"),
   {{/if}}

@@ -12,15 +12,14 @@
     key: "{{errorKey}}",
     component: {{component}}_component,
     {{#unless layout}}
-    schemaLoader: {{component}}_schemas,
+    assetsLoader: {{component}}_assets,
     {{/unless}}
     lazy: {{#if @root.lazyLoad}}true{{else}}false{{/if}},
   }),
   meta: {
     errorKey: "{{errorKey}}",
     {{#unless layout}}
-    routeLoader: {{component}}_route,
-    schemaLoader: {{component}}_schemas,
+    assetsLoader: {{component}}_assets,
     {{/unless}}
   },
   {{/if}}

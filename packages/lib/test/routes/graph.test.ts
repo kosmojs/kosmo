@@ -66,10 +66,11 @@ describe("route graph", async () => {
     expect(users.properties.items.items.additionalProperties).toBe(false);
   });
 
-  test("carries the loader data type from the fourth generic", () => {
+  test("carries the loader type from the load option", () => {
     const entry = pageEntries.get("dashboard/[view]");
 
     expect(entry.loaderType).toEqual({
+      kind: "function",
       id: expect.stringMatching(/^LoaderDataT/),
       text: "ViewData",
     });

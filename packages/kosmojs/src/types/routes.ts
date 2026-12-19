@@ -3,6 +3,7 @@ import type { HostOpt } from "../fetch";
 import type { ResolvedTypeSignature } from "./generic";
 import type {
   PageValidationDefinition,
+  PageValidationSchemas,
   ValidationDefinition,
 } from "./validation";
 
@@ -84,6 +85,19 @@ export type ApiRoute = RouteEntry & {
 
 export type ApiUse = RouteEntry;
 
+export type PageRouteLoaderType =
+  | {
+      kind: "route";
+      // the API route name
+      text: string;
+    }
+  | {
+      kind: "function";
+      id: string;
+      // the loader's return type, or `unknown`
+      text: string;
+    };
+
 export type PageRoute = Omit<RouteEntry, "honoPattern" | "h3Pattern"> & {
   params: {
     id: string;
@@ -94,8 +108,7 @@ export type PageRoute = Omit<RouteEntry, "honoPattern" | "h3Pattern"> & {
   };
   typeDeclarations?: Array<TypeDeclaration>;
   validationDefinitions?: Array<PageValidationDefinition>;
-  // the fourth `defineRoute` generic - the loader's data type
-  loaderType: { id: string; text: string } | undefined;
+  loaderType: PageRouteLoaderType | undefined;
   // absolute path to referenced files
   referencedFiles?: Array<string>;
 };
@@ -123,6 +136,11 @@ export type PageRouteLoaderDefinition<
 export type LazyLoader<T> = () => Promise<{ default: T }>;
 
 export type MaybeLoader<T> = T | LazyLoader<T>;
+
+export type PageAssets = {
+  validationSchemas: PageValidationSchemas;
+  loader?: PageRouteLoaderDefinition["loader"];
+};
 
 /**
  * Props every per-route `error.<ext>` component receives.

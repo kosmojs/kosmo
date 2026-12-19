@@ -163,13 +163,8 @@ describe("vitest harness: env files", async ({ afterAll }) => {
       return `
         import { defineRoute } from "_/pages";
 
-        export default defineRoute<
-          "${ROUTE}",
-          [],
-          {},
-          { env: string | null; common: string | null }
-        >({
-          loader() {
+        export default defineRoute<"${ROUTE}">({
+          load(): { env: string | null; common: string | null } {
             return {
               env: process.env.TEST_ENV ?? null,
               common: process.env.COMMON_ENV ?? null,

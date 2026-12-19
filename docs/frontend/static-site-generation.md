@@ -64,7 +64,7 @@ Values are stringified into the path, so numbers are fine: `[[1], [2], [42]]` re
 - `items/2`
 - `items/42`
 
-Data loading works as usual - the route's `loader` in `index.ts` runs once per variant,
+Data loading works as usual - the route's `load` in `index.ts` runs once per variant,
 with that variant's typed parameters, against the API bundled into the SSR server.
 
 ## Where to Build
@@ -72,7 +72,7 @@ with that variant's typed parameters, against the API bundled into the SSR serve
 Pre-rendering runs your API.
 
 The build starts a disposable SSR server, requests every declared path from it,
-and each route's `loader` reaches the backend [in-process](/fetch/isomorphic-clients#ssg-runs-the-same-path-at-build-time) -
+and each route's loader reaches the backend [in-process](/fetch/isomorphic-clients#ssg-runs-the-same-path-at-build-time) -
 the same handlers, middleware and data sources that would answer a live request.
 
 So the build machine needs the access production has: the database, the CMS,

@@ -3,9 +3,6 @@
   {{#if component}}
   info: {
     name: "{{name}}",
-    {{#unless layout}}
-    schemaLoader: {{component}}_schemas,
-    {{/unless}}
   },
   {{#if layout}}
   component: withOperationalErrorBoundary(
@@ -19,13 +16,9 @@
       "{{errorKey}}",
       withPageSchema({{component}}_component),
     ),
-    {{component}}_route as never,
-    {{component}}_schemas,
+    {{component}}_assets as never,
   ),
-  preload: pageLoader(
-    {{component}}_route as never,
-    {{component}}_schemas,
-  ),
+  preload: pageLoader({{component}}_assets as never),
   {{/if}}
   {{/if}}
   {{#if children.length}}

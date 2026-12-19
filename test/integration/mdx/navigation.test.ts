@@ -53,8 +53,8 @@ export const Index = () => (
     itemIndex: () => `
 import { defineRoute } from "${defaults.libPrefix}/pages";
 
-export default defineRoute<"nav/[id]", [string], {}, { id: string }>({
-  async loader({ params }) {
+export default defineRoute<"nav/[id]", [string]>({
+  async load({ params }): Promise<{ id: string }> {
     if (params.id === "slow") {
       await new Promise((resolve) => setTimeout(resolve, 800));
     }

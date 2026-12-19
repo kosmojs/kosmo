@@ -15,8 +15,8 @@ const queryOptions = () => ({
   },
 });
 
-export default defineRoute<"{{name}}", [], {}, void>({
-  loader() {
+export default defineRoute<"{{name}}">({
+  load(): Promise<void> {
     return getQueryClient().prefetchQuery(queryOptions());
   },
 });

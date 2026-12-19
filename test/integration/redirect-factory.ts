@@ -51,8 +51,8 @@ const redirectFiles: Record<Frontend, Record<string, RedirectFactory>> = {
       index: `
         import { defineRoute } from "_/pages";
         import { redirect } from "react-router";
-        export default defineRoute<"${route}", [], {}, never>({
-          loader() {
+        export default defineRoute<"${route}">({
+          load(): never {
             throw redirect(${JSON.stringify(location)}, ${status});
           },
         });
@@ -91,8 +91,8 @@ const redirectFiles: Record<Frontend, Record<string, RedirectFactory>> = {
     loader: ({ route, location, status }) => ({
       index: `
         import { defineRoute } from "_/pages";
-        export default defineRoute<"${route}", [], {}, never>({
-          loader() {
+        export default defineRoute<"${route}">({
+          load(): never {
             throw new Response(null, {
               status: ${status},
               headers: { Location: ${JSON.stringify(location)} },
@@ -121,8 +121,8 @@ const redirectFiles: Record<Frontend, Record<string, RedirectFactory>> = {
     loader: ({ route, location, status }) => ({
       index: `
         import { defineRoute } from "_/pages";
-        export default defineRoute<"${route}", [], {}, never>({
-          loader() {
+        export default defineRoute<"${route}">({
+          load(): never {
             throw new Response(null, {
               status: ${status},
               headers: { Location: ${JSON.stringify(location)} },

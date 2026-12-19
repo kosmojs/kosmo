@@ -8,8 +8,8 @@ const queryOptions = () => ({
   queryFn: () => f["{{endpoint}}"].GET(),
 });
 
-export default defineRoute<"{{name}}", [], {}, DehydratedState>({
-  async loader() {
+export default defineRoute<"{{name}}">({
+  async load(): Promise<DehydratedState> {
     const client = getQueryClient();
     await client.prefetchQuery(queryOptions());
     return dehydrate(client);

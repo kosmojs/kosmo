@@ -240,10 +240,10 @@ export default errorPageFactory((props) => {
 ```
 
 The page contract is validated in the route loader wrapper,
-before the route's `loader` in `index.ts` runs.
+before the route's `load` in `index.ts` runs.
 
-The wrapper loads the page's schema, validates params/query, and then calls the route loader
-with the validated context.
+The wrapper loads the page's assets module once, validates params/query,
+and then calls the route loader with the validated context.
 
 A `ValidationError` reaches React Router's route `ErrorBoundary`, which renders the nearest `error.tsx`.
 
@@ -274,7 +274,7 @@ export default errorPageFactory((props) => {
 ```
 
 The page contract is validated in the route preload wrapper,
-before the route's `loader` in `index.ts` runs.
+before the route's `load` in `index.ts` runs.
 
 The `<ErrorBoundary>` observes the route data promise,
 so the error file renders even when the page never reads loader data.
@@ -305,7 +305,7 @@ const props = defineProps<PageErrorProps>();
 ```
 
 The page contract is validated in the router's loader guard,
-before the route's `loader` in `index.ts` runs.
+before the route's `load` in `index.ts` runs.
 
 A `ValidationError` is recorded on the route, and the route wrapper renders the nearest `error.vue`.
 
@@ -352,7 +352,7 @@ const props = defineProps<PageErrorProps>();
 </section>
 ```
 
-The router validates the page contract and runs the route loader in one step.
+The router validates the page contract and runs the route's `load` in one step.
 
 An operational failure becomes `pageError` and renders the nearest `error.svelte` as the page,
 inside the route's layouts. Page hooks read the validated values; layouts get raw values.

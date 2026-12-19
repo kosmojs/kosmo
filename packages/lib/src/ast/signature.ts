@@ -61,7 +61,7 @@ export const resolveRouteSignature = (
 /**
  * What a page route's `index.ts` declares: its type-level declarations,
  * the params refinements, the query validation definition,
- * and the loader data type declared as the fourth generic.
+ * and the `load` option declaring its loader.
  * Read from the syntax alone - nothing is type checked.
  * */
 export const resolvePageSignature = (
@@ -81,15 +81,16 @@ export const resolvePageSignature = (
     ? extractParamsRefinements(defaultExport)
     : undefined;
 
-  const [, , queryNode, loaderDataNode] = defaultExport
+  const [, , queryNode] = defaultExport
     ? extractGenerics(defaultExport.node)
     : [];
 
-  const loaderType = loaderDataNode
-    ? {
-        id: `LoaderDataT${crc(route.id)}`,
-        text: textOf(sourceFile, loaderDataNode),
-      }
+  const loadProperty = defaultExport
+    ? extractLoadProperty(defaultExport.node)
+    : undefined;
+
+  const loaderType = loadProperty
+    ? extractLoaderType(route, sourceFile, loadProperty)
     : undefined;
 
   const validationDefinitions = extractPageValidationDefinitions(
@@ -293,6 +294,55 @@ export const extractDefaultExport = (
 
 export const extractGenerics = (call: AstNode): Array<AstNode> => {
   return call.typeArguments?.params ?? [];
+};
+
+const extractLoadProperty = (call: AstNode): AstNode | undefined => {
+  const [options] = call.arguments as Array<AstNode>;
+
+  if (options?.type !== "ObjectExpression") {
+    return undefined;
+  }
+
+  return (options.properties as Array<AstNode>).find((property) => {
+    if (property.type !== "Property") {
+      return false;
+    }
+    return property.key?.type === "Identifier"
+      ? property.key.name === "load"
+      : property.key?.type === "Literal"
+        ? property.key.value === "load"
+        : false;
+  });
+};
+
+const extractLoaderType = (
+  route: Pick<PageRoute, "id">,
+  sourceFile: ParsedSource,
+  property: AstNode,
+): NonNullable<PageRoute["loaderType"]> => {
+  const value = property.value as AstNode | undefined;
+
+  if (value?.type === "Literal" && typeof value.value === "string") {
+    return {
+      kind: "route",
+      text: value.value,
+    };
+  }
+
+  const isFunction =
+    value?.type === "ArrowFunctionExpression" ||
+    value?.type === "FunctionExpression";
+
+  const returnType =
+    isFunction && value.returnType?.typeAnnotation
+      ? textOf(sourceFile, value.returnType.typeAnnotation as AstNode)
+      : "unknown";
+
+  return {
+    kind: "function",
+    id: `LoaderDataT${crc(route.id)}`,
+    text: returnType,
+  };
 };
 
 /**

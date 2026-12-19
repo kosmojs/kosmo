@@ -1,11 +1,13 @@
 ---
 title: Framework Support Matrix
-description: What each backend and frontend framework supports in KosmoJS - mixed segments,
+description: >-
+    What each backend and frontend framework supports in KosmoJS - mixed segments,
     power syntax, streaming SSR, SSG, TanStack Query, layouts, data loading and hooks - in one table.
 head:
   - - meta
     - name: keywords
-      content: framework comparison, hono h3 koa, react solid vue svelte mdx, mixed segments,
+      content: >-
+        framework comparison, hono h3 koa, react solid vue svelte mdx, mixed segments,
         power syntax, streaming ssr, ssg support, tanstack query support, framework matrix
 ---
 
@@ -44,7 +46,7 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 | [Page validation](/frontend/validation/intro) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Renders children with | `<Outlet/>` | `props.children` | `<RouterView/>` | `{@render children()}` | `props.children` |
 | `jsxImportSource` | `react` | `solid-js` | `vue` *(JSX only)* | n/a | `preact` |
-| Loader definition | `defineRoute` in `index.ts` (4th type arg = data) | same | same | same | same |
+| Loader definition | `defineRoute` `load` in `index.ts` (API route name or function) | same | same | same | same |
 | Reading loaded data | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, accessor)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, untyped)* |
 | Needs `<Suspense>` | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [Client-side navigation](/frontend/link-navigation#client-side-navigation) | react-router | @solidjs/router | vue-router | Navigation API | Navigation API |
@@ -69,7 +71,7 @@ and their folders don't accept the streaming [renderMode](/frontend/server-side-
 - **MDX has no TypeScript**, and no TanStack Query support;
 its `.mdx` page reads a route loader untyped and fetches through the loader in `index.ts`.
 - **Svelte does not use SvelteKit.** KosmoJS uses only Svelte's UI layer,
-so data loading is the route `loader` in `index.ts`, not SvelteKit's `load`,
+so data loading is the route's `load` option in `index.ts`, not SvelteKit's `load`,
 and there are no `+page` files.
 
 ## Routing Syntax Support

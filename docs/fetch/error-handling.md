@@ -212,8 +212,9 @@ failed load should hand off to the same layout-level boundary as everything else
 
 ### Route loaders
 
-A fetch call inside the route's `loader` in `index.ts` reaches the route's data-error channel
-in every framework.
+A route loader - a route-name `load` calling its API GET client,
+or a fetch call inside a function `load` in `index.ts` -
+reaches the route's data-error channel in every framework.
 
 If the route or an ancestor has an [`error.<ext>`](/frontend/validation/errors) file,
 it renders the `FetchError` there.

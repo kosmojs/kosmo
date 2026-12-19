@@ -73,7 +73,7 @@ src/<folder>/
 
 | File | What&nbsp;it&nbsp;is |
 |---|---|
-| `<route>/index.ts` | **The route**. Its folder path becomes the URL; declares params/query schema, `staticParams` and the optional `loader`. |
+| `<route>/index.ts` | **The route**. Its folder path becomes the URL; declares params/query schema, `staticParams` and the optional `load` loader. |
 | `<route>/page.*` | Renders the route as UI only. Only works **next to an `index.ts`**. |
 | `<route>/layout.*` | Wraps that folder and everything beneath it as UI only. Only works **inside a route folder**. [Details&nbsp;›](/frontend/layouts) |
 | `<route>/error.*` | Renders data-layer failures for that route and its descendants. |

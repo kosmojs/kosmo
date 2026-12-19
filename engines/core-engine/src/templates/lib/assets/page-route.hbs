@@ -1,6 +1,14 @@
 {{#if hasSchemas}}
 import { validationSchemaFactory } from "{{ createImport 'lib' 'typebox' }}";
 {{/if}}
+{{#if loaderRoute}}
+import fetchClients from "{{ createImport 'lib' 'fetch' }}";
+import type { ResponseT } from "{{ createImport 'libFetch' 'types' }}";
+{{/if}}
+{{#if loaderFunction}}
+import route from "{{ createImport 'pages' name }}";
+import type { {{loaderFunction.id}} } from "{{ createImport 'libPages' name 'types' }}";
+{{/if}}
 
 export const validationSchemas = {
   {{#if paramsSchema}}
@@ -25,4 +33,29 @@ export const validationSchemas = {
   {{/if}}
 };
 
-export default validationSchemas;
+type LoaderContext = {
+  params: Record<string, unknown>;
+  query: Record<string, unknown>;
+  signal?: AbortSignal | undefined;
+}
+
+{{#if loaderRoute}}
+export const loader = (context: LoaderContext): Promise<ResponseT["{{loaderRoute}}"]["GET"]> => {
+  return fetchClients["{{loaderRoute}}"].GET(
+    [{{#each loaderParams}}context.params["{{this}}"], {{/each}}] as never,
+    { query: context.query } as never,
+    { signal: context.signal } as never,
+  ) as Promise<ResponseT["{{loaderRoute}}"]["GET"]>;
+};
+{{/if}}
+
+{{#if loaderFunction}}
+export const loader = route.load as unknown as (context: LoaderContext) => {{loaderFunction.id}};
+{{/if}}
+
+export default {
+  validationSchemas,
+  {{#if hasLoader}}
+  loader,
+  {{/if}}
+};

@@ -6,8 +6,7 @@ import { loaderFactory } from "../base";
 {{#each pageEntries}}
 import { default as {{id}}_component } from "{{ createImport 'pages' file }}";
 {{#unless layout}}
-import { default as {{id}}_route } from "{{ createImport 'pages' name }}";
-import { default as {{id}}_schemas } from "{{ createImport 'libAssets' id }}";
+import { default as {{id}}_assets } from "{{ createImport 'libAssets' id }}";
 {{/unless}}
 {{/each}}
 

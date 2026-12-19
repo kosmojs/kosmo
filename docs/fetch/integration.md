@@ -13,16 +13,21 @@ head:
         isomorphic fetch, ssr hydration, in-process fetch, suspense boundary, error boundary
 ---
 
-Fetch clients return standard promises, so they work wherever async code runs.
+Fetch clients return standard promises, so they work wherever async code runs:
+in a route loader, on user interaction, when submitting a form, in an effect,
+or inside TanStack Query.
 
-Route data loading has one convention across every framework:
-the fetch happens inside the route's `loader` in `index.ts`,
-and the page reads the result with `useLoaderData` from `_/use`.
+The same typed client can be wired into every place your app fetches data,
+working the same way on both the client and the server.
 
 ## Route loader integration
 
-The loader is defined once in the route's `index.ts` -
-the same file and the same shape in every framework:
+Route-name loaders are the easiest option:
+a string `load` wires the matching API route's GET fetch client under the hood,
+forwarding validated params, query and `signal` automatically.
+
+When you need custom loader logic - multiple requests, transformations,
+or anything beyond a single GET call - pass a function to `load` and call the fetch client yourself:
 
 ```ts
 // pages/users/[id]/index.ts
@@ -32,12 +37,15 @@ import type { User } from "@/types";
 
 const { GET } = fetchClients["users/[id]"];
 
-export default defineRoute<"users/[id]", [number], {}, User>({
-  loader({ params }) {
+export default defineRoute<"users/[id]", [number]>({
+  async load({ params }): Promise<User> {
     return GET([params.id]);
   },
 });
 ```
+
+The function receives the route's validated `params`, `query` and optional `signal`.
+Annotate its return type so `useLoaderData` stays typed.
 
 The page then reads the typed result:
 

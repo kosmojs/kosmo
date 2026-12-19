@@ -1,8 +1,8 @@
 import { defineRoute } from "_/pages";
 import f from "_/fetch";
 
-export default defineRoute<"{{name}}", [], {}, any>({
-  loader() {
+export default defineRoute<"{{name}}">({
+  load(): any {
     return f["{{endpoint}}"].GET();
   },
 });
