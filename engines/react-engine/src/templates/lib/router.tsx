@@ -12,6 +12,30 @@ import {
 
 import { base } from "{{ createImport 'libCore' }}";
 
+const normalizeRedirect = (response: Response, url: URL) => {
+  const location = response.headers.get("Location");
+
+  if (!location) {
+    return response;
+  }
+
+  const target = new URL(location, url);
+
+  if (target.origin !== url.origin) {
+    return response;
+  }
+
+  const headers = new Headers(response.headers);
+
+  headers.set("Location", target.pathname + target.search + target.hash);
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+};
+
 export const createRouters = (
   routes: Array<RouteObject>,
   { app }: { app: ComponentType },
@@ -53,11 +77,20 @@ export const createRouters = (
   };
 
   const serverRouter = async (url: URL) => {
-    const context = await handler.query(new Request(url.href));
+    let context: Awaited<ReturnType<typeof handler.query>>;
+
+    try {
+      context = await handler.query(new Request(url.href));
+    } catch (error) {
+      if (error instanceof Response) {
+        throw normalizeRedirect(error, url);
+      }
+      throw error;
+    }
 
     if (context instanceof Response) {
       // handled by SSR server
-      throw context;
+      throw normalizeRedirect(context, url);
     }
 
     const router = createStaticRouter(routeStack, context);

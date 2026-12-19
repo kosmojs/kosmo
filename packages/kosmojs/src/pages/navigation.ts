@@ -1,3 +1,5 @@
+import { getRedirectResponse } from "./redirect";
+
 /**
  * Attribute that opts a link out of client-side navigation,
  * for a page that must load from the server:
@@ -93,6 +95,25 @@ export const createNavigationListener = ({
           if (event.signal.aborted) {
             return;
           }
+
+          const redirect = getRedirectResponse(error);
+
+          if (redirect) {
+            const target = new URL(redirect.location, window.location.href);
+
+            if (target.origin !== window.location.origin) {
+              window.location.assign(target.href);
+              return;
+            }
+
+            void navigateHref(redirect.location, {
+              replace: redirect.status === 301 || redirect.status === 308,
+            }).catch(() => {
+              window.location.assign(target.href);
+            });
+            return;
+          }
+
           // the URL is already committed - let the server render it
           console.error(error);
           window.location.reload();

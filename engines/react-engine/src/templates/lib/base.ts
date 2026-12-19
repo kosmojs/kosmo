@@ -5,7 +5,12 @@ import {
   type PageErrorProps,
   parseSearchParams,
 } from "kosmojs";
-import { resolveModule, validatePage } from "kosmojs/pages";
+import {
+  getRedirectResponse,
+  maybeRedirect,
+  resolveModule,
+  validatePage,
+} from "kosmojs/pages";
 import { createElement } from "react";
 import {
   type LoaderFunctionArgs,
@@ -26,6 +31,30 @@ export const loaderFactory = () => {
       const normalizedParams = normalizeParams(name, { ...arg.params });
       const query = parseSearchParams(arg.request.url);
       const assets = await resolveModule(assetsLoader);
+
+      try {
+        await maybeRedirect(assets.redirect, {
+          params: normalizedParams,
+          query,
+        });
+      } catch (error) {
+        const redirect = getRedirectResponse(error);
+
+        if (!redirect) {
+          throw error;
+        }
+
+        /**
+         * React Router resolves relative redirect Locations against its basename.
+         * Make the declared absolute path/URL absolute first so it is carried as written.
+         * */
+        throw new Response(null, {
+          status: redirect.status,
+          headers: {
+            Location: new URL(redirect.location, arg.request.url).href,
+          },
+        });
+      }
 
       /**
        * Validate the contract before the route loader runs,

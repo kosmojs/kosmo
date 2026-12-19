@@ -133,6 +133,26 @@ export type PageRouteLoaderDefinition<
   }) => LoaderData | Promise<LoaderData>;
 };
 
+export type PageRedirectContext<
+  Params extends Record<string, unknown> = Record<string, unknown>,
+  Query extends Record<string, unknown> = Record<string, unknown>,
+> = { params: Params; query: Query };
+
+export type PageRedirectFunction<
+  Params extends Record<string, unknown> = Record<string, unknown>,
+  Query extends Record<string, unknown> = Record<string, unknown>,
+> = (context: PageRedirectContext<Params, Query>) => unknown | Promise<unknown>;
+
+export type PageRedirectDeclaration<
+  Params extends Record<string, unknown> = Record<string, unknown>,
+  Query extends Record<string, unknown> = Record<string, unknown>,
+> = string | PageRedirectFunction<Params, Query>;
+
+export type PageRedirectResponse = {
+  location: string;
+  status: number;
+};
+
 export type LazyLoader<T> = () => Promise<{ default: T }>;
 
 export type MaybeLoader<T> = T | LazyLoader<T>;
@@ -140,6 +160,7 @@ export type MaybeLoader<T> = T | LazyLoader<T>;
 export type PageAssets = {
   validationSchemas: PageValidationSchemas;
   loader?: PageRouteLoaderDefinition["loader"];
+  redirect?: PageRedirectDeclaration | undefined;
 };
 
 /**

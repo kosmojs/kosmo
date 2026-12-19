@@ -169,5 +169,6 @@ Different folders have their own, which is usually the distinction you actually 
 ## Triggering it deliberately
 
 There is no `notFound()` helper. A route that exists but has nothing to show is a normal render decision -
-branch in the component and render your own not-found UI, or redirect.
+branch in the component and render your own not-found UI,
+or declare a route redirect with `defineRoute`'s [redirect](/frontend/server-side-render#redirects) key.
 The catch-all page is reserved for URLs that match no route at all.

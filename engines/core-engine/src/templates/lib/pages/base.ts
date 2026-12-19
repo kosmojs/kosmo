@@ -1,3 +1,5 @@
+import type { PageRedirectDeclaration } from "kosmojs";
+
 import type {
   ApiParamsMap,
   ParamsMap,
@@ -41,6 +43,7 @@ export type PageRouteDefinition<
 > = {
   staticParams?: Array<StaticParamsMap[Name]>;
   load?: Load;
+  redirect?: PageRedirectDeclaration<ParamsMap[Name], QueryMap[Name]>;
 };
 
 export const defineRoute = <

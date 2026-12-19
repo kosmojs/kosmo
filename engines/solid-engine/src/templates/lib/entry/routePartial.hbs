@@ -3,6 +3,9 @@
   {{#if component}}
   info: {
     name: "{{name}}",
+    {{#unless layout}}
+    assetsLoader: {{component}}_assets,
+    {{/unless}}
   },
   {{#if layout}}
   component: withOperationalErrorBoundary(

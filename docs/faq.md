@@ -1777,15 +1777,21 @@ All of this is about serving a live request. SSG has no such fallback: nobody is
 [Details&nbsp;›](/frontend/static-site-generation#error-handling)
 
 ### How do I redirect during SSR?
-- React Router's `redirect()` thrown from a function `load` in `index.ts`
-- Solid's `<Navigate>`, `navigate()` or a loader returning `redirect()`
-- Vue navigation guard
-- or a `Response` with a `Location` thrown from a function `load` in `index.ts` (Vue or Svelte)
+Declare it with `defineRoute`'s `redirect` key in the route's `index.ts`.
 
-On the server, each goes out as a real 3xx with a `Location` header,
+A redirect can be a string:
+
+- an absolute path, like `/new`
+- a fully qualified URL, like `https://example.com/new`
+
+Or a sync/async function that receives raw `params` and `query`.
+Redirects normally run before validation, so those values are not coerced.
+The function redirects by throwing a `Response` with a `Location` header.
+Use a redirect status: `301`, `302`, `303`, `307`, or `308`.
+
+The same declaration works across every framework.
+On the server, the redirect goes out as a real 3xx with a `Location` header,
 in string and stream mode alike.
-Solid and Vue guards always answer with a `302`.
-A thrown `Response` carries its `Location` as is, so it includes the folder's base.
 [Details&nbsp;›](/frontend/server-side-render#redirects)
 
 ### How do I log or report SSR render errors?

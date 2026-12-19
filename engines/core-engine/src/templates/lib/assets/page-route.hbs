@@ -1,3 +1,5 @@
+import route from "{{ createImport 'pages' name }}";
+
 {{#if hasSchemas}}
 import { validationSchemaFactory } from "{{ createImport 'lib' 'typebox' }}";
 {{/if}}
@@ -6,7 +8,6 @@ import fetchClients from "{{ createImport 'lib' 'fetch' }}";
 import type { ResponseT } from "{{ createImport 'libFetch' 'types' }}";
 {{/if}}
 {{#if loaderFunction}}
-import route from "{{ createImport 'pages' name }}";
 import type { {{loaderFunction.id}} } from "{{ createImport 'libPages' name 'types' }}";
 {{/if}}
 
@@ -58,4 +59,5 @@ export default {
   {{#if hasLoader}}
   loader,
   {{/if}}
+  redirect: route.redirect,
 };

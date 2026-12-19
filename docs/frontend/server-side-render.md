@@ -353,117 +353,71 @@ implement `renderToStream`; MDX and Svelte folders do not accept the streaming m
 
 ## Redirects
 
-A redirect made while a page renders on the server goes out as a real redirect:
-a 3xx status and a `Location` header, with no HTML.
-A crawler or `curl` sees the redirect, not a page that navigates away once it loads.
+A redirect for a page route is declared in the route's `index.ts` with `defineRoute`'s `redirect` key.
+The same declaration works in React, Solid, Vue, Svelte and MDX.
 
-Each framework redirects its own way:
+The value is either a string or a sync/async function:
 
-:::tabs key:frontend variant:code
-== React
-```ts
-// React: pages/old/index.ts
+- a **string** - an absolute path like `/new`, or a fully qualified URL like `https://example.com/new`
+- a **function** receiving the route's raw `params` and `query`;
+it redirects by throwing a `Response` with a redirect status and a `Location` header
+
+### String redirects
+
+```ts [pages/old/index.ts]
 import { defineRoute } from "_/pages";
-import { redirect } from "react-router";
 
-// React Router's own redirect, thrown from the route loader
 export default defineRoute<"old">({
-  load(): never {
-    throw redirect("/new", 301);
+  redirect: "/new",
+});
+```
+
+```ts [pages/docs/index.ts]
+import { defineRoute } from "_/pages";
+
+export default defineRoute<"docs">({
+  redirect: "https://docs.example.com",
+});
+```
+
+The string must be an absolute path (starting with `/`) or a fully qualified URL with a protocol.
+
+### Function redirects
+
+```ts [pages/users/[id]/index.ts]
+import { defineRoute } from "_/pages";
+
+export default defineRoute<"users/[id]", [string], {
+  tab?: string;
+}>({
+  redirect({ params, query }) {
+    if (query.tab === "legacy") {
+      throw new Response(null, {
+        status: 301,
+        headers: { Location: `/users/${params.id}` },
+      });
+    }
   },
 });
 ```
 
-```tsx
-// React: pages/old/page.tsx
-export default function Page() {
-  return null;
-}
-```
+The function may be sync or async. Redirects normally run before validation,
+so the function receives raw, uncoerced `params` and `query`;
+throw a `Response` to redirect, or return normally to let the route resolve.
 
-React router takes a path it resolves against the folder's `base`.
-A thrown `Response` carries its `Location` as is, so it includes the base -
-`/app/new` in a folder whose base is `/app`.
+On the server, a matching redirect goes out as a real 3xx with a `Location` header and no HTML,
+in string and stream mode alike.
+A crawler or `curl` sees the redirect, not a page that navigates away once it loads:
 
-== Solid
-```ts
-// Solid: pages/old/index.ts
-import { defineRoute } from "_/pages";
-
-export default defineRoute<"old">();
-```
-
-```tsx
-// Solid: pages/old/page.tsx
-import { Navigate } from "@solidjs/router";
-
-export default function Page() {
-  return <Navigate href="/new" />;
-}
-```
-
-`<Navigate>`, `navigate()` and a query returning `redirect()` all do redirect on the server.
-A&nbsp;loader redirect via `redirect()` / `navigate()` also works with Solid router.
-
-== Vue
-```ts
-// Vue: pages/old/index.ts
-import { defineRoute } from "_/pages";
-
-// a Response thrown from the route loader - its Location goes out as given
-export default defineRoute<"old">({
-  load(): never {
-    throw new Response(null, {
-      status: 301,
-      headers: { Location: "/app/new" },
-    });
-  },
-});
-```
-
-```vue
-<!-- Vue: pages/old/page.vue -->
-<template><div /></template>
-```
-
-Vue also redirects from a navigation guard that returns a location, `beforeRouteEnter` say.
-
-== Svelte
-```ts
-// Svelte: pages/old/index.ts
-import { defineRoute } from "_/pages";
-
-// a Response thrown from the route loader - its Location goes out as given
-export default defineRoute<"old">({
-  load(): never {
-    throw new Response(null, {
-      status: 301,
-      headers: { Location: "/app/new" },
-    });
-  },
-});
-```
-
-```svelte
-<!-- Svelte: pages/old/page.svelte -->
-<div />
-```
-:::
-
-- **The status** is one of `301`, `302`, `303`, `307` or `308`.
-Solid Router answers every server redirect with a `302`:
-`<Navigate>` takes no status, and a `query` redirect drops the one given.
-A Vue guard returns a location with no status, so it is a `302` as well.
+- **The status** on a thrown `Response` is one of `301`, `302`, `303`, `307` or `308`.
 - **A thrown `Response` with no `Location`, or with another status,** is not a redirect.
 The server answers it with `500: Malformed redirect`.
 
-The not-found page can redirect too, and the redirect goes out in place of the 404.
-
-Streamed routes redirect the same way: every way above happens while the route resolves,
+Streamed routes redirect the same way: the redirect happens while the route resolves,
 before the shell goes out.
 Past the shell, the status is already sent, and a redirect can no longer become a 3xx.
 
-In `pnpm dev`, and in a folder with SSR off, the same code redirects in the browser:
+In `pnpm dev`, and in a folder with SSR off, the same declaration redirects in the browser:
 the router navigates, and no 3xx is involved.
 
 ## Fetch Errors and Recovery

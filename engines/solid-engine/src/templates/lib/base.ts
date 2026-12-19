@@ -1,8 +1,14 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
 import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
 import { parseSearchParams } from "kosmojs";
-import { resolveModule, validatePage } from "kosmojs/pages";
+import {
+  getRedirectResponse,
+  maybeRedirect,
+  resolveModule,
+  validatePage,
+} from "kosmojs/pages";
 import { type Accessor, createContext, useContext } from "solid-js";
+import { isServer } from "solid-js/web";
 
 /**
  * The page's validation schema, provided by the page wrapper.
@@ -81,10 +87,29 @@ export const loadRouteData = async (
    * The schema is loaded dynamically on the client and imported statically on the server;
    * */
   const assets = await resolveModule(assetsLoader);
+  const queryInput = parseSearchParams(search);
+
+  if (!isServer) {
+    try {
+      await maybeRedirect(assets.redirect, {
+        params: paramsInput,
+        query: queryInput,
+      });
+    } catch (error) {
+      const redirect = getRedirectResponse(error);
+
+      if (!redirect) {
+        throw error;
+      }
+
+      window.location.assign(redirect.location);
+      return undefined;
+    }
+  }
 
   const { params, query } = validatePage(assets.validationSchemas, {
     params: paramsInput,
-    query: parseSearchParams(search),
+    query: queryInput,
   });
 
   const loader = assets.loader;

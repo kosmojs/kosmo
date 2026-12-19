@@ -59,8 +59,8 @@ If the API handler declares no `response` type, the loaded data type falls back 
 ## Function loaders
 
 When the page needs custom logic - combining requests, prefetching into another cache,
-transforming data, redirecting - pass a function instead.
-Annotate its return type; KosmoJS reads the annotation to type the page:
+transforming data - pass a function instead.
+Annotate its return type; KosmoJS reads the annotation to type the page.
 
 ```ts
 // pages/users/[id]/index.ts

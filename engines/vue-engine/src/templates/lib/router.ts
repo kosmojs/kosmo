@@ -7,6 +7,8 @@ import {
 } from "kosmojs";
 import {
   createRouterFactory,
+  getRedirectResponse,
+  maybeRedirect,
   resolveModule,
   validatePage,
 } from "kosmojs/pages";
@@ -93,12 +95,19 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
          * */
         const assets = await resolveModule(assetsSource);
         const schema = assets.validationSchemas;
+        const paramsInput = { ...to.params };
+        const queryInput = { ...to.query };
+
+        await maybeRedirect(assets.redirect, {
+          params: paramsInput,
+          query: queryInput,
+        });
 
         schemas[name] = schema;
 
         const { params, query } = validatePage(schema, {
-          params: { ...to.params },
-          query: { ...to.query },
+          params: paramsInput,
+          query: queryInput,
         });
 
         const { loader } = assets;
@@ -112,9 +121,37 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
           data[name] = value ?? null;
         }
       } catch (error) {
+        const redirect = getRedirectResponse(error);
+
+        if (redirect) {
+          if (typeof window === "undefined") {
+            throw error;
+          }
+
+          const target = new URL(redirect.location, window.location.href);
+          const appBase = base === "/" ? "" : base.replace(/\/$/, "");
+
+          const withinBase =
+            appBase === "" ||
+            target.pathname === appBase ||
+            target.pathname.startsWith(`${appBase}/`);
+
+          if (target.origin !== window.location.origin || !withinBase) {
+            window.location.assign(target.href);
+            return false;
+          }
+
+          return [
+            target.pathname.slice(appBase.length) || "/",
+            target.search,
+            target.hash,
+          ].join("");
+        }
+
         if (!errorPages[key] || !isOperationalError(error)) {
           throw error;
         }
+
         state.pageError[key] = error;
       }
     }
@@ -126,6 +163,8 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
     if (typeof window !== "undefined") {
       window.__KOSMO_HYDRATION_DATA__ = undefined;
     }
+
+    return undefined;
   });
 };
 

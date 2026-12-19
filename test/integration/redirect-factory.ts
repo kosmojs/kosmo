@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import got from "got";
 import type { FRONTENDS } from "kosmojs";
-import { inject, type TestFunction } from "vitest";
+import { expect, inject, type TestFunction } from "vitest";
 
 import { setupTestProject } from "./setup";
 
@@ -16,151 +16,49 @@ export type TestGroup = {
   }>;
 };
 
-// A redirect becomes a 3xx only when the server renders, so the suite only runs under SSR.
-export const skip = inject("MODE") !== "ssr";
+const mode = inject("MODE");
 
-type Frontend = Exclude<keyof typeof FRONTENDS, "mdx">;
+// SSR checks raw 3xx responses; CSR checks the same routes in a real browser.
+export const skip = mode !== "ssr" && mode !== "csr";
+
+type Frontend = keyof typeof FRONTENDS;
 
 const TARGET_ROUTE = "redirect/target";
 const TARGET_MARKER = "redirect-target-page";
+const EXTERNAL_MARKER = "external-redirect-target";
+const STRING_PATH_ROUTE = "redirect/string-path";
+const STRING_URL_ROUTE = "redirect/string-url";
+const FUNCTION_ROUTE = "redirect/function/[id]";
+const SYNC_FUNCTION_ROUTE = "redirect/sync-function";
+const NO_REDIRECT_ROUTE = "redirect/no-redirect";
+const HOME_ROUTE = "redirect/home";
 
-type RedirectFiles = {
-  index?: string;
-  page: string;
-};
-
-type RedirectFactory = (a: {
-  route: string;
-  location: string;
-  status: number;
-}) => RedirectFiles;
-
-/**
- * Each framework's own way to redirect while a page resolves on the server:
- * - react: React Router's `redirect()`, thrown from the route loader in `index.ts`;
- * - solid: Solid Router's `redirect()`, returned by a `query`, and `<Navigate>`;
- * - vue: a Response thrown from the route loader in `index.ts`,
- *   and a navigation guard returning another location;
- * - svelte: a Response thrown from the route loader in `index.ts`.
- * `location` is the path to redirect to, as the framework takes it:
- * a router resolves it against its own base, a thrown Response carries it as is.
- * */
-const redirectFiles: Record<Frontend, Record<string, RedirectFactory>> = {
-  react: {
-    loader: ({ route, location, status }) => ({
-      index: `
-        import { defineRoute } from "_/pages";
-        import { redirect } from "react-router";
-        export default defineRoute<"${route}">({
-          load(): never {
-            throw redirect(${JSON.stringify(location)}, ${status});
-          },
-        });
-      `,
-      page: `
-        export default function Page() {
-          return <div>redirect source</div>;
-        }
-      `,
-    }),
-  },
-  solid: {
-    query: ({ location, status }) => ({
-      page: `
-        import { Suspense } from "solid-js";
-        import { createAsync, query, redirect } from "@solidjs/router";
-        const getData = query(async () => {
-          throw redirect(${JSON.stringify(location)}, ${status});
-        }, "redirect-source");
-        export default function Page() {
-          const data = createAsync(() => getData());
-          return <Suspense><div>{String(data())}</div></Suspense>;
-        }
-      `,
-    }),
-    navigate: ({ location }) => ({
-      page: `
-        import { Navigate } from "@solidjs/router";
-        export default function Page() {
-          return <Navigate href={${JSON.stringify(location)}} />;
-        }
-      `,
-    }),
-  },
-  vue: {
-    loader: ({ route, location, status }) => ({
-      index: `
-        import { defineRoute } from "_/pages";
-        export default defineRoute<"${route}">({
-          load(): never {
-            throw new Response(null, {
-              status: ${status},
-              headers: { Location: ${JSON.stringify(location)} },
-            });
-          },
-        });
-      `,
-      page: `
-        <template><div>redirect source</div></template>
-      `,
-    }),
-    guard: ({ location }) => ({
-      page: `
-        <script lang="ts">
-        export default {
-          beforeRouteEnter() {
-            return ${JSON.stringify(location)};
-          },
-        };
-        </script>
-        <template><div>redirect source</div></template>
-      `,
-    }),
-  },
-  svelte: {
-    loader: ({ route, location, status }) => ({
-      index: `
-        import { defineRoute } from "_/pages";
-        export default defineRoute<"${route}">({
-          load(): never {
-            throw new Response(null, {
-              status: ${status},
-              headers: { Location: ${JSON.stringify(location)} },
-            });
-          },
-        });
-      `,
-      page: `<div>redirect source</div>`,
-    }),
-  },
-};
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 const targetPages: Record<Frontend, string> = {
   react: `export default function Page() { return <div>${TARGET_MARKER}</div>; }`,
   solid: `export default function Page() { return <div>${TARGET_MARKER}</div>; }`,
   vue: `<template><div>${TARGET_MARKER}</div></template>`,
   svelte: `<div>${TARGET_MARKER}</div>`,
+  mdx: `# ${TARGET_MARKER}`,
 };
 
-/**
- * Statuses each way is checked with.
- * On the server, Solid Router answers every redirect with a 302:
- * `<Navigate>` takes no status, and a `query` redirect goes through the same navigation,
- * dropping the status given to `redirect()`.
- * A Vue navigation guard returns a location, with no status, so it is a 302 as well.
- * */
-const statusesFor = (frontend: Frontend, way: string) => {
-  return frontend === "solid" || way === "guard" ? [302] : [302, 301, 307];
+const homePages = (href: string): Record<Frontend, string> => {
+  return {
+    react: `export default function Page() { return <a href="${href}">go redirect</a>; }`,
+    solid: `export default function Page() { return <a href="${href}">go redirect</a>; }`,
+    vue: `<template><a href="${href}">go redirect</a></template>`,
+    svelte: `<a href="${href}">go redirect</a>`,
+    mdx: `[go redirect](${href})`,
+  };
 };
 
-// a router resolves a path against its own base; a thrown Response carries it as given
-const routerRelative = (frontend: Frontend, way: string) => {
-  return frontend === "react" || frontend === "solid" || way === "guard";
-};
-
-// svelte/server has no stream renderer
+// svelte/server and MDX have no stream renderer
 const renderModesFor = (frontend: Frontend) => {
-  return frontend === "svelte"
+  if (mode !== "ssr") {
+    return [undefined] as const;
+  }
+  return frontend === "svelte" || frontend === "mdx"
     ? (["string"] as const)
     : (["string", "stream"] as const);
 };
@@ -174,51 +72,96 @@ export const createTestGroups = (frontend: Frontend) => {
         bootstrapProject,
         createPageRoutes,
         createPageRouteFiles,
+        withBrowserPage,
       } = await setupTestProject(
-        { frontend, backend: "hono", skip },
-        { frontend: { ssr: { renderMode } } },
+        { mode, frontend, backend: "hono" },
+        {
+          frontend: renderMode ? { ssr: { renderMode } } : {},
+        },
       );
 
       const base = sourceFolder.config.frontend?.base ?? "/";
+      const appOrigin = `http://${project.devHost}`;
       const targetPath = join(base, TARGET_ROUTE);
 
-      const cases = Object.keys(redirectFiles[frontend]).flatMap((way) => {
-        return statusesFor(frontend, way).map((status) => {
-          return { way, status, route: `redirect/${way}-${status}` };
-        });
-      });
-
-      const filesFor = (route: string) => {
-        const { way, status } = cases.find((e) => e.route === route) ?? {};
-        const factory = way ? redirectFiles[frontend][way] : undefined;
-        if (!factory || status === undefined) {
-          return undefined;
-        }
-        return factory({
-          route,
-          location: routerRelative(frontend, way)
-            ? `/${TARGET_ROUTE}`
-            : targetPath,
-          status,
-        });
+      const contracts: Record<string, string> = {
+        [STRING_PATH_ROUTE]: `
+          import { defineRoute } from "_/pages";
+          export default defineRoute<"${STRING_PATH_ROUTE}">({
+            redirect: ${JSON.stringify(targetPath)},
+          });
+        `,
+        [STRING_URL_ROUTE]: `
+          import { defineRoute } from "_/pages";
+          export default defineRoute<"${STRING_URL_ROUTE}">({
+            redirect: "https://example.com/redirect",
+          });
+        `,
+        [FUNCTION_ROUTE]: `
+          import { defineRoute } from "_/pages";
+          export default defineRoute<
+            "${FUNCTION_ROUTE}",
+            [number],
+            { page?: number; status?: number }
+          >({
+            async redirect({ params, query }) {
+              throw new Response(null, {
+                status: Number(query.status),
+                headers: {
+                  Location:
+                    ${JSON.stringify(targetPath)} +
+                    "?" +
+                    params.id +
+                    ":" +
+                    query.page,
+                },
+              });
+            },
+          });
+        `,
+        [SYNC_FUNCTION_ROUTE]: `
+          import { defineRoute } from "_/pages";
+          export default defineRoute<"${SYNC_FUNCTION_ROUTE}">({
+            redirect() {
+              throw new Response(null, {
+                status: 301,
+                headers: { Location: ${JSON.stringify(targetPath)} },
+              });
+            },
+          });
+        `,
+        [NO_REDIRECT_ROUTE]: `
+          import { defineRoute } from "_/pages";
+          export default defineRoute<"${NO_REDIRECT_ROUTE}">({
+            redirect() {},
+          });
+        `,
       };
 
+      const routes = [
+        TARGET_ROUTE,
+        STRING_PATH_ROUTE,
+        STRING_URL_ROUTE,
+        FUNCTION_ROUTE,
+        SYNC_FUNCTION_ROUTE,
+        NO_REDIRECT_ROUTE,
+        HOME_ROUTE,
+      ];
+
+      const homePage = homePages(join(base, STRING_PATH_ROUTE))[frontend];
+
       const teardown = await bootstrapProject(async () => {
-        await createPageRoutes([{ name: TARGET_ROUTE }]);
-        await createPageRouteFiles(
-          [{ name: TARGET_ROUTE, file: "page" }],
-          async () => {
-            return () => targetPages[frontend];
-          },
-        );
         await createPageRoutes(
-          cases.map(({ route }) => ({ name: route })),
-          ({ name }) => filesFor(name)?.index ?? "",
+          routes.map((name) => ({ name })),
+          ({ name }) =>
+            contracts[name] ??
+            `import { defineRoute } from "_/pages"; export default defineRoute<"${name}">();`,
         );
         await createPageRouteFiles(
-          cases.map(({ route }) => ({ name: route, file: "page" })),
+          routes.map((name) => ({ name, file: "page" })),
           async ({ name }) => {
-            return () => filesFor(name)?.page ?? "";
+            return () =>
+              name === HOME_ROUTE ? homePage : targetPages[frontend];
           },
         );
       });
@@ -231,33 +174,208 @@ export const createTestGroups = (frontend: Frontend) => {
         });
       };
 
+      const expectResponse = async (
+        path: string,
+        expected: { status?: number; location?: string; marker: string },
+      ) => {
+        if (mode === "ssr") {
+          const response = await request(path);
+          expect(
+            [response.statusCode, response.headers.location],
+            response.body.slice(0, 300),
+          ).toEqual([expected.status ?? 200, expected.location]);
+          expect(response.body).toContain(expected.marker);
+          return;
+        }
+
+        await withBrowserPage(async ({ page, url }) => {
+          await page.goto(url(path));
+
+          if (expected.location) {
+            const target = new URL(expected.location, appOrigin);
+            const external = target.origin !== appOrigin;
+
+            if (external) {
+              await page.route(expected.location, (route) => {
+                return route.fulfill({
+                  status: 200,
+                  contentType: "text/html",
+                  body: `<div>${EXTERNAL_MARKER}</div>`,
+                });
+              });
+              await page.waitForURL(expected.location);
+            } else {
+              await page.waitForURL((current) => {
+                return (
+                  decodeURIComponent(current.pathname + current.search) ===
+                  decodeURIComponent(expected.location as string)
+                );
+              });
+            }
+          }
+
+          await page.getByText(expected.marker).waitFor();
+        });
+      };
+
+      const expectRedirect = async (
+        path: string,
+        status: number,
+        location: string,
+      ) => {
+        if (mode === "ssr") {
+          const response = await request(path);
+          expect(
+            [response.statusCode, response.headers.location],
+            response.body.slice(0, 300),
+          ).toEqual([status, location]);
+          return;
+        }
+
+        await withBrowserPage(async ({ page, url }) => {
+          const target = new URL(location, appOrigin);
+          const external = target.origin !== appOrigin;
+
+          if (external) {
+            await page.route(location, (route) => {
+              return route.fulfill({
+                status: 200,
+                contentType: "text/html",
+                body: `<div>${EXTERNAL_MARKER}</div>`,
+              });
+            });
+          }
+
+          await page.goto(url(path));
+
+          if (external) {
+            await page.waitForURL(location);
+          } else {
+            await page.waitForURL((current) => {
+              return (
+                decodeURIComponent(current.pathname + current.search) ===
+                decodeURIComponent(location)
+              );
+            });
+          }
+
+          await page
+            .getByText(external ? EXTERNAL_MARKER : TARGET_MARKER)
+            .waitFor();
+        });
+      };
+
+      const expectNoRedirect = async (path: string) => {
+        if (mode === "ssr") {
+          const response = await request(path);
+          expect(response.statusCode).toEqual(200);
+          expect(response.body).toContain(TARGET_MARKER);
+          return;
+        }
+
+        await withBrowserPage(async ({ page, url }) => {
+          await page.goto(url(path));
+          await page.getByText(TARGET_MARKER).waitFor();
+          expect(page.url()).toBe(url(path));
+        });
+      };
+
+      const expectClientNavigationRedirect = async () => {
+        if (mode === "ssr") {
+          const response = await request(HOME_ROUTE);
+          expect(response.statusCode).toEqual(200);
+          expect(response.body).toContain("go redirect");
+          return;
+        }
+
+        await withBrowserPage(async ({ page, url }) => {
+          await page.goto(url(HOME_ROUTE));
+          await page.getByText("go redirect").click();
+          await page.waitForURL(url(TARGET_ROUTE));
+          await page.getByText(TARGET_MARKER).waitFor();
+        });
+      };
+
       const tests: Array<TestEntry> = [
         [
           "the redirect target renders",
-          async ({ expect }) => {
-            const response = await request(TARGET_ROUTE);
-            expect(response.statusCode).toEqual(200);
-            expect(response.body).toContain(TARGET_MARKER);
+          async () => {
+            await expectResponse(TARGET_ROUTE, { marker: TARGET_MARKER });
           },
         ],
 
-        ...cases.map(({ way, status, route }): TestEntry => {
+        [
+          "a redirect string path responds with a 302 to the target",
+          async () => {
+            await expectRedirect(STRING_PATH_ROUTE, 302, targetPath);
+          },
+        ],
+
+        [
+          "a redirect string URL responds with a 302 to the full URL",
+          async () => {
+            await expectRedirect(
+              STRING_URL_ROUTE,
+              302,
+              "https://example.com/redirect",
+            );
+          },
+        ],
+
+        ...REDIRECT_STATUSES.map((status): TestEntry => {
+          const path = () =>
+            `${FUNCTION_ROUTE.replace("[id]", "not-a-number")}?status=${status}&page=nope`;
+
           return [
-            `${way}: responds with a ${status} to the target`,
-            async ({ expect }) => {
-              const response = await request(route);
-              expect(
-                [response.statusCode, response.headers.location],
-                response.body.slice(0, 300),
-              ).toEqual([status, targetPath]);
+            `an async redirect function runs before validation with raw params/query and preserves ${status}`,
+            async () => {
+              await expectRedirect(
+                path(),
+                status,
+                `${targetPath}?not-a-number:nope`,
+              );
             },
           ];
         }),
+
+        [
+          "a sync redirect function throws a Response with its status",
+          async () => {
+            await expectRedirect(SYNC_FUNCTION_ROUTE, 301, targetPath);
+          },
+        ],
+
+        [
+          "a redirect function that returns normally lets the page render",
+          async () => {
+            await expectNoRedirect(NO_REDIRECT_ROUTE);
+          },
+        ],
+
+        [
+          "client-side navigation follows a redirect",
+          async () => {
+            await expectClientNavigationRedirect();
+          },
+        ],
       ];
 
-      return { tests, teardown };
+      return {
+        name:
+          mode === "ssr"
+            ? `${frontend}: ${renderMode} render`
+            : `${frontend}: csr`,
+        tests,
+        teardown,
+      };
     };
 
-    return { name: `${frontend}: ${renderMode} render`, createHarness };
+    return {
+      name:
+        mode === "ssr"
+          ? `${frontend}: ${renderMode} render`
+          : `${frontend}: csr`,
+      createHarness,
+    };
   });
 };

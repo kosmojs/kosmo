@@ -2,6 +2,7 @@ import type { RouterFactoryReturn } from "kosmojs";
 import {
   clientRenderFactory,
   createNavigationListener,
+  getRedirectResponse,
   withNavigationScope,
 } from "kosmojs/pages";
 import { hydrate as hydrateOrig, mount as mountOrig, tick } from "svelte";
@@ -41,8 +42,23 @@ const listen = (
   });
 };
 
+const resolve = async (resolver: Resolver) => {
+  try {
+    return await resolver();
+  } catch (error) {
+    const redirect = getRedirectResponse(error);
+
+    if (redirect) {
+      window.location.assign(redirect.location);
+      return new Promise<never>(() => {});
+    }
+
+    throw error;
+  }
+};
+
 export const hydrate = async (resolver: Resolver, root: HTMLElement) => {
-  const { component, routes } = await resolver();
+  const { component, routes } = await resolve(resolver);
   const { props, update } = createLayoutsProps(component.props);
   hydrateOrig(component.Component, { target: root, props });
   window.__KOSMO_HYDRATION_DATA__ = undefined;
@@ -50,7 +66,7 @@ export const hydrate = async (resolver: Resolver, root: HTMLElement) => {
 };
 
 export const mount = async (resolver: Resolver, root: HTMLElement) => {
-  const { component, routes } = await resolver();
+  const { component, routes } = await resolve(resolver);
   const { props, update } = createLayoutsProps(component.props);
   mountOrig(component.Component, { target: root, props });
   listen(routes, resolver, update);

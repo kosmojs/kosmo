@@ -10,7 +10,12 @@ import {
   type PageValidationSchemas,
   parseSearchParams,
 } from "kosmojs";
-import { getNavigationScope, resolveModule, validatePage } from "kosmojs/pages";
+import {
+  getNavigationScope,
+  maybeRedirect,
+  resolveModule,
+  validatePage,
+} from "kosmojs/pages";
 import { type Component, createContext } from "svelte";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
@@ -188,6 +193,13 @@ export const createRouter = (
 
           pageSchema = assets.validationSchemas;
           loader = assets.loader;
+
+          await withCurrentNavigation(() => {
+            return maybeRedirect(assets.redirect, {
+              params,
+              query: searchParams,
+            });
+          });
         }
 
         /**

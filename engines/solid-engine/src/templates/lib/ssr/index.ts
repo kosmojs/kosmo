@@ -44,20 +44,30 @@ export const renderWrapper: SSRRenderWrapper = (context, render) => {
   // read after the render settles:
   // the router may replace event.response while rendering
 
-  if (result instanceof Promise) {
-    return result.then((value) => {
+  const resolveRedirect = <T>(value: T): T => {
+    try {
       maybeRedirect(event.response);
-      return value;
-    }) as typeof result;
+    } catch (error) {
+      const {
+        html: { cancel },
+      } = { html: { cancel: Promise.resolve }, ...value };
+      if (typeof cancel === "function") {
+        void cancel().catch(() => {});
+      }
+      throw error;
+    }
+    return value;
+  };
+
+  if (result instanceof Promise) {
+    return result.then(resolveRedirect) as typeof result;
   }
 
-  maybeRedirect(event.response);
-
-  return result;
+  return resolveRedirect(result);
 };
 
 export const renderToString: RenderToStringWrapper<
-  () => RouterFactoryReturn<JSX.Element>,
+  () => RouterFactoryReturn<Promise<() => JSX.Element>>,
   Parameters<typeof renderToStringAsync>[1]
 > = async (
   resolver,
@@ -86,11 +96,12 @@ export const renderToString: RenderToStringWrapper<
     return {
       head: [...headerTags, generateHydrationScript()].join("\n"),
       html: await Promise.race([
-        Promise.resolve().then(() => {
+        Promise.resolve().then(async () => {
+          const { component } = await resolver();
           // typed as a stream handle, but resolving to the full html at runtime.
           // renderToStringAsync itself races it the same way.
           return renderToStreamOrig(
-            () => resolver().component,
+            component,
             options,
           ) as unknown as Promise<string>;
         }),
@@ -103,17 +114,36 @@ export const renderToString: RenderToStringWrapper<
 };
 
 export const renderToStream: RenderToStreamWrapper<
-  () => RouterFactoryReturn<JSX.Element>,
+  () => RouterFactoryReturn<Promise<() => JSX.Element>>,
   Parameters<typeof renderToStreamOrig>[1]
 > = async (resolver, { headerTags = [], ...options } = {}) => {
-  const stream = renderToStreamOrig(() => resolver().component, options);
+  const { component } = await resolver();
+
+  let shellResolve!: () => void;
+
+  const shellReady = new Promise<void>((resolve) => {
+    shellResolve = resolve;
+  });
+
+  const stream = renderToStreamOrig(component, {
+    ...options,
+    onCompleteShell(info) {
+      options.onCompleteShell?.(info);
+      shellResolve();
+    },
+  });
+
   const { readable, writable } = new TransformStream<string, string>();
+
   /**
    * On failure, pipeTo aborts the writable, which errors the readable side
    * and surfaces the error to the stream consumer;
    * catching here only keeps the rejection from escaping as an unhandled one.
    * */
   void Promise.resolve(stream.pipeTo(writable)).catch(() => {});
+
+  await shellReady;
+
   return {
     head: [...headerTags, generateHydrationScript()].join("\n"),
     html: readable,
