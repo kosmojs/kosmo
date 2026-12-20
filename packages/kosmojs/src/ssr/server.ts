@@ -4,7 +4,6 @@ import { extname, join, resolve } from "node:path";
 
 import { getRequestListener } from "@hono/node-server";
 import { type Context, Hono } from "hono";
-import { HTTPException } from "hono/http-exception";
 import { StreamingApi } from "hono/utils/stream";
 import { glob } from "tinyglobby";
 
@@ -12,6 +11,7 @@ import { MIME_TYPES } from "../defaults";
 import { compileAliasPatterns, matchBase } from "../dispatch";
 import type { FetchApp, NodeApp, SSRSetup } from "../types";
 import { redirectCodes, ssrOrigin } from "./base";
+import type { RouteErrors } from "./errors";
 
 type NodeListener = (req: IncomingMessage, res: ServerResponse) => void;
 
@@ -29,6 +29,24 @@ type AssetInfo = {
 
 const HEAD_CLOSE_PATTERN = /<\/head\s*>/i;
 
+const INTERNAL_ERROR_HTML = "<h1>500: Internal Server Error</h1>";
+
+/**
+ * What a render reads from the request store.
+ * */
+type RenderContext = {
+  headers: Record<string, string>;
+  url: string;
+};
+
+type RenderOutcome = { status: number } | { error: unknown } | undefined;
+
+/**
+ * Called with every error that fails a request,
+ * and with a failure past a streamed shell, which can only be reported.
+ * */
+export type SSRErrorHandler = (error: Error & { url: string }) => void;
+
 export const ssrServerFactory = ({
   root,
   base,
@@ -42,30 +60,23 @@ export const ssrServerFactory = ({
   backendAliasPatterns: Array<string>;
   routeMap: Array<{ pathPattern: string; renderMode: string }>;
 }) => {
-  const createApp = async (
-    errorHandler?: (error: Error & { url: string }) => void | undefined,
-  ) => {
+  /**
+   * `errorHandler` is internal, alongside the app's own `onError` hook:
+   * SSG collects the routes that failed through it.
+   * */
+  const createApp = async (errorHandler?: SSRErrorHandler) => {
     // Import the SSR entry produced by Vite's ssr build.
     const {
       ssrApp,
       withSsrContext,
-      errorProvider,
-      handledErrors,
+      withRouteErrors,
+      resolveRenderOutcome,
     }: {
       ssrApp: SSRSetup;
-      withSsrContext: <T>(
-        context: { headers?: Record<string, string>; url?: string },
-        render: () => T,
-      ) => Promise<T>;
-      errorProvider: () => Error | undefined;
-      handledErrors: WeakMap<object, true>;
+      withSsrContext: <T>(context: RenderContext, render: () => T) => T;
+      withRouteErrors: <T>(errors: RouteErrors, render: () => T) => T;
+      resolveRenderOutcome: (errors: RouteErrors) => RenderOutcome;
     } = await import(`${root}/app.js`);
-
-    const isErrorHandled = (error: unknown) => {
-      return Boolean(
-        error && typeof error === "object" && handledErrors.has(error),
-      );
-    };
 
     // Read the client index.html that includes <!--app-html--> placeholder
     const template = await readFile(`${root}/index.html`, "utf8");
@@ -123,18 +134,6 @@ export const ssrServerFactory = ({
       };
     };
 
-    const handleError = (url: string, error: Error, fallback: Function) => {
-      // assign, not spread: message and stack are non-enumerable on Error,
-      // a spread silently drops them
-      Object.assign(error, { url });
-      if (onError) {
-        onError(error as never);
-      } else {
-        fallback();
-      }
-      errorHandler?.(error as never);
-    };
-
     /**
      * A redirect reaches the server as a thrown Response:
      * React Router throws one for `redirect()`, the solid and vue integrations throw one
@@ -163,63 +162,104 @@ export const ssrServerFactory = ({
     };
 
     /**
-     * The client shell, served verbatim when the server render failed:
-     * the client renders the page itself, and its error boundaries handle the error uniformly.
+     * Reported to the app's `onError` hook when it has one, otherwise to the console.
+     * The hook reports only: it never changes the response, and a hook that throws is logged.
      * */
-    const csrFallback = (ctx: Context, error: unknown) => {
-      const errorMessage = "WARN: SSR failed, fallback to CSR";
-      handleError(ctx.req.url, error as never, () => {
-        console.error(errorMessage);
-        console.error(error);
+    const reportError = (
+      url: string,
+      error: unknown,
+      { recovered = false }: { recovered?: boolean } = {},
+    ) => {
+      const reported = (
+        error instanceof Error
+          ? error
+          : new Error(String(error), { cause: error })
+      ) as Error & { url: string };
+
+      // assign, not spread: message and stack are non-enumerable on Error,
+      // a spread silently drops them
+      Object.assign(reported, { url });
+
+      if (onError) {
+        try {
+          onError(reported);
+        } catch (hookError) {
+          console.error("ERROR: SSR onError hook threw");
+          console.error(hookError);
+        }
+      } else {
+        console.error(
+          recovered
+            ? `ERROR: SSR render error at ${url}, recovered by the framework`
+            : `ERROR: SSR failed rendering ${url}`,
+        );
+        console.error(reported);
         console.error();
-      });
-      return [
-        injectHead(
-          htmlStart,
-          `<script>console.error("${errorMessage}")</script>`,
-        ),
-        htmlEnd,
-      ].join("");
-    };
-
-    const renderPage = async (url: URL, ctx: Context) => {
-      const {
-        head = "",
-        html,
-        error,
-      } = await withSsrContext(
-        {
-          headers: Object.fromEntries(ctx.req.raw.headers),
-          url: ctx.req.url,
-        },
-        async () => {
-          try {
-            /**
-             * Catch a hard SSR render failure and fall back to CSR,
-             * where the client's error boundaries can surface a meaningful error.
-             * Server-side error boundaries behave inconsistently across frameworks,
-             * can not rely on them here.
-             * Instead, the SSR output are discarded and the client shell served verbatim,
-             * letting the client re-render and handle the error uniformly.
-             * This is the render-level counterpart to the transport-level catch in loaders.
-             * */
-            const { head = "", html } = await renderToString(url, ssrOptions());
-            return { head, html, error: errorProvider() };
-          } catch (error) {
-            // a redirect is not a render failure: there is nothing to fall back from
-            if (error instanceof Response) {
-              throw error;
-            }
-            return { error };
-          }
-        },
-      );
-
-      if (error) {
-        return csrFallback(ctx, error);
       }
 
-      return [injectHead(htmlStart, head), html ?? "", htmlEnd].join("");
+      errorHandler?.(reported);
+    };
+
+    /**
+     * Render errors the framework recovered from are reported once each,
+     * skipping the ones the request already reported or an error file rendered.
+     * */
+    const reportRecovered = (
+      url: string,
+      errors: RouteErrors,
+      reported?: unknown,
+    ) => {
+      for (const error of new Set(errors.recovered)) {
+        if (
+          error !== reported &&
+          error !== errors.failed?.error &&
+          error !== errors.handled?.error
+        ) {
+          reportError(url, error, { recovered: true });
+        }
+      }
+    };
+
+    /**
+     * A failed request answers a generic page: the error itself goes to the report,
+     * never to the visitor.
+     * */
+    const failRequest = (ctx: Context, errors: RouteErrors, error: unknown) => {
+      reportError(ctx.req.url, error);
+      reportRecovered(ctx.req.url, errors, error);
+      return ctx.html(INTERNAL_ERROR_HTML, 500);
+    };
+
+    /**
+     * Runs a render in its two contexts: the request store, read by fetch clients and renderers,
+     * and its own record of route errors.
+     * Both are plain objects the server keeps: a stream outlives their async context.
+     * */
+    const render = <T>(ctx: Context, errors: RouteErrors, run: () => T) => {
+      const context: RenderContext = {
+        headers: Object.fromEntries(ctx.req.raw.headers),
+        url: ctx.req.url,
+      };
+      return withSsrContext(context, () => withRouteErrors(errors, run));
+    };
+
+    const renderPage = async (url: URL, ctx: Context, errors: RouteErrors) => {
+      const { head = "", html } = await render(ctx, errors, () => {
+        return renderToString(url, ssrOptions());
+      });
+
+      const outcome = resolveRenderOutcome(errors);
+
+      if (outcome && "error" in outcome) {
+        throw outcome.error;
+      }
+
+      reportRecovered(ctx.req.url, errors);
+
+      return {
+        page: [injectHead(htmlStart, head), html ?? "", htmlEnd].join(""),
+        status: outcome?.status ?? 200,
+      };
     };
 
     const app = new Hono({ strict: false });
@@ -251,12 +291,13 @@ export const ssrServerFactory = ({
 
     for (const { pathPattern, renderMode } of routeMap) {
       app.get(join(base, pathPattern), async (ctx) => {
-        try {
-          const url = new URL(ctx.req.url);
+        const url = new URL(ctx.req.url);
+        const errors: RouteErrors = { recovered: [] };
 
+        try {
           if (renderMode === "string" && typeof renderToString === "function") {
-            const page = await renderPage(url, ctx);
-            return ctx.html(page);
+            const { page, status } = await renderPage(url, ctx, errors);
+            return ctx.html(page, status as never);
           }
 
           if (renderMode === "stream" && typeof renderToStream === "function") {
@@ -264,50 +305,32 @@ export const ssrServerFactory = ({
             const stream = new StreamingApi(writable, readable);
 
             /**
-             * The request store: a fetch failing during the render records its error here.
-             * Read from the object itself, the stream outlives the store's async context.
-             * */
-            const context: {
-              headers: Record<string, string>;
-              url: string;
-              error?: unknown;
-            } = {
-              headers: Object.fromEntries(ctx.req.raw.headers),
-              url: ctx.req.url,
-            };
-
-            /**
              * Rendered up to the shell before the response starts, while its status can still change:
              * - a redirect thrown while the route resolves reaches the catch below as a redirect;
-             * - a failure before the shell (a render error, a loader's fetch error)
-             * gets the CSR fallback, the same as string mode.
+             * - a route failure before the shell fails the request;
+             * - an error file rendered before the shell sets the status.
              * */
-            let rendered: { head?: string; html: ReadableStream };
+            const rendered = await render(ctx, errors, () => {
+              return renderToStream(url, ssrOptions(), stream as never);
+            });
 
-            try {
-              rendered = await withSsrContext(context, () => {
-                return renderToStream(url, ssrOptions(), stream as never);
-              });
-            } catch (error) {
-              if (error instanceof Response) {
-                throw error;
-              }
-              return ctx.html(csrFallback(ctx, error));
-            }
+            const outcome = resolveRenderOutcome(errors);
 
-            if (context.error && !isErrorHandled(context.error)) {
+            if (outcome && "error" in outcome) {
               // nothing written yet, so the render is dropped rather than streamed
               await rendered.html.cancel().catch(() => {});
-              return ctx.html(csrFallback(ctx, context.error));
+              throw outcome.error;
             }
 
             ctx.header("Content-Type", "text/html");
 
             /**
              * From here on the response has started:
-             * a failure while streaming (a pipe that rejects, a fetch failing past the shell)
-             * can only be reported, the response cannot be replaced.
-             * Error handling past the shell is the route's own.
+             * the status and opening HTML are already on the wire,
+             * so a failure while streaming can only be reported.
+             * That includes a route failure recorded past the shell, where Solid resolves its loaders,
+             * unless an error file rendered it.
+             * Error handling past the shell is the framework's and the page's own.
              * */
             void (async () => {
               let error: unknown;
@@ -323,58 +346,54 @@ export const ssrServerFactory = ({
                 await stream.close();
               }
 
-              error ??=
-                context.error && !isErrorHandled(context.error)
-                  ? context.error
-                  : undefined;
-
-              if (error) {
-                handleError(ctx.req.url, error as never, () => {
-                  console.error("ERROR: SSR stream render failed");
-                  console.error(error);
-                  console.error();
-                });
+              if (error === undefined) {
+                const late = resolveRenderOutcome(errors);
+                if (late && "error" in late) {
+                  error = late.error;
+                }
               }
+
+              if (error !== undefined) {
+                reportError(ctx.req.url, error);
+              }
+
+              reportRecovered(ctx.req.url, errors, error);
             })();
 
-            return ctx.newResponse(stream.responseReadable);
+            return ctx.newResponse(
+              stream.responseReadable,
+              (outcome?.status ?? 200) as never,
+            );
           }
 
-          ctx.status(501);
-          return ctx.html("<h1>501: Not Implemented</h1>");
-        } catch (
-          // biome-ignore lint: any
-          error: any
-        ) {
-          // a thrown Response is a redirect; other errors go upstream
+          return ctx.html("<h1>501: Not Implemented</h1>", 501);
+        } catch (error) {
+          // a thrown Response is a redirect; other errors fail the request
           if (error instanceof Response) {
             return respondWithRedirect(ctx, error);
           }
-          throw new HTTPException(500, {
-            message: error.message,
-            cause: error,
-          });
+          return failRequest(ctx, errors, error);
         }
       });
     }
 
     app.get("/*", async (ctx) => {
-      // render 404 page
-      if (typeof renderToString === "function") {
-        const url = new URL(ctx.req.url);
-        try {
-          const page = await renderPage(url, ctx);
-          ctx.status(404);
-          return ctx.html(page);
-        } catch (error) {
-          if (error instanceof Response) {
-            return respondWithRedirect(ctx, error);
-          }
-          throw error;
-        }
+      if (typeof renderToString !== "function") {
+        return ctx.notFound();
       }
 
-      return ctx.notFound();
+      const errors: RouteErrors = { recovered: [] };
+
+      // render 404 page
+      try {
+        const { page } = await renderPage(new URL(ctx.req.url), ctx, errors);
+        return ctx.html(page, 404);
+      } catch (error) {
+        if (error instanceof Response) {
+          return respondWithRedirect(ctx, error);
+        }
+        return failRequest(ctx, errors, error);
+      }
     });
 
     return app;

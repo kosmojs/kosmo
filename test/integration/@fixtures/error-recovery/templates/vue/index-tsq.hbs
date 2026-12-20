@@ -11,7 +11,8 @@ const queryOptions = () => ({
 export default defineRoute<"{{name}}">({
   async load(): Promise<DehydratedState> {
     const client = getQueryClient();
-    await client.prefetchQuery(queryOptions());
+    // fetchQuery rejects, prefetchQuery would swallow the failure
+    await client.fetchQuery(queryOptions());
     return dehydrate(client);
   },
 });

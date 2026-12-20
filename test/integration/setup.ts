@@ -451,6 +451,8 @@ export const setupTestProject = async (
     opts?: {
       headers?: Record<string, string> | undefined;
       cookies?: Record<string, string> | undefined;
+      /** Do not throw on non-2xx responses; callers can inspect the page content and status. */
+      throwHttpErrors?: boolean;
     },
   ) => {
     const base = sourceFolder.config.frontend?.base;
@@ -527,6 +529,9 @@ export const setupTestProject = async (
           ...opts?.headers,
           ...(cookie ? { cookie } : {}),
         },
+        ...(opts?.throwHttpErrors === undefined
+          ? {}
+          : { throwHttpErrors: opts.throwHttpErrors }),
       }).text();
     }
 
@@ -603,7 +608,12 @@ export const setupTestProject = async (
     {
       method = "GET",
       searchParams,
-    }: { method?: Method; searchParams?: Record<string, string | number> } = {},
+      throwHttpErrors,
+    }: {
+      method?: Method;
+      searchParams?: Record<string, string | number>;
+      throwHttpErrors?: boolean;
+    } = {},
   ) => {
     const base = sourceFolder.config.frontend?.base;
 
@@ -613,7 +623,11 @@ export const setupTestProject = async (
 
     const response = await httpClient(
       `http://${project.devHost + createRoutePath(base, pathSource)}`,
-      { method, searchParams },
+      {
+        method,
+        searchParams,
+        ...(throwHttpErrors === undefined ? {} : { throwHttpErrors }),
+      },
     );
 
     return { response };

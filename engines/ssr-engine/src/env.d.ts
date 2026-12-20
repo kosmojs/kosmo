@@ -22,7 +22,8 @@ declare module "{{ createImport 'lib' 'ssr' }}" {
 }
 
 declare module "{{ createImport 'lib' 'ssr/errors' }}" {
-  export const handledErrors: WeakMap<object, true>;
+  import type { createRouteErrors } from "kosmojs/ssr";
+  export const routeErrors: ReturnType<typeof createRouteErrors>;
 }
 
 declare module "{{ createImport 'lib' 'ssr/routes' }}" {

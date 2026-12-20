@@ -247,8 +247,7 @@ export const createTestGroups = (
       }
     });
 
-    // SSR may fall back to the CSR shell for a failed render; the browser sees
-    // the error file either way, so error assertions go through the browser there.
+    // SSR renders the error file before the page; the browser sees it either way.
     const contentAt = async (path: string) => {
       if (mode !== "ssr") {
         return (await withPageContent(path)).content;
@@ -714,10 +713,15 @@ export const createTestGroups = (
       ],
 
       [
-        "a validation error does not change the document status",
+        mode === "ssr"
+          ? "a params validation error answers its error page with 404"
+          : "a validation error does not change the document status",
         async () => {
-          const { response } = await withPageResponse("validation/abc");
-          expect(response.statusCode).toBe(200);
+          const { response } = await withPageResponse("validation/abc", {
+            throwHttpErrors: false,
+          });
+          // the dev server always serves the client shell; SSR answers the error's status
+          expect(response.statusCode).toBe(mode === "ssr" ? 404 : 200);
         },
       ],
 
@@ -728,14 +732,15 @@ export const createTestGroups = (
               async () => {
                 /**
                  * A page-contract failure is caught before the loader, so the
-                 * framework can render the error file in the server pass - it is
-                 * not a hard render failure that degrades to the CSR shell.
+                 * framework can render the error file in the server pass -
+                 * the request answers the error page HTML, with 400 for a query error.
                  * */
                 const { response } = await withPageResponse(
                   "validation/props/123?page=abc",
+                  { throwHttpErrors: false },
                 );
 
-                expect(response.statusCode).toBe(200);
+                expect(response.statusCode).toBe(400);
                 expect(response.body).toMatch(errorPattern("props"));
               },
             ],

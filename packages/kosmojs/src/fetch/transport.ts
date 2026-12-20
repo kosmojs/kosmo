@@ -5,12 +5,11 @@ import { inject } from "light-my-request";
 import { BODYLESS_STATUSES } from "../generic";
 import { redirectCodes, ssrOrigin } from "../ssr";
 import type { FetchApp, NodeApp } from "../types";
-import type { HTTPError, Transport } from ".";
+import type { Transport } from ".";
 
 export type RequestContext = {
   headers?: HeadersInit;
   tsqClient?: unknown;
-  error?: unknown;
 };
 
 export const maxRedirects = 5;
@@ -72,6 +71,8 @@ export const createTransport = (
    * Build a fetch-compatible transport that dispatches requests
    * directly into the given app - no sockets, no interception.
    * Redirects are followed in-process, including the 303 and 301/302 method rewrite to GET.
+   * Responses are handled by the fetch client as in the browser:
+   * a non-2xx response rejects with a `FetchError` carrying its status.
    * */
   return {
     requestHandler: async (input, init) => {
@@ -138,34 +139,6 @@ export const createTransport = (
           headers: request.headers,
         });
       }
-    },
-    responseHandler: async ({ body, response }) => {
-      // Create enhanced error object for HTTP errors
-      let error = new Error(response.statusText) as HTTPError;
-
-      if (response.ok) {
-        if (body instanceof Error) {
-          // response parsing failed, rethrow
-          error = body as never;
-        } else {
-          return body;
-        }
-      } else {
-        error.body = body as never;
-      }
-
-      error.response = response;
-
-      const storage = store.getStore();
-
-      if (storage) {
-        // Capture the fetch error at the transport level and stash it on the request store.
-        // Some frameworks - Solid notably - swallow a rejecting loader and still emit a partial render tree.
-        // Storing the error here keeps it observable regardless of how the framework handles the loader rejection.
-        storage.error = error;
-      }
-
-      throw error;
     },
   };
 };

@@ -39,8 +39,9 @@ It receives `kind`, `error`, `reset`, `params`, and `query`, and renders inside 
 Error files are UI-only: they do not load route data and `useLoaderData()` is page-only.
 
 Operational error pages are how data-layer failures stay on the page:
-during SSR a handled failure keeps the server-rendered HTML instead of falling back to CSR,
-and during client navigation the same file renders in place of the failed page.
+during SSR a handled failure keeps the server-rendered HTML instead of failing the request,
+answering [the error's status](/frontend/server-side-render#operational-errors-answer-their-status) -
+`404` for invalid params, say - and during client navigation the same file renders in place of the failed page.
 
 A rendering bug still belongs to an [error&nbsp;boundary](/frontend/error-boundaries).
 

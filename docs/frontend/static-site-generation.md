@@ -91,6 +91,8 @@ Pre-rendering has no fallback.
 
 If a page cannot be rendered - its loader's fetch fails, the API returns a non-2xx, a component throws -
 the error is recorded and pre-rendering carries on through the remaining paths.
+A page an [error&nbsp;file](/frontend/validation/errors) rendered counts as failed too:
+it answers its error's status, and an error page is not content to publish.
 
 Then, at the end, one of two things happens:
 - every page rendered, and the whole set is written.
@@ -103,11 +105,10 @@ behind it, and finding them one rebuild at a time is how a ten-minute pipeline t
 - **The output is all-or-nothing.** There is no half-written site to reason about,
 no question of which pages in `dist/` came from the run that failed, and nothing tempting to deploy from a red build.
 
-This is deliberate, and it is the one place where SSG differs from SSR.
-A live server that fails to render can [fall back to client rendering](/frontend/server-side-render#fetch-errors-and-recovery):
-the visitor still gets a working page, the server logs the failure, and the next request may well succeed.
-
-A static build has none of that. Whatever it writes is what visitors get, for as long as it stays published:
+A live SSR request that fails to render also fails with a 500 -
+see <span class="text-nowrap">[Error Handling](/frontend/server-side-render#error-handling)</span> -
+but a static build has no request to fail at serve time.
+Whatever it writes is what visitors get, for as long as it stays published:
 
 - **A shell page is indistinguishable from a good one.** It returns `200`, carries your layout, and
 contains nothing. No monitor flags it, and nobody notices until someone reads the page.
@@ -119,9 +120,11 @@ So a broken page is never written - nor is any of its neighbours, until the whol
 **A green build means every declared path rendered with real data**, which is exactly the guarantee
 you want before publishing a directory of HTML.
 
-The summary names every page that could not be rendered,
-and the renderer's [onError hook](/frontend/server-side-render#onerror-hook) has already fired for each of them if you defined one -
+The summary names every page that could not be rendered, with the error it failed with.
+For each unhandled failure, the renderer's [onError hook](/frontend/server-side-render#onerror-hook) has already fired if you defined one -
 the same hook that reports failures at serving time also reports them during the build.
+
+A page an error file rendered is named with its status and does not fire the hook: its error was handled.
 
 The usual causes could be environmental rather than code:
 

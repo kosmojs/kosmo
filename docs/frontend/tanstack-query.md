@@ -355,6 +355,26 @@ which merges it into the client cache before components read.
 
 Solid needs none of this - `generateHydrationScript()` carries the cache for you.
 
+### Failed queries during SSR
+
+`prefetchQuery` never rejects: a query that fails stays in the cache as an error,
+and the route's loader resolves as if nothing happened.
+So the page is server-rendered with a `200`, without that data,
+and the client refetches the query once it hydrates.
+
+When a failed query should fail the route -
+render the route's [error&nbsp;file](/frontend/validation/errors) and answer
+[the error's status](/frontend/server-side-render#operational-errors-answer-their-status) -
+use `fetchQuery` instead: it fills the same cache, and rejects with the query's error.
+
+```ts
+async load({ params }): Promise<DehydratedState> {
+  const client = getQueryClient();
+  await client.fetchQuery(queryOptions(params.id)); // rejects when the query fails
+  return dehydrate(client);
+},
+```
+
 ## Mutations and Invalidation
 
 Mutations use the same client and need no KosmoJS-specific wiring.

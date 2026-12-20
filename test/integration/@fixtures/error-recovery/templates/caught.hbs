@@ -1,0 +1,13 @@
+import { defineRoute } from "_/pages";
+import f from "_/fetch";
+
+export default defineRoute<"{{name}}">({
+  async load(): Promise<{ message: string }> {
+    try {
+      return (await f["fail"].GET()) as never;
+    } catch {
+      // the loader handles the failure itself
+      return { message: "{{CAUGHT_MESSAGE}}" };
+    }
+  },
+});

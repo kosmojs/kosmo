@@ -1,3 +1,4 @@
+import { reportRouteError } from "virtual:kosmo/ssr-errors";
 import {
   isOperationalError,
   type MaybeLoader,
@@ -148,6 +149,8 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
           ].join("");
         }
 
+        reportRouteError(error);
+
         if (!errorPages[key] || !isOperationalError(error)) {
           throw error;
         }
@@ -235,6 +238,12 @@ export const createRouters = (
       // must be installed before push - the initial navigation
       // would otherwise skip the guard
       installLoaderGuard(router, state);
+
+      /**
+       * With no error listener, vue-router logs every navigation error itself.
+       * A failed navigation still rejects `push` below, and the SSR server reports it.
+       * */
+      router.onError(() => {});
 
       let { pathname } = url;
 

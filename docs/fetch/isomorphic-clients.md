@@ -9,8 +9,7 @@ head:
     - name: keywords
       content: >-
         isomorphic fetch, ssr fetch, in-process dispatch, no network hop, fetch transport,
-        hydration reuse, ssr fallback to csr, ssg build time fetch, same-origin request,
-        kosmojs fetch client
+        hydration reuse, ssr error handling, ssg build time fetch, same-origin request
 ---
 
 A [fetch client](/fetch/intro) is one function you call the same way everywhere:
@@ -102,49 +101,28 @@ made in the server's process, and the browser starts from the finished result.
 A failing call during SSR is not the same event as a failing call in the browser,
 and it is worth knowing what the server does with it.
 
-The in-process transport throws on a non-2xx response, and the error is also stashed on the request-scoped store -
-because some frameworks swallow a rejected loader and render a partial tree anyway,
-which would otherwise produce a half-rendered page with no visible error.
+The call fails the same way it does in the browser:
+a non-2xx response rejects with a `FetchError` carrying the status the API answered,
+and a call that got no response rejects with status `0`.
 
-When the render finishes and that error is present, **the SSR output is discarded and the client shell is served instead**.
-The browser then renders the page itself, where the failure reaches your own [error boundaries](/frontend/error-boundaries)
-and surfaces the same way it would in a CSR app.
+What happens next is decided where the call was made, not by the transport:
 
-The server logs it:
+- **The loader catches it** and returns something else - the page renders that, with a `200`.
+A failure you handled is not a failure of the page.
+- **The loader lets it reject** and the route has an [error&nbsp;file](/frontend/validation/errors) -
+the error page is server-rendered, with the status the API answered: a `404` from the API makes the page a `404`.
+- **The loader lets it reject** and no error file handles it -
+the request fails with a generic `500` page, and the error goes to the server log or the [onError](/frontend/server-side-render#onerror-hook) hook.
 
-```txt
-WARN: SSR failed, fallback to CSR
-SSRFetchError: /api/users/123: 500 [ Internal Server Error ]
-```
+A `ValidationError` from the fetch client itself can only ever come from the browser,
+since the pre-flight check is not there under SSR.
 
-That recovery needs an untouched response.
-A **string-rendered route** - the default - always has one.
-So does a [streamed route](/frontend/server-side-render#streaming-routes-recover-up-to-the-shell),
-until its shell goes out.
-Past the shell, its status line and opening HTML are already on the wire,
-so there is nothing left to replace, and the page must handle the failure itself.
+There is no hidden client shell and no `200` masking the failure:
+a failed page is visible to monitoring, crawlers and uptime checks.
 
-The fallback is a deliberate trade - one consistent place to handle errors instead of server-side boundaries
-that behave differently in every framework - but it has a practical consequence worth internalising:
-
-::: warning A page that renders fine can still have lost its SSR
-If a page silently arrives as an empty shell in production, check the server log before checking the client.
-A single failing API call during render is enough to drop the whole page back to CSR,
-and the page still works - it just stopped being server-rendered.
-:::
-
-To catch that without reading logs, give the renderers an [onError hook](/frontend/server-side-render#onerror-hook) -
-it is called with the error that ended the render, so a lost SSR becomes an event in your monitoring rather than a line on stdout.
-It reports only; the fallback happens either way.
-
-This is a **serving-time** trade, and it applies to SSR only: at build time there is no visitor waiting,
-so [SSG](#ssg-runs-the-same-path-at-build-time) writes nothing and fails the build instead.
-
-Fetch clients always throw on failure, on both sides - but not the same object.
-In the browser the thrown error carries the `response` and the parsed error `body`;
-during SSR the transport throws first, with the route and status in its message.
-And a `ValidationError` can only ever come from the browser, since the pre-flight check is not there under SSR.
-[Details&nbsp;›](/fetch/error-handling)
+A `FetchError` is an operational error; a component throwing while rendering is a render error.
+Render errors are your responsibility - KosmoJS leaves them to your framework's SSR behavior and docs.
+[Details&nbsp;›](/frontend/server-side-render#error-handling)
 
 ## SSG runs the same path at build time
 

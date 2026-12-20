@@ -65,7 +65,7 @@ export const renderWrapper: SSRRenderWrapper = (context, render) => {
  *
  * So the first pass is resolved here, inside the render root, the way Solid resolves it.
  * A failure is kept from escaping, the render is torn down through its signal,
- * and only then is the error thrown, for the SSR server to fall back to CSR.
+ * and only then is the error thrown, so it fails the request without leaving work behind.
  * */
 const renderRoot = (
   component: () => JSX.Element,

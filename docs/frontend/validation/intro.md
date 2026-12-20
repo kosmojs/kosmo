@@ -3,7 +3,7 @@ title: Frontend Validation
 description: >-
     Validate page route params and query before the route's loader runs -
     declare the contract in pages/**/index.ts, let KosmoJS derive the runtime schema,
-    and render failures with a per-route error file.
+    and render operational failures with a per-route error file.
 head:
   - - meta
     - name: keywords

@@ -21,7 +21,7 @@
     ),
     {{component}}_assets as never,
   ),
-  preload: pageLoader({{component}}_assets as never),
+  preload: pageLoader({{component}}_assets as never, "{{errorKey}}"),
   {{/if}}
   {{/if}}
   {{#if children.length}}

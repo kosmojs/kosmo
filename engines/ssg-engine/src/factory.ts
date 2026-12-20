@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { styleText } from "node:util";
 
 import type { FetchApp, PageRoute, ResolvedEntry } from "kosmojs";
+import type { SSRErrorHandler } from "kosmojs/ssr";
 import { build } from "vite";
 
 import {
@@ -99,15 +100,16 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
 
       spinner.append("preparing...");
 
-      // The SSR server module, used without a server: createApp returns a hono app,
-      // and app.fetch runs the full request cycle in-process -
-      // no port, no listener, no loopback round-trip.
-      // Loaders already take the in-process transport, so nothing in a render needs a socket.
-      const { createApp } = (await import(ssrServerPath)) as {
-        createApp: (
-          errorHandler: (error: Error & { url: string }) => void,
-        ) => Promise<FetchApp>;
-      };
+      /**
+       * The SSR server module, used without a server: createApp returns a hono app,
+       * and app.fetch runs the full request cycle in-process - no port, no listener, no loopback round-trip.
+       * Loaders already take the in-process transport, so nothing in a render needs a socket.
+       * */
+      const {
+        createApp,
+      }: {
+        createApp: (errorHandler?: SSRErrorHandler) => Promise<FetchApp>;
+      } = await import(ssrServerPath);
 
       spinner.append("bundling routes...");
 
@@ -166,8 +168,11 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         // the output either materializes complete or not at all.
         const pages = new Map<string, { html: string } | { error: string }>();
 
+        // the error a route failed with, reported by the server before it answers the 500
+        const failures = new Map<string, string>();
+
         const app = await createApp((error) => {
-          pages.set(new URL(error.url).pathname, { error: error.message });
+          failures.set(new URL(error.url).pathname, error.message);
         });
 
         for (const [i, route] of routes.entries()) {
@@ -177,16 +182,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
           // assets/ and public files line up.
           try {
             const html = await fetchRoute(app, route);
-            // A string-mode failure responds with the CSR shell and a 200 -
-            // the render already reported it through the error handler above,
-            // and that entry must not be overwritten by the shell html.
-            if (!pages.has(route)) {
-              pages.set(route, { html });
-            }
+            pages.set(route, { html });
           } catch (error) {
-            if (!pages.has(route)) {
-              pages.set(route, { error: String(error) });
-            }
+            pages.set(route, { error: failures.get(route) ?? String(error) });
           }
         }
 
@@ -243,8 +241,8 @@ const fetchRoute = async (app: FetchApp, path: string): Promise<string> => {
   // the host is a placeholder - hono only needs an absolute URL to parse;
   // the request never leaves the process
   const res = await app.fetch(new Request(`http://localhost${path}`));
+  // a page an error file rendered answers that error's status, and fails the build the same way
   if (!res.ok) {
-    // catching non-render errors, they never land into into errorHandler passed to createApp
     throw new Error(`app responded with ${res.status}`);
   }
   return res.text();

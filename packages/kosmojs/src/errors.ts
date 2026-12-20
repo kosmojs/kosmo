@@ -85,7 +85,12 @@ export class FetchError extends Error {
     cause,
   }: FetchErrorOptions) {
     super(
-      message ?? statusText ?? `Request failed with status ${status}`,
+      // an in-process response has an empty statusText
+      message ||
+        statusText ||
+        (status
+          ? `Request failed with status ${status}`
+          : `Request failed: ${cause instanceof Error ? cause.message : "no response received"}`),
       cause === undefined ? undefined : { cause },
     );
     this.name = "FetchError";
@@ -111,4 +116,26 @@ export const isOperationalError = (error: unknown) => {
       : error instanceof HTTPError
         ? "http"
         : undefined;
+};
+
+/**
+ * The status a server-rendered page answers with when an error file rendered the error,
+ * so the visitor sees the error page and monitors see the failure:
+ * - `ValidationError` - 404 for the route's params, 400 for its query;
+ * - `FetchError` - the status of the response it carries, 502 when no response was received;
+ * - `HTTPError` - its own status.
+ * Anything that is not an error status answers 500.
+ * */
+export const operationalErrorStatus = (error: unknown): number => {
+  const status =
+    error instanceof ValidationError
+      ? error.target === "params"
+        ? 404
+        : 400
+      : error instanceof FetchError
+        ? error.status || 502
+        : error instanceof HTTPError
+          ? error.status
+          : 500;
+  return status >= 400 && status <= 599 ? status : 500;
 };

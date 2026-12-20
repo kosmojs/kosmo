@@ -108,7 +108,15 @@ export type RenderToStreamWrapper<T, O extends object | undefined = {}> = (
  * Default exported object from the SSR entry module (e.g. entry/server.ts).
  * */
 export type SSRSetup<StreamImplementationRequired extends boolean = true> = {
-  onError?: (e: Error & { url: string }) => void | undefined;
+  /**
+   * Called with the error of every unhandled failure that fails a request with a 500,
+   * and with an unhandled failure past a streamed shell, which can only be reported; `url` is the request URL.
+   * Errors rendered by an error file are not reported.
+   * It reports only - the response is the same either way - and replaces the default console logging.
+   * Called synchronously; its return value is not awaited, so an async hook that rejects is unhandled.
+   * Only errors that reach the server are reported, and which ones do depends on the framework.
+   * */
+  onError?: (error: Error & { url: string }) => void;
   renderToString: RenderToString;
 } & (StreamImplementationRequired extends true
   ? { renderToStream: RenderToStream }

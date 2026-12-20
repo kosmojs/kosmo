@@ -8,7 +8,7 @@ head:
     - name: keywords
       content: >-
         react ssr, solidjs ssr, vue ssr, svelte ssr, mdx ssr, server rendering, hydration,
-        renderToString, renderToStream, ssr error handling, csr fallback, react ssr, vue ssr,
+        renderToString, renderToStream, ssr error handling, render errors, react ssr, vue ssr,
         production rendering, stream rendering, ssr redirects, kosmojs ssr
 ---
 
@@ -293,8 +293,8 @@ resolve `html` to a `ReadableStream` and leave the writing to the server.
 
 `renderToStream` receives a third argument, the stream, for custom flushing control.
 
-Those are the arguments the server passes *in*. The renderers you call from inside each method take their own options -
-`headerTags`, and the [onError hook](#onerror-hook) for reporting a render that failed.
+Besides the renderers, the object `renderFactory` receives may carry an [onError hook](#onerror-hook)
+for reporting the errors that fail a request.
 
 ## Stream Rendering
 
@@ -420,97 +420,96 @@ Past the shell, the status is already sent, and a redirect can no longer become 
 In `pnpm dev`, and in a folder with SSR off, the same declaration redirects in the browser:
 the router navigates, and no 3xx is involved.
 
-## Fetch Errors and Recovery
+## Error Handling
 
 Pages fetch data during server rendering through the same fetch client the browser uses,
 dispatched in-process into the API app.
-When a fetch fails mid-render, what happens next depends on the render mode.
+What the server answers depends on the kind of error, and on whether something rendered it.
 
-### The CSR fallback - a failed server render recovers automatically.
+| What happened | Response | Reported to [onError](#onerror-hook) |
+|---|---|---|
+| An [error&nbsp;file](/frontend/validation/errors) rendered an operational error | the error page, with the [error's status](#operational-errors-answer-their-status) | no |
+| An operational error with no error file, on the route or an ancestor | a generic `500` page | yes |
+| A render error that reached the server | a generic `500` page | yes |
+| A render error the framework recovered from | the page, `200` | [depends on the framework](#what-reaches-onerror) |
+| The loader caught the failure itself and rendered something | the page, `200` | no |
 
-A string-rendered page is produced in full before a single byte leaves the server,
-so a failed fetch aborts the render while the response is still untouched -
-the server falls back to serving the client `index.html` verbatim.
+No failure is served as a `200` client shell,
+so monitors, crawlers and uptime checks see a failure for what it is.
 
-::: tip An [error&nbsp;file](/frontend/validation/errors) consumes the failure first.
-When the route, a layout, or an ancestor has one, the framework renders it
-and the server keeps that HTML instead of falling back.
-The CSR recovery described here applies only when the failure reached no [error&nbsp;file](/frontend/validation/errors).
-:::
+### Operational errors answer their status
 
-The browser receives a clean CSR page: the client entry mounts from scratch,
-fetching is retried in the browser, and any remaining failure surfaces through the error handling
-the page already implements for client-side navigation.
-No configuration is needed - string routes degrade to CSR on their own.
-Streamed routes do too, until [their shell](#streaming-routes-recover-up-to-the-shell) goes out.
+A failed fetch, a validation failure, or an explicit `HTTPError` is an **operational error**.
 
-The same catch covers a **hard render failure**, not just a failed fetch:
-if the component tree throws while rendering,
-the partial output is discarded and the client shell is served in its place.
+When the route, a layout, or an ancestor has an [error&nbsp;file](/frontend/validation/errors),
+the framework renders it during SSR, and the server keeps that HTML with the error's status -
+the visitor sees the error page, and anything watching statuses sees the failure:
 
-Server-side error boundaries behave differently in every framework,
-so the fallback deliberately hands the failure to the client,
-where one set of boundaries handles it the way it always does.
+| Error | Status |
+|---|---|
+| `ValidationError` for the route's params | `404` - the URL names nothing |
+| `ValidationError` for the route's query | `400` |
+| `FetchError` | the status the API answered, `502` when no response was received |
+| `HTTPError` | its own status |
 
-### What it looks like in production
+An API that answers `404` for a missing record makes the page a `404` too, with your error page on it.
 
-The server logs the failure and the fallback that followed:
+A failure counts once it escapes the route's loader - its fetch, its page contract, its assets.
+A loader that catches a failed fetch and returns something else has handled it:
+the page renders that, with a `200`.
+The same goes for [TanStack Query's](/frontend/tanstack-query#failed-queries-during-ssr) `prefetchQuery`, which never rejects.
 
-```txt
-WARN: SSR failed, fallback to CSR
-SSRFetchError: /api/users/123: 500 [ Internal Server Error ]
-```
+### Unhandled failures fail the request
 
-Nothing else announces it. The visitor still gets a working page, the status code is unchanged,
-and nothing in the browser says the page was meant to be server-rendered.
+When an operational error has no error file, or a render error reaches the server renderer,
+the server answers a generic `500: Internal Server Error` page.
+The error itself goes to the [onError](#onerror-hook) hook, or to the server log without one - never to the visitor.
 
-So a route can quietly stop being server-rendered and stay that way until someone reads that line
-or notices the missing markup in view-source.
+### Render errors are your responsibility
 
-Which is exactly why the renderers take an [onError](#onerror-hook) hook:
-it turns that line into an event your monitoring can see.
+A component throwing while it renders is handled the way your framework's SSR docs describe:
+your job is to guard what can throw and use the framework's error primitives where they apply.
 
-Two practical habits follow:
+Whether such an error ever reaches the server differs by framework, and KosmoJS leaves it to the framework:
 
-- **When a page loses its SSR, look at the server side first.**
-An empty shell in production is usually a failing API call during render, not a frontend bug.
-- **Do not treat the fallback as an error strategy.**
-It keeps a bad deploy serving, it does not make the failure acceptable - the underlying call is still broken for every visitor of that route.
+| Framework | Render error during SSR | Framework docs |
+|---|---|---|
+| React | Inside a Suspense boundary, React recovers: it renders the boundary's fallback and the client renders the subtree - the page is a `200`. A throw outside any Suspense boundary fails the render with a `500`. | [React error boundaries](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) |
+| Solid | A throw in the first, synchronous render pass fails the render with a `500`. An `<Errored>` boundary renders its fallback on the server; async read errors inside `<Loading>` are rethrown during hydration, where `<Errored>` catches them. | [Solid `<Errored>`](https://docs.solidjs.com/reference/solid-js/components-jsx/errored) |
+| Vue | A string render fails with a `500`. A streamed render fails past its shell: the page is a truncated `200`. `onErrorCaptured` can stop propagation, but its fallback branch is not rendered in that same pass. | [Vue `onErrorCaptured`](https://vuejs.org/api/composition-api-lifecycle.html#onerrorcaptured), [errorHandler](https://vuejs.org/api/application.html#app-config-errorhandler) |
+| Svelte | The render fails with a `500`; a `<svelte:boundary>` renders its fallback once the app hydrates. | [Svelte `<svelte:boundary>`](https://svelte.dev/docs/svelte/svelte-boundary) |
+| MDX | The Preact render fails with a `500`; a `useErrorBoundary` wrapper works on client hydration. | [Preact error boundaries](https://preactjs.com/guide/v10/debugging/#error-boundaries), [`useErrorBoundary`](https://preactjs.com/guide/v10/hooks/#useerrorboundary) |
 
-At build time there is no visitor waiting, so [SSG](/frontend/static-site-generation#error-handling) does the opposite:
-a route that cannot be rendered is never written as a shell,
-and one failure is enough to make the build write nothing and fail.
+No error file catches a render error - error files are for operational errors.
+An [error&nbsp;boundary](/frontend/error-boundaries) is the right tool for recoverable rendering errors
+in interactive subtrees, and it protects the client render in every framework.
 
-### Streaming routes recover up to the shell.
+### Streaming routes decide at the shell
 
-A streamed route is rendered up to its shell before the response starts,
-while its status can still change.
-A failure there - a loader's failed fetch, a render that throws before the shell is ready -
-gets the same CSR fallback as a string-rendered route,
-and the same `WARN: SSR failed, fallback to CSR` in the log.
+A streamed route is rendered up to its shell before the response starts, while its status can still change:
+a route failure before the shell fails the request with a `500`,
+and an error file rendered before the shell sets the status.
 
-::: tip A fetch handled by an [error&nbsp;file](/frontend/validation/errors) is not a fallback
-The error page is part of the shell, so the route keeps streaming its server-rendered HTML.
-:::
+Past the shell, the status line, headers, and opening HTML are already on the wire.
+There is no response left to replace and no status left to change: a failure there can only be reported.
 
 Where the shell ends depends on the framework:
 
 - **React** - React Router loaders run before the render,
 and the shell is everything outside Suspense boundaries.
-A failed loader fetch falls back, and so does a throw outside any Suspense boundary.
-- **Vue** - route loaders run before the render, so a failed loader fetch falls back.
+A loader failure fails the request or answers its error page's status, as in a string render.
+- **Vue** - route loaders run before the render, so loader failures behave as in a string render.
 The render itself streams, so a component that throws while rendering is past the shell.
-- **Solid** renders lazily: its async reads run as the page streams, past the shell.
+- **Solid** renders lazily: its loaders resolve as the page streams, past the shell.
+A streamed Solid route answers `200` whatever its loader does:
+an unhandled failure is reported, and an error file renders on the server or once the page hydrates.
+Use string rendering where a Solid page must answer its error status.
 
-Past the shell, the status line, headers, and opening HTML are already on the wire -
-there is no response left to replace, and no server-side fallback is possible.
+Render errors past the shell must be handled inside the page itself:
 
-A failure there can only be reported, through the [onError](#onerror-hook) hook,
-so a streamed route must handle it inside the page itself:
-
-- catch errors in loaders or components and render an explicit error state.
-- treat failure as a regular data state: a streamed page should be able to render something for every state its data can be in.
-- lean on the framework's containment primitives
+- catch errors in loaders or components and render an explicit error state;
+- treat failure as a regular data state: a streamed page should be able to render something for every state its data can be in;
+- lean on the framework's containment primitives:
     - React contains the failure through the enclosing Suspense boundary:
     the stream survives, the server emits the suspense fallback, and the client retries the subtree,
     where an error boundary takes over (React never renders error boundary fallback HTML on the server);
@@ -520,21 +519,13 @@ so a streamed route must handle it inside the page itself:
     which keeps the stream alive, but no fallback is rendered in that same server pass -
     the failed subtree is simply absent until the boundary takes over on the client.
 
-What an unhandled mid-stream error produces is framework-specific -
-a truncated document, a built-in fallback with client-side retry,
-or an error deferred to hydration - none of which substitutes for explicit handling.
-
 See [Error Boundaries](/frontend/error-boundaries) for how each framework's boundary behaves during server rendering.
-
-MDX and Svelte folders are unaffected: they render strings only,
-so every route recovers through the CSR fallback.
 
 ## onError hook
 
-By default, rendering errors are logged to console.
-To handle errors in a custom way, you can pass the `onError` method to `renderFactory`.
-
-It is called with the error that ended the render, augmented with `url` property:
+By default, a request that fails is logged to the server console.
+To report errors your own way, return an `onError` method from `renderFactory` in `entry/server.ts`.
+It is called with the error, augmented with the request's `url`:
 
 ```ts [entry/server.ts]
 export default renderFactory(() => {
@@ -558,30 +549,54 @@ export default renderFactory(() => {
 });
 ```
 
+It is the way to ship the error to your logger, to Sentry, to OpenTelemetry,
+tagged with the URL and whatever request context you already carry.
+With it, the server does not log these errors itself.
+
 ::: warning It reports, it does not repair
-`onError` cannot change the response, patch the markup, or prevent what the render mode already does.
-A route that fails before its shell still falls back to CSR;
-a streamed route that fails past it still has its shell on the wire.
+`onError` cannot change the response or patch the markup:
+a failed request still answers its `500`, and a streamed route that fails past its shell still has its shell on the wire.
 Returning a value from it changes nothing.
 :::
 
-The hook is the way to ship the error to your logger, to Sentry, to OpenTelemetry,
-tagged with the URL and whatever request context you already carry.
+The hook is **synchronous**: its return value is not awaited.
+An `async` hook that rejects becomes an unhandled rejection instead of being caught by the server.
 
 What to do inside it:
 
 - **Report, don't render.** Log, count, trace, page someone. Keep it cheap -
 it runs on the request path, in front of a visitor who is already waiting.
-- **Never throw from it.** An `onError` that throws turns one failure into two,
-in the one place that was supposed to make failures observable.
-- **Tell a fallback from a broken stream.**
-A failure before the shell means one visitor got a CSR page;
-a failure past a streamed shell means one visitor got a broken document.
-They deserve different alert thresholds.
+- **Don't throw or return a rejected promise.** A synchronous throw is logged, leaving the original error out of your reporting;
+a rejected promise from an async hook is not awaited and becomes an unhandled rejection.
 
-It fires in every environment that renders on the server - including [SSG](/frontend/static-site-generation#error-handling) pre-rendering,
-where it runs inside the build, once per route that fails,
-before the build reports them together and exits non-zero without writing any output.
+It fires in every environment that renders on the server -
+including [SSG](/frontend/static-site-generation#error-handling) pre-rendering,
+where it runs inside the build, once per unhandled route failure.
+An error rendered by an error file is not reported.
+
+### What reaches onError
+
+`onError` hears only what reaches the server,
+and what reaches the server is up to each framework:
+
+| | Unhandled operational error | Error rendered by an error file | Render error the framework recovered from | Failure past a streamed shell |
+|---|---|---|---|---|
+| React | yes | no - it answers its status | streamed: yes; string: no | yes |
+| Solid | yes | no | no - contained by `<Errored>` / `<Loading>` | yes, including loader failures |
+| Vue | yes | no | - (a render error fails the render) | yes |
+| Svelte, MDX | yes | no | - (a render error fails the render) | - (string only) |
+
+- **React** recovers from render errors inside Suspense boundaries.
+A streamed render hands each of them to `onError` - the page still answers `200`.
+The string renderer has no such hook: in a string render, React's recovered errors never reach the server.
+- **Solid** contains errors in its boundaries:
+an error an `<Errored>` boundary rendered, or one deferred to hydration by `<Loading>`, is the page's, not the server's.
+A streamed route's loader failure resolves past the shell, so it arrives as a report rather than a `500`.
+- **Vue, Svelte and MDX** do not recover on the server: a render error fails the render,
+and arrives as a failed request - or, for a Vue route past its streamed shell, as a report.
+
+Errors rendered by an error file are never reported: the page shows them,
+and the status carries them to whatever watches responses.
 
 ## Preview
 
@@ -613,10 +628,9 @@ A few things that make debugging less painful:
 - **Preview one folder.** `pnpm preview front` skips every other source folder.
 - **Confirm you are actually seeing SSR.** View source (not the inspector):
 a server-rendered page arrives with real markup in `<div id="app">`.
-If it arrives empty, the render was skipped or it fell back to CSR.
-- **Watch the server's stderr.** A failed fetch during a string render aborts that render
-and silently serves the CSR shell - the page still "works",
-so the terminal is where the failure shows up.
+A missing server-rendered body or a 500 means the server render did not produce a page.
+- **Watch the server's stderr.** A render failure that reaches the server is logged
+and fails the request with a 500 - check that line first.
 - **Isolate browser-only code.** `window`/`document` access during render is the most
 common SSR-only crash. Move it into an effect (`useEffect`/`onSettled`) or guard it
 with `typeof window !== "undefined"`.
@@ -753,8 +767,8 @@ the production build, rebuilt on every save, on its own port so it sits alongsid
 users see content faster as it arrives progressively.
 - **Monitor process resources.** SSR keeps Node.js processes running continuously. Track memory consumption and implement error handling to prevent leaks.
 - **Cache aggressively.** Place a CDN or cache layer in front of your SSR server for infrequently changing routes to reduce server load.
-- **Implement error boundaries.** Add error boundaries throughout your application and handle errors in server entry points.
-Server errors shouldn't terminate the entire process.
+- **Handle render errors in each framework.** A render failure is your responsibility:
+guard what can throw, use the framework's error primitives, and make sure server errors do not terminate the process.
 - **Separate SSR and CSR concerns via source folders.** Rather than complex route-level SSR/CSR switching within a single folder,
 use KosmoJS's architectural strength: deploy an SSR source folder for marketing content and a CSR source folder for your application.
 Cleaner codebases, straightforward maintenance.

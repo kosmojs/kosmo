@@ -394,9 +394,11 @@ Under SSR, the error file renders in the server pass where the framework boundar
 - Vue, Solid, Svelte and MDX render it inside the page's layouts,
 or at the failing layout where the framework supports layout-level error files.
 
-A failure thrown by a layout during render is different.
-React Router does not emit error-boundary fallback HTML for a render-time failure,
-so that case still falls back to the CSR shell and the error file renders on the client.
+A failure thrown by a layout during render is different:
+that is a <span class="text-nowrap">**render error**</span>,
+not an operational error, so it is not handled by an error file.
+React Router does not emit error-boundary fallback HTML for a render-time failure;
+render errors are your responsibility and follow your framework's SSR error handling docs.
 
 An asynchronous loader failure follows the same framework rules:
 
@@ -405,8 +407,13 @@ An asynchronous loader failure follows the same framework rules:
 - Solid's `<Errored>` boundary observes the route data promise,
 so a rejected loader renders the error file even when the page never reads its data.
 
-A rendering failure still follows the normal
-[SSR&nbsp;recovery&nbsp;rules](/frontend/server-side-render#fetch-errors-and-recovery).
+Render errors are your responsibility - KosmoJS does not catch them or fall back to CSR.
+See [Render errors are your responsibility](/frontend/server-side-render#render-errors-are-your-responsibility).
+
+A server-rendered error page answers the error's status:
+`404` for invalid params, `400` for an invalid query,
+the API's status for a `FetchError`, and an `HTTPError`'s own status.
+[Details&nbsp;›](/frontend/server-side-render#operational-errors-answer-their-status)
 
 Under CSR the error file renders after the client router resolves the route.
 The HTTP status is whatever the host served for the document - typically `200`;

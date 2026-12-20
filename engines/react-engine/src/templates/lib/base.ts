@@ -1,3 +1,4 @@
+import { reportHandledError, reportRouteError } from "virtual:kosmo/ssr-errors";
 import {
   isOperationalError,
   type MaybeLoader,
@@ -22,12 +23,11 @@ import {
 
 import { normalizeParams } from "./use";
 
-import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 export const loaderFactory = () => {
   return (name: string, assetsLoader: MaybeLoader<PageAssets>) => {
-    return async (arg: LoaderFunctionArgs) => {
+    const loadRoute = async (arg: LoaderFunctionArgs) => {
       const normalizedParams = normalizeParams(name, { ...arg.params });
       const query = parseSearchParams(arg.request.url);
       const assets = await resolveModule(assetsLoader);
@@ -86,6 +86,19 @@ export const loaderFactory = () => {
           })
         : null;
     };
+
+    return async (arg: LoaderFunctionArgs) => {
+      try {
+        return await loadRoute(arg);
+      } catch (error) {
+        /**
+         * React Router keeps a loader rejection to itself and renders the route's boundary,
+         * so the SSR server learns of a route failure only from this report.
+         * */
+        reportRouteError(error);
+        throw error;
+      }
+    };
   };
 };
 
@@ -109,15 +122,7 @@ export const createOperationalErrorBoundary = (key: string) => {
       throw error;
     }
 
-    if (typeof error === "object" && error) {
-      handledErrors.set(error, true);
-    }
-
-    const cause = (error as { cause?: unknown } | undefined)?.cause;
-
-    if (cause && typeof cause === "object") {
-      handledErrors.set(cause, true);
-    }
+    reportHandledError(error);
 
     return createElement(ErrorPage as never, {
       kind,

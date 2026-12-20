@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { load } from "cheerio";
@@ -24,24 +24,24 @@ export type TestGroup = {
 const mode = inject("MODE");
 
 /**
- * If SSR fails (due to loader/fetch error or render failure),
- * the server returns the CSR fallback (index.html) without data,
- * allowing client-side rendering to take over.
+ * Operational error handling during SSR:
+ * an error file renders the failure and the page answers the error's status,
+ * while an unhandled failure fails the request with a 500 and reaches the `onError` hook.
+ * Render errors belong to each framework.
  * This is a server-render concern, so the suite only runs under SSR.
  * */
 export const skip = mode !== "ssr";
 
 const OK_MESSAGE = "recovery-ok-payload";
+const CAUGHT_MESSAGE = "recovery-caught-payload";
+const BACKEND_FAILURE = "backend route failed on purpose";
 
 const routes = [
   { name: "recover/ok", file: "page", params: {} },
   { name: "recover/fail", file: "page", params: {} },
   { name: "recover/handled", file: "page", params: {} },
-  { name: "recover/crash", file: "page", params: {} },
+  { name: "recover/caught", file: "page", params: {} },
 ] as const;
-
-// routes whose loader succeeds
-const okRoutes: Array<string> = ["recover/ok", "recover/crash"];
 
 const apiRoutes = [{ name: "ok" }, { name: "fail" }];
 
@@ -54,18 +54,7 @@ const pageExtension: Record<keyof typeof FRONTENDS, string> = {
 };
 
 /**
- * Frontends where a page throwing while it renders fails the server render,
- * so the server falls back to the CSR shell.
- * React and Vue do not surface such a failure to the SSR server.
- * */
-const crashFailsRender: Array<keyof typeof FRONTENDS> = [
-  "solid",
-  "svelte",
-  "mdx",
-];
-
-/**
- * Stream mode falls back the same way, for a failure before the shell.
+ * Stream mode works the same way, for a failure before the shell.
  * Solid renders lazily, its loaders run as the page streams, past the shell,
  * where a failure can only be reported; mdx and svelte have no stream renderer.
  * */
@@ -73,6 +62,38 @@ const renderModesFor = (frontend: keyof typeof FRONTENDS) => {
   return ["react", "vue"].includes(frontend)
     ? (["string", "stream"] as const)
     : (["string"] as const);
+};
+
+/**
+ * Errors the `onError` hook of the SSR entry received, in this process -
+ * the SSR server runs in-process in tests.
+ * */
+const reported = (): Array<{ url: string; message: string }> => {
+  const store = globalThis as { __kosmoReportedErrors?: Array<never> };
+  store.__kosmoReportedErrors ??= [];
+  return store.__kosmoReportedErrors;
+};
+
+/**
+ * The seeded SSR entry, given an `onError` hook that records into `reported()`.
+ * Every framework's entry returns its renderers from the same factory callback.
+ * */
+const withOnErrorHook = (source: string) => {
+  const anchor = "export default renderFactory(() => {\n  return {\n";
+
+  if (!source.includes(anchor)) {
+    throw new Error("unexpected entry/server.ts layout");
+  }
+
+  return source.replace(anchor, () => {
+    return `${anchor}    onError(error) {
+      ((globalThis as any).__kosmoReportedErrors ??= []).push({
+        url: error.url,
+        message: error.message,
+      });
+    },
+`;
+  });
 };
 
 export const createTestGroups = ({
@@ -88,19 +109,33 @@ export const createTestGroups = ({
 
   for (const renderMode of renderModesFor(frontend)) {
     for (const tsq of tsqModes) {
+      /**
+       * One group per frontend runs with an `onError` hook in its SSR entry;
+       * the entry is seeded by the build, so that group builds twice.
+       * The others report to the console, the default without a hook.
+       * */
+      const withHook = renderMode === "string" && !tsq;
+
       const createHarness = async () => {
-        const {
-          project,
-          sourceFolder,
-          bootstrapProject,
-          createApiRoutes,
-          createPageRoutes,
-          createPageRouteFiles,
-        } = await setupTestProject(
+        let rebuild: (() => Promise<void>) | undefined;
+
+        const harness = await setupTestProject(
           {
             frontend,
             backend: "hono",
             skip,
+            ...(withHook
+              ? {
+                  async beforeServe({ createPath }) {
+                    const file = createPath.entry("server.ts");
+                    await writeFile(
+                      file,
+                      withOnErrorHook(await readFile(file, "utf8")),
+                    );
+                    await rebuild?.();
+                  },
+                }
+              : {}),
           },
           {
             frontend: {
@@ -109,6 +144,18 @@ export const createTestGroups = ({
             },
           },
         );
+
+        const {
+          project,
+          sourceFolder,
+          bootstrapProject,
+          buildProject,
+          createApiRoutes,
+          createPageRoutes,
+          createPageRouteFiles,
+        } = harness;
+
+        rebuild = () => buildProject([sourceFolder]);
 
         const { createPath } = pathResolver(project, sourceFolder);
 
@@ -125,19 +172,22 @@ export const createTestGroups = ({
           const variant = tsq ? "Tsq" : "";
 
           await createPageRoutes([...routes], ({ name }) => {
-            const endpoint = okRoutes.includes(name) ? "ok" : "fail";
+            if (name === "recover/caught") {
+              return render(templates.caught, { name, CAUGHT_MESSAGE });
+            }
+            const endpoint = name === "recover/ok" ? "ok" : "fail";
             const template = tsq
               ? templates[`${frontend}IndexTsq` as never]
               : templates.index;
             return render(template, { name, endpoint });
           });
+
           await createPageRouteFiles([...routes], async ({ name }) => {
-            if (name === "recover/crash") {
-              return () => render(templates[`${frontend}Crash` as never]);
-            }
-            const endpoint = okRoutes.includes(name) ? "ok" : "fail";
+            // the caught route renders its loader data, with or without TanStack Query
+            const pageVariant = name === "recover/caught" ? "" : variant;
+            const endpoint = name === "recover/ok" ? "ok" : "fail";
             return () =>
-              render(templates[`${frontend}Page${variant}` as never], {
+              render(templates[`${frontend}Page${pageVariant}` as never], {
                 OK_MESSAGE,
                 endpoint,
               });
@@ -152,101 +202,72 @@ export const createTestGroups = ({
           );
         });
 
+        /**
+         * Requests a page, returning the errors the `onError` hook received meanwhile.
+         * Reports past a streamed shell arrive once the stream ends, hence the wait.
+         * */
+        const requestReported = async (path: string) => {
+          const before = reported().length;
+          const response = await requestPage(project, sourceFolder, path);
+          await new Promise((resolve) => setTimeout(resolve, 200));
+          return { response, errors: reported().slice(before) };
+        };
+
         tests.push([
           "ok route renders loader data into #app server-side",
           async ({ expect }) => {
-            const content = await serverHtml(
-              project,
-              sourceFolder,
-              "recover/ok",
-            );
-            const $ = load(content);
+            const { response, errors } = await requestReported("recover/ok");
+            const $ = load(response.body);
+            expect(response.statusCode).toBe(200);
             expect($("#app").text()).toContain(OK_MESSAGE);
+            expect(errors).toEqual([]);
           },
         ]);
 
         tests.push([
-          "failed SSR fetch recovers to a CSR shell carrying the failure marker",
+          "an unhandled loader failure fails SSR with a generic 500 page",
           async ({ expect }) => {
-            const content = await serverHtml(
-              project,
-              sourceFolder,
-              "recover/fail",
-            );
-            const $ = load(content);
-            // On a failed SSR fetch the server serves the client template verbatim for CSR takeover,
-            // writing a marker script the client reads to know the server punted.
-            // The recovered shell does not carry the loader data.
-            const scripts = $("script")
-              .map((_, el) => $(el).html() ?? "")
-              .get()
-              .join("\n");
-            expect(scripts).toMatch(/ssr failed/i);
-            expect($("#app").text()).not.toContain(OK_MESSAGE);
-          },
-        ]);
+            const { response, errors } = await requestReported("recover/fail");
+            expect(response.statusCode).toBe(500);
+            expect(response.headers["content-type"]).toMatch(/text\/html/);
+            expect(response.body).toContain("500: Internal Server Error");
+            // the error goes to the report, never to the visitor
+            expect(response.body).not.toContain(BACKEND_FAILURE);
+            expect(response.body).not.toContain("Request failed");
+            expect(response.body).not.toContain(OK_MESSAGE);
 
-        /**
-         * A direct loader failure reaches the route's error file, so SSR keeps
-         * its HTML. TanStack Query swallows a prefetch rejection: no error file
-         * renders, and the conservative CSR fallback remains the right answer.
-         * */
-        if (!tsq) {
-          tests.push([
-            "failed SSR fetch with an error file renders it instead of the CSR shell",
-            async ({ expect }) => {
-              const content = await serverHtml(
-                project,
-                sourceFolder,
-                "recover/handled",
-              );
-              const $ = load(content);
-              const scripts = $("script")
-                .map((_, el) => $(el).html() ?? "")
-                .get()
-                .join("\n");
-              expect($('[data-error="handled"]').length).toBe(1);
-              expect($("#app").text()).not.toContain(OK_MESSAGE);
-              expect(scripts).not.toMatch(/ssr failed/i);
-            },
-          ]);
-        }
-
-        tests.push([
-          "a page throwing while rendering leaves no unhandled rejection",
-          async ({ expect }) => {
-            const rejections: Array<unknown> = [];
-
-            const onRejection = (reason: unknown) => {
-              rejections.push(reason);
-            };
-
-            process.on("unhandledRejection", onRejection);
-
-            try {
-              const content = await serverHtml(
-                project,
-                sourceFolder,
-                "recover/crash",
-              );
-
-              if (crashFailsRender.includes(frontend)) {
-                const $ = load(content);
-                const scripts = $("script")
-                  .map((_, el) => $(el).html() ?? "")
-                  .get()
-                  .join("\n");
-                expect(scripts).toMatch(/ssr failed/i);
-              }
-
-              // the loader is still pending when the page throws;
-              // give it time to settle against the failed render
-              await new Promise((resolve) => setTimeout(resolve, 500));
-
-              expect(rejections).toEqual([]);
-            } finally {
-              process.off("unhandledRejection", onRejection);
+            if (withHook) {
+              expect(errors).toHaveLength(1);
+              expect(errors[0].url).toMatch(/\/recover\/fail$/);
+              expect(errors[0].message).toBe("Request failed with status 500");
             }
+          },
+        ]);
+
+        tests.push([
+          "a failed fetch with an error file renders it with the error's status",
+          async ({ expect }) => {
+            const { response, errors } =
+              await requestReported("recover/handled");
+            const $ = load(response.body);
+            // the backend answered 500, and the page carries that status
+            expect(response.statusCode).toBe(500);
+            expect($('[data-error="handled"]').length).toBe(1);
+            expect($("#app").text()).not.toContain(OK_MESSAGE);
+            // rendered by an error file, so it is not reported
+            expect(errors).toEqual([]);
+          },
+        ]);
+
+        tests.push([
+          "a fetch failure the loader catches itself does not fail the page",
+          async ({ expect }) => {
+            const { response, errors } =
+              await requestReported("recover/caught");
+            const $ = load(response.body);
+            expect(response.statusCode).toBe(200);
+            expect($("#app").text()).toContain(CAUGHT_MESSAGE);
+            expect(errors).toEqual([]);
           },
         ]);
 
@@ -264,13 +285,12 @@ export const createTestGroups = ({
 };
 
 /**
- * Raw server HTML - no browser, no hydration wait.
- * These assertions are purely about what the server returned for an SSR request.
- * On the recovered fail route the server responds 200 with the CSR shell,
- * so the default throw-on-error behavior is fine; retry is off.
- * The timeout leaves room for the first request to pull in a lazily imported fetch client.
+ * Raw server response - no browser, no hydration wait.
+ * Non-2xx responses are assertions, not thrown errors.
+ * The timeout leaves room for the first request to load the SSR bundle and its fetch client,
+ * which takes longer while other suites build in parallel.
  * */
-const serverHtml = async (
+const requestPage = async (
   project: ProjectSettings,
   sourceFolder: SourceFolder,
   path: string,
@@ -282,7 +302,8 @@ const serverHtml = async (
   }
 
   return got(`http://${project.devHost + join(base, path)}`, {
+    throwHttpErrors: false,
     retry: { limit: 0 },
-    timeout: { request: 5000 },
-  }).text();
+    timeout: { request: 15_000 },
+  });
 };

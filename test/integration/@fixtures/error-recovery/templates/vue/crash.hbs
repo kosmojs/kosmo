@@ -1,9 +1,0 @@
-<script setup lang="ts">
-const crash = (): string => {
-  throw new Error("page crashed on purpose");
-};
-</script>
-
-<template>
-<div v-html="crash()"></div>
-</template>

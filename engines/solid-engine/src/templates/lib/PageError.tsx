@@ -1,3 +1,4 @@
+import { reportHandledError } from "virtual:kosmo/ssr-errors";
 import {
   type RouteSectionProps,
   useLocation,
@@ -14,7 +15,6 @@ import {
 
 import { LoaderDataContext } from "./base";
 
-import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 /**
@@ -51,15 +51,7 @@ export const withOperationalErrorBoundary = (
         throw error;
       }
 
-      if (typeof error === "object" && error) {
-        handledErrors.set(error, true);
-      }
-
-      const cause = (error as { cause?: unknown } | undefined)?.cause;
-
-      if (cause && typeof cause === "object") {
-        handledErrors.set(cause, true);
-      }
+      reportHandledError(error);
 
       return (
         <ErrorPage

@@ -1,7 +1,0 @@
-const crash = (): string => {
-  throw new Error("page crashed on purpose");
-};
-
-export default function Page() {
-  return <div>{crash()}</div>;
-}

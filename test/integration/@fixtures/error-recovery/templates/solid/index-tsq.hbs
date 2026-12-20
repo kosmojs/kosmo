@@ -9,6 +9,7 @@ const queryOptions = () => ({
 
 export default defineRoute<"{{name}}">({
   load(): Promise<void> {
-    return getQueryClient().prefetchQuery(queryOptions());
+    // fetchQuery rejects, prefetchQuery would swallow the failure
+    return getQueryClient().fetchQuery(queryOptions()).then(() => undefined);
   },
 });

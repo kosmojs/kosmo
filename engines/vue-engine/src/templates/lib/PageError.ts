@@ -1,3 +1,4 @@
+import { reportHandledError } from "virtual:kosmo/ssr-errors";
 import { isOperationalError, type MaybeLoader, type PageAssets } from "kosmojs";
 import {
   type Component,
@@ -18,7 +19,6 @@ import {
 import { providePageSchema } from "./PageSchema";
 import { LoaderStateKey } from "./router";
 
-import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 /**
@@ -114,15 +114,7 @@ export const withOperationalErrorGuard = (
       }
 
       const errorPage = (caught: unknown) => {
-        if (typeof caught === "object" && caught) {
-          handledErrors.set(caught, true);
-        }
-
-        const cause = (caught as { cause?: unknown } | undefined)?.cause;
-
-        if (cause && typeof cause === "object") {
-          handledErrors.set(cause, true);
-        }
+        reportHandledError(caught);
 
         return h(errorPages[key] as never, {
           kind: isOperationalError(caught),

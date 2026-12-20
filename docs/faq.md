@@ -1745,7 +1745,8 @@ API requests on the same port seamlessly - no separate API process needed alongs
 Browser APIs (`window`, `document`, browser-only APIs) are unavailable server-side.
 Coordinate async data so it's ready before render, plan state serialization for hydration,
 and remember the hydration bundle still ships to clients (size still matters).
-Use error boundaries so a server error doesn't terminate the process.
+Render errors are your responsibility - use your framework's error boundaries and SSR error handling docs
+so a server error doesn't terminate the process.
 [Details&nbsp;›](/frontend/server-side-render#technical-considerations)
 
 ### How do I fetch data during SSR?
@@ -1757,24 +1758,40 @@ A fetch in `useEffect`/`onMounted` won't run on the server - those fire only aft
 [Details&nbsp;›](/fetch/isomorphic-clients)
 
 ### What happens if a fetch fails during SSR?
-The SSR output is discarded and the client shell is served instead,
-so the page re-renders in the browser where your own error boundaries handle the failure.
-Server-side boundaries behave too differently across frameworks to rely on.
-The server logs `WARN: SSR failed, fallback to CSR` along with the error.
+A `FetchError`, `HTTPError` or `ValidationError` is an operational error.
+When the route or an ancestor has an [error&nbsp;file](/frontend/validation/errors),
+that error page is server-rendered with the error's status - the API's status for a `FetchError`,
+`404` for invalid params, `400` for an invalid query.
 
-This recovery needs an untouched response.
-A **string-rendered** route (the default) always has one,
-and a streamed route has one until its shell goes out.
-Past a streamed shell, the response cannot be replaced - the page must handle the failure itself.
-[Details&nbsp;›](/frontend/server-side-render#streaming-routes-recover-up-to-the-shell)
+When no error file handles the failure, SSR fails the request with a generic **500** page
+and reports the error to the server log, or to the [onError hook](/frontend/server-side-render#onerror-hook).
 
-To see these without watching logs, pass an [onError hook](/frontend/server-side-render#onerror-hook) to the renderers.
+A loader that catches the failure itself renders whatever it returned, with a `200`.
+Nothing serves a 200 client shell to hide a failure.
+[Details&nbsp;›](/frontend/server-side-render#error-handling)
 
-The page still works; it just isn't server-rendered any more.
-If a page unexpectedly arrives as an empty shell in production, check the server log before the client.
+A streamed route decides its status at the shell.
+Past the shell, the status and HTML are already on the wire, so a failure can only be reported and your page must handle it -
+and a streamed Solid route resolves its loaders past the shell.
 
-All of this is about serving a live request. SSG has no such fallback: nobody is waiting on a build, so a page that fails there fails the build.
+Render errors are your responsibility - KosmoJS leaves them to your framework's SSR behavior and docs.
+
+At build time nobody is waiting on a build, so a page that fails there fails the SSG build.
 [Details&nbsp;›](/frontend/static-site-generation#error-handling)
+
+### How do I log or report SSR errors?
+Return an [onError hook](/frontend/server-side-render#onerror-hook) from `renderFactory` in `entry/server.ts`.
+It is called with every unhandled error that fails a request with a 500, and with failures past a streamed shell,
+the request URL attached as `error.url`. Use it to log, count, trace or alert.
+
+It reports only - it cannot change the response or the markup. Keep it synchronous: its return value is not awaited,
+and a rejected promise from an `async` hook becomes an unhandled rejection. Don't throw from it.
+
+It hears only what reaches the server, and that differs by framework:
+React's recovered render errors reach it from a streamed render only,
+Solid keeps errors its boundaries contain to itself,
+and an error rendered by an error file is never reported - its status is what monitors see.
+[Details&nbsp;›](/frontend/server-side-render#what-reaches-onerror)
 
 ### How do I redirect during SSR?
 Declare it with `defineRoute`'s `redirect` key in the route's `index.ts`.
@@ -1793,17 +1810,6 @@ The same declaration works across every framework.
 On the server, the redirect goes out as a real 3xx with a `Location` header,
 in string and stream mode alike.
 [Details&nbsp;›](/frontend/server-side-render#redirects)
-
-### How do I log or report SSR render errors?
-Both `renderToString` and `renderToStream` accept an [onError hook](/frontend/server-side-render#onerror-hook) in `entry/server.ts`,
-called with the error that ended the render. Use it to log, count, trace or alert.
-
-It reports only - it cannot change the response or the markup.
-A route that fails before its shell still falls back to CSR,
-and a streamed route that fails past it still has its shell on the wire.
-Don't throw from it, and keep it cheap: it runs on the request path.
-It also fires during SSG pre-rendering, inside the build.
-[Details&nbsp;›](/frontend/server-side-render#onerror-hook)
 
 ### Does client-side validation run during SSR?
 No - it's disabled automatically. The pre-flight check exists to avoid a round trip,

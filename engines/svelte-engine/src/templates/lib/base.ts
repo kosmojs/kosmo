@@ -1,4 +1,6 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: props are contravariant; any accepts every component's props
+
+import { reportHandledError, reportRouteError } from "virtual:kosmo/ssr-errors";
 import {
   createPathMatcher,
   isOperationalError,
@@ -18,7 +20,6 @@ import {
 } from "kosmojs/pages";
 import { type Component, createContext } from "svelte";
 
-import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
@@ -229,21 +230,15 @@ export const createRouter = (
           });
         });
       } catch (error) {
+        reportRouteError(error);
+
         const kind = isOperationalError(error);
 
         if (!errorPages[name] || !kind) {
           throw error;
         }
 
-        if (typeof error === "object" && error) {
-          handledErrors.set(error, true);
-        }
-
-        const cause = (error as { cause?: unknown } | undefined)?.cause;
-
-        if (cause && typeof cause === "object") {
-          handledErrors.set(cause, true);
-        }
+        reportHandledError(error);
 
         pageError = {
           kind,

@@ -1,7 +1,8 @@
+import { reportHandledError, reportRouteError } from "virtual:kosmo/ssr-errors";
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
 import { isServer } from "@solidjs/web";
 import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
-import { parseSearchParams } from "kosmojs";
+import { isOperationalError, parseSearchParams } from "kosmojs";
 import {
   getRedirectResponse,
   maybeRedirect,
@@ -9,6 +10,8 @@ import {
   validatePage,
 } from "kosmojs/pages";
 import { type Accessor, createContext, useContext } from "solid-js";
+
+import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 /**
  * The page's validation schema, provided by the page wrapper.
@@ -115,7 +118,7 @@ export const loadRouteData = async (
  * and returns its result as the route data.
  * */
 export const loaderFactory = () => {
-  return (assetsLoader: MaybeLoader<PageAssets>) => {
+  return (assetsLoader: MaybeLoader<PageAssets>, errorKey: string) => {
     return (args: RoutePreloadFuncArgs) => {
       const result = loadRouteData(assetsLoader, args);
 
@@ -125,8 +128,18 @@ export const loaderFactory = () => {
        * A page that never reads `data` leaves a rejection unhandled - fatal to the SSR process.
        * Pre-observing keeps the rejection from escaping here
        * while the promise keeps rejecting for consumers that do read it.
+       * It is also where the SSR server learns of the route failure,
+       * as Solid contains a rejection in the nearest boundary.
+       * A rejection the route's error file renders is reported handled up front:
+       * streamed, Solid may resolve it past the shell and leave the error file to the client.
        * */
-      result.catch(() => {});
+      result.catch((error) => {
+        if (errorPages[errorKey] && isOperationalError(error)) {
+          reportHandledError(error);
+        } else {
+          reportRouteError(error);
+        }
+      });
 
       return result;
     };

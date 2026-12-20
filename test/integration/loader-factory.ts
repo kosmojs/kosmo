@@ -119,8 +119,7 @@ export const createLoaderTests = async (
     });
   });
 
-  // SSR may fall back to the CSR shell for a failed render;
-  // the browser sees the error file either way.
+  // SSR renders the error file before the page; the browser sees it either way.
   const contentAt = async (path: string) => {
     if (mode !== "ssr") {
       return (await withPageContent(path)).content;

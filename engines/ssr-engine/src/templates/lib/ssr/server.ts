@@ -13,6 +13,13 @@ import {
   base,
 } from "{{ createImport 'libCore' }}";
 
+/**
+ * A production server: frameworks pick their builds by NODE_ENV,
+ * and React's development build, say, is slower and puts stack traces into rendered HTML.
+ * Set before the app bundle is imported; an explicit value is kept.
+ * */
+process.env.NODE_ENV ??= "production";
+
 const { createListener, createApp } = ssrServerFactory({
   root: import.meta.dirname,
   base,

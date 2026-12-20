@@ -1,7 +1,3 @@
-declare module "{{ createImport 'lib' 'ssr/errors' }}" {
-  export const handledErrors: WeakMap<object, true>;
-}
-
 declare module "{{ createImport 'libCore' }}" {
   import type { PageRouteSerialized, RoutePathMethods } from "kosmojs";
   export type LinkProps = [""];

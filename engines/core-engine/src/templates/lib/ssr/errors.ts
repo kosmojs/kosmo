@@ -1,7 +1,14 @@
+import { createRouteErrors } from "kosmojs/ssr";
+
 /**
- * Operational errors an error file rendered during the current request.
- *
- * Shared by the framework error boundaries and the SSR fallback.
- * A WeakMap releases the entry when the request's error is no longer reachable.
+ * This folder's route errors, recorded per server render.
+ * Served to the SSR graph through `virtual:kosmo/ssr-errors`; the client graph gets no-ops.
  * */
-export const handledErrors = new WeakMap<object, true>();
+export const routeErrors = createRouteErrors();
+
+export const {
+  //
+  reportRouteError,
+  reportHandledError,
+  reportRecoveredError,
+} = routeErrors;
