@@ -1,8 +1,10 @@
 import {
   createRequestEvent,
+  escape as escapeNode,
   generateHydrationScript,
   type JSX,
   renderToStream as renderToStreamOrig,
+  resolveSSRNode,
 } from "@solidjs/web";
 import { provideRequestEvent } from "@solidjs/web/storage";
 import type {
@@ -54,12 +56,56 @@ export const renderWrapper: SSRRenderWrapper = (context, render) => {
   return throwRouterRedirect(result);
 };
 
+/**
+ * A component throwing in the first, synchronous render pass
+ * escapes Solid's `renderToStream` yet leaves the render running:
+ * whatever it left pending - loader data, `<Loading>` boundaries -
+ * settles later against a render that never finished its setup,
+ * and rejects unhandled, which is fatal to the SSR process.
+ *
+ * So the first pass is resolved here, inside the render root, the way Solid resolves it.
+ * A failure is kept from escaping, the render is torn down through its signal,
+ * and only then is the error thrown, for the SSR server to fall back to CSR.
+ * */
+const renderRoot = (
+  component: () => JSX.Element,
+  options: NonNullable<Parameters<typeof renderToStreamOrig>[1]>,
+) => {
+  const controller = new AbortController();
+
+  let failure: { error: unknown } | undefined;
+
+  const stream = renderToStreamOrig(
+    () => {
+      try {
+        return resolveSSRNode(escapeNode(component()));
+      } catch (error) {
+        failure = { error };
+        return undefined;
+      }
+    },
+    {
+      ...options,
+      signal: options.signal
+        ? AbortSignal.any([options.signal, controller.signal])
+        : controller.signal,
+    },
+  );
+
+  if (failure) {
+    controller.abort();
+    throw failure.error;
+  }
+
+  return stream;
+};
+
 export const renderToString: RenderToStringWrapper<
   () => RouterFactoryReturn<Promise<() => JSX.Element>>,
   Parameters<typeof renderToStreamOrig>[1]
 > = async (resolver, { headerTags = [], ...options } = {}) => {
   const { component } = await resolver();
-  const html = await renderToStreamOrig(component, options);
+  const html = await renderRoot(component, options);
 
   return {
     head: [...headerTags, generateHydrationScript()].join("\n"),
@@ -72,7 +118,7 @@ export const renderToStream: RenderToStreamWrapper<
   Parameters<typeof renderToStreamOrig>[1]
 > = async (resolver, { headerTags = [], ...options } = {}) => {
   const { component } = await resolver();
-  const stream = renderToStreamOrig(component, options);
+  const stream = renderRoot(component, options);
 
   return {
     head: [...headerTags, generateHydrationScript()].join("\n"),

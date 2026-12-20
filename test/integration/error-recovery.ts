@@ -37,7 +37,11 @@ const routes = [
   { name: "recover/ok", file: "page", params: {} },
   { name: "recover/fail", file: "page", params: {} },
   { name: "recover/handled", file: "page", params: {} },
+  { name: "recover/crash", file: "page", params: {} },
 ] as const;
+
+// routes whose loader succeeds
+const okRoutes: Array<string> = ["recover/ok", "recover/crash"];
 
 const apiRoutes = [{ name: "ok" }, { name: "fail" }];
 
@@ -48,6 +52,17 @@ const pageExtension: Record<keyof typeof FRONTENDS, string> = {
   svelte: "svelte",
   mdx: "mdx",
 };
+
+/**
+ * Frontends where a page throwing while it renders fails the server render,
+ * so the server falls back to the CSR shell.
+ * React and Vue do not surface such a failure to the SSR server.
+ * */
+const crashFailsRender: Array<keyof typeof FRONTENDS> = [
+  "solid",
+  "svelte",
+  "mdx",
+];
 
 /**
  * Stream mode falls back the same way, for a failure before the shell.
@@ -110,14 +125,17 @@ export const createTestGroups = ({
           const variant = tsq ? "Tsq" : "";
 
           await createPageRoutes([...routes], ({ name }) => {
-            const endpoint = name === "recover/ok" ? "ok" : "fail";
+            const endpoint = okRoutes.includes(name) ? "ok" : "fail";
             const template = tsq
               ? templates[`${frontend}IndexTsq` as never]
               : templates.index;
             return render(template, { name, endpoint });
           });
           await createPageRouteFiles([...routes], async ({ name }) => {
-            const endpoint = name === "recover/ok" ? "ok" : "fail";
+            if (name === "recover/crash") {
+              return () => render(templates[`${frontend}Crash` as never]);
+            }
+            const endpoint = okRoutes.includes(name) ? "ok" : "fail";
             return () =>
               render(templates[`${frontend}Page${variant}` as never], {
                 OK_MESSAGE,
@@ -193,6 +211,44 @@ export const createTestGroups = ({
             },
           ]);
         }
+
+        tests.push([
+          "a page throwing while rendering leaves no unhandled rejection",
+          async ({ expect }) => {
+            const rejections: Array<unknown> = [];
+
+            const onRejection = (reason: unknown) => {
+              rejections.push(reason);
+            };
+
+            process.on("unhandledRejection", onRejection);
+
+            try {
+              const content = await serverHtml(
+                project,
+                sourceFolder,
+                "recover/crash",
+              );
+
+              if (crashFailsRender.includes(frontend)) {
+                const $ = load(content);
+                const scripts = $("script")
+                  .map((_, el) => $(el).html() ?? "")
+                  .get()
+                  .join("\n");
+                expect(scripts).toMatch(/ssr failed/i);
+              }
+
+              // the loader is still pending when the page throws;
+              // give it time to settle against the failed render
+              await new Promise((resolve) => setTimeout(resolve, 500));
+
+              expect(rejections).toEqual([]);
+            } finally {
+              process.off("unhandledRejection", onRejection);
+            }
+          },
+        ]);
 
         return { tests, teardown };
       };
