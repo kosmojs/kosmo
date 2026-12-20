@@ -51,6 +51,7 @@ export const loadRouteData = async (
   input: {
     params: Record<string, unknown>;
     location: { search: string };
+    intent?: RoutePreloadFuncArgs["intent"] | undefined;
   },
 ) => {
   /**
@@ -68,6 +69,7 @@ export const loadRouteData = async (
   const assets = await resolveModule(assetsLoader);
   const queryInput = parseSearchParams(search);
 
+  // on the server the redirect is resolved before the render starts, by `serverRouter`
   if (!isServer) {
     try {
       await maybeRedirect(assets.redirect, {
@@ -81,8 +83,15 @@ export const loadRouteData = async (
         throw error;
       }
 
+      // a link preload only warms the route, it must not navigate
+      if (input.intent === "preload") {
+        return undefined;
+      }
+
       window.location.assign(redirect.location);
-      return undefined;
+
+      // left pending while the document navigates, so the page is not rendered meanwhile
+      return new Promise<never>(() => {});
     }
   }
 

@@ -5,8 +5,6 @@ import {
 } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import {
-  createPathMatcher,
-  join,
   type MaybeLoader,
   type PageAssets,
   parseSearchParams,
@@ -19,67 +17,7 @@ import {
 } from "kosmojs/pages";
 import type { ParentComponent } from "solid-js";
 
-import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
-
-type RouteAsset = {
-  name: string;
-  assetsLoader: MaybeLoader<PageAssets>;
-};
-
-const collectRouteAssets = (
-  routes: Array<RouteDefinition>,
-  collected: Array<RouteAsset> = [],
-): Array<RouteAsset> => {
-  for (const route of routes) {
-    const info = route.info as
-      | { name?: string; assetsLoader?: MaybeLoader<PageAssets> }
-      | undefined;
-
-    if (info?.name && info.assetsLoader) {
-      collected.push({ name: info.name, assetsLoader: info.assetsLoader });
-    }
-
-    if (Array.isArray(route.children)) {
-      collectRouteAssets(route.children, collected);
-    } else if (
-      route.children &&
-      typeof route.children !== "function" &&
-      "path" in route.children
-    ) {
-      collectRouteAssets([route.children], collected);
-    }
-  }
-
-  return collected;
-};
-
-const resolveServerRedirect = async (
-  url: URL,
-  routes: Array<RouteDefinition>,
-) => {
-  for (const { name, assetsLoader } of collectRouteAssets(routes)) {
-    const route = pageRouteMap[name as keyof typeof pageRouteMap];
-
-    if (!route) {
-      continue;
-    }
-
-    const { matcher } = createPathMatcher(join(base, route.pathPattern));
-    const match = matcher(url.pathname);
-
-    if (!match) {
-      continue;
-    }
-
-    const assets = await resolveModule(assetsLoader);
-
-    await maybeRedirect(assets.redirect, {
-      params: match.params,
-      query: parseSearchParams(url),
-    });
-    return;
-  }
-};
+import { base } from "{{ createImport 'libCore' }}";
 
 export const createRouters = (
   routes: Array<RouteDefinition>,
@@ -104,7 +42,27 @@ export const createRouters = (
   };
 
   const serverRouter = async (url: URL) => {
-    await resolveServerRedirect(url, routes);
+    /**
+     * Solid Router resolves a route while rendering it,
+     * too late for a redirect once a stream's shell is out.
+     * So the matched page's redirect is resolved here, before the render starts,
+     * by the router's own matcher: same route and raw params the render would get.
+     * Only page routes carry an `assetsLoader` - layouts are UI-only.
+     * */
+    for (const { info, params } of Router.match(url.pathname)) {
+      const assetsLoader = info?.assetsLoader as
+        | MaybeLoader<PageAssets>
+        | undefined;
+
+      if (assetsLoader) {
+        const assets = await resolveModule(assetsLoader);
+
+        await maybeRedirect(assets.redirect, {
+          params,
+          query: parseSearchParams(url),
+        });
+      }
+    }
 
     const component = () => {
       return (

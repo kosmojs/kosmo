@@ -296,6 +296,22 @@ export const createTestGroups = (frontend: Frontend) => {
         });
       };
 
+      const expectLinkPreloadStays = async () => {
+        await withBrowserPage(async ({ page, url }) => {
+          await page.goto(url(HOME_ROUTE));
+
+          // what a router's link preloading reacts to
+          const link = page.getByText("go redirect");
+          await link.hover();
+          await link.focus();
+
+          // long enough for a redirect to leave the page
+          await page.waitForTimeout(500);
+
+          expect(page.url()).toBe(url(HOME_ROUTE));
+        });
+      };
+
       const tests: Array<TestEntry> = [
         [
           "the redirect target renders",
@@ -356,6 +372,13 @@ export const createTestGroups = (frontend: Frontend) => {
           "client-side navigation follows a redirect",
           async () => {
             await expectClientNavigationRedirect();
+          },
+        ],
+
+        [
+          "preloading a link to a redirecting route does not navigate",
+          async () => {
+            await expectLinkPreloadStays();
           },
         ],
       ];
