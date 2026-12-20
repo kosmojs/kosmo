@@ -92,7 +92,7 @@ export default function User({ id }: { id: string }) {
 == Solid
 ```tsx
 // Solid: components/User.tsx
-import { Show } from "solid-js";
+import { Loading } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import fetchClients from "_/fetch";
 
@@ -106,9 +106,9 @@ export default function User(props: { id: string }) {
   }));
 
   return (
-    <Show when={!query.isPending} fallback={<div>Loading...</div>}>
-      <div>{query.data?.name}</div>
-    </Show>
+    <Loading fallback={<div>Loading...</div>}>
+      <div>{query.data.name}</div>
+    </Loading>
   );
 }
 ```
@@ -258,6 +258,7 @@ export default defineRoute<"users/[id]", [number]>({
 
 ```tsx
 // Solid: pages/users/[id]/page.tsx
+import { Loading } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import { useParams } from "_/use";
 import { queryOptions } from "@/queries/users";
@@ -265,7 +266,11 @@ import { queryOptions } from "@/queries/users";
 export default function Page() {
   const params = useParams<"users/[id]">();
   const query = useQuery(() => queryOptions(params.id));
-  return <div>{query.data?.name}</div>;
+  return (
+    <Loading fallback={<div>Loading...</div>}>
+      <div>{query.data.name}</div>
+    </Loading>
+  );
 }
 ```
 

@@ -8,7 +8,7 @@ head:
     - name: keywords
       content: >-
         error boundary, react error boundary, getDerivedStateFromError,
-        solidjs ErrorBoundary, vue onErrorCaptured, svelte boundary, preact useErrorBoundary,
+        solidjs Errored, vue onErrorCaptured, svelte boundary, preact useErrorBoundary,
         ssr error handling, render error, layout error boundary, kosmojs error boundaries
 ---
 
@@ -63,13 +63,13 @@ export default function Layout() {
 ```tsx
 // Solid: layout.tsx
 import type { ParentComponent } from "solid-js";
-import { ErrorBoundary } from "solid-js";
+import { Errored } from "solid-js";
 
 const Layout: ParentComponent = (props) => {
   return (
-    <ErrorBoundary fallback={(err) => <div class="error">Something went wrong.</div>}>
+    <Errored fallback={() => <div class="error">Something went wrong.</div>}>
       {props.children}
-    </ErrorBoundary>
+    </Errored>
   );
 };
 
@@ -139,7 +139,7 @@ export function Boundary({ children }: { children: ComponentChildren }) {
 
 Each of these uses the framework's own built-in primitive:
 - React's class boundary with `getDerivedStateFromError`
-- SolidJS's `<ErrorBoundary>`
+- Solid's `<Errored>`
 - Vue's `onErrorCaptured`
 - Svelte's `<svelte:boundary>`
 - Preact's `useErrorBoundary` for MDX.

@@ -402,15 +402,15 @@ export default function UserPage() {
 == Solid
 ```tsx
 // Solid: pages/users/[id]/page.tsx
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useLoaderData } from "_/use";
 
 export default function UserPage() {
   const user = useLoaderData<"users/[id]">();
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Loading fallback={<div>Loading...</div>}>
       <h1>{user()?.name}</h1>
-    </Suspense>
+    </Loading>
   );
 }
 ```

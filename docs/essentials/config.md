@@ -92,7 +92,7 @@ The default plugin each stack resolves to:
 | stack | default plugin |
 |---|---|
 | react | `@vitejs/plugin-react` |
-| solid | `vite-plugin-solid` |
+| solid | `@solidjs/vite-plugin` |
 | vue | `@vitejs/plugin-vue` |
 | svelte | `@sveltejs/vite-plugin-svelte` |
 | mdx   | `@mdx-js/rollup`, with a basic set of `remarkPlugins` |

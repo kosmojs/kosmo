@@ -102,16 +102,16 @@ export default function Page() {
 
 == Solid
 ```tsx
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useLoaderData } from "_/use";
 
 export default function Page() {
   // Solid's hook returns a reactive accessor
   const user = useLoaderData<"users/[id]">();
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Loading fallback={<div>Loading...</div>}>
       <h1>{user()?.name}</h1>
-    </Suspense>
+    </Loading>
   );
 }
 ```
@@ -154,8 +154,9 @@ export const User = () => {
 ```
 :::
 
-In SolidJS the hook wraps `createAsync` internally and returns a reactive accessor;
-read it as `user()`. It still suspends to the nearest `<Suspense>` boundary.
+In SolidJS the hook returns a reactive accessor;
+read it as `user()`. It suspends to the nearest `<Loading>` boundary
+and propagates errors to the nearest `<Errored>` boundary.
 
 In the other frameworks the loader resolves before render and the hook returns the value directly.
 

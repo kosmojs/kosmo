@@ -1,3 +1,10 @@
+import {
+  createRequestEvent,
+  generateHydrationScript,
+  type JSX,
+  renderToStream as renderToStreamOrig,
+} from "@solidjs/web";
+import { provideRequestEvent } from "@solidjs/web/storage";
 import type {
   RenderToStreamWrapper,
   RenderToStringWrapper,
@@ -5,24 +12,21 @@ import type {
   SSRRenderWrapper,
 } from "kosmojs";
 import { serverRenderFactory } from "kosmojs/pages";
-import type { JSX } from "solid-js";
-import {
-  generateHydrationScript,
-  renderToStream as renderToStreamOrig,
-  type renderToStringAsync,
-} from "solid-js/web";
-import { provideRequestEvent } from "solid-js/web/storage";
 
 /**
  * Solid Router redirects on the server by writing to the request event, not by throwing:
- * `<Navigate>`, `navigate()` and a `query` returning `redirect()`
- * set `event.response` to a 3xx with a Location.
+ * `navigate()` and `query` redirects set `event.response` to a 3xx with a Location.
  * Once rendered, such a response is thrown as a Response,
  * the way the SSR server takes a redirect from every framework.
  * */
-const maybeRedirect = (response: { status: number; headers: Headers }) => {
+const maybeRedirect = (response: { status?: number; headers: Headers }) => {
   const location = response.headers.get("Location");
-  if (location && response.status >= 300 && response.status < 400) {
+  if (
+    location &&
+    response.status !== undefined &&
+    response.status >= 300 &&
+    response.status < 400
+  ) {
     throw new Response(null, {
       status: response.status,
       headers: { Location: location },
@@ -31,13 +35,11 @@ const maybeRedirect = (response: { status: number; headers: Headers }) => {
 };
 
 export const renderWrapper: SSRRenderWrapper = (context, render) => {
-  const event = {
-    request: new Request(context.url ?? "http://ssr.local", {
+  const event = createRequestEvent(
+    new Request(context.url ?? "http://ssr.local", {
       headers: new Headers(context.headers),
     }),
-    locals: {},
-    response: { status: 200, headers: new Headers() },
-  };
+  );
 
   const result = provideRequestEvent(event as never, render);
 
@@ -68,49 +70,15 @@ export const renderWrapper: SSRRenderWrapper = (context, render) => {
 
 export const renderToString: RenderToStringWrapper<
   () => RouterFactoryReturn<Promise<() => JSX.Element>>,
-  Parameters<typeof renderToStringAsync>[1]
-> = async (
-  resolver,
-  { headerTags = [], timeoutMs = 30_000, ...options } = {},
-) => {
-  /**
-   * renderToStringAsync adaptation.
-   * Solid arms its internal timeout before invoking the component,
-   * so a component throwing synchronously leaves that timeout promise orphaned -
-   * its rejection, 30s later, is unhandled and fatal to the process.
-   * renderToStream's thenable resolves with the same html;
-   * deferring the call turns a sync throw into an immediate, catchable rejection carrying the real error,
-   * and the replacement timeout below is pre-observed, so it can never reject unhandled.
-   * */
-  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+  Parameters<typeof renderToStreamOrig>[1]
+> = async (resolver, { headerTags = [], ...options } = {}) => {
+  const { component } = await resolver();
+  const html = await renderToStreamOrig(component, options);
 
-  const timeout = new Promise<never>((_, reject) => {
-    timeoutHandle = setTimeout(() => {
-      reject(new Error("SSR: solid render timed out"));
-    }, timeoutMs);
-  });
-
-  timeout.catch(() => {});
-
-  try {
-    return {
-      head: [...headerTags, generateHydrationScript()].join("\n"),
-      html: await Promise.race([
-        Promise.resolve().then(async () => {
-          const { component } = await resolver();
-          // typed as a stream handle, but resolving to the full html at runtime.
-          // renderToStringAsync itself races it the same way.
-          return renderToStreamOrig(
-            component,
-            options,
-          ) as unknown as Promise<string>;
-        }),
-        timeout,
-      ]),
-    };
-  } finally {
-    clearTimeout(timeoutHandle);
-  }
+  return {
+    head: [...headerTags, generateHydrationScript()].join("\n"),
+    html: html as string,
+  };
 };
 
 export const renderToStream: RenderToStreamWrapper<
@@ -118,35 +86,11 @@ export const renderToStream: RenderToStreamWrapper<
   Parameters<typeof renderToStreamOrig>[1]
 > = async (resolver, { headerTags = [], ...options } = {}) => {
   const { component } = await resolver();
-
-  let shellResolve!: () => void;
-
-  const shellReady = new Promise<void>((resolve) => {
-    shellResolve = resolve;
-  });
-
-  const stream = renderToStreamOrig(component, {
-    ...options,
-    onCompleteShell(info) {
-      options.onCompleteShell?.(info);
-      shellResolve();
-    },
-  });
-
-  const { readable, writable } = new TransformStream<string, string>();
-
-  /**
-   * On failure, pipeTo aborts the writable, which errors the readable side
-   * and surfaces the error to the stream consumer;
-   * catching here only keeps the rejection from escaping as an unhandled one.
-   * */
-  void Promise.resolve(stream.pipeTo(writable)).catch(() => {});
-
-  await shellReady;
+  const stream = renderToStreamOrig(component, options);
 
   return {
     head: [...headerTags, generateHydrationScript()].join("\n"),
-    html: readable,
+    html: stream.readable,
   };
 };
 

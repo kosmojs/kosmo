@@ -271,9 +271,9 @@ permission checks, analytics, or subscription state scoped to a route group.
 - **Avoid deep nesting without purpose.** Three or four levels is reasonable.
 Beyond that, consider whether the hierarchy reflects genuine UI structure or accidental complexity.
 - **Handle loading states explicitly.** Route loader data resolves before render in React,
-Vue, Svelte and MDX; Solid's `useLoaderData` wraps `createAsync` and returns a reactive accessor,
-so it still wants a `<Suspense>` fallback scoped to the data component.
-[Data&nbsp;Loaders](/frontend/data-loaders#solidjs-and-suspense).
+Vue, Svelte and MDX; Solid's `useLoaderData` returns a reactive accessor,
+so it still wants a `<Loading>` fallback scoped to the data component.
+[Data&nbsp;Loaders](/frontend/data-loaders#solid-and-loading).
 
 ## Common Pitfalls
 

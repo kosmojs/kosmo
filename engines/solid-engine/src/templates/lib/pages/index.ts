@@ -1,5 +1,5 @@
+import type { JSX } from "@solidjs/web";
 import { createErrorPageFactory } from "kosmojs/pages";
-import type { JSX } from "solid-js";
 
 export * from "{{ createImport 'libPages' 'base' }}";
 

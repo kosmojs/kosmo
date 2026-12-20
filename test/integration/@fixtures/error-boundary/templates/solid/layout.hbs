@@ -1,11 +1,11 @@
-import { ErrorBoundary, type ParentProps } from "solid-js";
+import { Errored, type ParentProps } from "solid-js";
 
 export default function Layout(props: ParentProps) {
   return (
-    <ErrorBoundary
+    <Errored
       fallback={<div data-boundary>{"{{BOUNDARY_MESSAGE}}"}</div>}
     >
       {props.children}
-    </ErrorBoundary>
+    </Errored>
   );
 }

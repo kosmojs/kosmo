@@ -500,7 +500,7 @@ and the shell is everything outside Suspense boundaries.
 A failed loader fetch falls back, and so does a throw outside any Suspense boundary.
 - **Vue** - route loaders run before the render, so a failed loader fetch falls back.
 The render itself streams, so a component that throws while rendering is past the shell.
-- **Solid** renders lazily: its queries run as the page streams, past the shell.
+- **Solid** renders lazily: its async reads run as the page streams, past the shell.
 
 Past the shell, the status line, headers, and opening HTML are already on the wire -
 there is no response left to replace, and no server-side fallback is possible.
@@ -514,8 +514,8 @@ so a streamed route must handle it inside the page itself:
     - React contains the failure through the enclosing Suspense boundary:
     the stream survives, the server emits the suspense fallback, and the client retries the subtree,
     where an error boundary takes over (React never renders error boundary fallback HTML on the server);
-    - Solid serializes resource errors into the stream and rethrows them during client hydration,
-    where an `ErrorBoundary` catches them;
+    - Solid serializes async read errors into the stream and rethrows them during client hydration,
+    where an `<Errored>` boundary catches them;
     - Vue has no streaming-side equivalent: `onErrorCaptured` can stop an error from propagating,
     which keeps the stream alive, but no fallback is rendered in that same server pass -
     the failed subtree is simply absent until the boundary takes over on the client.
@@ -618,7 +618,7 @@ If it arrives empty, the render was skipped or it fell back to CSR.
 and silently serves the CSR shell - the page still "works",
 so the terminal is where the failure shows up.
 - **Isolate browser-only code.** `window`/`document` access during render is the most
-common SSR-only crash. Move it into an effect (`useEffect`/`onMounted`) or guard it
+common SSR-only crash. Move it into an effect (`useEffect`/`onSettled`) or guard it
 with `typeof window !== "undefined"`.
 - **Reach for a string render first.** If a route misbehaves only when streamed,
 drop it back to `"string"` in [renderMode](#selecting-the-render-mode)
@@ -762,7 +762,7 @@ Cleaner codebases, straightforward maintenance.
 ## Technical Considerations
 
 - **Browser APIs unavailable during SSR.** Code executing server-side cannot access `window`, `document`, or browser-exclusive APIs.
-- **Coordinate async data loading.** Suspense and resources work in SSR contexts,
+- **Coordinate async data loading.** Async computations and loading boundaries work in SSR contexts,
 but complex async patterns require careful attention to ensure data is ready before rendering.
 - **Bundle size still matters.** In SSR, initial bundle size affects server memory and startup time.
 The hydration bundle still downloads to clients, so optimization remains important.

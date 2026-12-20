@@ -1,4 +1,9 @@
-import { type RouteDefinition, Router } from "@solidjs/router";
+import {
+  createRouter,
+  intentPreload,
+  type RouteDefinition,
+} from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import {
   createPathMatcher,
   join,
@@ -12,7 +17,7 @@ import {
   maybeRedirect,
   resolveModule,
 } from "kosmojs/pages";
-import type { JSX, ParentComponent } from "solid-js";
+import type { ParentComponent } from "solid-js";
 
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 
@@ -34,11 +39,14 @@ const collectRouteAssets = (
       collected.push({ name: info.name, assetsLoader: info.assetsLoader });
     }
 
-    if (route.children) {
-      const children = Array.isArray(route.children)
-        ? route.children
-        : [route.children];
-      collectRouteAssets(children, collected);
+    if (Array.isArray(route.children)) {
+      collectRouteAssets(route.children, collected);
+    } else if (
+      route.children &&
+      typeof route.children !== "function" &&
+      "path" in route.children
+    ) {
+      collectRouteAssets([route.children], collected);
     }
   }
 
@@ -80,11 +88,17 @@ export const createRouters = (
   clientRouter: () => RouterFactoryReturn<JSX.Element>;
   serverRouter: (url: URL) => RouterFactoryReturn<Promise<() => JSX.Element>>;
 } => {
+  const Root = app;
+
+  const Router = createRouter({
+    routes,
+    base,
+    preloadLinks: intentPreload(),
+  });
+
   const clientRouter = () => {
     const component = (
-      <Router root={app} base={base}>
-        {routes}
-      </Router>
+      <Router>{(routeProps) => <Root>{routeProps.children}</Root>}</Router>
     );
     return { component };
   };
@@ -94,12 +108,11 @@ export const createRouters = (
 
     const component = () => {
       return (
-        <Router root={app} base={base} url={url.pathname + url.search}>
-          {routes}
+        <Router url={url.pathname + url.search}>
+          {(routeProps) => <Root>{routeProps.children}</Root>}
         </Router>
       );
     };
-
     return { component };
   };
 

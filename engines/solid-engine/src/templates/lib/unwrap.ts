@@ -1,3 +1,5 @@
-export type MaybeWrapped<T> = import("solid-js/store").Store<T> | T;
+import type { Store } from "solid-js";
 
-export { unwrap } from "solid-js/store";
+export type MaybeWrapped<T> = Store<T> | T;
+
+export { snapshot as unwrap } from "solid-js";

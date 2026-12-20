@@ -1,4 +1,4 @@
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useQuery } from "@tanstack/solid-query";
 import f from "_/fetch";
 
@@ -9,7 +9,7 @@ const queryOptions = () => ({
 
 export default function Page() {
   const query = useQuery(() => queryOptions());
-  return <Suspense>
-    <div data-ok>{query.data?.message}</div>
-  </Suspense>
+  return <Loading>
+    <div data-ok>{query.data.message}</div>
+  </Loading>
 }

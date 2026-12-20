@@ -8,7 +8,7 @@ head:
   - - meta
     - name: keywords
       content: >-
-        solidjs integration, react hooks, createAsync, preload, useLoaderData,
+        solidjs integration, react hooks, Loading boundary, preload, useLoaderData,
         fetch client integration, vue loader, svelte loader, mdx loader, typescript hooks,
         isomorphic fetch, ssr hydration, in-process fetch, suspense boundary, error boundary
 ---
@@ -64,16 +64,16 @@ export default function UserProfile() {
 == Solid
 ```tsx
 // pages/users/[id]/page.tsx
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useLoaderData } from "_/use";
 
 export default function UserProfile() {
   // Solid's hook returns a reactive accessor
   const user = useLoaderData<"users/[id]">();
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Loading fallback={<div>Loading...</div>}>
       <div>{user()?.name}</div>
-    </Suspense>
+    </Loading>
   );
 }
 ```
@@ -155,30 +155,30 @@ it fetches in the browser after hydration, like a plain CSR app.
 
 [Isomorphic clients&nbsp;›](/fetch/isomorphic-clients)
 
-## Suspense Is Your Responsibility
+## Loading Is Your Responsibility
 
-Solid's `useLoaderData` wraps `createAsync` internally, which suspends:
-it reports its pending state to the nearest `<Suspense>` boundary
-and propagates errors to the nearest `<ErrorBoundary>`.
+Solid's `useLoaderData` returns a reactive accessor that suspends:
+it reports its pending state to the nearest `<Loading>` boundary
+and propagates errors to the nearest `<Errored>` boundary.
 
 KosmoJS does not provide either for you - the seeded `App` boilerplate renders its children directly,
-deliberately not wrapping the app in `<Suspense>`, because one app-wide boundary is an anti-pattern:
+deliberately not wrapping the app in `<Loading>`, because one app-wide boundary is an anti-pattern:
 any pending fetch anywhere collapses the whole page to a single fallback
 and unrelated async work shares one loading state.
 
 Scope the boundary to the data component or a sensible subtree yourself:
 
 ```tsx [SolidJS]
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useLoaderData } from "_/use";
 
 export default function UserProfile() {
   const user = useLoaderData<"users/[id]">();
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Loading fallback={<div>Loading...</div>}>
       <div>{user()?.name}</div>
-    </Suspense>
+    </Loading>
   );
 }
 ```
@@ -192,4 +192,4 @@ so only Solid needs a boundary in the common case.
 Wrapping the whole app in one boundary does work if you accept the tradeoff -
 it is your call, not a default KosmoJS makes for you.
 
-See [Data&nbsp;Loaders](/frontend/data-loaders#solidjs-and-suspense) for the full breakdown.
+See [Data&nbsp;Loaders](/frontend/data-loaders#solid-and-loading) for the full breakdown.

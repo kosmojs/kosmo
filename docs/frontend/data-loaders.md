@@ -99,16 +99,16 @@ export default function Page() {
 == Solid
 ```tsx
 // pages/users/data/page.tsx
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useLoaderData } from "_/use";
 
 export default function Page() {
   // Solid's hook returns a reactive accessor
   const data = useLoaderData<"users/data">();
   return (
-    <Suspense fallback={<Spinner />}>
+    <Loading fallback={<Spinner />}>
       <UserList users={data()?.users} />
-    </Suspense>
+    </Loading>
   );
 }
 ```
@@ -280,26 +280,27 @@ not in the layout.
 
 [Details&nbsp;›](/frontend/layouts#data-loading-in-layouts)
 
-## Solid and Suspense
+## Solid and Loading
 
 Solid's `useLoaderData` returns a Solid **accessor** - read it as `data()` in markup
 or a tracked scope. Reading it suspends while the route loader resolves,
-so a data-reading component needs a `<Suspense>` boundary above it.
+so a data-reading component needs a `<Loading>` boundary above it. Loader failures
+propagate to the nearest `<Errored>` boundary.
 
-KosmoJS does not ship an app-wide `<Suspense>` boundary - scope it to the data component
+KosmoJS does not ship an app-wide `<Loading>` boundary - scope it to the data component
 or a sensible subtree yourself:
 
 ```tsx
 // SolidJS
-import { Suspense } from "solid-js";
+import { Loading } from "solid-js";
 import { useLoaderData } from "_/use";
 
 export default function Page() {
   const data = useLoaderData<"users/data">();
   return (
-    <Suspense fallback={<Spinner />}>
+    <Loading fallback={<Spinner />}>
       <UserList users={data()?.users} />
-    </Suspense>
+    </Loading>
   );
 }
 ```

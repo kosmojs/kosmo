@@ -1367,7 +1367,7 @@ The framework's Vite plugin is inserted for you - don't add the plugin yourself,
 [Details&nbsp;›](/essentials/config#the-shape)
 
 ### What `jsxImportSource` does each framework need?
-React `"react"`, SolidJS `"solid-js"`, Vue `"vue"` (only when using JSX), MDX `"preact"`.
+React `"react"`, Solid `"@solidjs/web"`, Vue `"vue"` (only when using JSX), MDX `"preact"`.
 Mixing frameworks needs per-folder tsconfig - KosmoJS derives a `tsconfig.json`
 per folder in `var/lib/` for your folder's `tsconfig.json` to extend from.
 [Details&nbsp;›](/frontend/intro#typescript-configuration)
@@ -1501,20 +1501,20 @@ export default defineRoute<"users/data">({
 
 - React: the route loader runs on initial load, link hover and navigation start;
 `useLoaderData` reads the typed result with no duplicate request.
-- SolidJS: `useLoaderData` returns a reactive accessor and suspends while the route loader resolves;
-the page reads `data()` inside a `<Suspense>` boundary.
+- Solid: `useLoaderData` returns a reactive accessor and suspends while the route loader resolves;
+the page reads `data()` inside a `<Loading>` boundary.
 - Vue, Svelte, MDX: the route loader runs before render,
 and the page reads the result with the same `useLoaderData()` hook.
 
 [Details&nbsp;›](/frontend/data-loaders)
 
-### Do I need a Suspense boundary for data fetching?
-For SolidJS, yes - `useLoaderData` wraps `createAsync` internally, which suspends,
-reporting pending state to the nearest `<Suspense>` and errors to the nearest `<ErrorBoundary>`;
+### Do I need an async boundary for data fetching?
+For Solid, yes - `useLoaderData` returns a reactive accessor that suspends,
+reporting pending state to the nearest `<Loading>` and errors to the nearest `<Errored>`;
 read the returned accessor as `data()`.
 
 KosmoJS ships no boundary: the seeded `App` renders children directly, on purpose -
-one app-wide `<Suspense>` is an anti-pattern.
+one app-wide `<Loading>` is an anti-pattern.
 Scope a boundary to the data component or a subtree yourself.
 
 React, Vue, Svelte, and MDX loaders resolve before render and don't suspend,
@@ -1522,7 +1522,7 @@ so they need none unless you reach for something like `React.lazy`, `use()`,
 or an async `<script setup>`.
 
 Wrapping the whole app works if you accept the tradeoff - your call, not a default.
-[Details&nbsp;›](/frontend/data-loaders#solidjs-and-suspense)
+[Details&nbsp;›](/frontend/data-loaders#solid-and-loading)
 
 ## Frontend: Testing
 
@@ -2261,7 +2261,7 @@ Pages read its typed result with `useLoaderData` from `_/use`.
 
 ### Is there loader caching / staleness / `loaderDeps`?
 No built-in loader cache - React/Solid reuse the in-flight/cached result for that navigation;
-Solid's `useLoaderData` wraps `createAsync` internally.
+Solid's `useLoaderData` derives from an async memo.
 For real caching, enable TanStack Query (a first-class option).
 [Details&nbsp;›](/frontend/tanstack-query)
 

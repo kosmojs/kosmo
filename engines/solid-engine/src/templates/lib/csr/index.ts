@@ -1,7 +1,7 @@
+import type { JSX } from "@solidjs/web";
+import { hydrate as hydrateOrig, render } from "@solidjs/web";
 import type { RouterFactoryReturn } from "kosmojs";
 import { clientRenderFactory } from "kosmojs/pages";
-import type { JSX } from "solid-js";
-import { hydrate as hydrateOrig, render } from "solid-js/web";
 
 export const hydrate = async (
   resolver: () => RouterFactoryReturn<JSX.Element>,

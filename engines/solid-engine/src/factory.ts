@@ -1,5 +1,5 @@
+import solidPlugin from "@solidjs/vite-plugin";
 import { defaults, type ResolvedEntry } from "kosmojs";
-import vitePlugin from "vite-plugin-solid";
 
 import {
   createPageErrorPath,
@@ -115,12 +115,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
   return {
     viteConfig() {
       const defaultPlugin = () => {
-        return vitePlugin({
+        return solidPlugin({
           ...(sourceFolder.engines.some((e) => e.meta.slot === "ssr")
-            ? {
-                ssr: true,
-                solid: { hydratable: true },
-              }
+            ? { ssr: true }
             : {}),
         });
       };
@@ -131,7 +128,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
           : {};
 
       return {
-        oxc: { jsx: { importSource: "solid-js" } },
+        oxc: { jsx: { importSource: "@solidjs/web" } },
         plugins: [plugin],
       };
     },

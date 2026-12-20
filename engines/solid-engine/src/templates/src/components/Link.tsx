@@ -1,25 +1,25 @@
-import { A, type AnchorProps } from "@solidjs/router";
-import { type JSXElement, splitProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { omit } from "solid-js";
 
 import { pageRouteMap, type LinkProps } from "{{ createImport 'libCore' }}";
+
+type AnchorProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
 
 export default function Link(
   props: Omit<AnchorProps, "href"> & {
     to: LinkProps;
     query?: Record<string | number, unknown>;
-    children: JSXElement;
+    children: JSX.Element;
   },
 ) {
-  const [knownProps, restProps] = splitProps(props, [
-    "to",
-    "query",
-    "children",
-  ]);
-
   const href = () => {
-    const [key, ...params] = knownProps.to;
-    return pageRouteMap[key]?.path(params as never, knownProps.query, { prefix: false });
+    const [key, ...params] = props.to;
+    return pageRouteMap[key]?.path(params as never, props.query);
   };
 
-  return <A {...{ ...restProps, href: href() }}>{knownProps.children}</A>;
+  return (
+    <a {...omit(props, "to", "query", "children")} href={href()}>
+      {props.children}
+    </a>
+  );
 }

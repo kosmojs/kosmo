@@ -71,7 +71,7 @@ Each framework provides its own boundary; mount it where you want failures to be
 (usually the layout, so it wraps every page):
 
 - **React** - an error boundary component (a class boundary or `react-error-boundary`).
-- **Solid** - `<ErrorBoundary fallback={...}>` from `solid-js` around the layout's content.
+- **Solid** - `<Errored fallback={...}>` from `solid-js` around the layout's content.
 - **Vue** - a wrapper using `onErrorCaptured`, or `app.config.errorHandler` globally.
 - **Svelte** - `<svelte:boundary>` where available, otherwise handle at the data/load layer.
 - **MDX** - renders through Preact, so it uses a Preact boundary (`useErrorBoundary` from `preact/hooks`).
@@ -103,20 +103,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 == Solid
 ```tsx
 // Solid: pages/dashboard/layout.tsx
-import { ErrorBoundary, type ParentProps } from "solid-js";
+import { Errored, type ParentProps } from "solid-js";
 
 export default function Layout(props: ParentProps) {
   return (
-    <ErrorBoundary
+    <Errored
       fallback={(error, reset) => (
         <div role="alert">
-          <p>Something went wrong: {String(error.message ?? error)}</p>
+          <p>Something went wrong: {String(error().message ?? error())}</p>
           <button onClick={reset}>Try again</button>
         </div>
       )}
     >
       {props.children}
-    </ErrorBoundary>
+    </Errored>
   );
 }
 ```

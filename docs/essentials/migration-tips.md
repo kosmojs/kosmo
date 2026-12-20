@@ -119,17 +119,17 @@ Build it with client-side modal state, or your router's modal patterns.
 - **`error.tsx`** has a direct counterpart: an [`error.<ext>`](/frontend/validation/errors)
 file in the route folder renders data-layer failures (`ValidationError`, `FetchError`, `HTTPError`)
 for that route and its descendants. Render errors still use each framework's own boundary.
-- **`loading.tsx`** has no per-route file. Use the framework's Suspense or loading UI at the
+- **`loading.tsx`** has no per-route file. Use the framework's Loading/Suspense or loading UI at the
 layout or [app.*](/frontend/layouts#global-layout-via-app-file) level.
 - **`not-found.tsx`** maps to a single [pages/404.*](/frontend/error-pages) component for unmatched routes.
 
 Backend errors are separate and centralize in [api/errors.ts](/backend/error-handling).
 
-::: tip Suspense is your responsibility
-KosmoJS ships no `<Suspense>` boundary on purpose -
+::: tip Async boundaries are your responsibility
+KosmoJS ships no app-wide loading boundary on purpose -
 one app-wide boundary collapses the whole page to a single fallback.
-Scope it yourself.
-[Details&nbsp;›](/frontend/data-loaders#solidjs-and-suspense)
+Scope it yourself (Solid uses `<Loading>` and `<Errored>`).
+[Details&nbsp;›](/frontend/data-loaders#solid-and-loading)
 :::
 
 ### Nested layouts, and do they persist state?

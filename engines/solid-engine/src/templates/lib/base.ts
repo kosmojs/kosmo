@@ -1,4 +1,5 @@
 import type { RoutePreloadFuncArgs } from "@solidjs/router";
+import { isServer } from "@solidjs/web";
 import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
 import { parseSearchParams } from "kosmojs";
 import {
@@ -8,16 +9,15 @@ import {
   validatePage,
 } from "kosmojs/pages";
 import { type Accessor, createContext, useContext } from "solid-js";
-import { isServer } from "solid-js/web";
 
 /**
  * The page's validation schema, provided by the page wrapper.
  * Hooks read it synchronously to coerce already-validated values.
  * Layouts get no provider, so their hooks see raw router values.
  * */
-export const PageSchemaContext = createContext<
-  PageValidationSchemas | undefined
->(undefined);
+export const PageSchemaContext = createContext<PageValidationSchemas | null>(
+  null,
+);
 
 export const usePageSchema = () => {
   return useContext(PageSchemaContext);
@@ -25,38 +25,17 @@ export const usePageSchema = () => {
 
 /**
  * The current route's loader data source, provided by the route wrapper.
- * `useLoaderData` wraps it with `createAsync` and returns a reactive accessor.
+ * `useLoaderData` returns it as a reactive accessor.
  * */
-export const LoaderDataContext = createContext<Accessor<unknown> | undefined>(
-  undefined,
-);
+export const LoaderDataContext = createContext<Accessor<unknown> | null>(null);
 
 /**
- * The current route's data error state, provided by the page data handler.
- * PageError uses it to swap the page for the route's error file and dismiss it.
- * The dismissed flag resets when the data source refreshes for new params/query.
- * */
-export type RouteDataErrorState = {
-  error: Accessor<unknown>;
-  dismissed: Accessor<boolean>;
-  dismiss: () => void;
-};
-
-export const RouteDataErrorContext = createContext<
-  RouteDataErrorState | undefined
->(undefined);
-
-export const useRouteDataError = () => {
-  return useContext(RouteDataErrorContext);
-};
-
-/**
- * The current route's validation schema resource, provided by the page data handler.
+ * The current route's validation schema source, provided by the page data handler.
  * PageSchema reads it to provide the schema context for hook coercion.
  * */
-export const RouteDataSchemaContext = createContext<
-  Accessor<PageValidationSchemas | undefined> | undefined
->(undefined);
+export const RouteDataSchemaContext = createContext<Accessor<
+  PageValidationSchemas | undefined
+> | null>(null);
 
 export const useRouteDataSchema = () => {
   return useContext(RouteDataSchemaContext);
@@ -136,7 +115,7 @@ export const loaderFactory = () => {
        * but only observes it when the page reads it.
        * A page that never reads `data` leaves a rejection unhandled - fatal to the SSR process.
        * Pre-observing keeps the rejection from escaping here
-       * while the promise keeps rejecting for consumers that do read it (`createAsync`, ...).
+       * while the promise keeps rejecting for consumers that do read it.
        * */
       result.catch(() => {});
 

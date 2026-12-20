@@ -39,8 +39,8 @@
     "kosmojs": "workspace:^",
     "path-to-regexp": "^8.4.2",
     "semver": "^7.8.6",
+    "@solidjs/vite-plugin": "^3.0.1",
     "vite": "^8.4.2",
-    "vite-plugin-solid": "^2.11.17",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

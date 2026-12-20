@@ -8,11 +8,12 @@ export default defineEngine({
     name: "SolidJS",
     slot: "frontend",
     jsx: "preserve",
-    jsxImportSource: "solid-js",
+    jsxImportSource: "@solidjs/web",
   },
   dependencies({ frontend }) {
     return {
       "solid-js": self.devDependencies["solid-js"],
+      "@solidjs/web": self.devDependencies["@solidjs/web"],
       "@solidjs/router": self.devDependencies["@solidjs/router"],
       ...(frontend?.tanstack?.query
         ? {

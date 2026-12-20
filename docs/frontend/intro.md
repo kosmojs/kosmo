@@ -107,7 +107,7 @@ configuration. Each framework has its own JSX import source requirement:
 | Framework | `jsxImportSource` |
 |-----------|-------------------|
 | React | `"react"` |
-| Solid | `"solid-js"` |
+| Solid | `"@solidjs/web"` |
 | Vue | `"vue"` *(only when using JSX)* |
 | Svelte | n/a *(no JSX - compiled from `.svelte`)* |
 | MDX | `"preact"` |

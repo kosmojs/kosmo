@@ -451,7 +451,7 @@ if (root) {
 Under the hood:
 
 - React uses `createRoot`/`hydrateRoot` from `react-dom/client`.
-- SolidJS uses `render`/`hydrate` from `solid-js/web`.
+- SolidJS uses `render`/`hydrate` from `@solidjs/web`.
 - Vue constructs separate app instances via `createApp` and `createSSRApp`.
 - Svelte uses `mount`/`hydrate` from `svelte`.
 - MDX uses `render`/`hydrate` from `preact`.

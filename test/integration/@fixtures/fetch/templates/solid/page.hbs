@@ -1,5 +1,5 @@
-import { Suspense } from "solid-js";
-import { query, createAsync } from "@solidjs/router";
+import { Loading, createMemo } from "solid-js";
+import { query } from "@solidjs/router";
 import f from "_/fetch";
 import { formDataFactory } from "_/@testUtils";
 
@@ -15,8 +15,8 @@ const loader = () => {
 const getData = query(loader, "{{route}}:{{loaderHash}}");
 
 export default function Page() {
-  const data = createAsync(() => getData());
-  return <Suspense>
+  const data = createMemo(() => getData());
+  return <Loading>
     <div id="page-data">{JSON.stringify(data())}</div>
-  </Suspense>
+  </Loading>
 }

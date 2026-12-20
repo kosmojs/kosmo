@@ -37,7 +37,7 @@ const usePageValues = () => {
    * query and schema changes without a manual snapshot cache.
    * */
   return createMemo<ReturnType<typeof coercePageData>>(() => {
-    return coercePageData(schema, {
+    return coercePageData(schema ?? undefined, {
       params: { ...params },
       query: parseSearchParams(location.search),
     });

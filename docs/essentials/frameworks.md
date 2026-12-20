@@ -45,10 +45,10 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 | Error file | `error.tsx` | `error.tsx` | `error.vue` | `error.svelte` | `error.mdx` |
 | [Page validation](/frontend/validation/intro) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Renders children with | `<Outlet/>` | `props.children` | `<RouterView/>` | `{@render children()}` | `props.children` |
-| `jsxImportSource` | `react` | `solid-js` | `vue` *(JSX only)* | n/a | `preact` |
+| `jsxImportSource` | `react` | `@solidjs/web` | `vue` *(JSX only)* | n/a | `preact` |
 | Loader definition | `defineRoute` `load` in `index.ts` (API route name or function) | same | same | same | same |
 | Reading loaded data | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, accessor)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, untyped)* |
-| Needs `<Suspense>` | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Needs `<Loading>` | ❌ | ✅ | ❌ | ❌ | ❌ |
 | [Client-side navigation](/frontend/link-navigation#client-side-navigation) | react-router | @solidjs/router | vue-router | Navigation API | Navigation API |
 | [_/use module](/frontend/hooks) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`_/use` `useParams` / `useSearchParams`](/frontend/hooks#useparams) | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -61,11 +61,11 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 
 ### Reading the exceptions
 
-- **SolidJS is the only frontend that needs a `<Suspense>` boundary** in the common case.
-Its `useLoaderData` wraps `createAsync` and returns a reactive accessor, so it suspends;
+- **SolidJS is the only frontend that needs a `<Loading>` boundary** in the common case.
+Its `useLoaderData` returns a reactive accessor, so it suspends;
 the other frameworks' loaders resolve before render.
 KosmoJS ships no boundary for you - scoping it is your call.
-[Why&nbsp;›](/frontend/data-loaders#solidjs-and-suspense)
+[Why&nbsp;›](/frontend/data-loaders#solid-and-loading)
 - **Svelte and MDX render to strings only.** They implement `renderToString` but not `renderToStream`,
 and their folders don't accept the streaming [renderMode](/frontend/server-side-render#selecting-the-render-mode).
 - **MDX has no TypeScript**, and no TanStack Query support;

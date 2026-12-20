@@ -262,7 +262,7 @@ export default function Page() {
 | | Where the loader lives | Read it with | Notes |
 |---|---|---|---|
 | React | route `index.ts` | `useLoaderData` from `_/use` | Runs on initial load, link hover and navigation start |
-| Solid | route `index.ts` | `useLoaderData` from `_/use` | Returns a reactive accessor; needs `<Suspense>` |
+| Solid | route `index.ts` | `useLoaderData` from `_/use` | Returns a reactive accessor; needs `<Loading>` |
 | Vue | route `index.ts` | `useLoaderData` from `_/use` | Runs in a navigation guard, before render |
 | Svelte | route `index.ts` | `useLoaderData` from `_/use` | Readable in markup; works the same as every other framework |
 | MDX | route `index.ts` | `useLoaderData` from `_/use` | Runs before render; `.mdx` calls it untyped |

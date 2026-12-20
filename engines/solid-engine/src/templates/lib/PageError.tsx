@@ -4,12 +4,26 @@ import {
   useParams,
 } from "@solidjs/router";
 import { isOperationalError, parseSearchParams } from "kosmojs";
-import { type Component, createMemo, ErrorBoundary, Show } from "solid-js";
+import {
+  type Accessor,
+  type Component,
+  Errored,
+  Loading,
+  useContext,
+} from "solid-js";
 
-import { useRouteDataError } from "./base";
+import { LoaderDataContext } from "./base";
 
 import { handledErrors } from "{{ createImport 'lib' 'ssr/errors' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+
+/**
+ * Observes the page loader data so a rejection reaches the route's error file
+ * even when the page component never reads `useLoaderData`.
+ * */
+const DataProbe = (props: { data: Accessor<unknown> }) => {
+  return <>{props.data() === undefined ? null : null}</>;
+};
 
 /**
  * A route-level error boundary that renders the nearest `error.<ext>`.
@@ -25,7 +39,7 @@ export const withOperationalErrorBoundary = (
   return function PageErrorBoundary(props: RouteSectionProps) {
     const params = useParams();
     const location = useLocation();
-    const routeData = useRouteDataError();
+    const routeData = useContext(LoaderDataContext);
 
     const fallback = (error: unknown, reset: () => void) => {
       // biome-ignore lint/suspicious/noExplicitAny: error pages are user components with framework-specific props
@@ -58,31 +72,15 @@ export const withOperationalErrorBoundary = (
       );
     };
 
-    /**
-     * The page must render while its route data is still pending,
-     * otherwise a redirect discovered during render misses the SSR shell.
-     * So a rejected preload cannot surface through Suspense -
-     * and the page may never read that promise at all.
-     * `routeError` turns that rejection into a render decision:
-     * show the route's error file, unless its `reset` dismissed it.
-     * */
-    const routeError = createMemo(() => {
-      return routeData?.dismissed()
-        ? undefined
-        : (routeData?.error() ?? undefined);
-    });
-
     return (
-      <Show
-        when={routeError()}
-        fallback={
-          <ErrorBoundary fallback={fallback}>
-            <Page {...props} />
-          </ErrorBoundary>
-        }
-      >
-        {(error) => fallback(error(), () => routeData?.dismiss())}
-      </Show>
+      <Errored fallback={(error, reset) => fallback(error(), reset)}>
+        {routeData && (
+          <Loading fallback={null}>
+            <DataProbe data={routeData} />
+          </Loading>
+        )}
+        <Page {...props} />
+      </Errored>
     );
   };
 };

@@ -3,21 +3,14 @@ import {
   useLocation,
   useParams,
 } from "@solidjs/router";
+import { isServer } from "@solidjs/web";
 import type { MaybeLoader, PageAssets, PageValidationSchemas } from "kosmojs";
 import { resolveModule } from "kosmojs/pages";
-import {
-  type Component,
-  createMemo,
-  createResource,
-  createSignal,
-  untrack,
-} from "solid-js";
-import { isServer } from "solid-js/web";
+import { type Accessor, type Component, createMemo, untrack } from "solid-js";
 
 import {
   LoaderDataContext,
   loadRouteData,
-  RouteDataErrorContext,
   RouteDataSchemaContext,
 } from "./base";
 
@@ -32,10 +25,9 @@ type RouteSource = {
  * Page route data handler shared by the error boundary and schema wrapper.
  *
  * Owns:
- * - the validation schema resource for hook coercion (PageSchema consumes it)
- * - the single loader-data resource for the route (useLoaderData consumes it)
+ * - the validation schema source for hook coercion (PageSchema consumes it)
+ * - the single loader-data source for the route (useLoaderData consumes it)
  * - the reactive source that reruns the loader on same-route param/query changes
- * - the route data error accessor (PageError consumes it)
  * */
 export const withPageData = (
   routeId: string,
@@ -47,30 +39,29 @@ export const withPageData = (
     const location = useLocation();
 
     /**
-     * On the server the schema is imported statically and resolved synchronously,
-     * so a resource would serialize the schema's validator functions into hydration data -
-     * keep it as a plain synchronous accessor there.
+     * On the server the schema is imported statically and resolved synchronously.
+     * Keep it as a plain synchronous accessor there so validator functions are
+     * not serialized into hydration data.
      * */
-    const [schema] = isServer
-      ? [
-          () => {
-            const loaded = resolveModule(assetsLoader);
-            if (loaded instanceof Promise) {
-              throw new Error(
-                `Page assets loader for "${routeId}" must be synchronous on the server`,
-              );
-            }
-            return loaded.validationSchemas;
-          },
-        ]
-      : createResource(
-          () => assetsLoader,
-          async (loader: MaybeLoader<PageAssets>) => {
-            const assets = await resolveModule(loader);
+    const schema = createMemo<PageValidationSchemas>(
+      () => {
+        const loaded = resolveModule(assetsLoader);
+
+        if (loaded instanceof Promise) {
+          if (isServer) {
+            throw new Error(
+              `Page assets loader for "${routeId}" must be synchronous on the server`,
+            );
+          }
+          return loaded.then((assets) => {
             return assets.validationSchemas;
-          },
-          { name: `schema:${routeId}` },
-        );
+          }) as never;
+        }
+
+        return loaded.validationSchemas;
+      },
+      { transparent: true },
+    );
 
     const readSource = (): RouteSource => {
       return {
@@ -87,45 +78,36 @@ export const withPageData = (
      * later computations return the new source object for changed params/path/search.
      * */
     const initialSource = untrack(readSource);
+    let initial = true;
 
-    const source = createMemo<RouteSource, RouteSource | undefined>((prev) => {
+    const source = createMemo<RouteSource>(() => {
       const next = readSource();
-      return prev === undefined ? initialSource : next;
-    }, undefined);
+      if (initial) {
+        initial = false;
+        return initialSource;
+      }
+      return next;
+    });
 
-    const [dismissed, setDismissed] = createSignal(false);
-
-    const [data] = createResource(
-      source,
-      (input) => {
-        if (input === initialSource) {
-          return props.data;
-        }
-        setDismissed(false);
-        return loadRouteData(assetsLoader, {
-          params: input.params,
-          location: { search: input.search },
-        });
-      },
-      { name: `loader:${routeId}` },
-    );
-
-    const errorState = {
-      error: () => data.error,
-      dismissed,
-      dismiss: () => setDismissed(true),
-    };
+    const data = createMemo(() => {
+      const input = source();
+      if (input === initialSource) {
+        return props.data;
+      }
+      return loadRouteData(assetsLoader, {
+        params: input.params,
+        location: { search: input.search },
+      });
+    });
 
     return (
-      <LoaderDataContext.Provider value={data}>
-        <RouteDataErrorContext.Provider value={errorState}>
-          <RouteDataSchemaContext.Provider
-            value={schema as unknown as () => PageValidationSchemas | undefined}
-          >
-            <Page {...props} />
-          </RouteDataSchemaContext.Provider>
-        </RouteDataErrorContext.Provider>
-      </LoaderDataContext.Provider>
+      <LoaderDataContext value={data}>
+        <RouteDataSchemaContext
+          value={schema as Accessor<PageValidationSchemas | undefined>}
+        >
+          <Page {...props} />
+        </RouteDataSchemaContext>
+      </LoaderDataContext>
     );
   };
 };

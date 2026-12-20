@@ -1,6 +1,6 @@
 {
   "extends": "tsconfig/kosmo.json",
   "compilerOptions": {
-    "jsxImportSource": "solid-js"
+    "jsxImportSource": "@solidjs/web"
   }
 }

@@ -276,7 +276,7 @@ export default errorPageFactory((props) => {
 The page contract is validated in the route preload wrapper,
 before the route's `load` in `index.ts` runs.
 
-The `<ErrorBoundary>` observes the route data promise,
+The `<Errored>` boundary observes the route data promise,
 so the error file renders even when the page never reads loader data.
 
 `useParams()` / `useSearchParams()` only coerce the already-validated page values.
@@ -402,7 +402,7 @@ An asynchronous loader failure follows the same framework rules:
 
 - Vue's loader guard records operational failures for the route wrapper.
 - Svelte's and MDX's routers record route loader failures alongside validation.
-- Solid's route error boundary observes the route data promise,
+- Solid's `<Errored>` boundary observes the route data promise,
 so a rejected loader renders the error file even when the page never reads its data.
 
 A rendering failure still follows the normal
