@@ -312,6 +312,24 @@ export const createTestGroups = (frontend: Frontend) => {
         });
       };
 
+      const expectLinkPreloadThenClickRedirects = async () => {
+        await withBrowserPage(async ({ page, url }) => {
+          await page.goto(url(HOME_ROUTE));
+
+          const link = page.getByText("go redirect");
+          await link.hover();
+          await link.focus();
+
+          // let any preload settle before following the link
+          await page.waitForTimeout(500);
+          expect(page.url()).toBe(url(HOME_ROUTE));
+
+          await link.click();
+          await page.waitForURL(url(TARGET_ROUTE));
+          await page.getByText(TARGET_MARKER).waitFor();
+        });
+      };
+
       const tests: Array<TestEntry> = [
         [
           "the redirect target renders",
@@ -379,6 +397,13 @@ export const createTestGroups = (frontend: Frontend) => {
           "preloading a link to a redirecting route does not navigate",
           async () => {
             await expectLinkPreloadStays();
+          },
+        ],
+
+        [
+          "a preloaded link to a redirecting route still redirects on click",
+          async () => {
+            await expectLinkPreloadThenClickRedirects();
           },
         ],
       ];
