@@ -7,7 +7,7 @@ import type {
 } from "kosmojs";
 import type { PluginOption } from "vite";
 
-import type { TypeboxValidationMessages } from "../typebox/types";
+import type { ValidationMessages } from "../typebox/types";
 import type { EngineSignature } from "./engines";
 
 type FrontendStack = keyof typeof FRONTENDS;
@@ -183,19 +183,27 @@ export type SSROptions = {
 
 export type TypeboxOptions = {
   /**
-   * Optional map of custom messages to override default validation messages.
-   * Allows to customize error text for i18n/l10n or project-specific wording.
+   * Localized validation messages and project wording.
    *
-   * Values are format strings compatible with `node:util.format`,
-   * allowing placeholders like `%s` or `%d` to interpolate parameters.
+   * Keys are language codes; each language maps validation message codes to
+   * format strings compatible with `node:util.format`, allowing placeholders
+   * like `%s` or `%d` to interpolate parameters.
+   * An empty language object uses every default message for that language.
+   *
+   * `default` is used when no cookie is present (default: "en").
+   * `cookie` names the cookie read on backend and frontend (default: "lang").
    *
    * @example
-   * validationMessages: {
-   *    STRING_MIN_LENGTH: "must be at least %d character%s long",
-   *    NUMBER_MULTIPLE_OF: "must be a multiple of %s",
+   * messages: {
+   *   en: {},
+   *   de: {
+   *     STRING_MIN_LENGTH: "muss mindestens %d Zeichen lang sein",
+   *   },
+   *   default: "en",
+   *   cookie: "lang",
    * }
    * */
-  validationMessages?: Partial<TypeboxValidationMessages>;
+  messages?: ValidationMessages;
 
   /**
    * Path to a file whose **default export** should be a map of type references.

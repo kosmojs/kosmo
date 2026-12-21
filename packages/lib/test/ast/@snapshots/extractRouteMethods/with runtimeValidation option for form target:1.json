@@ -4,7 +4,6 @@
     "validationDefinitions": [
       {
         "runtimeValidation": false,
-        "customErrors": {},
         "method": "POST",
         "target": "form",
         "schema": {

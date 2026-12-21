@@ -60,13 +60,19 @@ export const createValidationMiddleware = <T>(
       ) => {
         const method = ctx.metaparser.method();
 
+        const cookies = ctx.metaparser?.cookies?.() as
+          | Record<string, string>
+          | undefined;
+
+        const language = cookies ? { cookies } : undefined;
+
         const validate = (schema: ValidationSchema, value: unknown) => {
           if (typeof schema?.validate !== "function") {
             throw new Error(
               `${name}: malformed ${target} schema for ${method} - no validate()`,
             );
           }
-          schema.validate(value);
+          schema.validate(value, language);
         };
 
         if (target === "params") {
@@ -138,6 +144,12 @@ export const createValidationMiddleware = <T>(
       ) {
         const method = ctx.metaparser.method();
 
+        const cookies = ctx.metaparser?.cookies?.() as
+          | Record<string, string>
+          | undefined;
+
+        const language = cookies ? { cookies } : undefined;
+
         const variants =
           validationSchemas.response?.[method === "HEAD" ? "GET" : method] ||
           [];
@@ -147,7 +159,7 @@ export const createValidationMiddleware = <T>(
         }
 
         // options are the same for all variants
-        const { runtimeValidation, customErrors } = variants[0];
+        const { runtimeValidation } = variants[0];
 
         if (productionBuild) {
           // production build - skip if undefined or explicitly set to false
@@ -243,7 +255,7 @@ export const createValidationMiddleware = <T>(
                 : {
                     keyword: "Body",
                     path: `Variant #${i}`,
-                    message: bodySchema.errorMessage(response.body),
+                    message: bodySchema.errorMessage(response.body, language),
                   };
             },
           ];
@@ -274,7 +286,7 @@ export const createValidationMiddleware = <T>(
           "response",
           {
             errors,
-            errorMessage: customErrors?.error || errorMessage,
+            errorMessage,
             errorSummary,
             route: name,
             data: response,

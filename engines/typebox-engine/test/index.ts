@@ -23,7 +23,15 @@ export { defineRoute } from "@kosmojs/koa-engine/lib";
 
 export const sourceFolder: SourceFolder = {
   name: "test",
-  config: {},
+  config: {
+    validation: {
+      messages: {
+        de: {
+          STRING_MIN_LENGTH: "Mindestens %d Zeichen",
+        },
+      },
+    },
+  },
   engines: [coreEngine(), typeboxEngine()],
   envSources: [],
 };

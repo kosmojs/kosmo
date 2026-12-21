@@ -159,39 +159,4 @@ describe("extractRouteMethods", () => {
       }
     });
   }
-
-  for (const [target, schema] of [
-    ...validationTargetMap,
-    ["response", `[200, "json"]`],
-  ]) {
-    describe(`with error option for ${target} target`, () => {
-      for (const [i, val] of [
-        `{ error: "generic error", "error.id": "ID must be a number" }`,
-      ].entries()) {
-        test(val, async ({ task, expect }) => {
-          const defaultExport = extractDefaultExport(
-            parseSource(
-              `${task.id}.ts`,
-              `
-                export default defineRoute(({ POST }) => [
-                  POST<
-                    { ${target}: ${schema} },
-                    { ${target}: ${val} }
-                  >(),
-                ])
-              `,
-            ),
-          );
-
-          const methods = defaultExport
-            ? extractRouteMethods(route, defaultExport)
-            : [];
-
-          await expect(JSON.stringify(methods, null, 2)).toMatchFileSnapshot(
-            `@snapshots/extractRouteMethods/with error option for ${target} target:${i}.json`,
-          );
-        });
-      }
-    });
-  }
 });

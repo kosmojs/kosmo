@@ -6,7 +6,8 @@ description: >-
 head:
   - - meta
     - name: keywords
-      content: backend validation, request validation, response validation, params,
+      content: >-
+        backend validation, request validation, response validation, params,
         payload, query, headers, cookies, ctx.validated, ValidationError
 ---
 
@@ -70,4 +71,4 @@ The mechanics are not backend-specific:
 - [Payloads](/backend/validation/payload) - body and metadata targets.
 - [Responses](/backend/validation/response) - declared responses and production policy.
 - [Skip Validation](/backend/validation/skip-validation) - per-target runtime opt-out.
-- [Validation Errors](/backend/validation/error-handling) - `ValidationError` and custom messages.
+- [Validation Errors](/backend/validation/error-handling) - `ValidationError` and localized messages.

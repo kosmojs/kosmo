@@ -361,7 +361,39 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
   };
 
   return {
+    virtualModules() {
+      const { createImport } = pathResolver(projectSettings, sourceFolder);
+      return [
+        {
+          // The transport must differ between the browser and the SSR bundle
+          specifier: "virtual:kosmo/fetch-transport",
+          // `undefined` on the client, so fetch clients fall back to global fetch
+          csr: "export default undefined;",
+          // an in-process dispatch into the backend app on the server
+          ssr: `export { default } from "${createImport.lib(["fetch/transport"], { origin: "lib" })}";`,
+        },
+        {
+          specifier: "virtual:kosmo/backend-app",
+          csr: "export default undefined;",
+          ssr: backend
+            ? `export { default } from "${createImport.api(["app"], { origin: "lib" })}";`
+            : "export default undefined;",
+        },
+        {
+          // Route errors are recorded per server render, which only the SSR bundle has
+          specifier: "virtual:kosmo/ssr-errors",
+          csr: [
+            "export const reportRouteError = () => {};",
+            "export const reportHandledError = () => {};",
+            "export const reportRecoveredError = () => {};",
+          ].join("\n"),
+          ssr: `export * from "${createImport.lib(["ssr/errors"], { origin: "lib" })}";`,
+        },
+      ];
+    },
+
     seed,
+
     watch: async (entries, event) => {
       if (!event) {
         // initial run, cleanup assets
@@ -377,37 +409,6 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     build: async (entries) => {
       await cleanupAssets();
       await deployLibFiles(entries);
-    },
-
-    virtualModules() {
-      const { createImport } = pathResolver(projectSettings, sourceFolder);
-      return [
-        {
-          specifier: "virtual:kosmo/backend-app",
-          csr: "export default undefined;",
-          ssr: backend
-            ? `export { default } from "${createImport.api(["app"], { origin: "lib" })}";`
-            : "export default undefined;",
-        },
-        {
-          // The transport must differ between the browser and the SSR bundle
-          specifier: "virtual:kosmo/fetch-transport",
-          // `undefined` on the client, so fetch clients fall back to global fetch
-          csr: "export default undefined;",
-          // an in-process dispatch into the backend app on the server
-          ssr: `export { default } from "${createImport.lib(["fetch/transport"], { origin: "lib" })}";`,
-        },
-        {
-          // Route errors are recorded per server render, which only the SSR bundle has
-          specifier: "virtual:kosmo/ssr-errors",
-          csr: [
-            "export const reportRouteError = () => {};",
-            "export const reportHandledError = () => {};",
-            "export const reportRecoveredError = () => {};",
-          ].join("\n"),
-          ssr: `export * from "${createImport.lib(["ssr/errors"], { origin: "lib" })}";`,
-        },
-      ];
     },
   };
 });

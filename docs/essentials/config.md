@@ -471,10 +471,17 @@ For anything beyond on/off, pass an options object instead:
 
 ```ts
 validation: {
-  // override validation messages - node:util.format placeholders
-  validationMessages: {
-    STRING_MIN_LENGTH: "must be at least %d character%s long",
-    NUMBER_MULTIPLE_OF: "must be a multiple of %s",
+  // localized validation messages, keyed by language
+  messages: {
+    en: {
+      STRING_MIN_LENGTH: "must be at least %d character%s long",
+      NUMBER_MULTIPLE_OF: "must be a multiple of %s",
+    },
+    de: {
+      STRING_MIN_LENGTH: "muss mindestens %d Zeichen lang sein",
+    },
+    default: "en",
+    cookie: "lang",
   },
 
   // file whose default export maps custom TypeBox types
@@ -492,13 +499,56 @@ validation: {
 }
 ```
 
-- **`validationMessages`** is the place for i18n or project wording -
-it changes every message globally, unlike the per-field [custom error messages](/backend/validation/error-handling#custom-error-messages) you set on a handler.
+- **`messages`** is the place for localized validation messages and project wording -
+it changes every built-in validation message per source folder, backend and frontend alike.
 - **`refineTypeName`** renames `VRefine` if it collides with something in your codebase.
 The name is global and import-free either way. [Details&nbsp;›](/validation/refine)
 - **`settings.useAcceleration: false`** disables runtime code evaluation and falls back to dynamic checking;
 useful when a strict Content-Security-Policy forbids `unsafe-eval`.
 - **`settings.exactOptionalPropertyTypes: true`** aligns runtime check semantics with the TypeScript flag of the same name.
+
+### Validation messages
+
+`validation.messages` accepts:
+
+```ts
+Record<LangsUnion, MessagesObject> & {
+  default?: LangsUnion; // default: "en"
+  cookie?: string;      // default: "lang"
+}
+```
+
+It is optional. When omitted, it defaults to:
+
+```ts
+{
+  en: {}, // empty MessagesObject: every default English key
+  default: "en",
+  cookie: "lang",
+}
+```
+
+`LangsUnion` is the set of language codes KosmoJS ships language packs for.
+A `MessagesObject` maps validation message keys to wording overrides:
+an empty object (`{}`) uses all default keys for that language, and keys you provide replace only those defaults.
+Values use the same format placeholders as the defaults (for example `%d` and `%s`).
+
+KosmoJS provides a set of language packs. If your language is not in the list,
+open an issue or a pull request providing the pack.
+[Supported languages and usage&nbsp;›](/validation/localization)
+
+The `cookie` option names the cookie read for the user's selected language on **both the backend and the frontend**.
+Resolution is:
+
+1. the language in that cookie, when present and supported;
+2. otherwise `default`, when set;
+3. otherwise `en`.
+
+KosmoJS provides no i18n UX or language switcher - reading the cookie is the integration,
+while writing it is your application's job.
+
+KosmoJS does not provide general i18n functionality. Only validation messages are localized.
+Other errors remain in English; they are intended for development and should not be surfaced on user-facing pages.
 
 ## What the scaffolder writes
 

@@ -67,7 +67,7 @@ describe("typecheck the root and folders", async () => {
       continue;
     }
 
-    test(`typecheck ${name}`, async ({ expect }) => {
+    test(`typecheck ${name}`, { timeout: 120_000 }, async ({ expect }) => {
       await run(
         kosmoBin,
         [

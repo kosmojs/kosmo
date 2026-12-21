@@ -1091,12 +1091,33 @@ Nested field paths use arrow notation (`customer -> address -> city`) -
 match them with word-boundary regex to avoid false positives.
 [Details&nbsp;›](/backend/validation/error-handling#validationerror-properties)
 
-### How do I set custom per-field error messages?
-The second type argument to the handler accepts a per-target message set:
-an `error` fallback plus `"error.fieldName"` overrides (dot notation for nested fields,
-e.g. `"error.order.shipping.address"`).
-KosmoJS picks the most specific message; it appears in each entry's `message`.
-[Details&nbsp;›](/backend/validation/error-handling#custom-error-messages)
+### How do I translate validation messages?
+Set `validation.messages` in the folder's `kosmo.config.ts`.
+It maps language codes to `MessagesObject` overrides,
+with optional `default` (default: `"en"`) and `cookie` (default: `"lang"`):
+
+```ts
+validation: {
+  messages: {
+    en: {}, // all default English keys
+    de: { STRING_MIN_LENGTH: "muss mindestens %d Zeichen lang sein" },
+    default: "en",
+    cookie: "lang",
+  },
+}
+```
+
+An empty object uses all defaults for that language; keys you provide override only those defaults.
+
+KosmoJS reads that cookie on both the backend and the frontend; if it is absent it uses `default`,
+and if neither is set it uses `en`.
+
+KosmoJS ships language packs - open an issue or pull request if your language is missing.
+
+The cookie's UX layer is yours: KosmoJS provides no language switcher.
+
+Only validation messages are localized; other errors remain in English and are intended for development, not user-facing pages.
+[Details&nbsp;›](/essentials/config#validation-messages)
 
 ### Can I name a type after a built-in?
 Yes - `Event`, `Response`, `Error`, `Record` all work.

@@ -15,6 +15,14 @@ const { values, positionals } = parseArgs({
       multiple: true,
       short: "s",
     },
+    "no-clean": {
+      type: "boolean",
+      default: false,
+    },
+    "no-scripts": {
+      type: "boolean",
+      default: false,
+    },
   },
   allowPositionals: true,
 });
@@ -102,7 +110,7 @@ await build({
     ssr: true,
     minify: false,
     sourcemap: true,
-    emptyOutDir: true,
+    emptyOutDir: !values["no-clean"],
     rolldownOptions: {
       input,
       output: {
@@ -114,25 +122,27 @@ await build({
   },
 });
 
-for (const name of values.scripts) {
-  const path = resolve(import.meta.dirname, `../scripts/build/${name}`);
-  await new Promise((resolve) => {
-    console.log(styleText("blue", `› ${name}`));
-    execFile("sh", [path], (error, stdout, stderr) => {
-      if (error) {
-        console.error(styleText("red", error.message));
-        console.log(stdout);
-        console.error(stderr);
-        process.exit(1);
-      }
+if (!values["no-scripts"]) {
+  for (const name of values.scripts) {
+    const path = resolve(import.meta.dirname, `../scripts/build/${name}`);
+    await new Promise((resolve) => {
+      console.log(styleText("blue", `› ${name}`));
+      execFile("sh", [path], (error, stdout, stderr) => {
+        if (error) {
+          console.error(styleText("red", error.message));
+          console.log(stdout);
+          console.error(stderr);
+          process.exit(1);
+        }
 
-      if (stderr?.trim()) {
-        console.error(stderr);
-      }
+        if (stderr?.trim()) {
+          console.error(stderr);
+        }
 
-      if (stdout?.trim()) {
-        console.log(stdout);
-      }
-    }).on("close", resolve);
-  });
+        if (stdout?.trim()) {
+          console.log(stdout);
+        }
+      }).on("close", resolve);
+    });
+  }
 }

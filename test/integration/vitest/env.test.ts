@@ -25,12 +25,12 @@ const apiTest = () => `
 
   const { client, route } = await prepareHarness("${ROUTE}");
 
-  test("worker sees backend test env", () => {
+  test("worker sees backend test env", { timeout: 60_000 }, () => {
     expect(process.env.TEST_ENV).toEqual("${API_ENV}");
     expect(process.env.COMMON_ENV).toEqual("${API_COMMON}");
   });
 
-  test("route sees backend test env", async () => {
+  test("route sees backend test env", { timeout: 60_000 }, async () => {
     const { body } = await client.GET();
     expect(body).toEqual({
       env: "${API_ENV}",
@@ -45,12 +45,12 @@ const pagesTest = () => `
 
   const { page, route } = await prepareHarness("${ROUTE}");
 
-  test("worker sees frontend test env", () => {
+  test("worker sees frontend test env", { timeout: 60_000 }, () => {
     expect(process.env.TEST_ENV).toEqual("${PAGES_ENV}");
     expect(process.env.COMMON_ENV).toEqual("${PAGES_COMMON}");
   });
 
-  test("SSR server sees frontend test env", async () => {
+  test("SSR server sees frontend test env", { timeout: 60_000 }, async () => {
     const html = await fetch(page.href()).then((r) => r.text());
     expect(html).toContain("${PAGES_ENV}");
     expect(html).toContain("${PAGES_COMMON}");

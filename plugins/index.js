@@ -6,10 +6,16 @@ export default [
     enforce: "pre",
 
     resolveId(source) {
+      if (source === "virtual:kosmo/validation-cookie") {
+        return "\0virtual:kosmo/validation-cookie";
+      }
       return source === "virtual:kosmo/env" ? "\0virtual:kosmo/env" : undefined;
     },
 
     load(id) {
+      if (id === "\0virtual:kosmo/validation-cookie") {
+        return `export const getValidationCookie = () => typeof document !== "undefined" ? document.cookie : "";`;
+      }
       return id === "\0virtual:kosmo/env"
         ? `export const command = "build";`
         : undefined;

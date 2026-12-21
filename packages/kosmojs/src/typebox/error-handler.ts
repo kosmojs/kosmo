@@ -7,128 +7,6 @@ import {
 } from "./types";
 
 /**
- * Error message templates using node:util format syntax
- * Placeholders: %s (string), %d (number), %j (JSON)
- *
- * Usage: format(ERROR_MESSAGES[ErrorCode.STRING_MIN_LENGTH], 5)
- * Result: "must be at least 5 characters long"
- * */
-const MESSAGE_MAP: Record<keyof TypeboxValidationMessages, string> = {
-  // Generic messages
-
-  [MESSAGE_CODES.PROPERTY]: "property",
-  [MESSAGE_CODES.PROPERTIES]: "properties",
-
-  [MESSAGE_CODES.ALLOWED_VALUES]: "the allowed values",
-  [MESSAGE_CODES.FOUND_N_DUPLICATES]: " (found %d duplicate%s)",
-
-  [MESSAGE_CODES.VALIDATION_PASSED]: "Validation Passed",
-  [MESSAGE_CODES.VALIDATION_FAILED_PREFIX]: "",
-
-  [MESSAGE_CODES.ERROR_SUMMARY]:
-    "%d validation error%s found across %d field%s",
-  [MESSAGE_CODES.PLURAL_SUFFIX]: "s",
-
-  [MESSAGE_CODES.FIRST]: "first",
-  [MESSAGE_CODES.SECOND]: "second",
-  [MESSAGE_CODES.THIRD]: "third",
-  [MESSAGE_CODES.FOURTH]: "fourth",
-  [MESSAGE_CODES.FIFTH]: "fifth",
-
-  // Error messages
-
-  // Type validation
-  [MESSAGE_CODES.TYPE_INVALID]: "must be %s",
-
-  // String validation
-  [MESSAGE_CODES.STRING_MIN_LENGTH]: "must be at least %d character%s long",
-  [MESSAGE_CODES.STRING_MAX_LENGTH]: "must not exceed %d character%s",
-  [MESSAGE_CODES.STRING_PATTERN]: "must match the required pattern",
-  [MESSAGE_CODES.STRING_FORMAT]: `must match format "%s"`,
-  [MESSAGE_CODES.STRING_FORMAT_EMAIL]: "must be a valid email address",
-  [MESSAGE_CODES.STRING_FORMAT_DATE]: "must be a valid date",
-  [MESSAGE_CODES.STRING_FORMAT_DATETIME]: "must be a valid date-time",
-  [MESSAGE_CODES.STRING_FORMAT_TIME]: "must be a valid time",
-  [MESSAGE_CODES.STRING_FORMAT_URI]: "must be a valid URI",
-  [MESSAGE_CODES.STRING_FORMAT_URL]: "must be a valid URL",
-  [MESSAGE_CODES.STRING_FORMAT_UUID]: "must be a valid UUID",
-  [MESSAGE_CODES.STRING_FORMAT_IPV4]: "must be a valid IPv4 address",
-  [MESSAGE_CODES.STRING_FORMAT_IPV6]: "must be a valid IPv6 address",
-  [MESSAGE_CODES.STRING_FORMAT_HOSTNAME]: "must be a valid hostname",
-  [MESSAGE_CODES.STRING_FORMAT_JSON_POINTER]: "must be a valid JSON pointer",
-  [MESSAGE_CODES.STRING_FORMAT_REGEX]: "must be a valid regular expression",
-
-  // Number validation
-  [MESSAGE_CODES.NUMBER_MINIMUM]: "must be %s %s",
-  [MESSAGE_CODES.NUMBER_MAXIMUM]: "must be %s %s",
-  [MESSAGE_CODES.NUMBER_EXCLUSIVE_MINIMUM]: "must be %s %s",
-  [MESSAGE_CODES.NUMBER_EXCLUSIVE_MAXIMUM]: "must be %s %s",
-  [MESSAGE_CODES.NUMBER_MULTIPLE_OF]: "must be a multiple of %s",
-
-  // Array validation
-  [MESSAGE_CODES.ARRAY_MIN_ITEMS]: "must have at least %d item%s",
-  [MESSAGE_CODES.ARRAY_MAX_ITEMS]: "must not have more than %d item%s",
-  [MESSAGE_CODES.ARRAY_UNIQUE_ITEMS]: "must not have duplicate items%s",
-  [MESSAGE_CODES.ARRAY_CONTAINS]: "must contain at least %d valid item%s",
-  [MESSAGE_CODES.ARRAY_MIN_CONTAINS]:
-    "must contain at least %d item%s matching the criteria",
-  [MESSAGE_CODES.ARRAY_MAX_CONTAINS]:
-    "must contain no more than %d item%s matching the criteria",
-  [MESSAGE_CODES.ARRAY_PREFIX_ITEMS]: "tuple structure is invalid",
-  [MESSAGE_CODES.ARRAY_ITEMS]: "array items are invalid",
-  [MESSAGE_CODES.ARRAY_UNEVALUATED_ITEMS]: "should not have unevaluated items",
-
-  // Tuple-specific
-  [MESSAGE_CODES.TUPLE_MIN_ITEMS]: "tuple must have at least %d element%s",
-  [MESSAGE_CODES.TUPLE_MAX_ITEMS]: "tuple must not have more than %d element%s",
-
-  // Object validation
-  [MESSAGE_CODES.OBJECT_REQUIRED]: "missing required %s: %s",
-  [MESSAGE_CODES.OBJECT_ADDITIONAL_PROPERTIES]: `should not have additional property "%s"`,
-  [MESSAGE_CODES.OBJECT_MIN_PROPERTIES]: "must have at least %d %s",
-  [MESSAGE_CODES.OBJECT_MAX_PROPERTIES]: "must not have more than %d %s",
-  [MESSAGE_CODES.OBJECT_PROPERTY_NAMES]: `property name "%s" is invalid`,
-  [MESSAGE_CODES.OBJECT_DEPENDENCIES]: "requires %s when present",
-  [MESSAGE_CODES.OBJECT_UNEVALUATED_PROPERTIES]: `should not have unevaluated property "%s"`,
-
-  // Enum and const
-  [MESSAGE_CODES.ENUM_MISMATCH]: "must be one of: %s",
-  [MESSAGE_CODES.CONST_MISMATCH]: "must be equal to %s",
-
-  // Conditional
-  [MESSAGE_CODES.CONDITIONAL_IF]: "does not match the conditional schema",
-  [MESSAGE_CODES.CONDITIONAL_THEN]: `does not satisfy the "then" schema condition`,
-  [MESSAGE_CODES.CONDITIONAL_ELSE]: `does not satisfy the "else" schema condition`,
-
-  // Composition
-  [MESSAGE_CODES.COMPOSITION_ONE_OF]:
-    "must match exactly one schema (currently matches %d)",
-  [MESSAGE_CODES.COMPOSITION_ANY_OF]: "must match at least one schema",
-  [MESSAGE_CODES.COMPOSITION_ALL_OF]: "must match all schemas",
-  [MESSAGE_CODES.COMPOSITION_NOT]: "must not match the schema",
-
-  // Content
-  [MESSAGE_CODES.CONTENT_DISCRIMINATOR]: `discriminator property "%s" has invalid value`,
-  [MESSAGE_CODES.CONTENT_ENCODING]: `content encoding "%s" is invalid`,
-  [MESSAGE_CODES.CONTENT_MEDIA_TYPE]: `content media type "%s" is invalid`,
-
-  // Custom keywords
-  [MESSAGE_CODES.CUSTOM_RANGE]: "must be within the range %s to %s",
-  [MESSAGE_CODES.CUSTOM_EXCLUSIVE_RANGE]:
-    "must be strictly within the range %s to %s",
-  [MESSAGE_CODES.CUSTOM_REGEXP]: "must match the regular expression pattern",
-  [MESSAGE_CODES.CUSTOM_DYNAMIC_DEFAULTS]:
-    "failed to apply dynamic default value",
-  [MESSAGE_CODES.CUSTOM_SELECT]: "does not match any of the selected cases",
-  [MESSAGE_CODES.CUSTOM_TRANSFORM]: "transformation failed",
-  [MESSAGE_CODES.CUSTOM_UNIQUE_ITEM_PROPERTIES]:
-    "must have unique values for %s: %s",
-
-  // Fallback
-  [MESSAGE_CODES.UNKNOWN]: `validation failed for keyword "%s"`,
-};
-
-/**
  * Comprehensive error handler for TypeBox validation errors.
  * Supports most JSON Schema validation keywords and produces human-friendly messages
  * with i18n/l10n support through message code mapping.
@@ -136,7 +14,10 @@ const MESSAGE_MAP: Record<keyof TypeboxValidationMessages, string> = {
 export const errorHandlerFactory = (
   customMessages?: Partial<Record<keyof TypeboxValidationMessages, string>>,
 ) => {
-  const messageMap = { ...MESSAGE_MAP, ...customMessages };
+  const messageMap = (customMessages ?? {}) as Record<
+    keyof TypeboxValidationMessages,
+    string
+  >;
 
   /**
    * Formats the instancePath into a human-readable field name
@@ -1029,12 +910,6 @@ const format = (fmt: string, ...args: unknown[]): string => {
     }
   });
 
-  // Append remaining arguments
-  const remaining = [...argsIterator];
-
-  if (remaining.length > 0) {
-    return [str, remaining.map((arg) => String(arg)).join(" ")].join(" ");
-  }
-
+  // Templates may omit a placeholder they do not need; never append leftover arguments
   return str;
 };

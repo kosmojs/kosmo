@@ -21,6 +21,15 @@ declare module "virtual:kosmo/ssr-errors" {
   export const reportRecoveredError: (error: unknown) => void;
 }
 
+declare module "virtual:kosmo/validation-cookie" {
+  /**
+   * Cookie header for validation message language resolution.
+   * Reads document.cookie in the browser and the current SSR request headers on the server.
+   * Supplied by the `kosmo:virtualModules` Vite plugin - there is no file.
+   * */
+  export const getValidationCookie: () => string;
+}
+
 declare module "virtual:kosmo/fetch-transport" {
   import type { Transport } from "kosmojs/fetch";
   /**

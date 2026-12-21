@@ -4,7 +4,6 @@
     "validationDefinitions": [
       {
         "contentType": "txt",
-        "customErrors": {},
         "method": "POST",
         "target": "json",
         "schema": {

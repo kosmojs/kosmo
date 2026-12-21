@@ -183,3 +183,86 @@ export enum TYPEBOX_MESSAGE_CODES {
 }
 
 export type TypeboxValidationMessages = typeof TYPEBOX_MESSAGE_CODES;
+
+/**
+ * Validation message keys that can be overridden.
+ * */
+export type TypeboxValidationMessageKey = keyof TypeboxValidationMessages;
+
+/**
+ * A complete set of validation messages for one language.
+ * */
+export type ValidationLanguagePack = Record<
+  TypeboxValidationMessageKey,
+  string
+>;
+
+/**
+ * Wording overrides for a single language.
+ * Empty object means every default message for that language.
+ * */
+export type MessagesObject = Partial<ValidationLanguagePack>;
+
+/**
+ * Language codes KosmoJS ships validation message packs for.
+ * */
+export const VALIDATION_LANGS = [
+  "en",
+  "ar",
+  "bg",
+  "cs",
+  "da",
+  "de",
+  "el",
+  "es",
+  "fi",
+  "fr",
+  "he",
+  "hi",
+  "hr",
+  "hu",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "nb",
+  "nl",
+  "pl",
+  "pt",
+  "ro",
+  "ru",
+  "sr",
+  "sv",
+  "th",
+  "tr",
+  "uk",
+  "vi",
+  "zh",
+] as const;
+
+export type LangsUnion = (typeof VALIDATION_LANGS)[number];
+
+/**
+ * Localized validation messages configuration.
+ *
+ * English, default `"en"` and cookie `"lang"` are used when omitted.
+ * */
+export type ValidationMessages = Partial<Record<LangsUnion, MessagesObject>> & {
+  default?: LangsUnion | undefined;
+  cookie?: string | undefined;
+};
+
+/**
+ * How a validation call selects its language:
+ * an explicit language code, or cookie data to resolve through the configured cookie name.
+ * */
+export type ValidationLanguageInput =
+  | string
+  | {
+      language?: string | undefined;
+      /**
+       * A raw cookie header, or a cookie value when it is not a header.
+       * */
+      cookie?: string | undefined;
+      cookies?: Record<string, string> | undefined;
+    };

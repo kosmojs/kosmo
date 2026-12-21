@@ -520,7 +520,6 @@ const parseValidationOptions = (
       {
         contentType: string | undefined;
         runtimeValidation: boolean | undefined;
-        customErrors: Record<string, string> | undefined;
       }
     >
   > = {};
@@ -543,7 +542,6 @@ const parseValidationOptions = (
 
     let contentType: string | undefined;
     let runtimeValidation: boolean | undefined;
-    const customErrors: Record<string, string> = {};
 
     for (const member of optsNode.members as Array<AstNode>) {
       if (member.type !== "TSPropertySignature") {
@@ -557,15 +555,10 @@ const parseValidationOptions = (
         contentType = extractStringLiteral(node);
       } else if (name === "runtimeValidation") {
         runtimeValidation = parseRuntimeValidation(node);
-      } else if (name.startsWith("error")) {
-        const literal = extractStringLiteral(node);
-        if (literal) {
-          customErrors[name] = literal;
-        }
       }
     }
 
-    opts[target] = { contentType, runtimeValidation, customErrors };
+    opts[target] = { contentType, runtimeValidation };
   }
 
   return opts;

@@ -327,17 +327,22 @@ const createKosmoConfig = (options: FolderOptions, config: FolderConfig) => {
     backend,
     sidecar,
     config: Object.fromEntries(
-      Object.entries(config).map(([key, val]) => [
-        key,
-        Object.prototype.toString.call(val) === "[object Object]"
-          ? Object.fromEntries(
-              Object.entries(val).map(([key, val]) => [
-                key,
-                JSON.stringify(val),
-              ]),
-            )
-          : JSON.stringify(val),
-      ]),
+      Object.entries(config).map(([key, val]) => {
+        if (key === "validation") {
+          return [key, JSON.stringify(val)];
+        }
+        return [
+          key,
+          Object.prototype.toString.call(val) === "[object Object]"
+            ? Object.fromEntries(
+                Object.entries(val).map(([key, val]) => [
+                  key,
+                  JSON.stringify(val),
+                ]),
+              )
+            : JSON.stringify(val),
+        ];
+      }),
     ),
   };
 

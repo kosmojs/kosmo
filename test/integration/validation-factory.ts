@@ -195,7 +195,21 @@ export const createTestGroups = (
       withPageContent,
       withPageResponse,
       withBrowserPage,
-    } = await setupTestProject({ frontend });
+    } = await setupTestProject(
+      { frontend },
+      {
+        validation: {
+          messages: {
+            de: {
+              TYPE_INVALID: "DE ungültig: %s",
+              STRING_MIN_LENGTH: "DE mindestens %d Zeichen",
+            },
+            default: "en",
+            cookie: "lang",
+          },
+        },
+      },
+    );
 
     const { createPath } = pathResolver(project, sourceFolder);
 
@@ -269,10 +283,23 @@ export const createTestGroups = (
       return valuesFrom(content);
     };
 
-    const errorAttrsAt = async (path: string) => {
+    const errorAttrsAt = async (
+      path: string,
+      opts?: { cookies?: Record<string, string> },
+    ) => {
       let attrs: Record<string, string | undefined> = {};
 
       await withBrowserPage(async ({ page, url }) => {
+        if (opts?.cookies) {
+          await page.context().addCookies(
+            Object.entries(opts.cookies).map(([name, value]) => ({
+              name,
+              value,
+              url: `http://${project.devHost}`,
+            })),
+          );
+        }
+
         await page.goto(url(path));
         await page.waitForLoadState("networkidle");
 
@@ -709,6 +736,32 @@ export const createTestGroups = (
           expect(attrs.message).toContain("page");
           expect(JSON.parse(attrs.params || "{}").id).toBe("123");
           expect(JSON.parse(attrs.query || "{}").page).toBe("abc");
+        },
+      ],
+
+      [
+        "validation messages use the language cookie",
+        async () => {
+          const attrs = await errorAttrsAt("validation/props/abc", {
+            cookies: { lang: "de" },
+          });
+          const errors = JSON.parse(attrs.errors || "[]");
+
+          expect(attrs.kind).toBe("validation");
+          expect(attrs.message).toContain("DE ungültig: number");
+          expect(errors[0].message).toBe("DE ungültig: number");
+        },
+      ],
+
+      [
+        "unsupported language cookies fall back to the default language",
+        async () => {
+          const attrs = await errorAttrsAt("validation/props/abc", {
+            cookies: { lang: "fr" },
+          });
+
+          expect(attrs.message).toContain("must be number");
+          expect(attrs.message).not.toContain("DE ungültig");
         },
       ],
 

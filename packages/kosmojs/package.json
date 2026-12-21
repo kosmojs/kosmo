@@ -41,11 +41,16 @@
     "./typebox": {
       "types": "./pkg/typebox/index.d.ts",
       "default": "./pkg/typebox/index.js"
+    },
+    "./typebox/language-packs/*": {
+      "types": "./pkg/typebox/language-packs/*.d.ts",
+      "default": "./pkg/typebox/language-packs/*.js"
     }
   },
   "scripts": {
     "prepack": "node ../../scripts/release/sync-readme.mjs",
     "build": "wsbuild src/index.ts src/api/index.ts src/fetch/index.ts src/fetch/transport.ts src/pages/index.ts src/ssr/index.ts src/typebox/index.ts",
+    "postbuild": "for e in src/typebox/language-packs/*.ts; do wsbuild --no-clean --no-scripts $e; done",
     "test": "vitest --root ../.. --project packages/kosmojs"
   },
   "dependencies": {

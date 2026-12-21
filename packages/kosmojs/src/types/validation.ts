@@ -1,5 +1,14 @@
 import type { HTTPMethod } from "../api";
+import type { ValidationLanguageInput } from "../typebox/types";
 import type { ResolvedTypeSignature } from "./generic";
+
+export type {
+  LangsUnion,
+  MessagesObject,
+  TypeboxValidationMessages,
+  ValidationLanguageInput,
+  ValidationMessages,
+} from "../typebox/types";
 
 /**
  * Request metadata validation targets.
@@ -100,34 +109,6 @@ export type ValidationDefmap = Partial<{
   ];
 }>;
 
-export type ValidationCustomErrors = {
-  /**
-   * Custom error messages for validation failures.
-   *
-   * Use `error` to set a general error message for the entire validation target.
-   * Use `error.<fieldName>` to set specific error messages for individual fields.
-   *
-   * @example Override validation error messages
-   * POST<{
-   *   json: {
-   *     id: number;
-   *     email: string;
-   *     age: number;
-   *   }
-   * }, {
-   *   json: {
-   *     error: "Invalid user data provided",
-   *     "error.id": "User ID must be a valid number",
-   *     "error.email": "Please provide a valid email address",
-   *     "error.age": "Age must be a number"
-   *   }
-   * }>
-   * */
-  error?: string;
-} & {
-  [E in `error.${string}`]?: string;
-};
-
 export type ValidationOptions = {
   /**
    * Controls runtime validation for this target.
@@ -157,7 +138,7 @@ export type ValidationOptions = {
    * Use this option to explicitly declare which content type your handler expects.
    * */
   contentType?: string;
-} & ValidationCustomErrors;
+};
 
 export type ValidationOptmap = {
   [K in ValidationTarget]?: ValidationOptions;
@@ -214,10 +195,13 @@ export type ValidationErrorData = {
 
 export type ValidationSchema = {
   check: (data: unknown) => boolean;
-  errors: (data: unknown) => Array<ValidationErrorEntry>;
-  errorMessage: (data: unknown) => string;
-  errorSummary: (data: unknown) => string;
-  validate: (data: unknown) => void;
+  errors: (
+    data: unknown,
+    language?: ValidationLanguageInput,
+  ) => Array<ValidationErrorEntry>;
+  errorMessage: (data: unknown, language?: ValidationLanguageInput) => string;
+  errorSummary: (data: unknown, language?: ValidationLanguageInput) => string;
+  validate: (data: unknown, language?: ValidationLanguageInput) => void;
 };
 
 export type ValidationSchemas<Extend = object> = {
@@ -229,7 +213,6 @@ export type ValidationSchemas<Extend = object> = {
         ValidationSchema &
           Extend & {
             runtimeValidation?: boolean;
-            customErrors?: ValidationCustomErrors;
           }
       >;
 } & {
@@ -242,7 +225,6 @@ export type ValidationSchemas<Extend = object> = {
             status: number;
             contentType?: string;
             runtimeValidation?: boolean;
-            customErrors?: ValidationCustomErrors;
           }
       >
     | Array<
@@ -251,7 +233,6 @@ export type ValidationSchemas<Extend = object> = {
           status: number;
           contentType?: string;
           runtimeValidation?: boolean;
-          customErrors?: ValidationCustomErrors;
         }
       >
   >;
@@ -278,7 +259,6 @@ export type PageValidationSchemas = {
 export type ValidationDefinition = {
   method: HTTPMethod;
   runtimeValidation?: boolean | undefined;
-  customErrors?: Record<string, string> | undefined;
 } & (
   | {
       target: "response";

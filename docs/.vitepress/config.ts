@@ -605,6 +605,11 @@ export default defineConfig({
               link: "/validation/type-names",
             },
             {
+              text: "Localization",
+              docFooterText: "Validation - Localization",
+              link: "/validation/localization",
+            },
+            {
               text: "About Performance",
               docFooterText: "Validation - Performance",
               link: "/validation/performance",

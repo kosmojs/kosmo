@@ -125,48 +125,33 @@ if (error instanceof ValidationError) {
 ```
 :::
 
-## Custom Error Messages
+## Validation message languages
 
-The second type argument to your handler also accepts custom error messages per target.
-Use `error` as a fallback and `error.fieldName` for field-specific overrides:
+Built-in validation messages are localized through a folder's `validation.messages` configuration:
 
-```ts [api/users/index.ts]
-export default defineRoute<"users">(({ POST }) => [
-  POST<
-    {
-      json: {
-        id: number;
-        email: string;
-        age: number;
-      };
+```ts [kosmo.config.ts]
+export default defineConfig({
+  validation: {
+    messages: {
+      en: {}, // use every default English message
+      de: {
+        STRING_MIN_LENGTH: "muss mindestens %d Zeichen lang sein",
+      },
+      default: "en",
+      cookie: "lang",
     },
-    {
-      json: {
-        error: "Invalid user data provided",
-        "error.id": "User ID must be a valid number",
-        "error.email": "Please provide a valid email address",
-        "error.age": "Age must be a number",
-      };
-    }
-  >(async (ctx) => {
-    const { id, email, age } = ctx.validated.json;
-  }),
-]);
+  },
+});
 ```
 
-Each target has its own message set. For nested fields, use dot notation:
+- Each language entry is a `MessagesObject`. `{}` means all default keys for that language;
+keys you provide override only those defaults.
+- `default` is used when no cookie is present (`"en"` by default).
+- `cookie` names the cookie read on both the backend and the frontend (`"lang"` by default).
+If neither the cookie nor `default` selects a language, `en` is used.
+- KosmoJS ships language packs. If your language is not included,
+open an issue or a pull request providing the pack.
+- The UX is yours: KosmoJS only reads the cookie and does not provide a language switcher or general i18n layer.
+- Only validation messages are localized; other errors remain in English and are intended for development, not user-facing pages.
 
-```ts
-{
-  json: {
-    error: "Invalid order data",
-    "error.order.items": "Order must contain at least one item",
-    "error.order.shipping.address.postalCode": "Invalid postal code format",
-  }
-}
-```
-
-When validation fails, KosmoJS uses the most specific message available -
-field-specific first, falling back to the generic `error` if no match is found.
-Custom messages appear in the `message` field of each `ValidationErrorEntry`,
-so your existing error handler picks them up automatically.
+[Details&nbsp;›](/essentials/config#validation-messages)

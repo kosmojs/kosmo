@@ -1,4 +1,11 @@
-import { createValidationSchemaFactory } from "kosmojs/typebox";
+import {
+  createValidationSchemaFactory,
+  type ValidationMessages,
+} from "kosmojs/typebox";
+
+import { getValidationCookie } from "virtual:kosmo/validation-cookie";
+
+import validationMessages from "./validation-messages.json" with { type: "json" };
 
 {{#if customTypesImport}}
 import { default as customTypes } from "{{customTypesImport}}";
@@ -6,6 +13,7 @@ import { default as customTypes } from "{{customTypesImport}}";
 
 export const validationSchemaFactory = createValidationSchemaFactory({
   settings: {{settings}},
-  validationMessages: {{validationMessages}},
+  messages: validationMessages as ValidationMessages,
+  getCookie: getValidationCookie,
   {{#if customTypesImport}}customTypes,{{/if}}
 });

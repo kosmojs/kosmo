@@ -71,6 +71,7 @@ export const setupTestProject = async (
   folderConfig?: {
     frontend?: Omit<NonNullable<FolderConfig["frontend"]>, "stack" | "base">;
     backend?: Omit<NonNullable<FolderConfig["backend"]>, "stack" | "base">;
+    validation?: FolderConfig["validation"];
   },
 ) => {
   const projectName = "app";
@@ -241,6 +242,9 @@ export const setupTestProject = async (
               },
             }
           : {}),
+        ...(folderConfig?.validation === undefined
+          ? {}
+          : { validation: folderConfig.validation }),
       },
     );
 

@@ -176,6 +176,17 @@ so `target` names the local target (`json`, `form`, ...) rather than the server 
 `errors` carries field-level detail;
 `errorMessage` is the formatted message and `errorSummary` a short count.
 
+## Localized validation messages
+
+Page validation uses the same [`validation.messages`](/essentials/config#validation-messages) configuration
+as backend validation.
+
+The frontend reads the named cookie (default: `lang`); when it is absent it falls back to `default`, then `en`.
+
+KosmoJS only reads the cookie - the language-switching UI is yours.
+
+Only validation messages are localized; other errors stay in English and are intended for development, not user-facing pages.
+
 ## FetchError
 
 A fetch client throws `FetchError` when a call returns a non-2xx status,

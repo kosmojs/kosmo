@@ -1,3 +1,4 @@
+import { parseCookie } from "cookie";
 import type { TSchema } from "typebox";
 import { Compile } from "typebox/compile";
 import { Settings } from "typebox/system";
@@ -12,22 +13,25 @@ import type {
 } from "../types";
 import { default as defaultCustomTypes } from "./custom-types";
 import { errorHandlerFactory } from "./error-handler";
-import type { TypeboxValidationMessages } from "./types";
-
-const isObject = (value: unknown): value is JsonSchema => {
-  return Boolean(value) && typeof value === "object";
-};
+import type {
+  LangsUnion,
+  MessagesObject,
+  ValidationLanguageInput,
+  ValidationMessages,
+} from "./types";
 
 export * from "./types";
 
 export const createValidationSchemaFactory = ({
   settings,
   customTypes = defaultCustomTypes,
-  validationMessages,
+  messages,
+  getCookie = defaultGetCookie,
 }: {
   settings?: TypeboxSettings;
   customTypes?: Record<string, TSchema>;
-  validationMessages?: Partial<Record<keyof TypeboxValidationMessages, string>>;
+  messages?: ValidationMessages;
+  getCookie?: () => string | Record<string, string> | undefined;
 }) => {
   Settings.Set({
     exactOptionalPropertyTypes: true,
@@ -78,11 +82,67 @@ export const createValidationSchemaFactory = ({
 
     return visit(schema, new Set()) as TSchema;
   };
-  const {
-    formatValidationErrors,
-    formatValidationErrorMessage,
-    getErrorSummary,
-  } = errorHandlerFactory(validationMessages);
+
+  const cookie = messages?.cookie ?? "lang";
+
+  const messagePacks = new Map<LangsUnion, MessagesObject>();
+
+  for (const [language, value] of Object.entries(messages ?? {})) {
+    if (
+      language === "default" ||
+      language === "cookie" ||
+      !value ||
+      typeof value !== "object"
+    ) {
+      continue;
+    }
+    messagePacks.set(
+      language as LangsUnion,
+      Object.fromEntries(
+        Object.entries(value).filter(([, message]) => {
+          return typeof message === "string";
+        }),
+      ),
+    );
+  }
+
+  const isLanguage = (value: unknown): value is LangsUnion => {
+    return typeof value === "string" && messagePacks.has(value as LangsUnion);
+  };
+
+  const fallback: LangsUnion = isLanguage(messages?.default)
+    ? messages.default
+    : isLanguage("en")
+      ? "en"
+      : (messagePacks.keys().next().value ?? "en");
+
+  const handlers = new Map<
+    LangsUnion,
+    ReturnType<typeof errorHandlerFactory>
+  >();
+
+  for (const [language, pack] of messagePacks) {
+    handlers.set(language, errorHandlerFactory(pack));
+  }
+
+  const handlerFor = (language?: ValidationLanguageInput) => {
+    const resolved = resolveLanguage(language, {
+      cookie,
+      fallback,
+      getCookie,
+      isLanguage,
+    });
+
+    const handler = handlers.get(resolved) ?? handlers.get(fallback);
+
+    if (!handler) {
+      throw new Error(
+        "No validation language pack configured - set validation.messages in kosmo.config.ts",
+      );
+    }
+
+    return handler;
+  };
 
   return (
     jsonSchema: JsonSchema,
@@ -95,23 +155,29 @@ export const createValidationSchemaFactory = ({
       check(data) {
         return compiledSchema.Check(data);
       },
-      errors(data) {
-        return formatValidationErrors(getSchemaErrors(data));
+      errors(data, language) {
+        return handlerFor(language).formatValidationErrors(
+          getSchemaErrors(data),
+        );
       },
-      errorMessage(data) {
-        return formatValidationErrorMessage(getSchemaErrors(data));
+      errorMessage(data, language) {
+        return handlerFor(language).formatValidationErrorMessage(
+          getSchemaErrors(data),
+        );
       },
-      errorSummary(data) {
-        return getErrorSummary(getSchemaErrors(data));
+      errorSummary(data, language) {
+        return handlerFor(language).getErrorSummary(getSchemaErrors(data));
       },
-      validate(data) {
+      validate(data, language) {
         if (!this.check(data)) {
+          const handler = handlerFor(language);
+          const errors = getSchemaErrors(data);
           throw new ValidationError([
             target,
             {
-              errors: this.errors(data),
-              errorMessage: this.errorMessage(data),
-              errorSummary: this.errorSummary(data),
+              errors: handler.formatValidationErrors(errors),
+              errorMessage: handler.formatValidationErrorMessage(errors),
+              errorSummary: handler.getErrorSummary(errors),
               route,
               data,
             },
@@ -120,4 +186,69 @@ export const createValidationSchemaFactory = ({
       },
     };
   };
+};
+
+const isObject = (value: unknown): value is JsonSchema => {
+  return Boolean(value) && typeof value === "object";
+};
+
+const cookieValue = (
+  source: string | Record<string, string> | undefined,
+  name: string,
+) => {
+  if (!source) {
+    return undefined;
+  }
+  if (typeof source !== "string") {
+    return source[name];
+  }
+  if (!source.includes("=")) {
+    return source.trim();
+  }
+  return parseCookie(source)[name];
+};
+
+const defaultGetCookie = () => {
+  return typeof document !== "undefined" ? document.cookie : undefined;
+};
+
+const resolveLanguage = (
+  input: ValidationLanguageInput | undefined,
+  {
+    cookie,
+    fallback,
+    getCookie,
+    isLanguage,
+  }: {
+    cookie: string;
+    fallback: LangsUnion;
+    getCookie: () => string | Record<string, string> | undefined;
+    isLanguage: (value: unknown) => value is LangsUnion;
+  },
+): LangsUnion => {
+  const selected = (() => {
+    if (typeof input === "string") {
+      const value = input.trim();
+      return isLanguage(value) ? value : cookieValue(value, cookie);
+    }
+
+    if (input && typeof input === "object") {
+      if (input.language !== undefined) {
+        const value = input.language.trim();
+        if (isLanguage(value)) {
+          return value;
+        }
+      }
+      if (input.cookies !== undefined) {
+        return cookieValue(input.cookies, cookie);
+      }
+      if (input.cookie !== undefined) {
+        return cookieValue(input.cookie, cookie);
+      }
+    }
+
+    return cookieValue(getCookie(), cookie);
+  })();
+
+  return isLanguage(selected) ? selected : fallback;
 };

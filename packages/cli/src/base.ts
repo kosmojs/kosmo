@@ -343,7 +343,11 @@ export const resolveFolderEngines = (
   }
 
   if ((backend || frontend) && config?.validation !== false) {
-    engines.push(typeboxEngine());
+    engines.push(
+      typeof config?.validation === "object"
+        ? typeboxEngine(config.validation)
+        : typeboxEngine(),
+    );
   }
 
   if (config?.frontend?.test || config?.backend?.test) {

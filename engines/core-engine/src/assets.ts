@@ -44,7 +44,6 @@ export const createAssetsFactory = (
             method: string;
             schema: string;
             runtimeValidation?: string;
-            customErrors?: string;
           }>;
         }> = (
           [
@@ -77,11 +76,6 @@ export const createAssetsFactory = (
                               def.runtimeValidation,
                             ),
                           }),
-                      ...(def.customErrors === undefined
-                        ? {}
-                        : {
-                            customErrors: JSON.stringify(def.customErrors),
-                          }),
                     },
                   ]
                 : [];
@@ -95,7 +89,6 @@ export const createAssetsFactory = (
             ResponseValidationDefinition["variants"][number] & {
               bodySchema?: string;
               runtimeValidation?: string;
-              customErrors?: string;
             }
           >;
         }> = route.methods.flatMap((method) => {
@@ -124,9 +117,6 @@ export const createAssetsFactory = (
                               def.runtimeValidation,
                             ),
                           }),
-                      ...(def.customErrors === undefined
-                        ? {}
-                        : { customErrors: JSON.stringify(def.customErrors) }),
                     };
                   }),
                 },
