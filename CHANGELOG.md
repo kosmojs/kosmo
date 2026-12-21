@@ -1,3 +1,82 @@
+## [0.9.0](https://github.com/kosmojs/kosmo/compare/v0.8.6...v0.9.0) (2026-12-21)
+
+### Features
+
+* localization for validation messages ([a71c628](https://github.com/kosmojs/kosmo/commit/a71c62841641b5290aa6090e8f61b9a5a6c032c4))
+* support declarative page redirects via defineRoute ([83fcf74](https://github.com/kosmojs/kosmo/commit/83fcf7479a697bfa4b92fe8254fcbda234fafe43))
+
+  - defineRoute's redirect option can take an absolute path, a fully
+  qualified URL, or an sync/async function receiving raw params and query
+  - redirects run before validation and loaders
+  - default string redirects to 302 and preserve thrown Response status
+* support route-name and function page loaders ([c948d4b](https://github.com/kosmojs/kosmo/commit/c948d4be9fe5f88bdb1ea696ada99400d0649fd2))
+
+  - replace loader() and the fourth type argument with defineRoute's load
+  option
+  - allow load to name a compatible GET API route and wire its fetch
+  client automatically
+  - validate route-name loaders against API GET support, params, and query
+  compatibility
+  - type route-name loader results from ResponseT and function loaders
+  from their explicit return annotation
+  - emit one page assets module containing validation schemas and the
+  optional loader
+
+### Bug Fixes
+
+* adjust types after deps bump ([adef9ba](https://github.com/kosmojs/kosmo/commit/adef9ba7469e6df68e10e9d730489cf2866b1262))
+* **solid:** tear down a server render that fails in its first pass ([80b4d14](https://github.com/kosmojs/kosmo/commit/80b4d14640a33aac3cc5d191abfaa39af16e39c7))
+
+  a component throwing synchronously escaped Solid's renderToStream with
+  the render still live; its pending loader data and Loading boundaries
+  then settled against it and rejected unhandled
+
+### Code Refactoring
+
+* consolidate runtime code and lazy-load route assets ([069d739](https://github.com/kosmojs/kosmo/commit/069d7391b42e84842d5142ea0b130195379e2c64))
+
+  - move fetch, SSR and typebox helpers into @kosmojs/core
+  - fold fetch-engine into core-engine and emit one asset per API route
+  - normalize generated paths (api/, pages/index.ts, typebox.ts) across
+  engines
+* move loaders to index.ts ([e2a03b0](https://github.com/kosmojs/kosmo/commit/e2a03b05a6e3ea93f7022ab5da94a108f84d13b6))
+
+  - define page loaders in each route's index.ts alongside its contract
+  - run validation before loaders and keep layouts UI-only
+  - pass validated params, query, and signal to loader context
+  - unify loader resolution across React, Solid, Vue, Svelte, and MDX
+  - update docs, templates, and fixtures for index.ts loaders
+* rename @kosmojs/core to kosmojs ([24b8e34](https://github.com/kosmojs/kosmo/commit/24b8e34e8197a9dc4a779833b9c66721601b0126))
+* **solid:** upgrade to solidjs v2 ([fe66b63](https://github.com/kosmojs/kosmo/commit/fe66b63e653a37f79ef1ed2ee4549b0b2134ee35))
+* **ssr:** let render errors throw, handle only operational errors backed by an error file ([ca92ffe](https://github.com/kosmojs/kosmo/commit/ca92ffe7cb122c8823b7f8ca0d489788b17bb667))
+
+  no more CSR fallback hiding the errors behind a client shell. now hard
+  errors throw and each framework is responsible to handle them
+
+### Improvements
+
+* **backend:** consolidate error handling ([a4835a8](https://github.com/kosmojs/kosmo/commit/a4835a82e17ee4284b41f7cb8e6b9ea705b76543))
+* **cli:** sidecar disabled by default ([18145cb](https://github.com/kosmojs/kosmo/commit/18145cbedc966eae9f7c45e9163ce3ba18eec5f5))
+* load page schemas dynamically per route ([a8208a5](https://github.com/kosmojs/kosmo/commit/a8208a5e4ff838a7a3216014933e131c6922b832))
+
+  - emit each page's validation schema as a per-route asset
+  - load schemas dynamically in the client loader and statically on SSR
+  - validate params/query before the page's own data loader
+  - expose schemas only to page hooks through page-scoped context
+  - keep layouts contract-free with raw router values
+  - remove the static pages/schemas module and render-time validation
+  guards
+  - regenerate assets on seed, watch, build, and typecheck
+  - delete stale route assets on route removal
+  - add integration coverage for dev/build/typecheck asset cleanup and
+  sizes
+* **solid:** revamp redirects implementation ([a33788d](https://github.com/kosmojs/kosmo/commit/a33788d8ef62c439da390db07cca8f732882b99a))
+
+  - use native router matcher instead of a second matcher
+  - do not navigate when a link preload hits a redirecting route
+  - keep route data pending while a client redirect navigates the document
+  - cancel the dropped stream when the router redirects during render
+
 ## [0.8.6](https://github.com/kosmojs/kosmo/compare/v0.8.5...v0.8.6) (2026-12-10)
 
 ### Features
