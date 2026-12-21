@@ -31,9 +31,9 @@
     "jiti": "^2.7.0",
     "kosmojs": "workspace:^",
     "mrmime": "^2.0.1",
-    "oxfmt": "^0.72.0",
-    "path-to-regexp": "^8.4.2",
-    "playwright": "^1.66.0",
+    "oxfmt": "^0.83.0",
+    "path-to-regexp": "^9.0.1",
+    "playwright": "^1.66.1",
     "tinyglobby": "^0.2.17"
   }
 }

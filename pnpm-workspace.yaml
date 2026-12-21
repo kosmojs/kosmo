@@ -10,8 +10,11 @@ pmOnFail: download
 minimumReleaseAge: 720
 
 minimumReleaseAgeExclude:
-  - "create-kosmo"
   - "@kosmojs/*"
+  - kosmojs
+  - create-kosmo
+  - vite
+  - hono
 
 packages:
   - "packages/*"

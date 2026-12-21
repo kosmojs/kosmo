@@ -24,7 +24,7 @@
     "kosmojs": "workspace:^"
   },
   "devDependencies": {
-    "h3": "2.0.2",
-    "vite": "^8.4.2"
+    "h3": "2.1.2",
+    "vite": "^8.4.5"
   }
 }

@@ -21,12 +21,12 @@
   },
   "dependencies": {
     "@kosmojs/lib": "workspace:^",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "kosmojs": "workspace:^"
   },
   "devDependencies": {
-    "@tanstack/vue-query": "^5.108.7",
-    "vue": "^3.5.47",
-    "vue-router": "^5.7.1"
+    "@tanstack/vue-query": "^5.108.9",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
   }
 }
