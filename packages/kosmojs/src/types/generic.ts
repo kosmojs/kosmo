@@ -59,13 +59,11 @@ export type ResolvedTypeSignature = {
 /**
  * Anything exposing a web-standard fetch handler:
  * Hono/H3 app or a plain `(request: Request) => Response` function wrapped in an object.
- * Extra parameters (env, executionCtx) are accepted and ignored.
+ * Implementations may accept additional optional parameters (env, executionCtx);
+ * the adapter only ever calls `fetch(request)`.
  * */
 export type FetchApp = {
-  fetch: (
-    request: Request,
-    ...rest: Array<unknown>
-  ) => Response | Promise<Response>;
+  fetch: (request: Request) => Response | Promise<Response>;
 };
 
 /**

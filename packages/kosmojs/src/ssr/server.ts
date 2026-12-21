@@ -64,7 +64,9 @@ export const ssrServerFactory = ({
    * `errorHandler` is internal, alongside the app's own `onError` hook:
    * SSG collects the routes that failed through it.
    * */
-  const createApp = async (errorHandler?: SSRErrorHandler) => {
+  const createApp = async (
+    errorHandler?: SSRErrorHandler,
+  ): Promise<FetchApp> => {
     // Import the SSR entry produced by Vite's ssr build.
     const {
       ssrApp,

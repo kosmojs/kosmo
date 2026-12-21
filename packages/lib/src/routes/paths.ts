@@ -34,7 +34,7 @@ export const pathTokensFactory = (path: string): Array<PathToken> => {
    * Slash-only text nodes (restored for parsing) are skipped.
    * */
   const extractParts = (
-    tokens: Array<Token>,
+    tokens: ReadonlyArray<Token>,
     createConst: (value: string) => string,
     insideGroup = false,
   ): Array<PathTokenStaticPart | PathTokenParamPart> => {
@@ -222,7 +222,7 @@ export const createPathPattern = (tokens: Array<PathToken>) => {
 export const createHonoPattern = (tokens: Array<PathToken>) => {
   const escapeStatic = (s: string) => s.replace(/[*+?^${}()|[\]\\]/g, "\\$&");
 
-  const tokensToPattern = (tokens: Array<Token>): string => {
+  const tokensToPattern = (tokens: ReadonlyArray<Token>): string => {
     return tokens
       .flatMap((t) => {
         if (t.type === "text") {
@@ -273,7 +273,7 @@ export const createH3Pattern = (tokens: Array<PathToken>): string => {
   // WARN: escaping the dash is essential for correct param matching
   const escapeStatic = (s: string) => s.replace(/[-*+?^${}()|[\]\\]/g, "\\$&");
 
-  const tokensToPattern = (tokens: Array<Token>): string => {
+  const tokensToPattern = (tokens: ReadonlyArray<Token>): string => {
     return tokens
       .flatMap((t) => {
         if (t.type === "text") {

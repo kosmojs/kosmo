@@ -126,7 +126,7 @@ export default () => {
      * Recursively collect all param/wildcard names from a token tree.
      * Used to check whether a group's params survived in a variation.
      * */
-    const extractParamNames = (tokens: Array<Token>): Array<string> => {
+    const extractParamNames = (tokens: ReadonlyArray<Token>): Array<string> => {
       return tokens.flatMap((t) => {
         switch (t.type) {
           case "param":
@@ -154,7 +154,10 @@ export default () => {
      * State is immutable - each branch gets its own copy.
      * Base case: no tokens left → emit current state as a variation.
      * */
-    const traverse = (tokens: Array<Token>, state: State): Array<Variation> => {
+    const traverse = (
+      tokens: ReadonlyArray<Token>,
+      state: State,
+    ): Array<Variation> => {
       if (!tokens.length) {
         return [state];
       }

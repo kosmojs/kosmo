@@ -30,19 +30,33 @@ type ValidatedResponseBodies<VDefs extends ValidationDefmap> = [
   ? unknown // No bodies extracted at all - fallback to unknown
   : ExtractBodies<VDefs["response"]>;
 
+type BaseRouterContext<
+  ParamsT,
+  StateT,
+  ContextT,
+  VDefs extends ValidationDefmap,
+  VOpts extends ValidationOptmap,
+> = RouterContext<
+  DefaultState & StateT,
+  DefaultContext &
+    ContextT &
+    ExtendContext<ParamsT, VDefs, VOpts, BodyparserOptions>
+>;
+
 export type ParameterizedContext<
   ParamsT,
   StateT,
   ContextT,
   VDefs extends ValidationDefmap = {},
   VOpts extends ValidationOptmap = {},
-> = RouterContext<
-  DefaultState & StateT,
-  DefaultContext &
-    ContextT &
-    ExtendContext<ParamsT, VDefs, VOpts, BodyparserOptions>,
-  ValidatedResponseBodies<VDefs>
->;
+> = BaseRouterContext<ParamsT, StateT, ContextT, VDefs, VOpts> & {
+  // @koa/router v16 dropped the ResponseBodyT generic from RouterContext;
+  // narrow body and response.body through the intersection instead.
+  body: ValidatedResponseBodies<VDefs>;
+  response: {
+    body: ValidatedResponseBodies<VDefs>;
+  };
+};
 
 export type ParameterizedMiddleware<
   ParamsT = Record<string, string>,
