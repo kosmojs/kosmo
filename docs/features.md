@@ -9,7 +9,8 @@ head:
     - name: keywords
       content: >-
         typescript validation, vite multi-app, type-safe routing,
-        isomorphic fetch clients, ssr, streaming ssr, openapi 3.1,
+        unified page routes, route loaders, error files, validation localization,
+        vitest, testing harness, isomorphic fetch clients, ssr, streaming ssr, openapi 3.1,
         tanstack query, react query, solidjs, react, vue, mdx, hono, h3, koa
 ---
 
@@ -65,30 +66,81 @@ export default defineRoute<"users">(({ POST }) => [
 ]);
 ```
 
-Page routes use the same model for their own contract -
-params and query are validated before the route's loader runs,
-and the loader lives in the same `defineRoute` call.
-`load` can name a matching GET API route or be a function:
+The same high-performance schemas drive validation on the server, the client, and fetch requests:
 
-```ts
+- **Backend request validation** - `params`, `query`, `headers`, `cookies`, and `json` / `form` / `raw` bodies, plus declared responses.
+- **Frontend page validation** - route params and query are checked and coerced before the loader runs.
+- **Client-side fetch validation** - outgoing payloads are validated before a request is sent.
+- **Structured failures** - invalid data throws a `ValidationError` with `target`, field-level `errors`, `errorMessage` and `errorSummary`.
+- **Refinements and coercion** - `VRefine` adds JSON Schema constraints inline in types; params and query coerce numbers/booleans by target rules.
+
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro) · [Backend&nbsp;validation&nbsp;›](/backend/validation/intro)
+
+## Unified Route Definitions
+
+Backend and frontend routes follow the same pattern:
+`api/**/index.ts` and `pages/**/index.ts` declare routes with `defineRoute`
+across Hono, H3, Koa, React, SolidJS, Vue, Svelte and MDX.
+On page routes, the sibling `page.*` renders UI and `layout.*` wraps it;
+params, query, loaders, redirects and `staticParams` live in `index.ts` -
+switching frontends changes component syntax, not route conventions.
+
+```ts [pages/users/[id]/index.ts]
+import { defineRoute } from "_/pages";
+
 export default defineRoute<"users/[id]", [number], {
   tab?: "profile" | "posts";
-}>({
+}>();
+```
+
+[Frontend&nbsp;routing&nbsp;›](/frontend/routing) ·
+[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro)
+
+### Unified Loaders
+
+Loaders are part of the same `defineRoute` call in `index.ts` on every frontend.
+`load` can name a compatible GET API route or be a function with an explicit return type:
+
+```ts [pages/users/[id]/index.ts]
+import { defineRoute } from "_/pages";
+
+export default defineRoute<"users/[id]", [number]>({
   load: "users/[id]",
 });
 ```
 
-A route-name loader calls that API route's typed GET client, forwarding validated params/query;
-a function loader receives `{ params, query, signal }` for custom logic.
-The page reads the typed result through `useLoaderData` from `_/use` in every framework.
+[Data&nbsp;loaders&nbsp;›](/frontend/data-loaders)
 
-### Per-Route Error Files
+### Error Files
 
-An `error.<ext>` file beside a page handles data-layer failures for that route and its
-descendants - `ValidationError`, `FetchError`, `HTTPError` - while render errors stay with
-the layout's error boundary.
+An `error.*` file beside a page handles data-layer failures for that route and its descendants.
 
-[Frontend&nbsp;validation&nbsp;›](/frontend/validation/intro) · [Backend&nbsp;validation&nbsp;›](/backend/validation/intro)
+During SSR, an operational error rendered by an error file answers with the error's status;
+unhandled failures answer `500`.
+
+[Error&nbsp;files&nbsp;›](/frontend/validation/errors) ·
+[SSR&nbsp;error&nbsp;handling&nbsp;›](/frontend/server-side-render#error-handling)
+
+## Localized Validation Messages
+
+Built-in validation messages are localized per source folder with `validation.messages`.
+Configure the languages your app uses, override any wording,
+and let one language cookie select the locale on backend and frontend.
+
+```ts [src/app/kosmo.config.ts]
+validation: {
+  messages: {
+    en: {}, // use every default English message
+    de: {
+      STRING_MIN_LENGTH: "muss mindestens %d Zeichen lang sein",
+    },
+    default: "en", // fallback language
+    cookie: "lang", // cookie read on backend and frontend
+  },
+}
+```
+
+[Validation&nbsp;localization&nbsp;›](/validation/localization)
 
 ## Typed Fetch Clients + OpenAPI
 
@@ -126,12 +178,11 @@ export default defineRoute<"users/[id]", [number]>({
 
 ## Built-in Streaming SSR
 
-Render pages as a stream instead of a single string - the shell flushes to the
-browser early, improving Time-to-First-Byte for large pages or long data-fetching chains.
+Render pages as a stream instead of a single string - the shell flushes to the browser early,
+improving Time-to-First-Byte for large pages or long data-fetching chains.
 
 Each framework streams through its own native renderer,
 returning a web-standard `ReadableStream` that works the same on Node, Bun, and Deno;
-KosmoJS adds no rendering layer of its own.
 
 Streaming is opt-in - every route defaults to string rendering.
 Set `renderMode: "stream"` to stream all routes, or map glob patterns for per-route selection:
@@ -171,8 +222,8 @@ Custom slot names are supported by extending the `UseSlots` interface.
 
 ## Cascading Middleware
 
-Place a `use.ts` file in any folder and its middleware automatically wraps
-all routes in that folder and its subfolders - no imports or wiring needed.
+Place a `use.ts` file in any folder and its middleware automatically wraps all routes in that folder
+and its subfolders - no imports or wiring needed.
 
 ```
 api/admin/use.ts       -> wraps all routes under /api/admin
@@ -204,12 +255,37 @@ pages/
 
 [Details&nbsp;›](/frontend/routing)
 
+## Vitest Integration
+
+Source folders get Vitest harnesses automatically.
+Backend tests run through the real route stack in-process - no network, no server, no mocks.
+Frontend tests run against a real disposable server and can drive a browser or assert SSR HTML.
+
+```ts
+import { prepareHarness } from "_/test/api";
+
+const { client, clients } = await prepareHarness("users/[id]");
+const { body, response } = await client.GET([1]);
+// never throws; inspect response.status and body together
+```
+
+```ts
+import { prepareHarness } from "_/test/pages";
+
+const { page, pages } = await prepareHarness("account");
+const html = await fetch(page.href()).then((r) => r.text());
+```
+
+[Backend&nbsp;testing&nbsp;›](/backend/testing) ·
+[Frontend&nbsp;testing&nbsp;›](/frontend/testing)
+
 ## TanStack Query Integration
 
-Opt into TanStack Query per source folder and KosmoJS wires it for you - the
-query client is provided, per-request on the server and a singleton in the
-browser, with no setup in your app code. Enabling it is one option; using it is
-just importing `useQuery`.
+Opt into TanStack Query per source folder and KosmoJS wires it for you -
+the query client is provided, per-request on the server
+and a singleton in the browser, with no setup in your app code.
+
+Enabling it is one option; using it is just importing `useQuery`.
 
 ```ts [kosmo.config.ts]
 frontend: { stack: "react", base: "/", tanstack: { query: true } }
@@ -220,10 +296,10 @@ frontend: { stack: "react", base: "/", tanstack: { query: true } }
 const { data } = useQuery({ queryKey: ["users", id], queryFn: () => GET([id]) });
 ```
 
-Works across `React`, `SolidJS`, `Vue`, and `Svelte`, each on its own official
-adapter. KosmoJS provides the seamless basic path and stays out of the way of
-the rest: advanced SSR warmup uses TanStack's own `dehydrate` and
-`HydrationBoundary` directly, not a wrapper that could drift from them.
+Works across `React`, `SolidJS`, `Vue`, and `Svelte`, each on its own official adapter.
+KosmoJS provides the seamless basic path and stays out of the way of the rest:
+advanced SSR warmup uses TanStack's own `dehydrate` and `HydrationBoundary` directly,
+not a wrapper that could drift from them.
 
 [Details&nbsp;›](/frontend/tanstack-query)
 

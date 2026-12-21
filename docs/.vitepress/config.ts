@@ -272,6 +272,11 @@ export default defineConfig({
         activeMatch: "^/about",
       },
       {
+        text: "Features",
+        link: "/features",
+        activeMatch: "^/features",
+      },
+      {
         text: "Quick Start",
         link: "/start",
         activeMatch: "^/start",
@@ -280,11 +285,6 @@ export default defineConfig({
         text: "Tutorial",
         link: "/tutorial",
         activeMatch: "^/tutorial",
-      },
-      {
-        text: "Config",
-        link: "/essentials/config",
-        activeMatch: "^/essentials/config",
       },
       {
         text: "CLI",

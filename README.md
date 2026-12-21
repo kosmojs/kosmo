@@ -15,7 +15,9 @@
 - [Directory-based routing](https://kosmojs.dev/routing/rationale.html)
 - [Cascading middleware](https://kosmojs.dev/backend/cascading-middleware.html)
 - [Nested layouts](https://kosmojs.dev/frontend/layouts.html)
+- [Unified Route Definitions](https://kosmojs.dev/features.html#unified-route-definitions)
 - [End-to-end validation](https://kosmojs.dev/validation/intro.html)
+- [Vitest integration](https://kosmojs.dev/features.html#vitest-integration)
 - [Typed, isomorphic fetch clients](https://kosmojs.dev/fetch/intro.html)
 - [Streaming SSR](https://kosmojs.dev/frontend/server-side-render.html)
 - [OpenAPI spec](https://kosmojs.dev/openapi.html)
@@ -40,7 +42,9 @@ A **meta-framework** that gives your `Vite` project a scalable shape:
 - Multiple **source folders** for distinct areas (website, admin dashboard, API)
 - Each folder splits into **`api/` and `pages/`** - clean boundary between server and client
 - Unified routing patterns that work equally on backend and frontend
+- Unified loaders on frontend pages, backed by error files
 - End-to-end validation from TypeScript types alone - no schema language to learn
+- First-class Vitest harnesses for API routes and pages - in-process backend tests and real-server frontend tests
 
 📘 [Learn more](https://kosmojs.dev/about.html)
 
@@ -121,6 +125,27 @@ Mixed segments supported for backend routes.
 
 - **End-to-End Type Safety** - write `TypeScript` types once, get runtime validation automatically.
 The same definition drives compile-time checking, runtime validation, type-safe fetch clients, and API docs.
+
+- **Unified Validation** - the same TypeScript types validate backend requests and responses,
+frontend page params and query, and fetch payloads before sending.
+
+- **Unified Route Definitions** - backend and frontend routes follow the same pattern:
+`api/**/index.ts` and `pages/**/index.ts` declare routes with `defineRoute` on every framework.
+
+- **Unified Loaders** - loaders live in `defineRoute`'s `load` option in `index.ts` on every frontend.
+Name a compatible GET API route and KosmoJS wires its typed client,
+or pass a function receiving typed `{ params, query, signal }`.
+
+- **Per-Route Error Files** - an `error.<ext>` beside a route handles operational failures for that route and its descendants.
+The nearest ancestor wins, every framework passes the same props, SSR answers the error's status,
+and render errors stay with the layout's error boundary.
+
+- **Localized Validation Messages** - localize built-in validation messages per folder
+with `validation.messages` and shipped language packs. Override any message in a centralized way.
+
+- **Vitest Integration** - generated test harnesses for every frontend and backend folder.
+Backend tests dispatch through the real route stack in-process - no network or mocks.
+Frontend tests run against a disposable real server and bring their own browser or assert SSR HTML with `test.ssr: true`.
 
 - **Typed Fetch Clients + OpenAPI** - fully-typed fetch clients with client-side validation and an OpenAPI 3.1 spec,
 both derived from the same type definitions.
