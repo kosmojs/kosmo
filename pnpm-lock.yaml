@@ -290,11 +290,11 @@ importers:
         version: link:../../packages/kosmojs
     devDependencies:
       '@hono/node-server':
-        specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.26)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@5.0.3)
       hono:
-        specifier: ^4.13.26
-        version: 4.13.26
+        specifier: ^5.0.3
+        version: 5.0.3
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -728,8 +728,8 @@ importers:
   packages/kosmojs:
     dependencies:
       '@hono/node-server':
-        specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.26)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@5.0.3)
       cookie:
         specifier: ^2.0.2
         version: 2.0.2
@@ -753,8 +753,8 @@ importers:
         version: 1.4.9
     devDependencies:
       hono:
-        specifier: ^4.13.26
-        version: 4.13.26
+        specifier: ^5.0.3
+        version: 5.0.3
       msw:
         specifier: ^3.0.10
         version: 3.0.10(@types/node@26.6.12)(typescript@7.0.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -811,8 +811,8 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
       hono:
-        specifier: ^4.13.26
-        version: 4.13.26
+        specifier: ^5.0.3
+        version: 5.0.3
       rou3:
         specifier: ^1.0.0
         version: 1.0.0
@@ -1294,8 +1294,8 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -3440,9 +3440,9 @@ packages:
   headers-polyfill@5.0.1:
     resolution: {integrity: sha512-1TJ6Fih/b8h5TIcv+1+Hw0PDQWJTKDKzFZzcKOiW1wJza3XoAQlkCuXLbymPYB8+ZQyw8mHvdw560e8zVFIWyA==}
 
-  hono@4.13.26:
-    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+    engines: {node: '>=22.12.0'}
 
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
@@ -5398,9 +5398,9 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.26)':
+  '@hono/node-server@2.1.13(hono@5.0.3)':
     dependencies:
-      hono: 4.13.26
+      hono: 5.0.3
 
   '@iconify-json/logos@1.2.21':
     dependencies:
@@ -7433,7 +7433,7 @@ snapshots:
       '@types/set-cookie-parser': 2.4.10
       set-cookie-parser: 3.2.3
 
-  hono@4.13.26: {}
+  hono@5.0.3: {}
 
   hookable@5.5.3: {}
 
