@@ -59,7 +59,9 @@ export function useParams<
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
 
-export function useParamsEntries<T extends keyof ParamsMap>(): [
+export function useParamsEntries<
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): [
   ParamsMap[T],
   SameLengthTuple<ReadonlyArray<keyof ParamsMap[T]>, unknown>,
 ] {
