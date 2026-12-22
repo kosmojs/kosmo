@@ -108,11 +108,11 @@ const spawned = new Set<ChildProcess>();
 export const spawnNode = (
   args: Array<string>,
   cwd: string,
-  opts?: { group?: boolean },
+  opts?: { group?: boolean; env?: Record<string, string> },
 ): NodeProcess => {
   const proc = spawn(process.execPath, args, {
     cwd,
-    env,
+    env: opts?.env ? { ...env, ...opts.env } : env,
     stdio: ["ignore", "pipe", "pipe", "ipc"],
     detached: opts?.group === true,
   });

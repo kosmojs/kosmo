@@ -7,11 +7,12 @@ import {
   resolveSSRNode,
 } from "@solidjs/web";
 import { provideRequestEvent } from "@solidjs/web/storage";
-import type {
-  RenderToStreamWrapper,
-  RenderToStringWrapper,
-  RouterFactoryReturn,
-  SSRRenderWrapper,
+import {
+  isOperationalError,
+  type RenderToStreamWrapper,
+  type RenderToStringWrapper,
+  type RouterFactoryReturn,
+  type SSRRenderWrapper,
 } from "kosmojs";
 import { serverRenderFactory } from "kosmojs/pages";
 
@@ -72,6 +73,7 @@ const renderRoot = (
   options: NonNullable<Parameters<typeof renderToStreamOrig>[1]>,
 ) => {
   const controller = new AbortController();
+  const { onError, ...restOptions } = options;
 
   let failure: { error: unknown } | undefined;
 
@@ -85,7 +87,24 @@ const renderRoot = (
       }
     },
     {
-      ...options,
+      ...restOptions,
+      /**
+       * Solid's production SSR build replaces errors with a generic Error
+       * before they reach an `<Errored>` boundary,
+       * unless the per-render `onError` hook preserves them.
+       * Operational errors must keep their identity
+       * so error files can render them with their status.
+       * */
+      onError(error, context) {
+        const mapped = onError?.(error, context);
+        if (mapped !== undefined) {
+          return mapped;
+        }
+        if (isOperationalError(error)) {
+          return error;
+        }
+        return undefined;
+      },
       signal: options.signal
         ? AbortSignal.any([options.signal, controller.signal])
         : controller.signal,
