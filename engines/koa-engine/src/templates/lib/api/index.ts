@@ -125,14 +125,16 @@ type ParamsMap<
       : never;
 };
 
-export const use = <StateT = DefaultState>(
+export const use = <StateT = DefaultState, ContextT = Record<string, unknown>>(
   middleware:
-    | ParameterizedMiddleware<Record<string, string>, StateT>
-    | Array<ParameterizedMiddleware<Record<string, string>, StateT>>,
+    | ParameterizedMiddleware<Record<string, string>, StateT, ContextT>
+    | Array<ParameterizedMiddleware<Record<string, string>, StateT, ContextT>>,
   options?: UseOptions<keyof UseSlots>,
-) => {
+): MiddlewareDefinition<
+  ParameterizedMiddleware<Record<string, string>, StateT, ContextT>
+> => {
   return createUse<
-    ParameterizedMiddleware<Record<string, string>, StateT>,
+    ParameterizedMiddleware<Record<string, string>, StateT, ContextT>,
     UseOptions<keyof UseSlots>
   >(middleware, options);
 };
