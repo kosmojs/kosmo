@@ -54,9 +54,8 @@ export const defineRoute = <
     ? []
     : ParamRefinementSlots<StaticParamsMap[Name]>,
   _Query extends object = {},
-  Options extends PageRouteDefinition<Name> = PageRouteDefinition<Name>,
 >(
-  options?: Options,
-): Options => {
-  return options ?? ({} as Options);
+  options?: PageRouteDefinition<Name>,
+): PageRouteDefinition<Name> => {
+  return options ?? ({} as PageRouteDefinition<Name>);
 };
