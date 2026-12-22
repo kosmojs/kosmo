@@ -55,6 +55,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.4",
     "cookie": "^2.0.2",
     "light-my-request": "^7.0.3",
     "path-to-regexp": "^9.0.1",
@@ -64,7 +65,6 @@
     "typebox": "^1.4.10"
   },
   "devDependencies": {
-    "hono": "^5.0.4",
     "msw": "^3.0.13",
     "vite": "^8.4.5"
   }
