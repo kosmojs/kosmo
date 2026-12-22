@@ -3,11 +3,32 @@ import {
   HTTPMethods,
   type MiddlewareDefinition,
 } from "kosmojs/api";
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 
-import { defineRoute, type ParameterizedMiddleware } from ".";
+import {
+  defineRoute,
+  type ParameterizedEvent,
+  type ParameterizedMiddleware,
+} from ".";
 
 describe("defineRoute", () => {
+  test("types cascading middleware state on ctx.context", () => {
+    type Event = ParameterizedEvent<
+      Record<string, string>,
+      { todo: { id: number } }
+    >;
+
+    expectTypeOf<Event["context"]["todo"]>().toEqualTypeOf<{ id: number }>();
+
+    const middleware: ParameterizedMiddleware<
+      Record<string, string>,
+      { todo: { id: number } }
+    > = async (ctx) => {
+      expectTypeOf(ctx.context.todo).toEqualTypeOf<{ id: number }>();
+    };
+
+    expect(middleware).toBeTypeOf("function");
+  });
   describe("use", () => {
     test("accepts single middleware", () => {
       async function mw() {}

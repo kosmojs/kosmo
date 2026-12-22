@@ -35,8 +35,11 @@ export type ParameterizedEvent<
   ContextT,
   VDefs extends ValidationDefmap = {},
   VOpts extends ValidationOptmap = {},
-> = H3Event & { context: DefaultContext } & ContextT &
-  ExtendContext<ParamsT, VDefs, VOpts>;
+> = H3Event & { context: DefaultContext & ContextT } & ExtendContext<
+    ParamsT,
+    VDefs,
+    VOpts
+  >;
 
 export type ParameterizedMiddleware<
   ParamsT = Record<string, string>,
