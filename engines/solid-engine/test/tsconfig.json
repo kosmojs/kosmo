@@ -1,3 +1,9 @@
 {
-  "extends": "tsconfig/kosmo.test.json"
+  "extends": "tsconfig/kosmo.test.json",
+  "compilerOptions": {
+    "jsxImportSource": "@solidjs/web"
+  },
+  "exclude": [
+    "../src/env.d.ts"
+  ]
 }

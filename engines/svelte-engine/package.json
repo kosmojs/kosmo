@@ -16,7 +16,8 @@
     }
   },
   "scripts": {
-    "build": "wsbuild src/index.ts"
+    "build": "wsbuild src/index.ts",
+    "test": "vitest --root ../.. --project engines/svelte-engine"
   },
   "dependencies": {
     "@kosmojs/lib": "workspace:^",

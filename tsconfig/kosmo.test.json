@@ -2,7 +2,8 @@
   "extends": "./base.json",
   "include": [
     "${configDir}/../src",
-    "${configDir}"
+    "${configDir}",
+    "${configDir}/../../../tsconfig/env.d.ts"
   ],
   "compilerOptions": {
     "paths": {

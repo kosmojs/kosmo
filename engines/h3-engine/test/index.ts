@@ -8,7 +8,6 @@ import {
 
 import {
   defineRoute,
-  type ParameterizedEvent,
   type ParameterizedMiddleware,
   use,
 } from "#/templates/lib/api";
@@ -17,12 +16,7 @@ import {
   createMetaparsers,
 } from "#/templates/lib/api/parsers";
 
-export {
-  defineRoute,
-  type ParameterizedEvent,
-  type ParameterizedMiddleware,
-  use,
-};
+export { defineRoute, type ParameterizedMiddleware, use };
 
 export const defaultMethods = Object.keys(HTTPMethods);
 

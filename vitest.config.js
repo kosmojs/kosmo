@@ -53,14 +53,26 @@ export default defineConfig({
 
       setupFactory("engines/hono-engine", {
         setupFiles: ["test/setup.ts"],
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
       }),
 
       setupFactory("engines/h3-engine", {
         setupFiles: ["test/setup.ts"],
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
       }),
 
       setupFactory("engines/koa-engine", {
         setupFiles: ["test/setup.ts"],
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
       }),
 
       setupFactory("engines/openapi-engine", {
@@ -77,9 +89,36 @@ export default defineConfig({
         },
       }),
 
-      setupFactory("engines/solid-engine"),
-      setupFactory("engines/react-engine"),
-      setupFactory("engines/vue-engine"),
+      setupFactory("engines/solid-engine", {
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
+      }),
+      setupFactory("engines/react-engine", {
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
+      }),
+      setupFactory("engines/vue-engine", {
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
+      }),
+      setupFactory("engines/svelte-engine", {
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
+      }),
+      setupFactory("engines/mdx-engine", {
+        typecheck: {
+          enabled: true,
+          tsconfig: "test/tsconfig.json",
+        },
+      }),
 
       setupFactory("integration:cli", {
         testTimeout: 60_000,

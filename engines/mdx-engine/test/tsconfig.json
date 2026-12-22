@@ -1,0 +1,9 @@
+{
+  "extends": "tsconfig/kosmo.test.json",
+  "compilerOptions": {
+    "jsxImportSource": "preact"
+  },
+  "exclude": [
+    "../src/env.d.ts"
+  ]
+}

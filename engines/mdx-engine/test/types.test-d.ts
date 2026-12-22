@@ -1,0 +1,218 @@
+import type {
+  PageErrorProps,
+  RenderToString,
+  RouterFactoryReturn,
+  SSRSetup,
+} from "kosmojs";
+import type { ComponentType } from "preact";
+import { expectTypeOf, test } from "vitest";
+
+import type { RawRoute, Route, RouteComponent } from "#/templates/lib/base";
+import { errorPageFactory } from "#/templates/lib/pages";
+import {
+  navigate,
+  useFrontmatter,
+  useLoaderData,
+  usePageError,
+  useParams,
+  useParamsEntries,
+  useRoute,
+  useSearchParams,
+} from "#/templates/lib/use";
+import srcApp from "#/templates/src/app.mdx";
+import type Link from "#/templates/src/components/Link";
+import { components } from "#/templates/src/components/mdx";
+import "#/templates/src/entry/client";
+import srcServerEntry from "#/templates/src/entry/server";
+import srcRouter from "#/templates/src/router";
+
+import { defineRoute } from "../../core-engine/src/templates/lib/pages/base";
+
+type LoaderData = {
+  index: undefined;
+  users: { total: number; items: Array<{ id: number; name: string }> };
+  "users/[id]": { id: number; name: string; roles: Array<"admin" | "user"> };
+  "search/{query}": Array<{ id: number; title: string }>;
+  "files/{...path}": { path: Array<string>; size: number };
+};
+
+type Params = {
+  index: {};
+  users: {};
+  "users/[id]": { id: number };
+  "search/{query}": { query?: string };
+  "files/{...path}": { path: Array<string> };
+};
+
+type Query = {
+  index: Record<string, unknown>;
+  users: { page: number; active?: boolean } & { [key: string]: unknown };
+  "users/[id]": { tab?: "profile" | "posts" } & { [key: string]: unknown };
+  "search/{query}": Record<string, unknown>;
+  "files/{...path}": Record<string, unknown>;
+};
+
+type LinkProps =
+  | ["index"]
+  | ["users"]
+  | ["users/[id]", id: number]
+  | ["search/{query}", query?: string]
+  | ["files/{...path}", path: Array<string>];
+
+test("use hooks are typed from route maps", () => {
+  expectTypeOf(useLoaderData<"users/[id]">()).toEqualTypeOf<
+    LoaderData["users/[id]"]
+  >();
+  expectTypeOf(useLoaderData<"index">()).toEqualTypeOf<undefined>();
+  expectTypeOf(useLoaderData()).toEqualTypeOf<LoaderData[keyof LoaderData]>();
+  // @ts-expect-error unknown route name
+  useLoaderData<"missing">();
+
+  expectTypeOf(useParams<"users/[id]">()).toEqualTypeOf<Params["users/[id]"]>();
+  expectTypeOf(useParams<"search/{query}">()).toEqualTypeOf<
+    Params["search/{query}"]
+  >();
+  expectTypeOf(useParams<"files/{...path}">()).toEqualTypeOf<
+    Params["files/{...path}"]
+  >();
+  expectTypeOf(useParams()).toEqualTypeOf<Params[keyof Params]>();
+  // @ts-expect-error unknown route name
+  useParams<"missing">();
+
+  expectTypeOf(useSearchParams<"users">()).toEqualTypeOf<Query["users"]>();
+  expectTypeOf(useSearchParams<"index">()).toEqualTypeOf<Query["index"]>();
+  expectTypeOf(useSearchParams()).toEqualTypeOf<Query[keyof Query]>();
+  // @ts-expect-error unknown route name
+  useSearchParams<"missing">();
+
+  expectTypeOf(useParamsEntries<"users/[id]">()[0]).toEqualTypeOf<
+    Params["users/[id]"]
+  >();
+  expectTypeOf(useParamsEntries<"users/[id]">()[1]).toMatchTypeOf<
+    ReadonlyArray<unknown>
+  >();
+  expectTypeOf(useParamsEntries()[0]).toEqualTypeOf<Params[keyof Params]>();
+});
+
+test("useRoute, usePageError, useFrontmatter and navigate are typed", () => {
+  expectTypeOf(useRoute()).toEqualTypeOf<Route>();
+  expectTypeOf(useRoute().frontmatter).toEqualTypeOf<Record<string, unknown>>();
+
+  expectTypeOf(usePageError()).toEqualTypeOf<PageErrorProps | undefined>();
+
+  expectTypeOf(useFrontmatter()).toEqualTypeOf<Record<string, unknown>>();
+  expectTypeOf(useFrontmatter<{ title: string }>()).toEqualTypeOf<{
+    title: string;
+  }>();
+  // @ts-expect-error frontmatter generic must be an object record
+  useFrontmatter<string>();
+
+  expectTypeOf(navigate(["users/[id]", 1])).toEqualTypeOf<Promise<void>>();
+  navigate(["users"], { query: { page: 2 }, replace: true });
+  navigate(["search/{query}"]);
+  // @ts-expect-error missing route parameter
+  navigate(["users/[id]"]);
+  // @ts-expect-error wrong route parameter type
+  navigate(["users/[id]", "1"]);
+  // @ts-expect-error unknown route
+  navigate(["missing"]);
+  // @ts-expect-error invalid navigate option
+  navigate(["index"], { replace: "yes" });
+});
+
+test("defineRoute types route contract options", () => {
+  const route = defineRoute<"users/[id]", [number]>({
+    staticParams: [[1]],
+    redirect({ params, query }) {
+      expectTypeOf(params).toEqualTypeOf<Params["users/[id]"]>();
+      expectTypeOf(query).toEqualTypeOf<Query["users/[id]"]>();
+      return "/login";
+    },
+    async load({ params, query, signal }) {
+      expectTypeOf(params).toEqualTypeOf<Params["users/[id]"]>();
+      expectTypeOf(query).toEqualTypeOf<Query["users/[id]"]>();
+      expectTypeOf(signal).toEqualTypeOf<AbortSignal | undefined>();
+      return { custom: true };
+    },
+  });
+  void route;
+
+  defineRoute<"users">({ load: "users" });
+  defineRoute<"users/[id]", [number]>({ load: "users/[id]" });
+  defineRoute<"users">({ staticParams: [[]] });
+  defineRoute<"search/{query}">({ staticParams: [[], ["hello"]] });
+  defineRoute<"files/{...path}", [Array<string>]>({
+    staticParams: [[["a", "b"]]],
+  });
+  defineRoute<"users">({ redirect: "/users" });
+
+  // @ts-expect-error unknown route name
+  defineRoute<"missing">({});
+  // @ts-expect-error missing required params refinement slot
+  defineRoute<"users/[id]", []>({});
+  // @ts-expect-error invalid staticParams entry
+  defineRoute<"users/[id]", [number]>({ staticParams: [["bad"]] });
+  // @ts-expect-error unknown API route loader
+  defineRoute<"users">({ load: "missing" });
+  // @ts-expect-error API route params do not match page params
+  defineRoute<"users/[id]", [number]>({ load: "mismatch" });
+  // @ts-expect-error API route without GET is not a valid loader
+  defineRoute<"users/[id]", [number]>({ load: "posts" });
+  // @ts-expect-error invalid redirect type
+  defineRoute<"users">({ redirect: 123 });
+});
+
+test("errorPageFactory types error page props", () => {
+  expectTypeOf<
+    Parameters<Parameters<typeof errorPageFactory>[0]>[0]
+  >().toEqualTypeOf<PageErrorProps>();
+  expectTypeOf<
+    Parameters<ReturnType<typeof errorPageFactory>>[0]
+  >().toEqualTypeOf<PageErrorProps>();
+  expectTypeOf<PageErrorProps["kind"]>().toEqualTypeOf<
+    "http" | "fetch" | "validation"
+  >();
+  expectTypeOf<PageErrorProps["reset"]>().toEqualTypeOf<
+    (() => void) | undefined
+  >();
+  // @ts-expect-error factory callback must accept PageErrorProps
+  errorPageFactory((props: { unknown: string }) => null as never);
+});
+
+test("Link component props use typed route tuples", () => {
+  type Props = Parameters<typeof Link>[0];
+  expectTypeOf<Props["to"]>().toEqualTypeOf<LinkProps>();
+  expectTypeOf<Props["query"]>().toEqualTypeOf<
+    Record<string | number, unknown> | undefined
+  >();
+
+  const valid: Props["to"] = ["users/[id]", 1];
+  void valid;
+  // @ts-expect-error unknown route
+  const invalidRoute: Props["to"] = ["missing"];
+  void invalidRoute;
+  // @ts-expect-error missing route parameter
+  const missingParam: Props["to"] = ["users/[id]"];
+  void missingParam;
+  // @ts-expect-error wrong route parameter type
+  const wrongParam: Props["to"] = ["users/[id]", "1"];
+  void wrongParam;
+});
+
+test("app, router and entry modules are typed", () => {
+  expectTypeOf(srcApp).toEqualTypeOf<ComponentType>();
+  expectTypeOf(components).toExtend<Record<string, ComponentType<never>>>();
+
+  const routers = srcRouter([] as Array<RawRoute>);
+  expectTypeOf(routers.clientRouter()).toEqualTypeOf<
+    RouterFactoryReturn<Promise<RouteComponent>, { routes: Array<RawRoute> }>
+  >();
+  expectTypeOf(routers.serverRouter(new URL("http://localhost"))).toEqualTypeOf<
+    RouterFactoryReturn<Promise<RouteComponent>, { route: Route }>
+  >();
+
+  expectTypeOf(srcServerEntry).toExtend<SSRSetup<false>>();
+  expectTypeOf(srcServerEntry.renderToString).toEqualTypeOf<RenderToString>();
+  // @ts-expect-error MDX SSR is string-only
+  void srcServerEntry.renderToStream;
+});

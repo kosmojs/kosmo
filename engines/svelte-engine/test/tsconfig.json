@@ -1,0 +1,6 @@
+{
+  "extends": "tsconfig/kosmo.test.json",
+  "exclude": [
+    "../src/env.d.ts"
+  ]
+}
