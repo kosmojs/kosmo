@@ -1,3 +1,22 @@
+## [0.9.3](https://github.com/kosmojs/kosmo/compare/v0.9.2...v0.9.3) (2026-12-22)
+
+### Bug Fixes
+
+* **backend:** fix metaparser typing ([8f15c24](https://github.com/kosmojs/kosmo/commit/8f15c2416e27370269eb6fa5cca72000e606882b))
+* **core:** fix defineRoute typing ([fa3d59c](https://github.com/kosmojs/kosmo/commit/fa3d59c82e58ce7fc4df0c860c95e2479d5658fc))
+* **h3:** fix context typing ([2cd4f09](https://github.com/kosmojs/kosmo/commit/2cd4f09657460989688161d79a0a12ecebddda77))
+* **h3:** fix use typing ([9e12e08](https://github.com/kosmojs/kosmo/commit/9e12e08351d27dd209a7416ec9d0893b6611a019))
+* **hono:** fix context typing ([c1fc007](https://github.com/kosmojs/kosmo/commit/c1fc007048091bbab58d974c83bd8b527530cabd))
+* **koa:** fix use typing ([14107e3](https://github.com/kosmojs/kosmo/commit/14107e3dcbd7752517822c126f1a6737d2b9b03b))
+* **mdx:** fix use typing ([0a30834](https://github.com/kosmojs/kosmo/commit/0a308340e3475137de5679dfbbe3e69f2d8251ee))
+* **react:** fix use typing ([e4fc445](https://github.com/kosmojs/kosmo/commit/e4fc445577bdb2c3f60cd48224a8546a94be4d8e))
+* **solid:** preserve errors so error files can render them with their status ([d898ed5](https://github.com/kosmojs/kosmo/commit/d898ed59b8eca003621eea1a1c5c107aa0a0b762))
+* **svelte:** fix use typing ([da668ee](https://github.com/kosmojs/kosmo/commit/da668ee115869c5cb472a4f93e5d61362e0cce16))
+
+### Code Refactoring
+
+* **vue:** defineAsyncComponent no more needed; the router handles lazy components itself ([3f99143](https://github.com/kosmojs/kosmo/commit/3f991434d7ddec7ea54202cfca938e14bc9c5294))
+
 ## [0.9.2](https://github.com/kosmojs/kosmo/compare/v0.9.1...v0.9.2) (2026-12-22)
 
 ### Bug Fixes
