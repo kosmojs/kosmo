@@ -39,14 +39,21 @@ type ExtractJsonStatus<R> = R extends [
     : S
   : never;
 
-type ResponseJsonOverride<VDefs extends ValidationDefmap> = [
-  ExtractJsonBody<VDefs["response"]>,
-] extends [never]
-  ? {}
+type BaseContext<VariablesT, BindingsT> = Context<{
+  Bindings: DefaultBindings & BindingsT;
+  Variables: DefaultVariables & VariablesT;
+}>;
+
+type ResponseJsonOverride<
+  Ctx extends { json: unknown },
+  VDefs extends ValidationDefmap,
+> = [ExtractJsonBody<VDefs["response"]>] extends [never]
+  ? Pick<Ctx, "json">
   : {
       json: (
         body: ExtractJsonBody<VDefs["response"]>,
         status?: ExtractJsonStatus<VDefs["response"]>,
+        headers?: Record<string, string | string[]>,
       ) => Response;
     };
 
@@ -56,12 +63,9 @@ export type ParameterizedContext<
   BindingsT,
   VDefs extends ValidationDefmap = {},
   VOpts extends ValidationOptmap = {},
-> = Context<{
-  Bindings: DefaultBindings & BindingsT;
-  Variables: DefaultVariables & VariablesT;
-}> &
+> = Omit<BaseContext<VariablesT, BindingsT>, "json"> &
   ExtendContext<ParamsT, VDefs, VOpts, BodyparserOptions> &
-  ResponseJsonOverride<VDefs>;
+  ResponseJsonOverride<BaseContext<VariablesT, BindingsT>, VDefs>;
 
 export type ParameterizedMiddleware<
   ParamsT = Record<string, string>,
@@ -72,14 +76,21 @@ export type ParameterizedMiddleware<
   next: Next,
 ) => Promise<unknown> | unknown;
 
-export const use = <VariablesT = DefaultVariables>(
+export const use = <
+  VariablesT = DefaultVariables,
+  BindingsT = Record<string, unknown>,
+>(
   middleware:
-    | ParameterizedMiddleware<Record<string, string>, VariablesT>
-    | Array<ParameterizedMiddleware<Record<string, string>, VariablesT>>,
+    | ParameterizedMiddleware<Record<string, string>, VariablesT, BindingsT>
+    | Array<
+        ParameterizedMiddleware<Record<string, string>, VariablesT, BindingsT>
+      >,
   options?: UseOptions<keyof UseSlots>,
-) => {
+): MiddlewareDefinition<
+  ParameterizedMiddleware<Record<string, string>, VariablesT, BindingsT>
+> => {
   return createUse<
-    ParameterizedMiddleware<Record<string, string>, VariablesT>,
+    ParameterizedMiddleware<Record<string, string>, VariablesT, BindingsT>,
     UseOptions<keyof UseSlots>
   >(middleware, options);
 };
