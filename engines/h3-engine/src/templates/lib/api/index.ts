@@ -106,7 +106,9 @@ export const use = <ContextT = DefaultContext>(
     | ParameterizedMiddleware<Record<string, string>, ContextT>
     | Array<ParameterizedMiddleware<Record<string, string>, ContextT>>,
   options?: UseOptions<keyof UseSlots>,
-) => {
+): MiddlewareDefinition<
+  ParameterizedMiddleware<Record<string, string>, ContextT>
+> => {
   return createUse<
     ParameterizedMiddleware<Record<string, string>, ContextT>,
     UseOptions<keyof UseSlots>
