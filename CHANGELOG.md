@@ -1,3 +1,9 @@
+## [0.9.2](https://github.com/kosmojs/kosmo/compare/v0.9.1...v0.9.2) (2026-12-22)
+
+### Bug Fixes
+
+* **kosmojs:** hono is a runtime dependency, used by ssr server ([3afaa10](https://github.com/kosmojs/kosmo/commit/3afaa10009928171382b0e0850710583fa594986))
+
 ## [0.9.1](https://github.com/kosmojs/kosmo/compare/v0.9.0...v0.9.1) (2026-12-22)
 
 ### Improvements
