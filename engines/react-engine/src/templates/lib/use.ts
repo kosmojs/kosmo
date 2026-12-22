@@ -23,7 +23,7 @@ import type {
 export const normalizeParams = (
   name: string | undefined,
   params: Record<string, unknown>,
-) => {
+): Record<string, unknown> => {
   return "*" in params
     ? Object.fromEntries(
         Object.entries(params).map(([key, value], i) => {
