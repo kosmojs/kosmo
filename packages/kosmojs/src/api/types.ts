@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type {
   ApiRouteSerialized,
   RequestBodyTarget,
-  RequestMetadataTarget,
+  RequestMetadataParser,
   RequestValidationTarget,
   ValidationDefmap,
   ValidationOptmap,
@@ -172,7 +172,7 @@ export type ExtendContext<
     | undefined = undefined,
 > = {
   metaparser: {
-    [T in RequestMetadataTarget]: <R = unknown>() => R;
+    [T in RequestMetadataParser]: <R = unknown>() => R;
   };
   bodyparser: {
     [T in RequestBodyTarget]: BodyparserOptions extends undefined
