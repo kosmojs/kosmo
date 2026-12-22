@@ -232,5 +232,44 @@ describe("fetch", () => {
       expect(error.response.status).toEqual(404);
       expect(error.body).toEqual("not found here");
     });
+
+    test("transport responseHandler wraps a successful response", async () => {
+      const response = new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+
+      const fetch = fetchWrapper({
+        transport: {
+          requestHandler: async () => response,
+          responseHandler: async ({ body, response }) => ({ body, response }),
+        },
+      });
+
+      await expect(fetch.GET()).resolves.toEqual({
+        body: { ok: true },
+        response,
+      });
+    });
+
+    test("transport responseHandler is not called on a non-2xx response", async () => {
+      const response = new Response("not found", {
+        status: 404,
+        headers: { "content-type": "text/plain" },
+      });
+
+      const fetch = fetchWrapper({
+        transport: {
+          requestHandler: async () => response,
+          responseHandler: async () => {
+            throw new Error("responseHandler should not run on errors");
+          },
+        },
+      });
+
+      const error = (await fetch.GET().catch((e) => e)) as HTTPError;
+      expect(error.response.status).toEqual(404);
+      expect(error.body).toEqual("not found");
+    });
   });
 });

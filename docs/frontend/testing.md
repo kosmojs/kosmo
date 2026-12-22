@@ -168,7 +168,8 @@ const html = await fetch(page.href()).then((response) => response.text());
 The clients are keyed by route name,
 and their call shape matches the app's [fetch clients](/fetch/start): params first, payload second.
 
-In a test they return `{ body, response }` instead of throwing, so a non-2xx response is inspectable.
+They differ only in returning `{ body, response }` on success instead of just the body;
+failures throw as usual, with a non-2xx response rejecting with a `FetchError` carrying `status`, `response`, and the parsed `body`.
 
 ::: tip Seeded data and the SSR server
 With [`test.ssr`](#the-ssr-option) the page is served from a child process,

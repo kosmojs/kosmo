@@ -266,7 +266,7 @@ import { prepareHarness } from "_/test/api";
 
 const { client, clients } = await prepareHarness("users/[id]");
 const { body, response } = await client.GET([1]);
-// never throws; inspect response.status and body together
+// regular client; returns { body, response } on success, throws on errors
 ```
 
 ```ts

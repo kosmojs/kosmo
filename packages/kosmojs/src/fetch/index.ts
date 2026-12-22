@@ -141,11 +141,26 @@ export default (opts?: Options): FetchMapper => {
         });
       };
 
+      const finalizeResponse = ({
+        body,
+        response,
+      }: {
+        body: unknown;
+        response: Response;
+      }) => {
+        // Error handling runs first so a throwing responseHandler only transforms successful results.
+        const result = returnResponse({ body, response });
+
+        return transport?.responseHandler
+          ? transport.responseHandler({ body: result, response })
+          : result;
+      };
+
       const request = transport
         ? transport
             .requestHandler(url + searchParams, config as never)
             .then(parseResponse)
-            .then(transport.responseHandler || returnResponse)
+            .then(finalizeResponse)
         : fetch(url + searchParams, config as never)
             .then(parseResponse)
             .then(returnResponse);

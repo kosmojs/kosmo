@@ -80,15 +80,28 @@ describe(route, () => {
 });
 ~~~
 
-`client.<method>` never throws. It returns the `{ body, response }` object so you can assert on payload and status together.
-It also never follows redirects - a redirect comes back as a response you can inspect, not as a silent second request.
+Harness clients are regular fetch clients in every way except one:
+a successful call resolves to `{ body, response }` instead of just the body.
+
+Failures throw as they do in the app - a non-2xx response rejects with a `FetchError`
+carrying `status`, `statusText`, `response`, and the parsed `body` -
+so the response is available on both paths.
 
 ~~~ts
-const { body, response } = await client.POST([], { json: { some: "data" } });
+import { FetchError } from "kosmojs";
 
+const { body, response } = await client.POST([], { json: { some: "data" } });
 expect(response.status).toEqual(200);
 expect(body).toMatch("...");
+
+const error = await client.POST([], { json: {} }).catch((e) => e);
+expect(error).toBeInstanceOf(FetchError);
+expect(error.response.status).toEqual(400);
+expect(error.body).toMatchObject({ error: "..." });
 ~~~
+
+A redirect is a non-2xx response too: the in-process transport does not follow it,
+so it rejects with a `FetchError` whose `response` carries the `Location` header.
 
 ## Scoped headers
 
@@ -128,7 +141,7 @@ import { prepareHarness } from "_/test/api";
 const { clients, route } = await prepareHarness("account");
 
 test(route, async () => {
-  const { body, response } = await clients["another/route"].GET();
+  const { body } = await clients["another/route"].GET();
   // ...
 });
 ~~~

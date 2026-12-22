@@ -837,8 +837,10 @@ const { client, route } = await prepareHarness("account");
 [Details&nbsp;›](/backend/testing#the-harness)
 
 ### Does `client.<method>` throw on error responses?
-No - it never throws and never follows redirects. It returns the `{ body, response }` object so you can assert on payload and status together;
-a redirect comes back as a response to inspect, not a silent second request.
+Yes. Harness clients are regular fetch clients: they throw on failure,
+and a non-2xx response rejects with a `FetchError` carrying `status`, `response`, and the parsed `body`.
+The only difference is the success path: a successful call resolves to `{ body, response }` instead of just the body,
+so you can assert on payload and status together.
 [Details&nbsp;›](/backend/testing#the-harness)
 
 ### How do I test authenticated routes?

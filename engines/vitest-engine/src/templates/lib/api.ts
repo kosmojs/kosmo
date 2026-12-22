@@ -9,7 +9,7 @@ import fetchClients, {
 export type ResponseT = {
   [R in keyof ResponseO]: {
     [M in keyof ResponseO[R]]: {
-      body: ResponseO[R][M] | Error;
+      body: ResponseO[R][M];
       response: Response;
     };
   };
