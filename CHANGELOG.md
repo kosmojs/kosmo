@@ -1,3 +1,9 @@
+## [0.9.1](https://github.com/kosmojs/kosmo/compare/v0.9.0...v0.9.1) (2026-12-22)
+
+### Improvements
+
+* **vitest:** revamp test harness clients to throw on errors ([e9c9362](https://github.com/kosmojs/kosmo/commit/e9c9362d3d8b377d661aca5e35ec0162b9add28e))
+
 ## [0.9.0](https://github.com/kosmojs/kosmo/compare/v0.8.6...v0.9.0) (2026-12-21)
 
 ### Features
