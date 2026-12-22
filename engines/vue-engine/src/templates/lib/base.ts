@@ -1,6 +1,6 @@
 import type { LazyLoader, MaybeLoader, PageAssets } from "kosmojs";
 import { resolveModule } from "kosmojs/pages";
-import { type Component, defineAsyncComponent } from "vue";
+import type { Component } from "vue";
 
 import { withOperationalErrorGuard } from "./PageError";
 
@@ -23,10 +23,10 @@ export const createPageComponent = (options: PageComponentOptions) => {
   const { name, key, assetsLoader } = options;
 
   if (options.lazy) {
-    return defineAsyncComponent(async () => {
+    return async () => {
       const page = await resolveModule(options.component);
       return withOperationalErrorGuard(name, key, page, assetsLoader);
-    });
+    };
   }
 
   return withOperationalErrorGuard(name, key, options.component, assetsLoader);
