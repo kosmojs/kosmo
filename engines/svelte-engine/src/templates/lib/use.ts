@@ -91,7 +91,9 @@ type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
  * A snapshot taken at init - read it in a page,
  * or through `useRoute().paramsEntries` in a layout.
  * */
-export function useParamsEntries<T extends keyof ParamsMap>(): [
+export function useParamsEntries<
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): [
   ParamsMap[T],
   SameLengthTuple<ReadonlyArray<keyof ParamsMap[T]>, unknown>,
 ] {
