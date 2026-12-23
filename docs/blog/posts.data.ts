@@ -4,7 +4,10 @@ export interface Post {
   title: string;
   url: string;
   description?: string;
+  image?: string;
+  readingTime?: number;
   date: { time: number; string: string; iso: string };
+  month: string;
 }
 
 declare const data: Post[];
@@ -18,13 +21,18 @@ export default createContentLoader("blog/*/*.md", {
   render: true,
   transform(raw) {
     return raw
-      .map(({ url, frontmatter, excerpt, html }) => ({
-        title: frontmatter.title,
-        url,
-        description: frontmatter.description ?? excerpt,
-        date: formatDate(frontmatter.date || new Date()),
-        readingTime: html ? readingTime(html) : undefined,
-      }))
+      .map(({ url, frontmatter, excerpt, html }) => {
+        const date = formatDate(frontmatter.date || new Date());
+        return {
+          title: frontmatter.title,
+          url,
+          description: frontmatter.description ?? excerpt,
+          image: frontmatter.image,
+          date,
+          month: formatMonth(date),
+          readingTime: html ? readingTime(html) : undefined,
+        };
+      })
       .sort((a, b) => b.date.time - a.date.time);
   },
 });
@@ -41,6 +49,14 @@ function formatDate(raw: string): Post["date"] {
     }),
     iso: date.toISOString().slice(0, 10),
   };
+}
+
+function formatMonth(date: Post["date"]): string {
+  return new Date(date.time).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
 }
 
 const readingTime = (html: string) => {
