@@ -24,7 +24,7 @@ you keep its router, its reactive model and its ecosystem, exactly as documented
 ## What's in the Folder
 
 These are the files that make the folder an application.
-Every one is a real source file you own: written once when the folder is created, never re-seeded behind your back.
+Every one is a real source file you own: seeded when the folder is created, and never overwritten behind your back.
 
 What you import through `_/` is the opposite: derived into `var/lib/<folder>/`,
 regenerated on every change, [never&nbsp;edited](/essentials/project-structure#path-mappings).
@@ -45,7 +45,7 @@ src/<folder>/
 │   └── Link.tsx          -> type-safe navigation component
 │
 └── pages/
-    ├── 404.tsx           -> rendered for unmatched routes
+    ├── error.tsx         -> default error page: unmatched 404s + fallback for route errors
     ├── index/
     │   ├── index.ts      -> the route  ->  /
     │   └── page.tsx      -> renders it
@@ -60,7 +60,7 @@ src/<folder>/
 
 | File | What it is | When&nbsp;you&nbsp;touch&nbsp;it |
 |---|---|---|
-| `app.*` | The **global wrapper**, rendered around every route including `404` - the place for providers, auth gates, analytics, an app-wide error boundary. Not a layout: it has no folder scope, it simply wraps everything. | Providers, global chrome |
+| `app.*` | The **global wrapper**, rendered around every route and the root error page - the place for providers, auth gates, analytics, an app-wide error boundary. Not a layout: it has no folder scope, it simply wraps everything. | Providers, global chrome |
 | `router.ts` | `routerFactory` - hands your `app` plus the derived routes to the framework's native router, returning `clientRouter()` for browser navigation and `serverRouter(url)` for SSR. | Rarely |
 | `entry/client.*` | The browser entry, referenced from `index.html`. `renderFactory` picks `mount()` (fresh render) or `hydrate()` (SSR markup already present) automatically. | Rarely |
 | `entry/server.*` | The SSR entry, exporting `renderToString` and - where the framework supports it - `renderToStream`. Only present when SSR is enabled. | Injecting SSR assets into `head` |
@@ -77,7 +77,7 @@ src/<folder>/
 | `<route>/page.*` | Renders the route as UI only. Only works **next to an `index.ts`**. |
 | `<route>/layout.*` | Wraps that folder and everything beneath it as UI only. Only works **inside a route folder**. [Details&nbsp;›](/frontend/layouts) |
 | `<route>/error.*` | Renders data-layer failures for that route and its descendants. |
-| `404.*` | The catch-all [error page](/frontend/error-pages) for unmatched URLs. |
+| `error.*` | The default error file at the root of `pages/`: renders unmatched URLs as a 404, and operational errors for routes without a nearer error file. [Error pages&nbsp;›](/frontend/error-pages) |
 | anything&nbsp;else | A colocated helper - never a route. |
 
 ### Extensions per framework
@@ -90,7 +90,7 @@ everything else follows the framework:
 | App file | `app.tsx` | `app.tsx` | `app.vue` | `app.svelte` | `app.mdx` |
 | Page | `page.tsx` | `page.tsx` | `page.vue` | `page.svelte` | `page.mdx` |
 | Layout | `layout.tsx` | `layout.tsx` | `layout.vue` | `layout.svelte` | `layout.mdx` |
-| Error&nbsp;page | `404.tsx` | `404.tsx` | `404.vue` | `404.svelte` | `404.mdx` |
+| Error&nbsp;file | `error.tsx` | `error.tsx` | `error.vue` | `error.svelte` | `error.mdx` |
 | `Link` | `Link.tsx` | `Link.tsx` | `Link.vue` | `Link.svelte` | `Link.tsx` |
 
 A source folder runs exactly one framework and ignores the others' files - a Vue folder never picks up a stray `.tsx` page.

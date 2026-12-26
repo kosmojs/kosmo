@@ -26,14 +26,13 @@
 
 {#snippet layer(index: number)}
   {#if index < chain.length}
-    {@const Layout = chain[index]}
+    {const Layout = $derived(chain[index])}
     <Layout>
       {@render layer(index + 1)}
     </Layout>
   {:else}
-    {@const Page = page}
     {#key route}
-      <PageSchema Page={Page} {pageError} schema={route.schema} />
+      <PageSchema Page={page} {pageError} schema={route.schema} />
     {/key}
   {/if}
 {/snippet}

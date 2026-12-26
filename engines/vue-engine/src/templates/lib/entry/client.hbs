@@ -1,4 +1,4 @@
-import { createPageComponent } from "../base";
+import { createPageComponent, NotFound } from "../base";
 
 {{#each pageEntries}}
 const {{id}}_component = () => import("{{ createImport 'pages' file }}");
@@ -6,8 +6,6 @@ const {{id}}_component = () => import("{{ createImport 'pages' file }}");
 const {{id}}_assets = () => import("{{ createImport 'libAssets' id }}");
 {{/unless}}
 {{/each}}
-
-const NotFound = () => import("{{ createImport 'pages' '404.vue' }}");
 
 export const createRoutes = () => {
   return [

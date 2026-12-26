@@ -1,0 +1,13 @@
+import PageSample from "{{ createImport 'lib' 'samples/page.tsx' }}";
+
+export default function Page() {
+  return PageSample({
+    message: "{{message}}",
+    routeName: "{{entry.name}}",
+    pathMap: {
+      page: "{{ createImport 'pages' entry.file }}",
+      pages: "{{ createImport 'pages' }}",
+      api: "{{ createImport 'api' }}",
+    },
+  });
+}

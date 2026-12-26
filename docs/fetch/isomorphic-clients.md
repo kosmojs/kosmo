@@ -109,7 +109,7 @@ What happens next is decided where the call was made, not by the transport:
 
 - **The loader catches it** and returns something else - the page renders that, with a `200`.
 A failure you handled is not a failure of the page.
-- **The loader lets it reject** and the route has an [error&nbsp;file](/frontend/validation/errors) -
+- **The loader lets it reject** and the route has an [error&nbsp;file](/frontend/validation/errors), or falls back to the root `pages/error.*` -
 the error page is server-rendered, with the status the API answered: a `404` from the API makes the page a `404`.
 - **The loader lets it reject** and no error file handles it -
 the request fails with a generic `500` page, and the error goes to the server log or the [onError](/frontend/server-side-render#onerror-hook) hook.

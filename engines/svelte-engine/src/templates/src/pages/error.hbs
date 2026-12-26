@@ -1,0 +1,26 @@
+<script lang="ts">
+import type { PageErrorProps } from "kosmojs";
+
+let { error, reset }: PageErrorProps = $props();
+
+const message = $derived(error.message || "Unknown error occurred");
+</script>
+
+{{#if isRoot}}
+{#if error.status === 404}
+<main>
+  <h1>404 - Not Found</h1>
+  <a href="/">Back home</a>
+</main>
+{:else}
+{{/if}}
+<main>
+  <h1>Something went wrong</h1>
+  <p>{message}</p>
+  {#if reset}
+    <button type="button" onclick={reset}>Try again</button>
+  {/if}
+</main>
+{{#if isRoot}}
+{/if}
+{{/if}}

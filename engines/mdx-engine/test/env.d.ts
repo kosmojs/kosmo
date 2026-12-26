@@ -106,19 +106,6 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
   export const createRoutes: () => [];
 }
 
-declare module "{{ createImport 'lib' 'pageSamples/404.tsx' }}" {
-  import type { ComponentType } from "preact";
-  const component: ComponentType;
-  export default component;
-}
-
-declare module "{{ createImport 'pages' '404.mdx' }}" {
-  import type { ComponentType } from "preact";
-  const component: ComponentType;
-  export const frontmatter = Record<string, unknown>;
-  export default component;
-}
-
 declare module "{{ createImport 'libFetch' 'types' }}" {
   export type ResponseT = {
     users: {
@@ -134,4 +121,11 @@ declare module "{{ createImport 'libFetch' 'types' }}" {
       GET: { id: string };
     };
   };
+}
+
+declare module "{{ createImport 'pages' 'error.mdx' }}" {
+  import type { ComponentType } from "preact";
+  const component: ComponentType;
+  export const frontmatter = Record<string, unknown>;
+  export default component;
 }

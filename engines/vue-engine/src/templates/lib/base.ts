@@ -1,8 +1,16 @@
-import type { LazyLoader, MaybeLoader, PageAssets } from "kosmojs";
+import {
+  HTTPError,
+  type LazyLoader,
+  type MaybeLoader,
+  type PageAssets,
+  type PageErrorProps,
+} from "kosmojs";
 import { resolveModule } from "kosmojs/pages";
-import type { Component } from "vue";
+import { type Component, defineComponent, h } from "vue";
 
 import { withOperationalErrorGuard } from "./PageError";
+
+import RootErrorPage from "{{ createImport 'pages' 'error.vue' }}";
 
 type PageComponentOptions = {
   name: string;
@@ -31,3 +39,20 @@ export const createPageComponent = (options: PageComponentOptions) => {
 
   return withOperationalErrorGuard(name, key, options.component, assetsLoader);
 };
+
+/**
+ * The catch-all route: renders the root `pages/error.*` with a synthetic 404.
+ * */
+export const NotFound = defineComponent({
+  name: "NotFound",
+  setup() {
+    return () => {
+      return h(RootErrorPage, {
+        kind: "http",
+        error: new HTTPError([404, "Not Found"]),
+        params: {},
+        query: {},
+      } satisfies PageErrorProps);
+    };
+  },
+});

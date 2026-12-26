@@ -5,6 +5,7 @@ import { withPageSchema } from "../PageSchema";
 import {
   createOperationalErrorBoundary,
   loaderFactory,
+  NotFound,
 } from "../base";
 
 {{#each pageEntries}}
@@ -13,8 +14,6 @@ const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));
 const {{id}}_assets = () => import("{{ createImport 'libAssets' id }}");
 {{/unless}}
 {{/each}}
-
-const NotFound = lazy(() => import("{{ createImport 'pages' '404.tsx' }}"));
 
 export const createRoutes = (): Array<RouteObject> => {
   const pageLoader = loaderFactory();

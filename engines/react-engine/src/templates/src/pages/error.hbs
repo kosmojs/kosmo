@@ -1,0 +1,26 @@
+import { errorPageFactory } from "{{ createImport 'libPages' }}";
+
+export default errorPageFactory((props) => {
+{{#if isRoot}}
+  if (props.error.status === 404) {
+    return (
+      <main>
+        <h1>404 - Not Found</h1>
+        <a href="/">Back home</a>
+      </main>
+    );
+  }
+
+{{/if}}
+  return (
+    <main>
+      <h1>Something went wrong</h1>
+      <p>{props.error.message || "Unknown error occurred"}</p>
+      {props.reset ? (
+        <button type="button" onClick={props.reset}>
+          Try again
+        </button>
+      ) : null}
+    </main>
+  );
+});

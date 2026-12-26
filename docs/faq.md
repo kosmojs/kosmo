@@ -936,7 +936,7 @@ export default defineRoute<"users/[id]", [number], {
 ```
 
 Params and query are validated before the page renders, on the server and in the browser.
-Failures throw `ValidationError`; the nearest `error.<ext>` renders it.
+Failures throw `ValidationError`; the nearest `error.<ext>` - falling back to the root `pages/error.*` - renders it.
 [Frontend validation&nbsp;›](/frontend/validation/intro)
 
 ### Where does frontend validation run?
@@ -947,7 +947,7 @@ and `createRouter().resolve` in Svelte and MDX.
 That step loads the page's assets module from `pages/**/index.ts`, validates params/query,
 and only then runs the route's `load` loader from `index.ts` with the validated context.
 An invalid page never starts its loader fetch or mounts its component;
-the nearest `error.<ext>` renders instead.
+the nearest `error.<ext>` - falling back to the root `pages/error.*` - renders instead.
 [Details&nbsp;›](/frontend/validation/intro#runtime-workflow)
 
 **Layouts are not validated**. A layout owns no page contract and receives no page schema.
@@ -1782,7 +1782,8 @@ A fetch in `useEffect`/`onMounted` won't run on the server - those fire only aft
 
 ### What happens if a fetch fails during SSR?
 A `FetchError`, `HTTPError` or `ValidationError` is an operational error.
-When the route or an ancestor has an [error&nbsp;file](/frontend/validation/errors),
+When the route or an ancestor has an [error&nbsp;file](/frontend/validation/errors) -
+including the root `pages/error.*` fallback -
 that error page is server-rendered with the error's status - the API's status for a `FetchError`,
 `404` for invalid params, `400` for an invalid query.
 
@@ -1897,7 +1898,9 @@ Nothing in it depends on the `ssr/` or `client/` directories at serve time.
 [Details&nbsp;›](/frontend/static-site-generation#output)
 
 ### Is a 404 page included in the SSG output?
-No - nothing is pre-rendered for unmatched paths, so point your host's own not-found setting at whatever it expects
+No - the root `pages/error.*` handles unmatched URLs at serve time under SSR,
+but nothing is pre-rendered for unmatched paths in SSG.
+Point your host's own not-found setting at whatever it expects
 (`404.html` on GitHub Pages and Netlify, `error_page` in Nginx).
 [Details&nbsp;›](/frontend/error-pages)
 
@@ -2213,15 +2216,18 @@ move that part into the page - keep layouts lean and stable.
 [Details&nbsp;›](/frontend/layouts#data-loading-in-layouts)
 
 ### `loading.tsx` / `error.tsx` / `not-found.tsx`?
-There are no per-route special files for these, because they're handled with each framework's
-own primitives rather than a KosmoJS file convention.
-
-Global loading, suspense, and error boundaries live at the `app.*` level,
+- **`error.tsx`** maps to an [`error.<ext>`](/frontend/validation/errors) file in the route folder
+for data-layer failures (`ValidationError`, `FetchError`, `HTTPError`) for that route and its descendants.
+The root `pages/error.*` is the default fallback.
+Render errors still use each framework's own boundary.
+- **`loading.tsx`** has no per-route file. Global loading, suspense, and error boundaries live at the `app.*` level,
 using the native principles of your chosen framework.
+- **`not-found.tsx`** maps to the root `pages/error.*`, which renders unmatched URLs as a 404
+with `kind: "http"` and an `HTTPError` whose `status` is `404`.
 
-Not-found has a built-in: a `pages/404.*` component is rendered for unmatched routes.
 Backend errors are separate - they centralize in `api/errors.ts`.
-[Details&nbsp;›](/frontend/layouts#global-layout-via-app-file)
+[Error pages&nbsp;›](/frontend/error-pages) ·
+[Global wrapper&nbsp;›](/frontend/layouts#global-layout-via-app-file)
 
 ### `beforeLoad` / search-param validation hook?
 KosmoJS has one framework-neutral data hook: the route's `load` option in

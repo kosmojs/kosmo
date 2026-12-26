@@ -54,6 +54,35 @@ const httpClient = got.extend({
   },
 });
 
+// Vue's SFC compiler with TypeScript 7 cannot resolve imported props types yet;
+// tests override the seeded root error page with a locally typed component.
+export const vueErrorPageOverride = `<script setup lang="ts">
+type PageErrorProps = {
+  kind: "validation" | "fetch" | "http";
+  error: { message?: string; status?: number };
+  reset?: () => void;
+  params?: Record<string, unknown>;
+  query?: Record<string, unknown>;
+};
+
+const props = defineProps<PageErrorProps>();
+</script>
+
+<template>
+  <main v-if="props.error.status === 404">
+    <h1>404 - Not Found</h1>
+    <a href="/">Back home</a>
+  </main>
+  <main v-else>
+    <h1>Something went wrong</h1>
+    <p v-text="props.error.message || 'Unknown error occurred'"></p>
+    <button v-if="props.reset" type="button" @click="props.reset">
+      Try again
+    </button>
+  </main>
+</template>
+`;
+
 export const setupTestProject = async (
   setup: {
     mode?: ProvidedContext["MODE"];
@@ -259,6 +288,14 @@ export const setupTestProject = async (
       `,
       "utf8",
     );
+
+    if (frontend === "vue") {
+      await writeFile(
+        createPath.pages("error.vue"),
+        vueErrorPageOverride,
+        "utf8",
+      );
+    }
 
     await beforeBuild?.();
 
@@ -504,6 +541,13 @@ export const setupTestProject = async (
       });
 
       await page.goto(`http://${project.devHost + path}`);
+
+      // Initial React Router loaders/lazy route components can still be pending
+      // when the network goes idle before the app has mounted at all.
+      await page.waitForFunction(() => {
+        return (document.querySelector("#app")?.childElementCount ?? 0) > 0;
+      });
+
       await page.waitForLoadState("networkidle");
 
       if (pageErrors.length) {

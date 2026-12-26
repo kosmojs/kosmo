@@ -61,7 +61,7 @@ Every failure throws, so a plain `try/catch` around the call catches it. Nothing
 
 For anything beyond a single call, you don't want a `try/catch` per call.
 A page route can hand data-layer failures to its nearest
-[`error.<ext>`](/frontend/validation/errors) file;
+[`error.<ext>`](/frontend/validation/errors) file, falling back to the root `pages/error.*`;
 render errors still belong to an **error boundary** mounted at layout level.
 
 Because the client throws naturally, a fetch failure propagates like any other thrown error
@@ -217,7 +217,7 @@ or a fetch call inside a function `load` in `index.ts` -
 reaches the route's data-error channel in every framework.
 
 If the route or an ancestor has an [`error.<ext>`](/frontend/validation/errors) file,
-it renders the `FetchError` there.
+or the route falls back to the root `pages/error.*`, it renders the `FetchError` there.
 
 Handle loader errors with the route-level error file, not with a `try/catch` inside the loader -
 catching inside the loader hides the failure from the machinery designed to render it.

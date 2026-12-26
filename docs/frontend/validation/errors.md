@@ -1,22 +1,28 @@
 ---
 title: Error Files
 description: >-
-  Per-route error.<ext> files render ValidationError, FetchError and HTTPError for a page,
-  layout and their descendants - props, nearest-ancestor resolution, and framework differences.
+  error.<ext> files render ValidationError, FetchError and HTTPError for a page,
+  layout and their descendants - props, nearest-ancestor resolution, the root fallback,
+  unmatched URL 404s, and framework differences.
 head:
   - - meta
     - name: keywords
       content: >-
         error.tsx, error.vue, error.svelte, error.mdx, page errors, ValidationError,
-        FetchError, HTTPError, operational errors, error boundary
+        FetchError, HTTPError, operational errors, error boundary, root error page, 404
 ---
 
 An **error file** renders when a page's data layer fails:
 params or query validation, a loader, or a fetch client call.
-It is not a rendering-error boundary and it is not the [404 page](/frontend/error-pages).
+The root `pages/error.*` also renders unmatched URLs as a 404.
+
+Error files are not rendering-error boundaries; those are the framework's
+[error boundaries](/frontend/error-boundaries).
 
 ```txt
 pages/
+  error.tsx         <- default error file: covers routes without a nearer one,
+                       and unmatched URLs as a 404
   dashboard/
     index.ts
     page.tsx
@@ -30,6 +36,7 @@ pages/
 The file is `error.tsx`, `error.vue`, `error.svelte` or `error.mdx`,
 matching the folder's frontend stack.
 It is seeded when created empty, like `page.*` and `layout.*`.
+The root file's seeded boilerplate includes a 404 branch for unmatched URLs.
 
 Page validation runs before the route's loader, so an invalid page never runs its loader.
 
@@ -43,15 +50,20 @@ it has nothing to read in an error page.
 An error file covers its own route and every descendant. A nested error file replaces the
 parent one for that subtree; files do not stack.
 
+The root `pages/error.*` is the end of the chain: a route with no nearer error file falls back to it.
+It therefore covers every route in the source folder by default,
+as well as unmatched URLs that match no route at all.
+
 Error files are resolved for layouts too where the framework supports layout-level error files.
 A layout that throws before its page renders uses the nearest error file at or above the layout;
 a descendant page's error file does not cover a layout failure.
 
 An error file is scanned next to an `index.ts`, so a layout-only folder has no error file of its own.
-It inherits the nearest one from an ancestor folder.
+It inherits the nearest one from an ancestor folder - or the root `pages/error.*`.
 
-If no ancestor has an error file, the failure propagates to the framework's own error path,
-or to the [layout boundary](/frontend/error-boundaries) for render errors.
+The root error file is seeded again on the next build if missing, so every source folder has this fallback.
+Render errors still propagate to the framework's own error path or to the
+[layout boundary](/frontend/error-boundaries).
 
 ## What it catches
 
@@ -90,7 +102,7 @@ import type {
 
 type PageErrorProps = {
   kind: "validation" | "fetch" | "http";
-  error: ValidationError | FetchError | HTTPError;
+  error: (ValidationError | FetchError | HTTPError) & { status?: number };
   reset?: () => void;     // retry / revalidate, framework-dependent
   params?: Record<string, unknown>;
   query?: Record<string, unknown>;
@@ -138,6 +150,29 @@ export default errorPageFactory((props) => {
   return <button onClick={props.reset}>Try again</button>;
 });
 ```
+
+### Unmatched URLs and the 404
+
+There is no separate `404` kind. For an unmatched URL, the root `pages/error.*` receives
+`kind: "http"` and an `HTTPError` with `status: 404`.
+
+```tsx
+import { errorPageFactory } from "_/pages";
+
+export default errorPageFactory((props) => {
+  if (props.error.status === 404) {
+    return <h1>404 - Not Found</h1>;
+  }
+
+  return <p>{props.error.message}</p>;
+});
+```
+
+The root error file's seeded boilerplate includes this 404 branch.
+Per-route error files only render for matched routes and do not get that branch.
+
+An explicit `new HTTPError([404, "Not found"])` thrown by a route still reaches the nearest error file
+with `kind: "http"` and `status: 404`.
 
 ## ValidationError
 
@@ -441,12 +476,13 @@ so an API error such as `"Unknown filter"` is never fetched.
 Make the page contract's message sufficient for the visitor,
 or show details from `error.errors` in the error file.
 
-## Not the same as 404
+## Unmatched URLs use the root error file
 
-A `404.*` page handles URLs that match no route.
-It is a single page at the root of `pages/`, serving the whole source folder.
+There is no separate `pages/404.*` page.
+An unmatched URL renders the root `pages/error.*` with `kind: "http"`
+and an `HTTPError` whose `status` is `404`, and during SSR the server answers with a `404` status.
 
-An error file is per-route: it handles a route that matched but failed in its data layer.
-
-Both can exist in the same source folder, but they are not the same kind of file -
-the 404 lives at `pages/404.*`, while `error.*` lives next to the page it covers.
+A per-route error file handles a route that matched but failed in its data layer;
+the root error file is the default fallback for both cases - route errors with no nearer error file,
+and URLs that match no route at all.
+[Error pages&nbsp;›](/frontend/error-pages)

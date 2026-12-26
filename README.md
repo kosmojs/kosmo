@@ -136,9 +136,10 @@ frontend page params and query, and fetch payloads before sending.
 Name a compatible GET API route and KosmoJS wires its typed client,
 or pass a function receiving typed `{ params, query, signal }`.
 
-- **Per-Route Error Files** - an `error.<ext>` beside a route handles operational failures for that route and its descendants.
-The nearest ancestor wins, every framework passes the same props, SSR answers the error's status,
-and render errors stay with the layout's error boundary.
+- **Error Files** - an `error.<ext>` beside a route handles operational failures for that route and its descendants.
+The root `pages/error.*` is the default fallback, seeded with a 404 branch for unmatched URLs.
+The nearest ancestor wins, every framework passes the same props,
+SSR answers the error's status, and render errors stay with the layout's error boundary.
 
 - **Localized Validation Messages** - localize built-in validation messages per folder
 with `validation.messages` and shipped language packs. Override any message in a centralized way.

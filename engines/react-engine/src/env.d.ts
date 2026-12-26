@@ -44,8 +44,9 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
   export const createRoutes: () => [];
 }
 
-declare module "{{ createImport 'lib' 'pageSamples/404.tsx' }}" {
+declare module "{{ createImport 'pages' 'error.tsx' }}" {
+  import type { PageErrorProps } from "kosmojs";
   import type { ComponentType } from "react";
-  const component: ComponentType;
+  const component: ComponentType<PageErrorProps>;
   export default component;
 }

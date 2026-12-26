@@ -107,12 +107,6 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
   export const createRoutes: () => [];
 }
 
-declare module "{{ createImport 'lib' 'pageSamples/404.tsx' }}" {
-  import type { Component } from "solid-js";
-  const component: Component;
-  export default component;
-}
-
 declare module "{{ createImport 'libFetch' 'types' }}" {
   export type ResponseT = {
     users: {
@@ -128,4 +122,11 @@ declare module "{{ createImport 'libFetch' 'types' }}" {
       GET: { id: string };
     };
   };
+}
+
+declare module "{{ createImport 'pages' 'error.tsx' }}" {
+  import type { PageErrorProps } from "kosmojs";
+  import type { Component } from "solid-js";
+  const component: Component<PageErrorProps>;
+  export default component;
 }

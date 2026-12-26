@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import type { PageErrorProps } from "kosmojs";
+
+const props = defineProps<PageErrorProps>();
+</script>
+
+<template>
+{{#if isRoot}}
+  <main v-if="props.error.status === 404">
+    <h1>404 - Not Found</h1>
+    <a href="/">Back home</a>
+  </main>
+  <main v-else>
+{{else}}
+  <main>
+{{/if}}
+    <h1>Something went wrong</h1>
+    <p v-text="props.error.message || 'Unknown error occurred'"></p>
+    <button v-if="props.reset" type="button" @click="props.reset">
+      Try again
+    </button>
+  </main>
+</template>

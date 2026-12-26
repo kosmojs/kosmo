@@ -164,12 +164,12 @@ export type PageAssets = {
 };
 
 /**
- * Props every per-route `error.<ext>` component receives.
+ * Props every `error.<ext>` component receives, per-route and root alike.
  * `error` is a ValidationError, FetchError or HTTPError.
  * */
 export type PageErrorProps = {
   kind: "http" | "fetch" | "validation";
-  error: HTTPError | FetchError | ValidationError;
+  error: (HTTPError | FetchError | ValidationError) & { status?: number };
   reset?: () => void;
   params?: Record<string, unknown>;
   query?: Record<string, unknown>;

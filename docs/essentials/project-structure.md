@@ -67,7 +67,7 @@ src/front/
 │           └── types.ts  -> colocated helper, NOT a route
 │
 ├── pages/                ── client side ───────────────────────────
-│   ├── 404.tsx           -> rendered for unmatched routes
+│   ├── error.tsx         -> default error page: unmatched 404s + fallback for route errors
 │   ├── index/
 │   │   ├── index.ts      -> the route contract + loader -> /
 │   │   └── page.tsx      -> renders it (UI only)
@@ -100,7 +100,9 @@ so an endpoint and its page are always one folder apart.
 Neither directory name appears in a URL.
 - **Only `index.ts` is a route.** In `pages/`, `index.ts` owns the route contract - schema,
 `staticParams` and the optional `load` loader - `page.*` renders it as UI, `layout.*` wraps it as UI,
-and `error.*` renders its data-layer failures; everything else in a route folder is a colocated helper.
+and `error.*` renders its data-layer failures. The root `pages/error.*` is the default error file:
+it renders unmatched URLs as a 404 and covers routes without a nearer error file.
+Everything else in a route folder is a colocated helper.
 [Rationale&nbsp;›](/routing/rationale)
 - **`app.*` is not a layout.** It sits at the folder root and wraps every route;
 `layout.*` files live inside `pages/**/*` and wrap a subtree.
@@ -156,7 +158,7 @@ var/lib/
     ├── entry/
     │   ├── client.ts     -> _/entry/client
     │   └── server.ts     -> _/entry/server
-    └── pageSamples/      -> seeded page and error samples
+    └── samples/          -> seeded page samples
 ```
 
 **`var/lib/` is disposable.**

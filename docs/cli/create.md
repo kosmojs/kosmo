@@ -107,7 +107,7 @@ demo/
     ├── app.tsx                # root component, extension per framework
     ├── router.ts
     ├── components/Link.tsx    # the typed Link
-    ├── pages/404.tsx          # the 404 page
+    ├── pages/error.tsx        # default error page, also handles 404s
     ├── pages/index/index.ts   # the default index route
     ├── pages/index/page.tsx   # its page, extension per framework
     ├── entry/client.ts        # the client entry

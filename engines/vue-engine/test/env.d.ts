@@ -107,12 +107,6 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
   export const createRoutes: () => [];
 }
 
-declare module "{{ createImport 'lib' 'pageSamples/404.vue' }}" {
-  import type { DefineComponent } from "vue";
-  const component: DefineComponent;
-  export default component;
-}
-
 declare module "{{ createImport 'libFetch' 'types' }}" {
   export type ResponseT = {
     users: {
@@ -128,4 +122,11 @@ declare module "{{ createImport 'libFetch' 'types' }}" {
       GET: { id: string };
     };
   };
+}
+
+declare module "{{ createImport 'pages' 'error.vue' }}" {
+  import type { PageErrorProps } from "kosmojs";
+  import type { DefineComponent } from "vue";
+  const component: DefineComponent<PageErrorProps>;
+  export default component;
 }

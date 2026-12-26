@@ -55,14 +55,14 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       if (kind === "pageError") {
         await deploySrcFile(
           createPageErrorPath(entry, "vue"),
-          customTemplate.error || templates.srcPageError,
+          customTemplate.error || templates.srcPagesError,
           { entry },
           { overwrite },
         );
       } else if (kind === "pageLayout") {
         await deploySrcFile(
           entry.fileFullpath,
-          customTemplate.layout || templates.srcPageSamplesLayout,
+          customTemplate.layout || templates.srcSamplesLayout,
           { entry },
           { overwrite },
         );
@@ -70,8 +70,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         await deploySrcFile(
           createPageFilePath(entry, "vue"),
           entry.name === "index"
-            ? templates.srcPageSamplesWelcome
-            : customTemplate.page || templates.srcPageSamplesPage,
+            ? templates.srcSamplesWelcome
+            : customTemplate.page || templates.srcSamplesPage,
           {
             entry,
             message: randomCongratMessage(),
@@ -81,7 +81,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         if (kind === "pageRoute") {
           await deploySrcFile(
             entry.fileFullpath,
-            customTemplate.index || templates.srcPageRoute,
+            customTemplate.index || templates.srcPagesRoute,
             { entry },
             { overwrite },
           );
@@ -139,10 +139,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["use.ts", templates.libUse],
         ["csr/index.ts", templates.libCsr],
         ["ssr/index.ts", templates.libSsr],
-        ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
-        ["pageSamples/welcome.vue", templates.libPageSamplesWelcome],
-        ["pageSamples/page.vue", templates.libPageSamplesPage],
-        ["pageSamples/404.vue", templates.libPageSamples404],
+        ["samples/styles.module.css", templates.libSamplesStyles],
+        ["samples/welcome.vue", templates.libSamplesWelcome],
+        ["samples/page.vue", templates.libSamplesPage],
         ["app/provider.vue", templates.libAppProvider],
         ...(frontend?.tanstack?.query
           ? [
@@ -164,15 +163,15 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
 
       // deploy global src files that does not change on routes updates
       for (const [file, template] of [
-        ["pages/404.vue", templates.srcPageSamples404],
         ["components/Link.vue", templates.srcComponentsLink],
         ["app.vue", templates.srcApp],
         ["router.ts", templates.srcRouter],
+        ["pages/error.vue", templates.srcPagesError],
       ]) {
         await deploySrcFile(
           createPath.src(file),
           template,
-          { entryDir: defaults.entryDir },
+          { entryDir: defaults.entryDir, isRoot: true },
           { overwrite },
         );
       }

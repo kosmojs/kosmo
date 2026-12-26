@@ -1,5 +1,6 @@
 import { reportHandledError, reportRouteError } from "virtual:kosmo/ssr-errors";
 import {
+  HTTPError,
   isOperationalError,
   type MaybeLoader,
   type PageAssets,
@@ -24,6 +25,7 @@ import {
 import { normalizeParams } from "./use";
 
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import RootErrorPage from "{{ createImport 'pages' 'error.tsx' }}";
 
 export const loaderFactory = () => {
   return (name: string, assetsLoader: MaybeLoader<PageAssets>) => {
@@ -115,10 +117,10 @@ export const createOperationalErrorBoundary = (key: string) => {
     const [search] = useSearchParams();
     const revalidator = useRevalidator();
 
-    const ErrorPage = errorPages[key];
+    const ErrorPage = errorPages[key] ?? RootErrorPage;
     const kind = isOperationalError(error);
 
-    if (!ErrorPage || !kind) {
+    if (!kind) {
       throw error;
     }
 
@@ -132,4 +134,16 @@ export const createOperationalErrorBoundary = (key: string) => {
       query: Object.fromEntries(search),
     } satisfies PageErrorProps);
   };
+};
+
+/**
+ * The catch-all route: renders the root `pages/error.*` with a synthetic 404.
+ * */
+export const NotFound = () => {
+  return createElement(RootErrorPage, {
+    kind: "http",
+    error: new HTTPError([404, "Not Found"]),
+    params: {},
+    query: {},
+  } satisfies PageErrorProps);
 };

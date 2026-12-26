@@ -45,14 +45,13 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
   export const createRoutes: () => [];
 }
 
-declare module "{{ createImport 'lib' 'pageSamples/404.svelte' }}" {
+declare module "{{ createImport 'pages' 'error.svelte' }}" {
   import type { Component } from "svelte";
-  const component: Component;
-  export default component;
-}
-
-declare module "{{ createImport 'pages' '404.svelte' }}" {
-  import type { Component } from "svelte";
-  const component: Component;
+  const component: Component<
+    // biome-ignore lint: any
+    any,
+    Record<string, unknown>,
+    string
+  >;
   export default component;
 }

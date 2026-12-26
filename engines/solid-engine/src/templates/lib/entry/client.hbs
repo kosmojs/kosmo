@@ -1,7 +1,10 @@
 import { lazy } from "solid-js";
 
 import { withPageData } from "../PageData";
-import { withOperationalErrorBoundary } from "../PageError";
+import {
+  NotFound,
+  withOperationalErrorBoundary,
+} from "../PageError";
 import { withPageSchema } from "../PageSchema";
 import { loaderFactory } from "../base";
 
@@ -11,8 +14,6 @@ const {{id}}_component = lazy(() => import("{{ createImport 'pages' file }}"));
 const {{id}}_assets = () => import("{{ createImport 'libAssets' id }}");
 {{/unless}}
 {{/each}}
-
-const NotFound = lazy(() => import("{{ createImport 'pages' '404.tsx' }}"));
 
 export const createRoutes = () => {
   const pageLoader = loaderFactory();

@@ -11,8 +11,6 @@ import {
 } from "kosmojs/pages";
 import { type Accessor, createContext, useContext } from "solid-js";
 
-import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
-
 /**
  * The page's validation schema, provided by the page wrapper.
  * Hooks read it synchronously to coerce already-validated values.
@@ -134,7 +132,7 @@ export const loaderFactory = () => {
        * streamed, Solid may resolve it past the shell and leave the error file to the client.
        * */
       result.catch((error) => {
-        if (errorPages[errorKey] && isOperationalError(error)) {
+        if (isOperationalError(error)) {
           reportHandledError(error);
         } else {
           reportRouteError(error);

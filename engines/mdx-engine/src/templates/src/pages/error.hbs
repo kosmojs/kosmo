@@ -1,0 +1,34 @@
+import { usePageError } from "_/use";
+
+export default function PageError() {
+  const pageError = usePageError();
+
+  if (!pageError) {
+    return <p>Something went wrong.</p>;
+  }
+
+  const { error, reset } = pageError;
+
+{{#if isRoot}}
+  if (error.status === 404) {
+    return (
+      <main>
+        <h1>404 - Not Found</h1>
+        <a href="/">Back home</a>
+      </main>
+    );
+  }
+
+{{/if}}
+  return (
+    <main>
+      <h1>Something went wrong</h1>
+      <p>{error.message || "Unknown error occurred"}</p>
+      {reset ? (
+        <button type="button" onClick={reset}>
+          Try again
+        </button>
+      ) : null}
+    </main>
+  );
+}

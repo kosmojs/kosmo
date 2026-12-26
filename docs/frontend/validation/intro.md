@@ -160,7 +160,7 @@ so an invalid URL never starts its fetch.
 The router does not commit the navigation until that validation step resolves,
 so the page component is not created with rejected values.
 
-A route without an ancestor `error.<ext>` propagates the failure to the framework's existing error path.
+Without a nearer error file, the root `pages/error.*` renders the failure.
 [Error&nbsp;files&nbsp;›](/frontend/validation/errors)
 
 ## Runtime workflow

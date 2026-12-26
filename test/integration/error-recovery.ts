@@ -25,8 +25,8 @@ const mode = inject("MODE");
 
 /**
  * Operational error handling during SSR:
- * an error file renders the failure and the page answers the error's status,
- * while an unhandled failure fails the request with a 500 and reaches the `onError` hook.
+ * an error file renders the failure and the page answers the error's status -
+ * route-specific error files first, then the root `pages/error.*` fallback.
  * Render errors belong to each framework.
  * This is a server-render concern, so the suite only runs under SSR.
  * */
@@ -225,22 +225,34 @@ export const createTestGroups = ({
         ]);
 
         tests.push([
-          "an unhandled loader failure fails SSR with a generic 500 page",
+          "a loader failure without a route error file renders the root error page",
           async ({ expect }) => {
             const { response, errors } = await requestReported("recover/fail");
+            const $ = load(response.body);
             expect(response.statusCode).toBe(500);
             expect(response.headers["content-type"]).toMatch(/text\/html/);
-            expect(response.body).toContain("500: Internal Server Error");
-            // the error goes to the report, never to the visitor
-            expect(response.body).not.toContain(BACKEND_FAILURE);
-            expect(response.body).not.toContain("Request failed");
+            expect($("h1").text()).toContain("Something went wrong");
+            expect(response.body).toContain("Request failed with status 500");
+            // the backend failure itself never reaches the rendered page
+            expect(response.body).not.toContain("500: Internal Server Error");
+            expect($("main").text()).not.toContain(BACKEND_FAILURE);
             expect(response.body).not.toContain(OK_MESSAGE);
+            // rendered by the root error file, so it is not reported
+            expect(errors).toEqual([]);
+          },
+        ]);
 
-            if (withHook) {
-              expect(errors).toHaveLength(1);
-              expect(errors[0].url).toMatch(/\/recover\/fail$/);
-              expect(errors[0].message).toBe("Request failed with status 500");
-            }
+        tests.push([
+          "an unmatched URL renders the root error page with a 404 status",
+          async ({ expect }) => {
+            const { response, errors } = await requestReported(
+              "recover/does-not-exist",
+            );
+            const $ = load(response.body);
+            expect(response.statusCode).toBe(404);
+            expect(response.headers["content-type"]).toMatch(/text\/html/);
+            expect($("h1").text()).toContain("404 - Not Found");
+            expect(errors).toEqual([]);
           },
         ]);
 

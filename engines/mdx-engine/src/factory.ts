@@ -57,14 +57,14 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       if (kind === "pageError") {
         await deploySrcFile(
           createPageErrorPath(entry, "mdx"),
-          customTemplate.error || templates.srcPageError,
+          customTemplate.error || templates.srcPagesError,
           { entry },
           { overwrite },
         );
       } else if (kind === "pageLayout") {
         await deploySrcFile(
           entry.fileFullpath,
-          customTemplate.layout || templates.srcPageSamplesLayout,
+          customTemplate.layout || templates.srcSamplesLayout,
           { entry },
           { overwrite },
         );
@@ -72,8 +72,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         await deploySrcFile(
           createPageFilePath(entry, "mdx"),
           entry.name === "index"
-            ? templates.srcPageSamplesWelcome
-            : customTemplate.page || templates.srcPageSamplesPage,
+            ? templates.srcSamplesWelcome
+            : customTemplate.page || templates.srcSamplesPage,
           {
             entry,
             title: entry.name.replace(/\{([^}]+)\}/g, "$1"),
@@ -84,7 +84,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         if (kind === "pageRoute") {
           await deploySrcFile(
             entry.fileFullpath,
-            customTemplate.index || templates.srcPageRoute,
+            customTemplate.index || templates.srcPagesRoute,
             { entry },
             { overwrite },
           );
@@ -174,10 +174,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["csr/index.ts", templates.libCsr],
         ["ssr/index.ts", templates.libSsr],
         ["use.ts", templates.libUse],
-        ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
-        ["pageSamples/welcome.tsx", templates.libPageSamplesWelcome],
-        ["pageSamples/page.tsx", templates.libPageSamplesPage],
-        ["pageSamples/404.tsx", templates.libPageSamples404],
+        ["samples/styles.module.css", templates.libSamplesStyles],
+        ["samples/welcome.tsx", templates.libSamplesWelcome],
+        ["samples/page.tsx", templates.libSamplesPage],
       ]) {
         await deployLibFile(createPath.lib(file), template);
       }
@@ -187,18 +186,17 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         templates.libPagesIndex,
       );
 
-      // deploy global src files that does not change when routes updates
       for (const [file, template] of [
-        ["pages/404.mdx", templates.srcPageSamples404],
         ["components/Link.tsx", templates.srcComponentsLink],
         ["components/mdx.ts", templates.srcComponentsMdx],
         ["app.mdx", templates.srcApp],
         ["router.ts", templates.srcRouter],
+        ["pages/error.mdx", templates.srcPagesError],
       ] as const) {
         await deploySrcFile(
           createPath.src(file),
           template,
-          { entryDir: defaults.entryDir },
+          { entryDir: defaults.entryDir, isRoot: true },
           { overwrite },
         );
       }

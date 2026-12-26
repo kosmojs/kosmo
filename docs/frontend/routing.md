@@ -62,7 +62,7 @@ Four filenames carry meaning inside `pages/`:
 | `index.ts` | Defines the route. Its folder path is the URL. Also declares params/query validation and, optionally, the route's loader. |
 | `page.<ext>` | Renders the route. |
 | `layout.<ext>` | Wraps this folder's route and everything beneath it. |
-| `error.<ext>` | Renders operational failures for this route and its descendants. |
+| `error.<ext>` | Renders operational failures for this route and its descendants. At the root of `pages/`, the default error file also renders unmatched URLs as a 404 and covers routes without a nearer one. |
 
 Only `index.ts` makes a route. `page.*`, `layout.*` and `error.*` are its assets:
 delete the `index.ts` and the folder is no longer a route, whatever else is in it.

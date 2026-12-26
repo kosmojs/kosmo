@@ -4,7 +4,7 @@ import {
   useLocation,
   useParams,
 } from "@solidjs/router";
-import { isOperationalError, parseSearchParams } from "kosmojs";
+import { HTTPError, isOperationalError, parseSearchParams } from "kosmojs";
 import {
   type Accessor,
   type Component,
@@ -16,6 +16,7 @@ import {
 import { LoaderDataContext } from "./base";
 
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import RootErrorPage from "{{ createImport 'pages' 'error.tsx' }}";
 
 /**
  * Observes the page loader data so a rejection reaches the route's error file
@@ -43,11 +44,11 @@ export const withOperationalErrorBoundary = (
 
     const fallback = (error: unknown, reset: () => void) => {
       // biome-ignore lint/suspicious/noExplicitAny: error pages are user components with framework-specific props
-      const ErrorPage = errorPages[key] as any;
+      const ErrorPage = (errorPages[key] ?? RootErrorPage) as any;
 
       const kind = isOperationalError(error);
 
-      if (!ErrorPage || !kind) {
+      if (!kind) {
         throw error;
       }
 
@@ -75,4 +76,20 @@ export const withOperationalErrorBoundary = (
       </Errored>
     );
   };
+};
+
+const emptyProps = {};
+
+/**
+ * The catch-all route: renders the root `pages/error.*` with a synthetic 404.
+ * */
+export const NotFound = () => {
+  return (
+    <RootErrorPage
+      kind="http"
+      error={new HTTPError([404, "Not Found"])}
+      params={emptyProps}
+      query={emptyProps}
+    />
+  );
 };

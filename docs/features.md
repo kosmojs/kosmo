@@ -114,6 +114,8 @@ export default defineRoute<"users/[id]", [number]>({
 ### Error Files
 
 An `error.*` file beside a page handles data-layer failures for that route and its descendants.
+The root `pages/error.*` is the default error file: it covers routes without a nearer one
+and renders unmatched URLs as a 404 (`kind: "http"`, `error.status === 404`).
 
 During SSR, an operational error rendered by an error file answers with the error's status;
 unhandled failures answer `500`.

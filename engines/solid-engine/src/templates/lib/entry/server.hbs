@@ -1,5 +1,8 @@
 import { withPageData } from "../PageData";
-import { withOperationalErrorBoundary } from "../PageError";
+import {
+  NotFound,
+  withOperationalErrorBoundary,
+} from "../PageError";
 import { withPageSchema } from "../PageSchema";
 import { loaderFactory } from "../base";
 
@@ -9,8 +12,6 @@ import { default as {{id}}_component } from "{{ createImport 'pages' file }}";
 import { default as {{id}}_assets } from "{{ createImport 'libAssets' id }}";
 {{/unless}}
 {{/each}}
-
-import NotFound from "{{ createImport 'pages' '404.tsx' }}";
 
 export const createRoutes = () => {
   const pageLoader = loaderFactory();

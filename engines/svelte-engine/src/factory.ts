@@ -53,14 +53,14 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       if (kind === "pageError") {
         await deploySrcFile(
           createPageErrorPath(entry, "svelte"),
-          customTemplate.error || templates.srcPageError,
+          customTemplate.error || templates.srcPagesError,
           { entry },
           { overwrite },
         );
       } else if (kind === "pageLayout") {
         await deploySrcFile(
           entry.fileFullpath,
-          customTemplate.layout || templates.srcPageSamplesLayout,
+          customTemplate.layout || templates.srcSamplesLayout,
           { entry },
           { overwrite },
         );
@@ -68,8 +68,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         await deploySrcFile(
           createPageFilePath(entry, "svelte"),
           entry.name === "index"
-            ? templates.srcPageSamplesWelcome
-            : customTemplate.page || templates.srcPageSamplesPage,
+            ? templates.srcSamplesWelcome
+            : customTemplate.page || templates.srcSamplesPage,
           {
             entry,
             title: entry.name.replace(/\{([^}]+)\}/g, "$1"),
@@ -80,7 +80,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         if (kind === "pageRoute") {
           await deploySrcFile(
             entry.fileFullpath,
-            customTemplate.index || templates.srcPageRoute,
+            customTemplate.index || templates.srcPagesRoute,
             { entry },
             { overwrite },
           );
@@ -153,10 +153,9 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         ["Layouts.svelte", templates.libLayouts],
         ["PageSchema.svelte", templates.libPageSchema],
         ["use.ts", templates.libUse],
-        ["pageSamples/styles.module.css", templates.libPageSamplesStyles],
-        ["pageSamples/welcome.svelte", templates.libPageSamplesWelcome],
-        ["pageSamples/page.svelte", templates.libPageSamplesPage],
-        ["pageSamples/404.svelte", templates.libPageSamples404],
+        ["samples/styles.module.css", templates.libSamplesStyles],
+        ["samples/welcome.svelte", templates.libSamplesWelcome],
+        ["samples/page.svelte", templates.libSamplesPage],
         ...(frontend?.tanstack?.query
           ? [
               ["app/app.svelte", templates.libApp],
@@ -185,17 +184,16 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
         templates.libPagesIndex,
       );
 
-      // deploy global src files that does not change when routes updates
       for (const [file, template] of [
-        ["pages/404.svelte", templates.srcPageSamples404],
         ["components/Link.svelte", templates.srcComponentsLink],
         ["app.svelte", templates.srcApp],
         ["router.ts", templates.srcRouter],
+        ["pages/error.svelte", templates.srcPagesError],
       ] as const) {
         await deploySrcFile(
           createPath.src(file),
           template,
-          { entryDir: defaults.entryDir },
+          { entryDir: defaults.entryDir, isRoot: true },
           { overwrite },
         );
       }

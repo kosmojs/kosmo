@@ -428,8 +428,9 @@ What the server answers depends on the kind of error, and on whether something r
 
 | What happened | Response | Reported to [onError](#onerror-hook) |
 |---|---|---|
-| An [error&nbsp;file](/frontend/validation/errors) rendered an operational error | the error page, with the [error's status](#operational-errors-answer-their-status) | no |
-| An operational error with no error file, on the route or an ancestor | a generic `500` page | yes |
+| An [error&nbsp;file](/frontend/validation/errors) rendered an operational error, including the root `pages/error.*` fallback | the error page, with the [error's status](#operational-errors-answer-their-status) | no |
+| An unmatched URL | the root `pages/error.*` with `kind: "http"` and a 404 error | no |
+| An operational error no error file handled | a generic `500` page | yes |
 | A render error that reached the server | a generic `500` page | yes |
 | A render error the framework recovered from | the page, `200` | [depends on the framework](#what-reaches-onerror) |
 | The loader caught the failure itself and rendered something | the page, `200` | no |
@@ -441,12 +442,14 @@ so monitors, crawlers and uptime checks see a failure for what it is.
 
 A failed fetch, a validation failure, or an explicit `HTTPError` is an **operational error**.
 
-When the route, a layout, or an ancestor has an [error&nbsp;file](/frontend/validation/errors),
+When the route, a layout, or an ancestor has an [error&nbsp;file](/frontend/validation/errors) -
+including the root `pages/error.*` fallback -
 the framework renders it during SSR, and the server keeps that HTML with the error's status -
 the visitor sees the error page, and anything watching statuses sees the failure:
 
 | Error | Status |
 |---|---|
+| Unmatched URL, rendered by the root `pages/error.*` | `404` - with `kind: "http"` and an `HTTPError` with status `404` |
 | `ValidationError` for the route's params | `404` - the URL names nothing |
 | `ValidationError` for the route's query | `400` |
 | `FetchError` | the status the API answered, `502` when no response was received |
@@ -461,7 +464,7 @@ The same goes for [TanStack Query's](/frontend/tanstack-query#failed-queries-dur
 
 ### Unhandled failures fail the request
 
-When an operational error has no error file, or a render error reaches the server renderer,
+When no error file handles an operational error, or a render error reaches the server renderer,
 the server answers a generic `500: Internal Server Error` page.
 The error itself goes to the [onError](#onerror-hook) hook, or to the server log without one - never to the visitor.
 

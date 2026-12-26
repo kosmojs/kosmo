@@ -3,6 +3,7 @@
 import { reportHandledError, reportRouteError } from "virtual:kosmo/ssr-errors";
 import {
   createPathMatcher,
+  HTTPError,
   isOperationalError,
   join,
   type LazyLoader,
@@ -22,6 +23,7 @@ import { type Component, createContext } from "svelte";
 
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import RootErrorPage from "{{ createImport 'pages' 'error.svelte' }}";
 
 /**
  * Svelte context key for the page schema.
@@ -95,8 +97,8 @@ export const createRouter = (
   const catchallRoute = createRoute({
     name: "NotFound",
     pathPattern: "",
-    lazy: true,
-    component: () => import("{{ createImport 'pages' '404.svelte' }}"),
+    lazy: false,
+    component: RootErrorPage as AnyComponent,
     layouts: [],
   });
 
@@ -163,7 +165,15 @@ export const createRouter = (
             ]
       ) as never;
 
-      let pageError: PageErrorProps | undefined;
+      let pageError: PageErrorProps | undefined =
+        matchedRoute === catchallRoute
+          ? {
+              kind: "http",
+              error: new HTTPError([404, "Not Found"]),
+              params: {},
+              query: {},
+            }
+          : undefined;
       let pageSchema: PageValidationSchemas | undefined;
       let pageComponent!: AnyComponent;
 
@@ -234,7 +244,7 @@ export const createRouter = (
 
         const kind = isOperationalError(error);
 
-        if (!errorPages[name] || !kind) {
+        if (!kind) {
           throw error;
         }
 
@@ -252,7 +262,7 @@ export const createRouter = (
           query: searchParams,
         };
 
-        pageComponent = errorPages[name] as AnyComponent;
+        pageComponent = (errorPages[name] ?? RootErrorPage) as AnyComponent;
       }
 
       const layouts: Array<AnyComponent> = [];

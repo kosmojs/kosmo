@@ -39,9 +39,9 @@ structural here instead.
 | `[...slug]` / `[[...slug]]` | `{...path}` - one splat [covers both](/routing/params) |
 | optional segment | `{id}` - same concept, [optional param](/routing/params) |
 | `layout.tsx` / `_layout` | `layout.*` in a [route folder](/frontend/layouts) |
-| `not-found.tsx` | `pages/404.*` - a [dedicated](/frontend/error-pages) page for 404 errors |
+| `not-found.tsx` | root `pages/error.*` - the default [error page](/frontend/error-pages), seeded with a 404 branch for unmatched URLs |
 | `loading.tsx` | your framework's Suspense / loading UI, at [app.*](/frontend/application) |
-| `error.tsx` | a per-route [`error.<ext>`](/frontend/validation/errors) for data-layer failures, or a layout [error boundary](/frontend/error-boundaries) for render errors |
+| `error.tsx` | a per-route [`error.<ext>`](/frontend/validation/errors) for data-layer failures, falling back to root `pages/error.*`; a layout [error boundary](/frontend/error-boundaries) for render errors |
 | `(group)` route groups | a separate [source folder](/essentials/project-structure#inside-a-source-folder) |
 | `@slot` parallel / `(.)` intercepting | no equivalent - compose in a layout / use modal state |
 | `route.ts` route handlers | [defineRoute](/backend/intro#defining-endpoints) in `api/**/index.ts` |
@@ -118,10 +118,13 @@ Build it with client-side modal state, or your router's modal patterns.
 
 - **`error.tsx`** has a direct counterpart: an [`error.<ext>`](/frontend/validation/errors)
 file in the route folder renders data-layer failures (`ValidationError`, `FetchError`, `HTTPError`)
-for that route and its descendants. Render errors still use each framework's own boundary.
+for that route and its descendants.
+The root `pages/error.*` is the default fallback.
+Render errors still use each framework's own boundary.
 - **`loading.tsx`** has no per-route file. Use the framework's Loading/Suspense or loading UI at the
 layout or [app.*](/frontend/layouts#global-layout-via-app-file) level.
-- **`not-found.tsx`** maps to a single [pages/404.*](/frontend/error-pages) component for unmatched routes.
+- **`not-found.tsx`** maps to the root [pages/error.*](/frontend/error-pages) error page,
+which renders unmatched URLs as a 404 (`kind: "http"`, `error.status === 404`).
 
 Backend errors are separate and centralize in [api/errors.ts](/backend/error-handling).
 

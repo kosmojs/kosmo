@@ -43,13 +43,7 @@ declare module "{{ createImport 'libEntry' 'server' }}" {
   export const createRoutes: () => [];
 }
 
-declare module "{{ createImport 'lib' 'pageSamples/404.tsx' }}" {
-  import type { ComponentType } from "preact";
-  const component: ComponentType;
-  export default component;
-}
-
-declare module "{{ createImport 'pages' '404.mdx' }}" {
+declare module "{{ createImport 'pages' 'error.mdx' }}" {
   import type { ComponentType } from "preact";
   const component: ComponentType;
   export const frontmatter = Record<string, unknown>;

@@ -2,6 +2,7 @@ import { reportHandledError, reportRouteError } from "virtual:kosmo/ssr-errors";
 import { MDXProvider } from "@mdx-js/preact";
 import {
   createPathMatcher,
+  HTTPError,
   isOperationalError,
   join,
   type LazyLoader,
@@ -21,6 +22,7 @@ import { type ComponentType, createContext, h, type VNode } from "preact";
 
 import { base, pageRouteMap } from "{{ createImport 'libCore' }}";
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import NotFoundPage from "{{ createImport 'pages' 'error.mdx' }}";
 
 export type ComponentModule = {
   default: ComponentType;
@@ -86,8 +88,8 @@ export const createRouter = (
   const catchallRoute = createRoute({
     name: "NotFound",
     pathPattern: "",
-    lazy: true,
-    component: () => import("{{ createImport 'pages' '404.mdx' }}"),
+    lazy: false,
+    component: { default: NotFoundPage },
     layouts: [],
   });
 
@@ -157,7 +159,16 @@ export const createRouter = (
             ]
       ) as never;
 
-      let pageError: PageErrorProps | undefined;
+      let pageError: PageErrorProps | undefined =
+        matchedRoute === catchallRoute
+          ? {
+              kind: "http",
+              error: new HTTPError([404, "Not Found"]),
+              params: {},
+              query: {},
+            }
+          : undefined;
+
       let pageSchema: PageValidationSchemas | undefined;
       let routeModule!: ComponentModule;
 
@@ -228,7 +239,7 @@ export const createRouter = (
 
         const kind = isOperationalError(error);
 
-        if (!errorPages[name] || !kind) {
+        if (!kind) {
           throw error;
         }
 
@@ -247,7 +258,7 @@ export const createRouter = (
         };
 
         routeModule = {
-          default: errorPages[name] as never,
+          default: (errorPages[name] ?? NotFoundPage) as never,
           frontmatter: {},
         };
       }

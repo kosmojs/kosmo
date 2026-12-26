@@ -30,7 +30,6 @@ import {
 } from "vue-router";
 
 import { base } from "{{ createImport 'libCore' }}";
-import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 
 export type LoaderState = {
   loaderData: Record<string, unknown>;
@@ -151,7 +150,7 @@ const installLoaderGuard = (router: Router, state: LoaderState) => {
 
         reportRouteError(error);
 
-        if (!errorPages[key] || !isOperationalError(error)) {
+        if (!isOperationalError(error)) {
           throw error;
         }
 

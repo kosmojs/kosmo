@@ -20,6 +20,7 @@ import { providePageSchema } from "./PageSchema";
 import { LoaderStateKey } from "./router";
 
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
+import RootErrorPage from "{{ createImport 'pages' 'error.vue' }}";
 
 /**
  * A route-level error boundary that renders the nearest `error.<ext>`.
@@ -94,7 +95,7 @@ export const withOperationalErrorGuard = (
       );
 
       onErrorCaptured((caught) => {
-        if (!errorPages[key] || !isOperationalError(caught)) {
+        if (!isOperationalError(caught)) {
           return true;
         }
         error.value = caught;
@@ -116,7 +117,7 @@ export const withOperationalErrorGuard = (
       const errorPage = (caught: unknown) => {
         reportHandledError(caught);
 
-        return h(errorPages[key] as never, {
+        return h((errorPages[key] ?? RootErrorPage) as never, {
           kind: isOperationalError(caught),
           error: caught,
           reset: () => {
@@ -129,9 +130,7 @@ export const withOperationalErrorGuard = (
       };
 
       return () => {
-        const ErrorPage = errorPages[key] as never;
-
-        if (error.value && ErrorPage) {
+        if (error.value) {
           return errorPage(error.value);
         }
 

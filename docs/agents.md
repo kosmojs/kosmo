@@ -122,7 +122,8 @@ export default defineRoute<"users/[id]", [number], {
 `json`, `form`, `raw`, `headers`, `cookies` and `response` are backend targets with no page equivalent.
 - Both type arguments must stay inline: `[...]` for params, `{ ... }` for query.
 - Validation runs before the page renders and throws `ValidationError`; the nearest
-`error.<ext>` file renders it. A route with no error file propagates as before.
+`error.<ext>` file renders it, falling back to the root `pages/error.*`.
+Unmatched URLs also render the root `pages/error.*` with `kind: "http"` and an `HTTPError` whose `status` is `404`.
 [Frontend validation&nbsp;›](/frontend/validation/intro) · [Error files&nbsp;›](/frontend/validation/errors)
 
 ## Declare a `response` when the frontend consumes it
