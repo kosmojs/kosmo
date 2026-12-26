@@ -118,8 +118,7 @@ export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
       : {};
   };
 
-  const parametrize: RoutePathMethods<ParamsT>["parametrize"] = (params) => {
-    const paramsMap = paramsMapper(params as never);
+  const pathFromParamsMap = (paramsMap: Record<string, unknown>) => {
     try {
       /**
        * optional groups carry their own leading slash ("{/:id}"),
@@ -134,13 +133,16 @@ export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
     }
   };
 
-  const path = ((params, query, opt) => {
-    /**
-     * parametrize() output always starts with base (toPath is compiled with it)
-     * omitted params map to none, see paramsMapper
-     * */
-    const abs = parametrize(params as ParamsT);
+  const pathFromParamsTuple: RoutePathMethods<ParamsT>["pathFromParamsTuple"] =
+    (params) => {
+      return pathFromParamsMap(paramsMapper(params as never));
+    };
 
+  const formatPath = (
+    abs: string,
+    query?: Record<string, unknown>,
+    opt?: { prefix?: boolean | string },
+  ) => {
     const rel =
       base === "/" //
         ? abs
@@ -156,7 +158,31 @@ export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
     return query //
       ? [path, stringifySearchParams(query)].join("?")
       : path;
+  };
+
+  const createPath = ((params, query, opt) => {
+    const paramsMap = Object.fromEntries(
+      route.params.flatMap(({ name }): Array<[string, unknown]> => {
+        const value = params[name];
+        if (value === undefined) {
+          return [];
+        }
+        if (Array.isArray(value)) {
+          return [[name, value.map(String)]];
+        }
+        return [[name, String(value)]];
+      }),
+    );
+    return formatPath(pathFromParamsMap(paramsMap), query, opt);
+  }) as RoutePathMethods<ParamsT>["createPath"];
+
+  const path = ((params, query, opt) => {
+    return formatPath(pathFromParamsTuple(params as ParamsT), query, opt);
   }) as RoutePathMethods<ParamsT>["path"];
+
+  const createHref = ((host, ...args) => {
+    return createHost(host) + createPath(...args);
+  }) as RoutePathMethods<ParamsT>["createHref"];
 
   const href = ((host, ...args) => {
     return createHost(host) + path(...args);
@@ -164,8 +190,11 @@ export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
 
   return {
     paramsMapper,
-    parametrize,
+    pathFromParamsMap,
+    pathFromParamsTuple,
+    createPath,
     path,
+    createHref,
     href,
   };
 };

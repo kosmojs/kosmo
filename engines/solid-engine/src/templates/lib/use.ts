@@ -1,10 +1,22 @@
-import { useLocation, useParams as useRouterParams } from "@solidjs/router";
-import { parseSearchParams } from "kosmojs";
-import { coercePageData } from "kosmojs/pages";
+import {
+  useLocation,
+  useNavigate,
+  useRouteMatches,
+  useParams as useRouterParams,
+} from "@solidjs/router";
+import { parseSearchParams, stringifySearchParams } from "kosmojs";
+import {
+  coercePageData,
+  mergeSearchParams,
+  type NavigationOptions,
+  type SetParams,
+  type SetSearchParams,
+} from "kosmojs/pages";
 import { type Accessor, createMemo, useContext } from "solid-js";
 
 import { LoaderDataContext, usePageSchema } from "./base";
 
+import { pageRouteMap } from "{{ createImport 'libCore' }}";
 import type {
   LoaderDataMap,
   ParamsMap,
@@ -26,21 +38,30 @@ const live = <T extends object>(read: () => T): T => {
   });
 };
 
+type PageValues = ReturnType<typeof coercePageData> & {
+  routeName: string | undefined;
+};
+
 const usePageValues = () => {
   const params = useRouterParams();
   const location = useLocation();
   const schema = usePageSchema();
+  const matches = useRouteMatches();
 
   /**
    * Coercion is pure and cannot throw: the page loader already validated these values.
    * Computing it in the memo keeps the proxy reactive to params,
    * query and schema changes without a manual snapshot cache.
    * */
-  return createMemo<ReturnType<typeof coercePageData>>(() => {
-    return coercePageData(schema ?? undefined, {
-      params: { ...params },
-      query: parseSearchParams(location.search),
-    });
+  return createMemo<PageValues>(() => {
+    const name = matches().at(-1)?.route.info?.name;
+    return {
+      ...coercePageData(schema ?? undefined, {
+        params: { ...params },
+        query: parseSearchParams(location.search),
+      }),
+      routeName: typeof name === "string" ? name : undefined,
+    };
   });
 };
 
@@ -55,25 +76,85 @@ export const useLoaderData = <
 };
 
 /**
- * The current route's params, coerced with the page's `index.ts` contract.
+ * The current route's params, coerced with the page's `index.ts` contract,
+ * and a setter that navigates to the same route with updated params.
  * Values are already validated by the page loader.
- * In a layout there is no page schema, so this returns raw router values.
+ * In a layout there is no page schema, so the getter returns raw router values.
  * */
-export const useParams = <
-  T extends keyof ParamsMap = keyof ParamsMap,
->(): ParamsMap[T] => {
+export const useParams = <T extends keyof ParamsMap = keyof ParamsMap>(): [
+  ParamsMap[T],
+  SetParams<ParamsMap[T]>,
+] => {
   const values = usePageValues();
-  return live(() => values().params) as ParamsMap[T];
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const setParams: SetParams<ParamsMap[T]> = (
+    next,
+    opt?: NavigationOptions,
+  ) => {
+    const name = values().routeName;
+
+    const route = name
+      ? pageRouteMap[name as keyof typeof pageRouteMap]
+      : undefined;
+
+    if (!route) {
+      return;
+    }
+
+    const params = {
+      ...values().params,
+      ...next,
+    };
+
+    const query = opt?.query ?? parseSearchParams(location.search);
+
+    const href = [route.createPath(params, query), location.hash].join("");
+
+    navigate(href, {
+      ...(opt?.replace === undefined ? {} : { replace: opt.replace }),
+      resolve: false,
+    });
+  };
+
+  return [live(() => values().params) as ParamsMap[T], setParams];
 };
 
 /**
- * The current route's search params, coerced with the page's `index.ts` contract.
+ * The current route's search params, coerced with the page's `index.ts` contract,
+ * and a setter that navigates to the same route with updated query params.
  * Values are already validated by the page loader.
- * In a layout there is no page schema, so this returns raw router values.
+ * In a layout there is no page schema, so the getter returns raw router values.
  * */
-export const useSearchParams = <
-  T extends keyof QueryMap = keyof QueryMap,
->(): QueryMap[T] => {
+export const useSearchParams = <T extends keyof QueryMap = keyof QueryMap>(): [
+  QueryMap[T],
+  SetSearchParams<QueryMap[T]>,
+] => {
   const values = usePageValues();
-  return live(() => values().query) as QueryMap[T];
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const setSearchParams: SetSearchParams<QueryMap[T]> = (next, opt) => {
+    const query = mergeSearchParams(
+      parseSearchParams(location.search),
+      next as Record<string, unknown>,
+    );
+
+    const search = stringifySearchParams(query);
+
+    const href = [
+      location.pathname,
+      search ? `?${search}` : "",
+      location.hash,
+    ].join("");
+
+    navigate(href, {
+      ...(opt?.replace === undefined ? {} : { replace: opt.replace }),
+      resolve: false,
+      scroll: false,
+    });
+  };
+
+  return [live(() => values().query) as QueryMap[T], setSearchParams];
 };

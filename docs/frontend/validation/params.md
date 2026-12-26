@@ -122,13 +122,16 @@ This is the same structural rule the backend applies.
 ## Reading the values
 
 Read validated params with `useParams()` from `_/use` in every framework.
-It returns coerced values from the page's contract - a `[number]` param comes back as a number.
+It returns `[params, setParams]`: the getter returns coerced values from the page's contract -
+a `[number]` param comes back as a number - and the setter navigates to the same route
+with updated params, using the framework's router.
 
 ```tsx
 import { useParams } from "_/use";
 
-const params = useParams<"users/[id]">();
+const [params, setParams] = useParams<"users/[id]">();
 // read params.id during render
+// setParams({ id: 2 }) navigates to the same route with the new id
 ```
 
 Splat params are normalized in a page: a `{...path}` route exposes the value under the declared name
@@ -138,7 +141,7 @@ Splat params are normalized in a page: a `{...path}` route exposes the value und
 // pages/docs/{...path}/page.tsx
 import { useParams } from "_/use";
 
-const params = useParams<"docs/{...path}">();
+const [params] = useParams<"docs/{...path}">();
 // /docs/guides/deployment -> params.path = ["guides", "deployment"]
 ```
 

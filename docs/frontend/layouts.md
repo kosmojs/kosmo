@@ -205,8 +205,8 @@ Loading data belongs to the page route's `index.ts`;
 the page component reads it with `useLoaderData<RouteName>()`.
 Keep `useLoaderData()` out of layouts - there is no page loader data for a layout to read.
 
-Similarly, `useParams()` and `useSearchParams()` from `_/use` return the router's raw values in a layout,
-not validated or coerced page values.
+Similarly, the getter returned by `useParams()` and `useSearchParams()` from `_/use`
+gives the router's raw values in a layout, not validated or coerced page values.
 
 If a layout genuinely needs data, it may call a fetch client directly.
 Prefer a presentational layout, with each page loading what it needs in its own `index.ts` loader;

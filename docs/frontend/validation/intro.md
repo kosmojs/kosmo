@@ -50,9 +50,9 @@ The loader's context receives the validated, coerced values directly.
 ## Reading the values
 
 `useParams()` and `useSearchParams()` from `_/use` are the unified readers.
-They coerce the values the route loader already validated,
-so `id` is a `number` and `tab` is the declared literal union -
-the framework's own hooks still return raw router values.
+Each returns a `[getter, setter]` tuple: the getter coerces the values the route loader already validated,
+so `id` is a `number` and `tab` is the declared literal union; the setter navigates to the same route
+with updated params or query values. The framework's own hooks still return raw router values.
 
 :::tabs key:frontend variant:code
 == React
@@ -61,10 +61,10 @@ the framework's own hooks still return raw router values.
 import { useParams, useSearchParams } from "_/use";
 
 export default function UserPage() {
-  const { id } = useParams<"users/[id]">();
-  const { tab } = useSearchParams<"users/[id]">();
+  const [params] = useParams<"users/[id]">();
+  const [query] = useSearchParams<"users/[id]">();
 
-  return <h1>User {id} - {tab ?? "profile"}</h1>;
+  return <h1>User {params.id} - {query.tab ?? "profile"}</h1>;
 }
 ```
 
@@ -74,15 +74,16 @@ export default function UserPage() {
 import { useParams, useSearchParams } from "_/use";
 
 export default function UserPage() {
-  const params = useParams<"users/[id]">();
-  const query = useSearchParams<"users/[id]">();
+  const [params] = useParams<"users/[id]">();
+  const [query] = useSearchParams<"users/[id]">();
 
   return <h1>User {params.id} - {query.tab ?? "profile"}</h1>;
 }
 ```
 
 In Solid, read `params.id` and `query.tab` at render time.
-Destructuring at setup takes a one-time value,
+Destructure the tuple (`const [params] = ...`) but not its value (`const { id } = params`) -
+the getter is reactive, while destructuring the value takes a one-time snapshot,
 and Solid can reuse the page component for same-route navigation.
 
 == Vue
@@ -91,12 +92,12 @@ and Solid can reuse the page component for same-route navigation.
 <script setup lang="ts">
 import { useParams, useSearchParams } from "_/use";
 
-const { id } = useParams<"users/[id]">();
-const { tab } = useSearchParams<"users/[id]">();
+const [params] = useParams<"users/[id]">();
+const [query] = useSearchParams<"users/[id]">();
 </script>
 
 <template>
-  <h1>User {{ id }} - {{ tab ?? "profile" }}</h1>
+  <h1>User {{ params.id }} - {{ query.tab ?? "profile" }}</h1>
 </template>
 ```
 
@@ -106,11 +107,11 @@ const { tab } = useSearchParams<"users/[id]">();
 <script lang="ts">
   import { useParams, useSearchParams } from "_/use";
 
-  const { id } = useParams<"users/[id]">();
-  const { tab } = useSearchParams<"users/[id]">();
+  const [params] = useParams<"users/[id]">();
+  const [query] = useSearchParams<"users/[id]">();
 </script>
 
-<h1>User {id} - {tab ?? "profile"}</h1>
+<h1>User {params.id} - {query.tab ?? "profile"}</h1>
 ```
 
 == MDX
@@ -119,10 +120,10 @@ const { tab } = useSearchParams<"users/[id]">();
 import { useParams, useSearchParams } from "_/use";
 
 export const UserPage = () => {
-  const { id } = useParams();
-  const { tab } = useSearchParams();
+  const [params] = useParams();
+  const [query] = useSearchParams();
 
-  return <h1>User {id} - {tab ?? "profile"}</h1>;
+  return <h1>User {params.id} - {query.tab ?? "profile"}</h1>;
 };
 
 <UserPage />
@@ -181,7 +182,7 @@ and only then runs the route's loader (`load` in `index.ts`) with the validated 
 Navigation does not commit for an invalid page,
 so the page component is never created with rejected data and the loader never runs.
 
-`useParams()` / `useSearchParams()` are readers, not validators.
+The getters of `useParams()` / `useSearchParams()` are readers, not validators.
 In a page they coerce the already-validated values;
 in a layout they return the router's raw values.
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   createNavigationListener,
   getNavigationScope,
+  mergeSearchParams,
   navigateHref,
   withNavigationScope,
 } from "../src/pages/navigation";
@@ -170,6 +171,29 @@ describe("withNavigationScope", () => {
       });
     }).toThrow("sync");
     expect(getNavigationScope()).toBeUndefined();
+  });
+});
+
+describe("mergeSearchParams", () => {
+  test("merges values and removes cleared keys", () => {
+    expect(
+      mergeSearchParams(
+        { page: "1", sort: "newest" },
+        {
+          page: 2,
+          sort: "",
+          filter: undefined,
+          empty: null,
+          tags: [],
+        },
+      ),
+    ).toEqual({ page: 2 });
+  });
+
+  test("removes empty arrays and keeps non-empty ones", () => {
+    expect(mergeSearchParams({ a: "1" }, { a: [], b: [1, 2] })).toEqual({
+      b: [1, 2],
+    });
   });
 });
 

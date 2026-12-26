@@ -240,7 +240,7 @@ const route = useRoute();
 <!-- Svelte: templates/crud/page.tpl -->
 <script lang="ts">
 import { useParams } from "_/use";
-const params = useParams();
+const [params] = useParams();
 </script>
 
 <div>
@@ -256,7 +256,7 @@ import { useParams } from "_/use";
 
 # Custom Template
 
-Route params: {JSON.stringify(useParams())}
+Route params: {JSON.stringify(useParams()[0])}
 ```
 :::
 

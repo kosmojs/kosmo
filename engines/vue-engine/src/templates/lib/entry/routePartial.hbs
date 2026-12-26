@@ -4,7 +4,7 @@
   strict: false,
   {{/if}}
   {{#if name}}
-  name: "{{name}}",
+  name: "{{name}}{{#if layout}}:layout{{/if}}",
   {{/if}}
   {{#if component}}
   component: createPageComponent({
@@ -17,6 +17,7 @@
     lazy: {{#if @root.lazyLoad}}true{{else}}false{{/if}},
   }),
   meta: {
+    name: "{{name}}",
     errorKey: "{{errorKey}}",
     {{#unless layout}}
     assetsLoader: {{component}}_assets,

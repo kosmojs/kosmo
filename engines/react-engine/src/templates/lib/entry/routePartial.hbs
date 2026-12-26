@@ -1,6 +1,9 @@
 {
   {{#if name}}
-  id: "{{name}}",
+  id: "{{name}}{{#if layout}}:layout{{/if}}",
+  handle: {
+    name: "{{name}}",
+  },
   {{/if}}
   {{#if path}}
   path: "{{path}}",

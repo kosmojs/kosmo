@@ -14,7 +14,7 @@ import type { ResponseT } from "{{ createImport 'libFetch' 'types' }}";
 export { FetchError, HTTPError, ValidationError } from "kosmojs";
 
 const fetchApi = fetchFactory({ transport, route: "{{name}}" });
-const { paramsMapper, parametrize } = apiRouteMap["{{name}}"];
+const { paramsMapper, pathFromParamsTuple } = apiRouteMap["{{name}}"];
 
 export const validationSchemas = {
   {{#if schemas.paramsSchema}}
@@ -113,7 +113,7 @@ export const {{method}} = (
   }
 
   return fetchApi.{{method}}(
-    parametrize(params as never),
+    pathFromParamsTuple(params as never),
     payload as never,
     opts as never,
   );

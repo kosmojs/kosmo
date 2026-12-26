@@ -5,7 +5,7 @@
    * The chain is walked with a recursive snippet and the page is rendered at the leaf.
    *
    * Layouts receive nothing but their `children` snippet.
-   * Layouts are UI-only: route data is read from context via useRoute()/useParams()/useSearchParams();
+   * Layouts are UI-only: route data is read from context via useRoute() and the getters of useParams()/useSearchParams();
    * loader data belongs to the page and is read with useLoaderData().
    *
    * On client-side navigation this component stays mounted and its props change.

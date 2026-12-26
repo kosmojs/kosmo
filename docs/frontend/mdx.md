@@ -249,8 +249,8 @@ move anything that needs the typed form into a `.tsx` component and import it:
 import { useParams } from "_/use";
 
 export const Post = () => {
-  const { slug } = useParams();
-  return <p>Reading: {slug}</p>;
+  const [params] = useParams();
+  return <p>Reading: {params.slug}</p>;
 };
 
 # Blog post
@@ -265,8 +265,8 @@ and a splat parameter comes back as an array of segments or undefined:
 import { useParams } from "_/use";
 
 export const Filters = () => {
-  const { category, tag } = useParams();
-  return <p>{category ?? "all"} / {tag ?? "all"}</p>;
+  const [params] = useParams();
+  return <p>{params.category ?? "all"} / {params.tag ?? "all"}</p>;
 };
 
 <Filters />
@@ -286,7 +286,7 @@ export default function Breadcrumb() {
 ```
 
 > **Important:** hooks must be called inside a component's render function,
-> not at module scope. `export const params = useParams()` in an MDX file
+> not at module scope. `export const [params] = useParams()` in an MDX file
 > runs on import and will fail.
 
 ## Data Fetching

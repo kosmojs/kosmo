@@ -1,5 +1,12 @@
-import type { PageValidationSchemas } from "kosmojs";
-import { coercePageData, navigateHref } from "kosmojs/pages";
+import { type PageValidationSchemas, stringifySearchParams } from "kosmojs";
+import {
+  coercePageData,
+  mergeSearchParams,
+  type NavigationOptions,
+  navigateHref,
+  type SetParams,
+  type SetSearchParams,
+} from "kosmojs/pages";
 import { useContext } from "preact/hooks";
 
 import { PageErrorContext, PageSchemaContext, RouterContext } from "./base";
@@ -51,10 +58,39 @@ const usePageValues = () => {
   });
 };
 
-export function useParams<
-  T extends keyof ParamsMap = keyof ParamsMap,
->(): ParamsMap[T] {
-  return usePageValues().params as ParamsMap[T];
+export function useParams<T extends keyof ParamsMap = keyof ParamsMap>(): [
+  ParamsMap[T],
+  SetParams<ParamsMap[T]>,
+] {
+  const route = useRoute();
+  const values = usePageValues();
+
+  const setParams: SetParams<ParamsMap[T]> = (
+    next,
+    opt?: NavigationOptions,
+  ) => {
+    const routeData = pageRouteMap[route.name as keyof typeof pageRouteMap];
+
+    if (!routeData) {
+      return;
+    }
+
+    const params = {
+      ...values.params,
+      ...next,
+    };
+
+    const query = opt?.query ?? route.searchParams;
+
+    const href = [
+      routeData.createPath(params, query),
+      window.location.hash,
+    ].join("");
+
+    void navigateHref(href, { replace: opt?.replace });
+  };
+
+  return [values.params as ParamsMap[T], setParams];
 }
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
@@ -68,10 +104,31 @@ export function useParamsEntries<
   return useRoute().paramsEntries as never;
 }
 
-export function useSearchParams<
-  T extends keyof QueryMap = keyof QueryMap,
->(): QueryMap[T] {
-  return usePageValues().query as QueryMap[T];
+export function useSearchParams<T extends keyof QueryMap = keyof QueryMap>(): [
+  QueryMap[T],
+  SetSearchParams<QueryMap[T]>,
+] {
+  const route = useRoute();
+  const values = usePageValues();
+
+  const setSearchParams: SetSearchParams<QueryMap[T]> = (next, opt) => {
+    const query = mergeSearchParams(
+      route.searchParams,
+      next as Record<string, unknown>,
+    );
+
+    const search = stringifySearchParams(query);
+
+    const href = [
+      window.location.pathname,
+      search ? `?${search}` : "",
+      window.location.hash,
+    ].join("");
+
+    void navigateHref(href, { replace: opt?.replace });
+  };
+
+  return [values.query as QueryMap[T], setSearchParams];
 }
 
 /**

@@ -17,8 +17,8 @@ describe("navigation", async ({ afterAll }) => {
 
         // live views - this layout stays mounted across navigations
         const route = useRoute();
-        const params = useParams<"nav/[id]">();
-        const search = useSearchParams();
+        const [params] = useParams<"nav/[id]">();
+        const [search] = useSearchParams();
 
         let clicks = $state(0);
       </script>
@@ -66,7 +66,7 @@ describe("navigation", async ({ afterAll }) => {
         import { navigate, useLoaderData, useParams } from "${use}";
 
         // snapshots - fine in a page, mounted anew on every navigation
-        const { id } = useParams<"nav/[id]">();
+        const [{ id }] = useParams<"nav/[id]">();
         const data = useLoaderData<"nav/[id]">();
 
         let clicks = $state(0);

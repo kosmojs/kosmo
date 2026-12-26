@@ -59,8 +59,8 @@ const testGroups = createTestGroups("solid", {
       import { useParams, useSearchParams } from "_/use";
 
       export default function Page() {
-        const params = useParams<"${name}">();
-        const query = useSearchParams<"${name}">();
+        const [params] = useParams<"${name}">();
+        const [query] = useSearchParams<"${name}">();
 
         return (
           <div

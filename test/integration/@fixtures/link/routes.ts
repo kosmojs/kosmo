@@ -26,7 +26,7 @@ export const routes: Array<LinkRoute> = [
   },
 
   // Root-level optional: the pattern starts with "{/:locale}",
-  // so join(base, pattern) compiles to "//en" once the param is set unless parametrize() normalizes
+  // so join(base, pattern) compiles to "//en" once the param is set unless pathFromParamsTuple() normalizes
   {
     name: "{locale}",
     params: {},

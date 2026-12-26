@@ -178,3 +178,8 @@ await navigate(["login"], { replace: true });
 It resolves once the destination is rendered.
 Unlike the hooks, it can be called anywhere - an event handler, an effect, after an await.
 React, SolidJS and Vue use their router's own: `useNavigate()` or `router.push()`.
+
+The `useParams` and `useSearchParams` hooks also expose a setter as the second element of their tuple -
+`setParams` / `setQuery` navigate to the same route with updated params or query values,
+using each framework's own router.
+[Details&nbsp;›](/frontend/hooks#useparams)

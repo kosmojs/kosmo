@@ -88,13 +88,16 @@ The *values* may be aliases or imported types - it is the outer `{ ... }` that m
 ## Reading the values
 
 Read validated query values with `useSearchParams()` from `_/use` in every framework.
-It returns coerced numbers and booleans for the keys declared in the page's `index.ts`.
+It returns `[query, setQuery]`: the getter returns coerced numbers and booleans for the keys
+declared in the page's `index.ts`, and the setter navigates to the same route with updated query values,
+using the framework's router.
 
 ```tsx
 import { useSearchParams } from "_/use";
 
-const query = useSearchParams<"users">();
+const [query, setQuery] = useSearchParams<"users">();
 // read query.page during render
+// setQuery({ page: 2 }) navigates to the same route with the new query
 ```
 
 ### Layouts

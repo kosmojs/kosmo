@@ -36,8 +36,8 @@ const testGroups = createTestGroups("svelte", {
       <script lang="ts">
         import { useParams, useSearchParams } from "_/use";
 
-        const params = useParams<"${name}">();
-        const query = useSearchParams<"${name}">();
+        const [params] = useParams<"${name}">();
+        const [query] = useSearchParams<"${name}">();
       </script>
 
       <div

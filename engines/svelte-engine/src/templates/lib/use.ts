@@ -1,5 +1,12 @@
-import type { PageValidationSchemas } from "kosmojs";
-import { coercePageData, navigateHref } from "kosmojs/pages";
+import { type PageValidationSchemas, stringifySearchParams } from "kosmojs";
+import {
+  coercePageData,
+  mergeSearchParams,
+  type NavigationOptions,
+  navigateHref,
+  type SetParams,
+  type SetSearchParams,
+} from "kosmojs/pages";
 import { getContext } from "svelte";
 
 import { getRouteContext, PAGE_SCHEMA_KEY, type Route } from "./base";
@@ -39,10 +46,10 @@ const live = <T extends object>(read: () => T): T => {
  * at the top level of a `<script>`, never inside an event handler
  * or a callback that runs later.
  *
- * `useRoute`, `useParams` and `useSearchParams` return live views:
+ * `useRoute` and the getter in the `useParams`/`useSearchParams` tuple return live views:
  * a page is mounted anew on every navigation, but a layout stays mounted,
  * and reads through these views pick up the new route.
- * Destructuring at init takes a snapshot -
+ * Destructuring the values at init takes a snapshot -
  * fine in a page, stale in a layout once the user navigates.
  * */
 export function useRoute(): Route {
@@ -78,11 +85,40 @@ const usePageValues = () => {
   };
 };
 
-export function useParams<
-  T extends keyof ParamsMap = keyof ParamsMap,
->(): ParamsMap[T] {
+export function useParams<T extends keyof ParamsMap = keyof ParamsMap>(): [
+  ParamsMap[T],
+  SetParams<ParamsMap[T]>,
+] {
+  const read = getRouteContext();
   const values = usePageValues();
-  return live(() => values().params) as ParamsMap[T];
+
+  const setParams: SetParams<ParamsMap[T]> = (
+    next,
+    opt?: NavigationOptions,
+  ) => {
+    const route = pageRouteMap[read().name as keyof typeof pageRouteMap];
+
+    if (!route) {
+      return;
+    }
+
+    const params = {
+      ...values().params,
+      ...next,
+    };
+
+    const query = opt?.query ?? read().searchParams;
+
+    const href = [
+      //
+      route.createPath(params, query),
+      window.location.hash,
+    ].join("");
+
+    void navigateHref(href, { replace: opt?.replace });
+  };
+
+  return [live(() => values().params) as ParamsMap[T], setParams];
 }
 
 type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
@@ -101,11 +137,33 @@ export function useParamsEntries<
   return read().paramsEntries as never;
 }
 
-export function useSearchParams<
-  T extends keyof QueryMap = keyof QueryMap,
->(): QueryMap[T] {
+export function useSearchParams<T extends keyof QueryMap = keyof QueryMap>(): [
+  QueryMap[T],
+  SetSearchParams<QueryMap[T]>,
+] {
+  const read = getRouteContext();
   const values = usePageValues();
-  return live(() => values().query) as QueryMap[T];
+
+  const setSearchParams: SetSearchParams<QueryMap[T]> = (next, opt) => {
+    const route = read();
+
+    const query = mergeSearchParams(
+      route.searchParams,
+      next as Record<string, unknown>,
+    );
+
+    const search = stringifySearchParams(query);
+
+    const href = [
+      window.location.pathname,
+      search ? `?${search}` : "",
+      window.location.hash,
+    ].join("");
+
+    void navigateHref(href, { replace: opt?.replace });
+  };
+
+  return [live(() => values().query) as QueryMap[T], setSearchParams];
 }
 
 /**

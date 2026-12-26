@@ -85,7 +85,6 @@ export const traverseFactory = () => {
         return [];
       }
 
-      const layoutName = `${name}:layout`;
       const path = pathFactory(pathTokens);
 
       const lastToken = pathTokens.at(-1);
@@ -94,7 +93,7 @@ export const traverseFactory = () => {
         if (page && layout) {
           return [
             {
-              name: layoutName,
+              name,
               errorKey: name,
               path,
               component: layout.id,
@@ -123,7 +122,7 @@ export const traverseFactory = () => {
         if (layout) {
           return [
             {
-              name: layoutName,
+              name,
               errorKey: name,
               path,
               component: layout.id,
@@ -139,7 +138,7 @@ export const traverseFactory = () => {
       if (page && layout) {
         return [
           {
-            name: layoutName,
+            name,
             errorKey: name,
             path,
             component: layout.id,
@@ -168,7 +167,7 @@ export const traverseFactory = () => {
       if (layout) {
         return [
           {
-            name: layoutName,
+            name,
             errorKey: name,
             path,
             component: layout.id,

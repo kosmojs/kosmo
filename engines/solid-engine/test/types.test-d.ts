@@ -8,6 +8,7 @@ import type {
   RouterFactoryReturn,
   SSRSetup,
 } from "kosmojs";
+import type { SetParams, SetSearchParams } from "kosmojs/pages";
 import type { Accessor, ParentComponent } from "solid-js";
 import { expectTypeOf, test } from "vitest";
 
@@ -66,22 +67,40 @@ test("use hooks are typed from route maps", () => {
   // @ts-expect-error unknown route name
   useLoaderData<"missing">();
 
-  expectTypeOf(useParams<"users/[id]">()).toEqualTypeOf<Params["users/[id]"]>();
+  expectTypeOf(useParams<"users/[id]">()).toEqualTypeOf<
+    [Params["users/[id]"], SetParams<Params["users/[id]"]>]
+  >();
   expectTypeOf(useParams<"search/{query}">()).toEqualTypeOf<
-    Params["search/{query}"]
+    [Params["search/{query}"], SetParams<Params["search/{query}"]>]
   >();
   expectTypeOf(useParams<"files/{...path}">()).toEqualTypeOf<
-    Params["files/{...path}"]
+    [Params["files/{...path}"], SetParams<Params["files/{...path}"]>]
   >();
-  expectTypeOf(useParams()).toEqualTypeOf<Params[keyof Params]>();
+  expectTypeOf(useParams()).toEqualTypeOf<
+    [Params[keyof Params], SetParams<Params[keyof Params]>]
+  >();
   // @ts-expect-error unknown route name
   useParams<"missing">();
 
-  expectTypeOf(useSearchParams<"users">()).toEqualTypeOf<Query["users"]>();
-  expectTypeOf(useSearchParams<"index">()).toEqualTypeOf<Query["index"]>();
-  expectTypeOf(useSearchParams()).toEqualTypeOf<Query[keyof Query]>();
+  const [, setParams] = useParams<"users/[id]">();
+  setParams({ id: 2 });
+  setParams({ id: 2 }, { replace: true, query: { tab: "profile" } });
+
+  expectTypeOf(useSearchParams<"users">()).toEqualTypeOf<
+    [Query["users"], SetSearchParams<Query["users"]>]
+  >();
+  expectTypeOf(useSearchParams<"index">()).toEqualTypeOf<
+    [Query["index"], SetSearchParams<Query["index"]>]
+  >();
+  expectTypeOf(useSearchParams()).toEqualTypeOf<
+    [Query[keyof Query], SetSearchParams<Query[keyof Query]>]
+  >();
   // @ts-expect-error unknown route name
   useSearchParams<"missing">();
+
+  const [, setSearchParams] = useSearchParams<"users">();
+  setSearchParams({ page: 2 });
+  setSearchParams({ page: 2 }, { replace: true });
 });
 
 test("defineRoute types route contract options", () => {

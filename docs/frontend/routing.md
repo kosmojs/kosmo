@@ -153,7 +153,8 @@ The three syntaxes - required `[id]`, optional `{id}`, splat `{...path}` - are t
 
 What differs is how a component **reads** them.
 Every framework can use the unified `useParams()` and `useSearchParams()` from [`_/use`](/frontend/hooks) -
-they coerce the values the page loader already validated from `index.ts`.
+they return `[getter, setter]` tuples: the getter coerces the values the page loader already validated from `index.ts`,
+and the setter navigates to the same route with updated params or query values.
 
 ::: details Except for layouts
 A layout can wrap multiple pages with different contracts,

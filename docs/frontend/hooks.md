@@ -16,8 +16,11 @@ head:
 `_/use` is a small derived module holding the hooks a page and its layouts need.
 Every frontend folder gets one, and the same hooks are exported for every framework.
 
-The unified `useParams` and `useSearchParams` hooks return coerced values
-from the page's route contract when used in a page; the route's loader has already validated them.
+The unified `useParams` and `useSearchParams` hooks return a `[getter, setter]` tuple.
+- The getter is the coerced value from the page's route contract when used in a page;
+the route's loader has already validated it.
+- The setter navigates to the same route with updated params or query values.
+
 `useLoaderData` reads the typed result of the loader defined in the route's `index.ts`.
 
 Each framework's own router hooks remain available when raw values are wanted.
@@ -170,14 +173,20 @@ If a layout genuinely needs data, it may call a fetch client directly.
 ## `useParams`
 
 ```ts
-useParams<RouteName>(): ParamsMap[RouteName]
+useParams<RouteName>(): [ParamsMap[RouteName], SetParams<ParamsMap[RouteName]>]
 ```
 
-The hook reads the page's `index.ts` params contract and coerces the values the route already validated -
+The hook returns `[params, setParams]`.
+The getter reads the page's `index.ts` params contract and coerces the values the route already validated -
 so `[number]` comes back as `number`, not `"123"`.
 
 Splat params are normalized as well: a `{...path}` route exposes the value under the declared name,
 as an array of segments, not the router's slash-joined string.
+
+The setter accepts a partial params object, merged over the current params,
+and navigates to the same route with its own router.
+It takes an optional `{ query?, replace? }` second argument;
+the current query is preserved when `query` is omitted.
 
 ::: tip Not in layouts
 In a layout there is no page schema: the hook returns the router's raw values.
@@ -187,8 +196,15 @@ That also skips splat normalization - in React, a layout keeps React Router's na
 ```tsx
 import { useParams } from "_/use";
 
-const params = useParams<"users/[id]">();
-// read params.id during render
+export default function UserPage() {
+  const [params, setParams] = useParams<"users/[id]">();
+
+  return (
+    <button onClick={() => setParams({ id: params.id + 1 })}>
+      User {params.id}
+    </button>
+  );
+}
 ```
 
 The route name indexes the generated `ParamsMap`; its params type, refinements included,
@@ -198,12 +214,16 @@ is the return type:
 <script lang="ts">
 import { useParams } from "_/use";
 
-const { slug } = useParams<"blog/[slug]">();
+const [params, setParams] = useParams<"blog/[slug]">();
 </script>
+
+<button onclick={() => setParams({ slug: "next" })}>
+  {params.slug}
+</button>
 ```
 
 In Solid, read the property at render time (`params.id`).
-Destructuring at setup takes a one-time snapshot,
+Destructuring the value (`const [{ id }] = ...`) takes a one-time snapshot,
 and Solid can reuse the page component for same-route navigation.
 
 MDX has no TypeScript type arguments, so an MDX page calls `useParams()` untyped.
@@ -217,10 +237,11 @@ no hook needed.
 ## `useSearchParams`
 
 ```ts
-useSearchParams<RouteName>(): QueryMap[RouteName]
+useSearchParams<RouteName>(): [QueryMap[RouteName], SetSearchParams<QueryMap[RouteName]>]
 ```
 
-Returns the current query as coerced values from the page's query type -
+Returns `[query, setQuery]`.
+The getter is the current query as coerced values from the page's query type -
 `number` and `boolean` keys are converted, and undeclared keys pass through
 because the query object is open.
 
@@ -228,11 +249,23 @@ The route has already validated the query; the hook only coerces it.
 
 > In a layout, as with `useParams`, values are the router's raw values, not validated, not coerced.
 
+The setter accepts a partial query object, merged into the current query,
+and navigates to the same route with the owning framework's router.
+Values of `undefined`, `null`, `""` or an empty array remove the key.
+It takes an optional `{ replace?: boolean }` second argument.
+
 ```tsx
 import { useSearchParams } from "_/use";
 
-const query = useSearchParams<"users">();
-// read query.page during render
+export default function UsersPage() {
+  const [query, setQuery] = useSearchParams<"users">();
+
+  return (
+    <button onClick={() => setQuery({ page: query.page + 1 })}>
+      Page {query.page}
+    </button>
+  );
+}
 ```
 
 The route name indexes the generated `QueryMap`. MDX calls it without a type argument.
@@ -327,25 +360,26 @@ so a layout must read the route in a way that follows it.
 Whether the page itself is recreated depends on the framework and the route.
 [Details&nbsp;›](/frontend/link-navigation#client-side-navigation)
 
-**Solid** - `useParams` and `useSearchParams` return live views:
+**Solid** - the first tuple element of `useParams` and `useSearchParams` is a live view:
 read `params.id` or `query.page` in markup or another tracked scope.
-Destructuring takes a snapshot at setup.
+Destructuring the value takes a snapshot at setup.
 Solid also reuses the page component for same-route navigation (`/users/1` -> `/users/2`),
 so read the property at render time even in a page.
 
 **MDX** - nothing to do. A navigation re-renders the layouts it keeps,
 and a hook returns the current route on every render.
 
-**Svelte** - `useRoute`, `useParams` and `useSearchParams` return live views:
-read them in markup or in `$derived`, and they update when the route changes.
-Destructuring takes a snapshot at init - fine in a page, stale in a layout:
+**Svelte** - `useRoute`, and the first tuple element of `useParams` and `useSearchParams`,
+are live views: read them in markup or in `$derived`, and they update when the route changes.
+Destructuring the value takes a snapshot at init - fine in a page, stale in a layout:
 
 ```svelte
 <script lang="ts">
-import { useRoute } from "_/use";
+import { useParams, useRoute } from "_/use";
 
 const route = useRoute();
-const { name } = useRoute();   // a snapshot - stale after a navigation
+const [params] = useParams<"users/[id]">();
+const { id } = params;   // a snapshot - stale after a navigation
 
 const title = $derived(route.name === "index" ? "Home" : route.name);
 </script>
@@ -359,7 +393,7 @@ const title = $derived(route.name === "index" ? "Home" : route.name);
 
 A layout has no page contract and does not validate or load data.
 One layout can wrap multiple pages, each with its own `index.ts`,
-so `useParams()` and `useSearchParams()` from `_/use` wont validate,
+so the getters of `useParams()` and `useSearchParams()` from `_/use` wont validate,
 coerce, or rename anything in a layout.
 
 They return the router's raw values.
@@ -382,8 +416,8 @@ and a React splat appears as `params["*"]`, not the declared name a page sees.
 before any component exists:
 
 ```mdx
-export const params = useParams();   // ❌ runs on import, fails
-export const P = () => useParams();  // ✅ runs during render
+export const [params] = useParams();   // ❌ runs on import, fails
+export const P = () => useParams();    // ✅ runs during render
 ```
 
 **Loaders never use hooks.** They run before the component tree exists
@@ -398,10 +432,11 @@ Calling one inside an event handler or a callback that runs later will not work:
 <script lang="ts">
 import { useParams } from "_/use";
 
-const { id } = useParams<"users/[id]">();   // ✅ top level
+const [params] = useParams<"users/[id]">();  // ✅ top level
+const { id } = params;
 
 function onClick() {
-  const p = useParams<"users/[id]">();      // ❌ too late, no context
+  const [p] = useParams<"users/[id]">();     // ❌ too late, no context
 }
 </script>
 ```

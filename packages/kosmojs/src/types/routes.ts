@@ -289,17 +289,17 @@ export type PageRouteSerialized = RouteSerialized & {
  * yields a union of these functions, and TypeScript cannot call a union
  * whose members carry overloads that differ.
  * */
+type RoutePathOptions = { prefix?: boolean | string };
+
 type RoutePathArgs<ParamsT extends readonly unknown[]> = [] extends ParamsT
-  ? [
-      params?: ParamsT,
-      query?: Record<string, unknown>,
-      opt?: { prefix?: boolean | string },
-    ]
-  : [
-      params: ParamsT,
-      query?: Record<string, unknown>,
-      opt?: { prefix?: boolean | string },
-    ];
+  ? [params?: ParamsT, query?: Record<string, unknown>, opt?: RoutePathOptions]
+  : [params: ParamsT, query?: Record<string, unknown>, opt?: RoutePathOptions];
+
+type RouteCreatePathArgs = [
+  params: Record<string, unknown>,
+  query?: Record<string, unknown>,
+  opt?: RoutePathOptions,
+];
 
 export type RoutePathMethods<ParamsT extends readonly unknown[]> = {
   paramsMapper: (
@@ -307,9 +307,15 @@ export type RoutePathMethods<ParamsT extends readonly unknown[]> = {
     opt?: { coerceNumbers?: boolean },
   ) => Record<string, unknown>;
 
-  parametrize: (params: ParamsT) => string;
+  // untyped params, internal use only
+  pathFromParamsMap: (paramsMap: RouteCreatePathArgs[0]) => string;
+  pathFromParamsTuple: (params: ParamsT) => string;
 
+  // untyped params, internal use only
+  createPath: (...args: RouteCreatePathArgs) => string;
   path: (...args: RoutePathArgs<ParamsT>) => string;
 
+  // untyped params, internal use only
+  createHref: (host: HostOpt, ...args: RouteCreatePathArgs) => string;
   href: (host: HostOpt, ...args: RoutePathArgs<ParamsT>) => string;
 };

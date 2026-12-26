@@ -550,6 +550,42 @@ export const setupTestProject = async (
 
       await page.waitForLoadState("networkidle");
 
+      // A layout can commit while the page slot is still suspended
+      // (for example while React resolves the page schema or lazy component).
+      // Wait for the app DOM to settle before snapshotting.
+      await page.waitForFunction(() => {
+        return new Promise<boolean>((resolve) => {
+          const app = document.querySelector("#app");
+
+          if (!app || app.childElementCount === 0) {
+            resolve(false);
+            return;
+          }
+
+          let timer: number | undefined;
+          let observer: MutationObserver;
+
+          const finish = () => {
+            observer.disconnect();
+            resolve(true);
+          };
+
+          observer = new MutationObserver(() => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(finish, 100);
+          });
+
+          observer.observe(app, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            characterData: true,
+          });
+
+          timer = window.setTimeout(finish, 100);
+        });
+      });
+
       if (pageErrors.length) {
         console.error(
           [

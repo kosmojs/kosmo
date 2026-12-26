@@ -354,7 +354,7 @@ test("api template modules expose typed contracts", () => {
   expectTypeOf(compose([])).toEqualTypeOf<RouterMiddleware>();
   expectTypeOf(createListener(srcApp)).toEqualTypeOf<NodeListener>();
   expectTypeOf(listener).toEqualTypeOf<NodeListener>();
-  expectTypeOf(serve(srcApp)).toMatchTypeOf<Promise<unknown>>();
+  expectTypeOf(serve(srcApp)).toExtend<Promise<unknown>>();
   expectTypeOf<Parameters<typeof createListener>[0]>().toEqualTypeOf<App>();
   expectTypeOf<
     Parameters<typeof listener>[0]

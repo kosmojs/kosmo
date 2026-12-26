@@ -16,8 +16,8 @@ import { useParams, useRoute, useSearchParams } from "${use}";
 export const Panel = ({ children }) => {
   // re-rendered on navigation, so hooks see the current route
   const route = useRoute();
-  const params = useParams();
-  const search = useSearchParams();
+  const [params] = useParams();
+  const [search] = useSearchParams();
   const [clicks, setClicks] = useState(0);
   return (
     <div>
@@ -69,7 +69,7 @@ import Link from "${Link}";
 import { navigate, useLoaderData, useParams } from "${use}";
 
 export const Item = () => {
-  const { id } = useParams();
+  const [{ id }] = useParams();
   const data = useLoaderData();
   const [clicks, setClicks] = useState(0);
   return (

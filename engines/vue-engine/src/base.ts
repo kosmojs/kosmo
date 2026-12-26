@@ -106,8 +106,6 @@ export const traverseFactory = () => {
         };
       };
 
-      const layoutName = `${name}/layout`;
-
       const path = parent
         ? pathFactory(pathTokens)
         : join("/", pathFactory(pathTokens));
@@ -118,7 +116,7 @@ export const traverseFactory = () => {
         if (page && layout) {
           return [
             createLeaf({
-              name: layoutName,
+              name,
               errorKey: name,
               path,
               component: layout.id,
@@ -157,7 +155,7 @@ export const traverseFactory = () => {
         if (layout) {
           return [
             createLeaf({
-              name: layoutName,
+              name,
               errorKey: name,
               path,
               component: layout.id,
@@ -173,7 +171,7 @@ export const traverseFactory = () => {
       if (page && layout) {
         return [
           createLeaf({
-            name: layoutName,
+            name,
             errorKey: name,
             path,
             component: layout.id,
@@ -212,7 +210,7 @@ export const traverseFactory = () => {
       if (layout) {
         return [
           createLeaf({
-            name: layoutName,
+            name,
             errorKey: name,
             path,
             component: layout.id,

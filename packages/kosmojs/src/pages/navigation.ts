@@ -10,6 +10,43 @@ import { getRedirectResponse } from "./redirect";
  * */
 export const RELOAD_ATTRIBUTE = "data-reload";
 
+export type NavigationOptions = {
+  query?: Record<string | number, unknown>;
+  replace?: boolean;
+};
+
+export type SearchNavigationOptions = {
+  replace?: boolean;
+};
+
+export type SetParams<T> = (
+  params: Partial<T>,
+  options?: NavigationOptions,
+) => void;
+
+export type SetSearchParams<T> = (
+  query: Partial<T>,
+  options?: SearchNavigationOptions,
+) => void;
+
+export const mergeSearchParams = (
+  current: Record<string, unknown>,
+  next: Record<string, unknown>,
+): Record<string, unknown> => {
+  const merged = { ...current };
+
+  for (const [key, val] of Object.entries(next)) {
+    const isEmptyArray = Array.isArray(val) ? val.length === 0 : false;
+    if (val === undefined || val === null || val === "" || isEmptyArray) {
+      delete merged[key];
+    } else {
+      merged[key] = val;
+    }
+  }
+
+  return merged;
+};
+
 // typed as always present, absent in browsers without the Navigation API
 const getNavigation = (): Navigation | undefined => {
   return typeof window === "undefined" ? undefined : window.navigation;

@@ -40,8 +40,8 @@ const testGroups = createTestGroups("mdx", {
     return `import { useParams, useSearchParams } from "_/use";
 
 export const ValidationData = () => {
-  const params = useParams();
-  const query = useSearchParams();
+  const [params] = useParams();
+  const [query] = useSearchParams();
 
   return (
     <div

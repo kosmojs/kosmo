@@ -225,8 +225,8 @@ import { useLoaderData, useParams } from "_/use";
 import { queryOptions } from "@/queries/users";
 
 function User() {
-  const { id } = useParams<"users/[id]">();
-  const { data } = useQuery(queryOptions(id));
+  const [params] = useParams<"users/[id]">();
+  const { data } = useQuery(queryOptions(params.id));
   return <div>{data?.name}</div>;
 }
 
@@ -264,7 +264,7 @@ import { useParams } from "_/use";
 import { queryOptions } from "@/queries/users";
 
 export default function Page() {
-  const params = useParams<"users/[id]">();
+  const [params] = useParams<"users/[id]">();
   const query = useQuery(() => queryOptions(params.id));
   return (
     <Loading fallback={<div>Loading...</div>}>
@@ -302,8 +302,8 @@ import { queryOptions } from "@/queries/users";
 const state = useLoaderData<"users/[id]">();
 hydrate(getQueryClient(), state);
 
-const { id } = useParams<"users/[id]">();
-const { data } = useQuery(queryOptions(id));
+const [params] = useParams<"users/[id]">();
+const { data } = useQuery(queryOptions(params.id));
 </script>
 
 <template>
@@ -335,7 +335,7 @@ import { HydrationBoundary, createQuery, useQueryClient } from "@tanstack/svelte
 import { useParams, useLoaderData } from "_/use";
 import { queryOptions } from "@/queries/users";
 
-const params = useParams<"users/[id]">();
+const [params] = useParams<"users/[id]">();
 const query = createQuery(() => queryOptions(params.id));
 const state = useLoaderData<"users/[id]">();
 </script>

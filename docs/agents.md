@@ -156,7 +156,8 @@ TypeScript enforces the param types, so renaming a route folder surfaces an erro
 `useLoaderData()`, `useParams()` and `useSearchParams()` from `_/use` are the unified readers:
 
 - `useLoaderData` returns the typed result of the route's `load` in `index.ts`
-- `useParams`/`useSearchParams` return validated, coerced page values.
+- `useParams`/`useSearchParams` return `[getter, setter]`:
+  the getter returns validated, coerced page values; the setter navigates to the same route with updated params/query.
 
 Each framework's native router hooks remain available for raw values.
 
@@ -164,8 +165,9 @@ Solid's `useLoaderData` returns a reactive accessor (`data()`);
 Svelte reads its hooks in markup or `$derived`.
 [Details&nbsp;›](/frontend/hooks)
 
-In a Svelte layout, never destructure `useRoute()`, `useParams()` or `useSearchParams()` -
-read them in markup or `$derived`, so the live route data follows navigation.
+In a Svelte layout, never destructure the values read from `useRoute()` or the getter
+of `useParams()`/`useSearchParams()` - keep the live getter and read it in markup or `$derived`,
+so the live route data follows navigation.
 [Details&nbsp;›](/frontend/hooks#hooks-in-a-layout)
 
 Svelte and MDX add `useRoute`, `useParamsEntries`, `navigate`, and MDX adds `useFrontmatter` and

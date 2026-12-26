@@ -1625,7 +1625,8 @@ Import Preact components directly.
 ### Is `_/use` available in my framework?
 Yes - every frontend folder gets a `_/use` module, with the same hooks in every framework.
 All frameworks export `useLoaderData<RouteName>()` - typed from the route's `load` declaration in `index.ts` -
-and the unified `useParams()` and `useSearchParams()`, which return validated, coerced page values.
+and the unified `useParams()` and `useSearchParams()`, which return `[getter, setter]` tuples:
+the getter holds validated, coerced page values, the setter navigates to the same route with updated params or query.
 Solid's `useLoaderData` returns a reactive accessor.
 
 Svelte and MDX also export `useRoute`, `useParamsEntries` and `navigate`,
@@ -1687,7 +1688,7 @@ the same convention as VitePress, no new syntax.
 
 ### What are the common MDX pitfalls?
 - No TypeScript in MDX (keep it in `.tsx`)
-- hooks must be called inside components, not at module scope (`export const x = useParams()` runs on import and fails);
+- hooks must be called inside components, not at module scope (`export const [x] = useParams()` runs on import and fails);
 - curly braces in prose are parsed as JSX - wrap in backticks;
 - layouts must be `.mdx` not `.md` (`.md` can't render `{props.children}`).
 
