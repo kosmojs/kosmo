@@ -10,6 +10,7 @@ head:
       content: >-
         typescript validation, vite multi-app, type-safe routing,
         unified page routes, route loaders, error files, validation localization,
+        unified navigation, useNavigate, typed links, svelte navigation api,
         vitest, testing harness, isomorphic fetch clients, ssr, streaming ssr, openapi 3.1,
         tanstack query, react query, solidjs, react, vue, mdx, hono, h3, koa
 ---
@@ -236,6 +237,37 @@ Parent middleware always runs before child middleware.
 Combine with slots to override globals for entire route subtrees.
 
 [Details&nbsp;›](/backend/cascading-middleware)
+
+## Unified Navigation
+
+Every frontend uses the same typed route tuple for navigation:
+`Link` in markup and `useNavigate()` from `_/use` in code.
+
+```tsx
+import Link from "@/components/Link";
+import { useNavigate } from "_/use";
+
+export default function Menu() {
+  const navigate = useNavigate();
+
+  return (
+    <>
+      <Link to={["users/[id]", 123]}>Profile</Link>
+      <button
+        onClick={() =>
+          navigate(["users/[id]", 123], { query: { tab: "posts" } })
+        }
+      >
+        Open profile
+      </button>
+    </>
+  );
+}
+```
+
+Route names and params are checked at compile time on every framework.
+
+[Details&nbsp;›](/frontend/navigation)
 
 ## Nested Layouts
 

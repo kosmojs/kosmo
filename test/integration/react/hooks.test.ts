@@ -5,11 +5,12 @@ import { createHooksTests } from "../hooks-factory";
 describe("hooks", async ({ afterAll }) => {
   const { tests, teardown } = await createHooksTests("react", {
     template: ({ route }) => `
-      import { useParams, useSearchParams } from "_/use";
+      import { useNavigate, useParams, useSearchParams } from "_/use";
 
       export default function Page() {
         const [params, setParams] = useParams<"${route}">();
         const [query, setQuery] = useSearchParams<"${route}">();
+        const navigate = useNavigate();
 
         const setParam = () => setParams({ id: 2 });
         const setParamQuery = () =>
@@ -21,6 +22,10 @@ describe("hooks", async ({ afterAll }) => {
           setQuery({ active: undefined, extra: "" });
         const setQueryReplace = () =>
           setQuery({ page: 4 }, { replace: true });
+        const navigateRoute = () =>
+          navigate(["hooks/archive/[id]", 9], { query: { page: 5 } });
+        const navigateReplace = () =>
+          navigate(["hooks/[id]", 6], { replace: true });
 
         return (
           <div>
@@ -53,6 +58,12 @@ describe("hooks", async ({ afterAll }) => {
             </button>
             <button data-testid="set-query-replace" onClick={setQueryReplace}>
               set query replace
+            </button>
+            <button data-testid="navigate-route" onClick={navigateRoute}>
+              navigate route
+            </button>
+            <button data-testid="navigate-replace" onClick={navigateReplace}>
+              navigate replace
             </button>
           </div>
         );

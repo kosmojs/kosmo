@@ -183,7 +183,7 @@ It can't silently drift. `defineRoute<R>` is constrained as `R extends keyof Rou
 so a name that doesn't match a real route is a **compile error**, not a runtime surprise.
 
 Rename `api/users/` to `api/people/` and the stale `defineRoute<"users/[id]">` fails to typecheck immediately -
-the same refactor-as-a-checklist property the typed [Link](/frontend/link-navigation) component gives you on the frontend.
+the same refactor-as-a-checklist property the typed [Link](/frontend/navigation) component gives you on the frontend.
 :::
 
 The name is the route path **relative to `api/`**, without the trailing `index.ts` -

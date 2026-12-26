@@ -12,7 +12,7 @@ export type NavigationTemplates = {
   index: (data: { missingHref: string }) => string;
   // nav/[id] route contract - a loader echoing the id (slow for id "slow")
   itemIndex: () => string;
-  // nav/[id] page - a click counter, links to siblings and a navigate() button
+  // nav/[id] page - a click counter, links to siblings and useNavigate() buttons
   item: () => string;
 };
 
@@ -158,7 +158,7 @@ export const createNavigationTests = async (
     ],
 
     [
-      "navigate() with query, read live by the layout",
+      "useNavigate() with query, read live by the layout",
       async () => {
         await withBrowserPage(async ({ page, url, errors }) => {
           await open(page, url("nav/1"));

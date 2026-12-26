@@ -77,12 +77,14 @@ const getMarker = (page: Page) => {
  * - getters coerce values from the page contract
  * - setters merge/preserve params and query, and navigate through the framework's router
  * - `replace` replaces the current history entry
+ * - `useNavigate` navigates to any typed route tuple with query and replace
  *
  * Each engine supplies only its page template; the test ids and actions are fixed:
  * - `getter` with `data-id`, `data-id-type`, `data-page`, `data-page-type`,
  *   `data-active`, `data-active-type`, `data-extra`
  * - `set-params`, `set-params-query`, `set-params-replace`
  * - `set-query`, `clear-query`, `set-query-replace`
+ * - `navigate-route`, `navigate-replace`
  * */
 export const createHooksTests = async (
   frontend: Frontend,
@@ -282,6 +284,61 @@ export const createHooksTests = async (
             });
             expect(new URL(page.url()).pathname).toBe(expectedPath(path("4")));
             expect(queryFrom(page)).toEqual({ page: "4" });
+            expect(await getMarker(page)).toBe("kept");
+            expect(errors).toEqual([]);
+          });
+        },
+      ],
+
+      [
+        `${route}: useNavigate navigates to typed route tuples and replaces history entries`,
+        async () => {
+          await withBrowserPage(async ({ page, url, errors }) => {
+            await open(page, url(`${path("1")}?page=2&active=true&extra=x`));
+
+            // navigate() takes any route tuple, with query and replace options
+            await page.click('[data-testid="navigate-route"]');
+            await waitGetter(page, {
+              id: "9",
+              "id-type": "number",
+              page: "5",
+              "page-type": "number",
+              active: "undefined",
+              "active-type": "undefined",
+              extra: "undefined",
+            });
+
+            expect(new URL(page.url()).pathname).toBe(
+              expectedPath("hooks/archive/9"),
+            );
+            expect(queryFrom(page)).toEqual({ page: "5" });
+            expect(await getMarker(page)).toBe("kept");
+
+            await page.click('[data-testid="navigate-replace"]');
+            await waitGetter(page, { id: "6", "id-type": "number" });
+            expect(new URL(page.url()).pathname).toBe(expectedPath("hooks/6"));
+            expect(queryFrom(page)).toEqual({});
+
+            await page.goBack();
+            await waitGetter(page, {
+              id: "1",
+              "id-type": "number",
+              page: "2",
+              "page-type": "number",
+              active: "true",
+              "active-type": "boolean",
+              extra: "x",
+            });
+            expect(new URL(page.url()).pathname).toBe(expectedPath(path("1")));
+            expect(queryFrom(page)).toEqual({
+              page: "2",
+              active: "true",
+              extra: "x",
+            });
+
+            await page.goForward();
+            await waitGetter(page, { id: "6", "id-type": "number" });
+            expect(new URL(page.url()).pathname).toBe(expectedPath("hooks/6"));
             expect(await getMarker(page)).toBe("kept");
             expect(errors).toEqual([]);
           });

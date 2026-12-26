@@ -29,6 +29,11 @@ export type SetSearchParams<T> = (
   options?: SearchNavigationOptions,
 ) => void;
 
+export type Navigate<To> = (
+  to: To,
+  options?: NavigationOptions,
+) => void | Promise<void>;
+
 export const mergeSearchParams = (
   current: Record<string, unknown>,
   next: Record<string, unknown>,

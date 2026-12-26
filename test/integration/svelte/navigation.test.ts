@@ -63,11 +63,12 @@ describe("navigation", async ({ afterAll }) => {
     item: () => `
       <script lang="ts">
         import Link from "${Link}";
-        import { navigate, useLoaderData, useParams } from "${use}";
+        import { useLoaderData, useNavigate, useParams } from "${use}";
 
         // snapshots - fine in a page, mounted anew on every navigation
         const [{ id }] = useParams<"nav/[id]">();
         const data = useLoaderData<"nav/[id]">();
+        const navigate = useNavigate();
 
         let clicks = $state(0);
       </script>

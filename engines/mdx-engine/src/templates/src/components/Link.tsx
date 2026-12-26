@@ -1,10 +1,10 @@
 import { h, type JSX } from "preact";
 
-import { pageRouteMap, type LinkProps } from "{{ createImport 'libCore' }}";
+import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
 
 export default function Link(
   props: Omit<h.JSX.IntrinsicElements["a"], "href"> & {
-    to: LinkProps;
+    to: NavigationTarget;
     query?: Record<string | number, unknown>;
   },
 ): JSX.Element {

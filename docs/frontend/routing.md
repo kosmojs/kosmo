@@ -285,7 +285,7 @@ TypeScript enforces the route name and param types, so renaming a route folder s
 at every stale `Link` - the same refactor-as-a-checklist property the backend
 [route&nbsp;name](/backend/routing#the-route-name) gives you.
 
-[Details&nbsp;›](/frontend/link-navigation)
+[Details&nbsp;›](/frontend/navigation)
 
 ## Routes are derived, and native
 

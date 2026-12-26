@@ -1,6 +1,6 @@
 declare module "{{ createImport 'libCore' }}" {
   import type { PageRouteSerialized, RoutePathMethods } from "kosmojs";
-  export type LinkProps = [""];
+  export type NavigationTarget = [""];
   export const base: string;
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
 }

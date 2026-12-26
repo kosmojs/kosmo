@@ -6,7 +6,7 @@ import type {
   RouterFactoryReturn,
   SSRSetup,
 } from "kosmojs";
-import type { SetParams, SetSearchParams } from "kosmojs/pages";
+import type { Navigate, SetParams, SetSearchParams } from "kosmojs/pages";
 import type { JSX, ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import { expectTypeOf, test } from "vitest";
@@ -18,6 +18,7 @@ import { createQueryClient, getQueryClient } from "#/templates/lib/query";
 import {
   normalizeParams,
   useLoaderData,
+  useNavigate,
   useParams,
   useSearchParams,
 } from "#/templates/lib/use";
@@ -53,7 +54,7 @@ type Query = {
   "files/{...path}": Record<string, unknown>;
 };
 
-type LinkProps =
+type NavigationTarget =
   | ["index"]
   | ["users"]
   | ["users/[id]", id: number]
@@ -107,6 +108,25 @@ test("use hooks are typed from route maps", () => {
   expectTypeOf(normalizeParams("users/[id]", { id: "1" })).toEqualTypeOf<
     Record<string, unknown>
   >();
+});
+
+test("useNavigate is typed from route tuples", () => {
+  expectTypeOf(useNavigate()).toEqualTypeOf<Navigate<NavigationTarget>>();
+
+  const navigate = useNavigate();
+  expectTypeOf(
+    navigate(["users/[id]", 1]),
+  ).toEqualTypeOf<void | Promise<void>>();
+  navigate(["users"], { query: { page: 2 }, replace: true });
+  navigate(["search/{query}"]);
+  // @ts-expect-error missing route parameter
+  navigate(["users/[id]"]);
+  // @ts-expect-error wrong route parameter type
+  navigate(["users/[id]", "1"]);
+  // @ts-expect-error unknown route
+  navigate(["missing"]);
+  // @ts-expect-error invalid navigate option
+  navigate(["index"], { replace: "yes" });
 });
 
 test("defineRoute types route contract options", () => {
@@ -170,7 +190,7 @@ test("errorPageFactory types error page props", () => {
 
 test("Link component props use typed route tuples", () => {
   type Props = Parameters<typeof Link>[0];
-  expectTypeOf<Props["to"]>().toEqualTypeOf<LinkProps>();
+  expectTypeOf<Props["to"]>().toEqualTypeOf<NavigationTarget>();
   expectTypeOf<Props["query"]>().toEqualTypeOf<
     Record<string | number, unknown> | undefined
   >();

@@ -221,7 +221,7 @@ The root error file is the end of the error-file chain:
 a route uses its own `error.*` or the nearest one in an ancestor folder;
 when none exists, the root `pages/error.*` handles the failure.
 
-It is not a route and never appears in the typed [Link](/frontend/link-navigation) route map -
+It is not a route and never appears in the typed [Link](/frontend/navigation) route map -
 there is no route name to link to.
 
 - **For a matched route failure**, it renders like any other error file,

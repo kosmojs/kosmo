@@ -4,11 +4,11 @@ import {
 } from "react-router";
 import type { ReactNode } from "react";
 
-import { pageRouteMap, type LinkProps } from "{{ createImport 'libCore' }}";
+import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
 
 export default function Link(
   props: Omit<RouterLinkProps, "to"> & {
-    to: LinkProps;
+    to: NavigationTarget;
     query?: Record<string | number, unknown>;
     children: ReactNode;
   },

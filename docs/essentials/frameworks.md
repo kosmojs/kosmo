@@ -49,7 +49,7 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 | Loader definition | `defineRoute` `load` in `index.ts` (API route name or function) | same | same | same | same |
 | Reading loaded data | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, accessor)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`)* | `useLoaderData` *(`_/use`, untyped)* |
 | Needs `<Loading>` | ❌ | ✅ | ❌ | ❌ | ❌ |
-| [Client-side navigation](/frontend/link-navigation#client-side-navigation) | react-router | @solidjs/router | vue-router | Navigation API | Navigation API |
+| [Client-side navigation](/frontend/navigation#client-side-navigation) | react-router | @solidjs/router | vue-router | Navigation API | Navigation API |
 | [_/use module](/frontend/hooks) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [`_/use` `useParams` / `useSearchParams`](/frontend/hooks#useparams) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Streaming SSR](/frontend/server-side-render#stream-rendering) | ✅ | ✅ | ✅ | ❌ | ❌ |

@@ -4,16 +4,16 @@ import type {
   RouterFactoryReturn,
   SSRSetup,
 } from "kosmojs";
-import type { SetParams, SetSearchParams } from "kosmojs/pages";
+import type { Navigate, SetParams, SetSearchParams } from "kosmojs/pages";
 import type { ComponentType } from "preact";
 import { expectTypeOf, test } from "vitest";
 
 import type { RawRoute, Route, RouteComponent } from "#/templates/lib/base";
 import { errorPageFactory } from "#/templates/lib/pages";
 import {
-  navigate,
   useFrontmatter,
   useLoaderData,
+  useNavigate,
   usePageError,
   useParams,
   useParamsEntries,
@@ -53,7 +53,7 @@ type Query = {
   "files/{...path}": Record<string, unknown>;
 };
 
-type LinkProps =
+type NavigationTarget =
   | ["index"]
   | ["users"]
   | ["users/[id]", id: number]
@@ -113,7 +113,7 @@ test("use hooks are typed from route maps", () => {
   expectTypeOf(useParamsEntries()[0]).toEqualTypeOf<Params[keyof Params]>();
 });
 
-test("useRoute, usePageError, useFrontmatter and navigate are typed", () => {
+test("useRoute, usePageError, useFrontmatter and useNavigate are typed", () => {
   expectTypeOf(useRoute()).toEqualTypeOf<Route>();
   expectTypeOf(useRoute().frontmatter).toEqualTypeOf<Record<string, unknown>>();
 
@@ -126,7 +126,12 @@ test("useRoute, usePageError, useFrontmatter and navigate are typed", () => {
   // @ts-expect-error frontmatter generic must be an object record
   useFrontmatter<string>();
 
-  expectTypeOf(navigate(["users/[id]", 1])).toEqualTypeOf<Promise<void>>();
+  expectTypeOf(useNavigate()).toEqualTypeOf<Navigate<NavigationTarget>>();
+
+  const navigate = useNavigate();
+  expectTypeOf(
+    navigate(["users/[id]", 1]),
+  ).toEqualTypeOf<void | Promise<void>>();
   navigate(["users"], { query: { page: 2 }, replace: true });
   navigate(["search/{query}"]);
   // @ts-expect-error missing route parameter
@@ -200,7 +205,7 @@ test("errorPageFactory types error page props", () => {
 
 test("Link component props use typed route tuples", () => {
   type Props = Parameters<typeof Link>[0];
-  expectTypeOf<Props["to"]>().toEqualTypeOf<LinkProps>();
+  expectTypeOf<Props["to"]>().toEqualTypeOf<NavigationTarget>();
   expectTypeOf<Props["query"]>().toEqualTypeOf<
     Record<string | number, unknown> | undefined
   >();

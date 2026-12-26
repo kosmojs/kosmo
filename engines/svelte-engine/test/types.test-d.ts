@@ -5,7 +5,7 @@ import type {
   RouterFactoryReturn,
   SSRSetup,
 } from "kosmojs";
-import type { SetParams, SetSearchParams } from "kosmojs/pages";
+import type { Navigate, SetParams, SetSearchParams } from "kosmojs/pages";
 import type { Component } from "svelte";
 import { expectTypeOf, test } from "vitest";
 
@@ -13,8 +13,8 @@ import type { RawRoute, Route, RouteComponent } from "#/templates/lib/base";
 import { errorPageFactory } from "#/templates/lib/pages";
 import { createQueryClient, getQueryClient } from "#/templates/lib/query";
 import {
-  navigate,
   useLoaderData,
+  useNavigate,
   useParams,
   useParamsEntries,
   useRoute,
@@ -22,10 +22,13 @@ import {
 } from "#/templates/lib/use";
 import srcApp from "#/templates/src/app.svelte";
 import "#/templates/src/entry/client";
+
 import srcServerEntry from "#/templates/src/entry/server";
 import srcRouter from "#/templates/src/router";
 
 import { defineRoute } from "../../core-engine/src/templates/lib/pages/base";
+
+import type { NavigationTarget } from "{{ createImport 'libCore' }}";
 
 type LoaderData = {
   index: undefined;
@@ -104,10 +107,14 @@ test("use hooks are typed from route maps", () => {
   expectTypeOf(useParamsEntries()[0]).toEqualTypeOf<Params[keyof Params]>();
 });
 
-test("useRoute and navigate are typed", () => {
+test("useRoute and useNavigate are typed", () => {
   expectTypeOf(useRoute()).toEqualTypeOf<Route>();
+  expectTypeOf(useNavigate()).toEqualTypeOf<Navigate<NavigationTarget>>();
 
-  expectTypeOf(navigate(["users/[id]", 1])).toEqualTypeOf<Promise<void>>();
+  const navigate = useNavigate();
+  expectTypeOf(
+    navigate(["users/[id]", 1]),
+  ).toEqualTypeOf<void | Promise<void>>();
   navigate(["users"], { query: { page: 2 }, replace: true });
   navigate(["search/{query}"]);
   // @ts-expect-error missing route parameter

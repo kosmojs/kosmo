@@ -1,13 +1,14 @@
 import {
   useLocation,
-  useNavigate,
   useRouteMatches,
+  useNavigate as useRouterNavigate,
   useParams as useRouterParams,
 } from "@solidjs/router";
 import { parseSearchParams, stringifySearchParams } from "kosmojs";
 import {
   coercePageData,
   mergeSearchParams,
+  type Navigate,
   type NavigationOptions,
   type SetParams,
   type SetSearchParams,
@@ -16,7 +17,10 @@ import { type Accessor, createMemo, useContext } from "solid-js";
 
 import { LoaderDataContext, usePageSchema } from "./base";
 
-import { pageRouteMap } from "{{ createImport 'libCore' }}";
+import {
+  type NavigationTarget,
+  pageRouteMap,
+} from "{{ createImport 'libCore' }}";
 import type {
   LoaderDataMap,
   ParamsMap,
@@ -87,7 +91,7 @@ export const useParams = <T extends keyof ParamsMap = keyof ParamsMap>(): [
 ] => {
   const values = usePageValues();
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useRouterNavigate();
 
   const setParams: SetParams<ParamsMap[T]> = (
     next,
@@ -133,7 +137,7 @@ export const useSearchParams = <T extends keyof QueryMap = keyof QueryMap>(): [
 ] => {
   const values = usePageValues();
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useRouterNavigate();
 
   const setSearchParams: SetSearchParams<QueryMap[T]> = (next, opt) => {
     const query = mergeSearchParams(
@@ -157,4 +161,29 @@ export const useSearchParams = <T extends keyof QueryMap = keyof QueryMap>(): [
   };
 
   return [live(() => values().query) as QueryMap[T], setSearchParams];
+};
+
+/**
+ * Returns a function that navigates to a route by the same typed tuple `<Link to>` takes.
+ * Call the hook during render; the returned function can be called anywhere -
+ * an event handler, an effect, after an await.
+ * */
+export const useNavigate = (): Navigate<NavigationTarget> => {
+  const navigate = useRouterNavigate();
+
+  return (to, opt) => {
+    const [key, ...params] = to;
+    const href = pageRouteMap[key]?.path(params as never, opt?.query);
+
+    if (href === undefined) {
+      return Promise.reject(new Error(`Unknown route: ${key}`));
+    }
+
+    navigate(href, {
+      ...(opt?.replace === undefined ? {} : { replace: opt.replace }),
+      resolve: false,
+    });
+
+    return;
+  };
 };

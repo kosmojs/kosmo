@@ -379,7 +379,7 @@ Wrap navigation in a `.tsx` component where that matters.
 `Link` renders a plain `<a>`, and KosmoJS navigates it client-side:
 layouts stay mounted, and only the page renders anew.
 Markdown links like `[about](/about)` compile to the same `<a>`, so they navigate client-side too.
-[Details&nbsp;›](/frontend/link-navigation#client-side-navigation)
+[Details&nbsp;›](/frontend/navigation#client-side-navigation)
 
 ## Frontmatter & Head Injection
 

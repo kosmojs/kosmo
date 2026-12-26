@@ -21,7 +21,7 @@ declare module "{{ createImport 'libCore' }}" {
     "search/{query}": Record<string, unknown>;
     "files/{...path}": Record<string, unknown>;
   };
-  export type LinkProps =
+  export type NavigationTarget =
     | ["index"]
     | ["users"]
     | ["users/[id]", id: number]
@@ -77,7 +77,7 @@ declare module "{{ createImport 'libPages' 'types' }}" {
     "search/{query}": Array<{ id: number; title: string }>;
     "files/{...path}": { path: Array<string>; size: number };
   };
-  export type LinkProps =
+  export type NavigationTarget =
     | ["index"]
     | ["users"]
     | ["users/[id]", id: number]

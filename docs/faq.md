@@ -1492,19 +1492,22 @@ To read page-shaped params, read them from the page.
 Just import it from `@/components/Link.{tsx,vue,svelte}`.
 The `to` prop takes a typed tuple `[routeName, ...params]` (e.g. `["users/[id]", 123]`), plus an optional `query` prop.
 Typing the route name triggers IntelliSense; parameterized routes require their params.
-[Details&nbsp;›](/frontend/link-navigation#usage)
+[Details&nbsp;›](/frontend/navigation)
 
-### Do Svelte and MDX navigate client-side?
-Yes. With no third-party router there, KosmoJS intercepts navigations itself,
-through the browser's Navigation API.
+### Is navigation unified across frameworks?
+Yes. Every framework uses the same typed `Link` tuple and `useNavigate()` from `_/use`.
+React, SolidJS and Vue navigate through their own routers;
+Svelte and MDX use the browser's Navigation API through one KosmoJS listener.
 Links, back and forward, and GET forms render in place, with shared layouts kept mounted.
-`navigate()` from `_/use` moves from code, and `data-reload` forces a full page load.
-[Details&nbsp;›](/frontend/link-navigation#client-side-navigation)
+`data-reload` forces a full page load.
+This is additive - each framework keeps its native router and APIs in full;
+KosmoJS only adds the shared typed interface.
+[Details&nbsp;›](/frontend/navigation)
 
 ### What's the refactor-safety benefit?
 Renaming a route directory produces TypeScript errors at every `Link` referencing the old name -
 turning refactors into an automated checklist.
-[Details&nbsp;›](/frontend/link-navigation#linkprops-type)
+[Details&nbsp;›](/frontend/navigation#linkprops-type)
 
 ## Frontend: Data Preload
 
@@ -1629,10 +1632,14 @@ and the unified `useParams()` and `useSearchParams()`, which return `[getter, se
 the getter holds validated, coerced page values, the setter navigates to the same route with updated params or query.
 Solid's `useLoaderData` returns a reactive accessor.
 
-Svelte and MDX also export `useRoute`, `useParamsEntries` and `navigate`,
-and MDX adds `useFrontmatter` and `usePageError`.
+Every framework also exports `useNavigate`, which returns the typed tuple navigation function.
+Svelte and MDX add `useRoute` and `useParamsEntries`, and MDX adds `useFrontmatter` and `usePageError`.
 
-Native router hooks remain available for raw values.
+This is purely additive: every framework keeps its native router, reactive model, components, and hooks in full -
+nothing is overridden, patched, or otherwise touched.
+KosmoJS only adds unified utilities for a uniform developer experience,
+reducing friction when one project uses different frameworks across source folders.
+The framework's native router hooks remain available directly for raw values.
 [Details&nbsp;›](/frontend/hooks)
 
 ### How do I access the current route inside a component?
@@ -2563,7 +2570,7 @@ No adapter system - Hono/H3 via native runtime servers, Koa via `node:http`.
 There is a typed `Link` component for type-safe navigation.
 Head injection is via MDX frontmatter and the SSR `head`.
 No `next/image` (image optimization) nor `next/font` equivalent - bring your own.
-[Details&nbsp;›](/frontend/link-navigation)
+[Details&nbsp;›](/frontend/navigation)
 
 ### Vs Next multi-zone?
 The source-folder model is the multi-app story: per-folder base URLs, frameworks,

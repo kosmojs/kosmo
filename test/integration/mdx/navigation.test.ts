@@ -66,11 +66,12 @@ export default defineRoute<"nav/[id]", [string]>({
     item: () => `
 import { useState } from "preact/hooks";
 import Link from "${Link}";
-import { navigate, useLoaderData, useParams } from "${use}";
+import { useLoaderData, useNavigate, useParams } from "${use}";
 
 export const Item = () => {
   const [{ id }] = useParams();
   const data = useLoaderData();
+  const navigate = useNavigate();
   const [clicks, setClicks] = useState(0);
   return (
     <div data-testid="item">

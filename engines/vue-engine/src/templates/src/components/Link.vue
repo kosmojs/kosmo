@@ -1,8 +1,8 @@
-<script setup lang="ts" generic="T extends LinkProps">
+<script setup lang="ts" generic="T extends NavigationTarget">
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
-import { pageRouteMap, type LinkProps } from "{{ createImport 'libCore' }}";
+import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
 
 type Props = {
   to: T;

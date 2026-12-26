@@ -37,6 +37,8 @@ export const redirects = [
   ["/fetch/utilities.html", "/routing/utilities.html"],
 
   ["/frontend/data-preload.html", "/frontend/data-loaders.html"],
+  // link-navigation renamed to navigation
+  ["/frontend/link-navigation.html", "/frontend/navigation.html"],
 ];
 
 /*
@@ -569,8 +571,8 @@ export default defineConfig({
               link: "/frontend/tanstack-query",
             },
             {
-              text: "Link Navigation",
-              link: "/frontend/link-navigation",
+              text: "Navigation",
+              link: "/frontend/navigation",
             },
             {
               text: "Custom Templates",

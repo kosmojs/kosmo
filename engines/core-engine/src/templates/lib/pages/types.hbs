@@ -37,7 +37,7 @@ export type LoaderDataMap = {
 };
 
 {{#if routes.length}}
-export type LinkProps =
+export type NavigationTarget =
   {{#each routes}}
   | [
       "{{name}}",
@@ -47,5 +47,5 @@ export type LinkProps =
     ]
   {{/each}};
 {{else}}
-export type LinkProps = [""];
+export type NavigationTarget = [""];
 {{/if}}

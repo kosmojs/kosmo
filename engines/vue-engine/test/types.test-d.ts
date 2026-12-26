@@ -6,7 +6,7 @@ import type {
   RouterFactoryReturn,
   SSRSetup,
 } from "kosmojs";
-import type { SetParams, SetSearchParams } from "kosmojs/pages";
+import type { Navigate, SetParams, SetSearchParams } from "kosmojs/pages";
 import { expectTypeOf, test } from "vitest";
 import type { App, DefineComponent, Plugin } from "vue";
 import type { RouteRecordRaw } from "vue-router";
@@ -18,10 +18,15 @@ import {
 } from "#/templates/lib/app/app-tsq";
 import { errorPageFactory } from "#/templates/lib/pages";
 import { createQueryClient, getQueryClient } from "#/templates/lib/query";
-import { useLoaderData, useParams, useSearchParams } from "#/templates/lib/use";
+import {
+  useLoaderData,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "#/templates/lib/use";
 import srcApp from "#/templates/src/app.vue";
 
-import type { LinkProps } from "{{ createImport 'libCore' }}";
+import type { NavigationTarget } from "{{ createImport 'libCore' }}";
 import "#/templates/src/entry/client";
 import srcServerEntry from "#/templates/src/entry/server";
 import srcRouter from "#/templates/src/router";
@@ -97,6 +102,25 @@ test("use hooks are typed from route maps", () => {
   setSearchParams({ page: 2 }, { replace: true });
 });
 
+test("useNavigate is typed from route tuples", () => {
+  expectTypeOf(useNavigate()).toEqualTypeOf<Navigate<NavigationTarget>>();
+
+  const navigate = useNavigate();
+  expectTypeOf(
+    navigate(["users/[id]", 1]),
+  ).toEqualTypeOf<void | Promise<void>>();
+  navigate(["users"], { query: { page: 2 }, replace: true });
+  navigate(["search/{query}"]);
+  // @ts-expect-error missing route parameter
+  navigate(["users/[id]"]);
+  // @ts-expect-error wrong route parameter type
+  navigate(["users/[id]", "1"]);
+  // @ts-expect-error unknown route
+  navigate(["missing"]);
+  // @ts-expect-error invalid navigate option
+  navigate(["index"], { replace: "yes" });
+});
+
 test("defineRoute types route contract options", () => {
   const route = defineRoute<"users/[id]", [number]>({
     staticParams: [[1]],
@@ -156,19 +180,19 @@ test("errorPageFactory types error page props", () => {
   errorPageFactory((props: { unknown: string }) => null as never);
 });
 
-test("LinkProps types route tuples", () => {
-  const valid: LinkProps = ["users/[id]", 1];
+test("NavigationTarget types route tuples", () => {
+  const valid: NavigationTarget = ["users/[id]", 1];
   void valid;
-  const validQuery: LinkProps = ["search/{query}", "hello"];
+  const validQuery: NavigationTarget = ["search/{query}", "hello"];
   void validQuery;
   // @ts-expect-error unknown route
-  const invalidRoute: LinkProps = ["missing"];
+  const invalidRoute: NavigationTarget = ["missing"];
   void invalidRoute;
   // @ts-expect-error missing route parameter
-  const missingParam: LinkProps = ["users/[id]"];
+  const missingParam: NavigationTarget = ["users/[id]"];
   void missingParam;
   // @ts-expect-error wrong route parameter type
-  const wrongParam: LinkProps = ["users/[id]", "1"];
+  const wrongParam: NavigationTarget = ["users/[id]", "1"];
   void wrongParam;
 });
 

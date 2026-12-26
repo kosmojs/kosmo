@@ -15,7 +15,8 @@
 - [Directory-based routing](https://kosmojs.dev/routing/rationale.html)
 - [Cascading middleware](https://kosmojs.dev/backend/cascading-middleware.html)
 - [Nested layouts](https://kosmojs.dev/frontend/layouts.html)
-- [Unified Route Definitions](https://kosmojs.dev/features.html#unified-route-definitions)
+- [Unified route definitions](https://kosmojs.dev/features.html#unified-route-definitions)
+- [Unified navigation](https://kosmojs.dev/frontend/navigation.html)
 - [End-to-end validation](https://kosmojs.dev/validation/intro.html)
 - [Vitest integration](https://kosmojs.dev/features.html#vitest-integration)
 - [Typed, isomorphic fetch clients](https://kosmojs.dev/fetch/intro.html)
@@ -160,6 +161,8 @@ Each framework streams through its own native renderer; no rendering layer of Ko
 
 - **Nested Layouts** - frontend pages support nested layout components that wrap child routes,
 letting you compose shared UI (nav, sidebars, auth shells) at any level of the route hierarchy.
+
+- **Unified Navigation** - the same typed route tuple drives `Link` and `useNavigate()` from `_/use` across all frameworks.
 
 - **Composable Middleware (Slots)** - override global middleware per-route or per-subtree using named slots.
 Replace only what needs replacing, inherit everything else.

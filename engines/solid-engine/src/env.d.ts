@@ -1,6 +1,6 @@
 declare module "{{ createImport 'libCore' }}" {
   import type { PageRouteSerialized, RoutePathMethods } from "#/templates/lib/base";
-  export type LinkProps = [""];
+  export type NavigationTarget = [""];
   export const base: string;
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
 }

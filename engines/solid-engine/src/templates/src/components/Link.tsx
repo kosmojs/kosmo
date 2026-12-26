@@ -1,13 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 
-import { pageRouteMap, type LinkProps } from "{{ createImport 'libCore' }}";
+import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
 
 type AnchorProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
 
 export default function Link(
   props: Omit<AnchorProps, "href"> & {
-    to: LinkProps;
+    to: NavigationTarget;
     query?: Record<string | number, unknown>;
     children: JSX.Element;
   },

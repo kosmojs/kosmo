@@ -54,7 +54,7 @@ structural here instead.
 | `routeTree.gen.ts` | nothing to register - filesystem is the [route tree](/routing/intro) |
 | `revalidatePath` / `revalidateTag` / ISR | no equivalent - cache at CDN/proxy, or SSG |
 | `next/image`, `next/font` | no equivalent - bring your own |
-| `next/link` | typed [Link](/frontend/link-navigation) component |
+| `next/link` | typed [Link](/frontend/navigation) component |
 | `next/head` / `metadata` | MDX frontmatter, or the SSR entry's `head` |
 | `next.config.js` | per-folder [kosmo.config.ts](/essentials/config) (it *is* the Vite config) |
 | `next start` | [node dist/run.js -p 4556](/dev-build-run/building-for-production) |
@@ -358,7 +358,7 @@ It's `node:http`, so `bun` and `deno run -A` work too.
 
 ### `next/link`
 
-The typed [Link](/frontend/link-navigation) component whose `to` prop is a `[routeName, ...params]` tuple,
+The typed [Link](/frontend/navigation) component whose `to` prop is a `[routeName, ...params]` tuple,
 so renaming a route directory turns every stale link into a compile error.
 
 ### Multi-zone

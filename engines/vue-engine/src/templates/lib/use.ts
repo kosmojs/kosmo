@@ -2,6 +2,7 @@ import { parseSearchParams, stringifySearchParams } from "kosmojs";
 import {
   coercePageData,
   mergeSearchParams,
+  type Navigate,
   type NavigationOptions,
   type SetParams,
   type SetSearchParams,
@@ -12,7 +13,10 @@ import { useRoute, useRouter } from "vue-router";
 import { usePageSchema } from "./PageSchema";
 import { LoaderStateKey } from "./router";
 
-import { pageRouteMap } from "{{ createImport 'libCore' }}";
+import {
+  type NavigationTarget,
+  pageRouteMap,
+} from "{{ createImport 'libCore' }}";
 import type {
   LoaderDataMap,
   ParamsMap,
@@ -149,4 +153,29 @@ export const useSearchParams = <T extends keyof QueryMap = keyof QueryMap>(): [
   };
 
   return [values.query as QueryMap[T], setSearchParams];
+};
+
+/**
+ * Returns a function that navigates to a route by the same typed tuple `<Link to>` takes.
+ * Call the hook during setup; the returned function can be called anywhere -
+ * an event handler, an effect, after an await.
+ * */
+export const useNavigate = (): Navigate<NavigationTarget> => {
+  const router = useRouter();
+
+  return async (to, opt) => {
+    const [key, ...params] = to;
+
+    const href = pageRouteMap[key]?.path(params as never, opt?.query, {
+      prefix: false,
+    });
+
+    if (href === undefined) {
+      return Promise.reject(new Error(`Unknown route: ${key}`));
+    }
+
+    const navigation = opt?.replace ? router.replace(href) : router.push(href);
+
+    return navigation.then(() => {});
+  };
 };

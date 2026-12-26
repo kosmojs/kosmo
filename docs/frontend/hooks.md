@@ -2,14 +2,14 @@
 title: The _/use Hooks
 description: >-
     Reference for the derived _/use module - useLoaderData, useParams, useRoute,
-    useParamsEntries, useSearchParams, useFrontmatter, usePageError and navigate -
+    useParamsEntries, useSearchParams, useFrontmatter, usePageError and useNavigate -
     available across React, SolidJS, Vue, Svelte and MDX.
 head:
   - - meta
     - name: keywords
       content: >-
         _/use, useLoaderData, useParams, useRoute, useSearchParams, useFrontmatter,
-        useParamsEntries, navigate, vue hooks, svelte hooks, mdx hooks, solid hooks,
+        useParamsEntries, useNavigate, vue hooks, svelte hooks, mdx hooks, solid hooks,
         react hooks, kosmojs hooks
 ---
 
@@ -23,7 +23,13 @@ the route's loader has already validated it.
 
 `useLoaderData` reads the typed result of the loader defined in the route's `index.ts`.
 
-Each framework's own router hooks remain available when raw values are wanted.
+::: tip Native first
+`_/use` is additive. Every framework keeps its native router, reactive model, components, and hooks in full -
+nothing is overridden, patched, or otherwise touched.
+The unified utilities exist for a consistent developer experience
+and to reduce friction when one project uses different frameworks across source folders.
+Each framework's own router hooks remain available directly when raw values are wanted.
+:::
 
 ::: tip Layouts and error pages are UI-only - `useLoaderData` is page-only
 **A layout stays mounted across param/query changes by design**.
@@ -50,7 +56,7 @@ move that part into the page - keep layouts lean and stable.
 | `useParamsEntries` | – | – | – | ✅ | ✅ |
 | `useFrontmatter` | – | – | – | – | ✅ |
 | `usePageError` | – | – | – | – | ✅ |
-| `navigate` | – | – | – | ✅ | ✅ |
+| `useNavigate` | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 Raw router access is still one import away:
 
@@ -187,6 +193,11 @@ The setter accepts a partial params object, merged over the current params,
 and navigates to the same route with its own router.
 It takes an optional `{ query?, replace? }` second argument;
 the current query is preserved when `query` is omitted.
+
+The object form is intentional: `setParams` stays on the current route,
+so it can update one param selectively and keep the rest.
+`useNavigate` takes a full tuple instead because it targets any route -
+route name first, then every param in declaration order, the same as `Link`.
 
 ::: tip Not in layouts
 In a layout there is no page schema: the hook returns the router's raw values.
@@ -338,27 +349,52 @@ export const Header = () => {
 
 [Details&nbsp;›](/frontend/mdx#frontmatter-head-injection)
 
-## `navigate`
+## `useNavigate`
 
-Svelte and MDX only. Navigates to a route by the same tuple `Link` takes,
-and resolves once the destination is rendered:
+Available in every framework.
+Returns a function that navigates to a route by the same typed tuple `Link` takes:
 
 ```ts
-navigate(
-  to: LinkProps,
-  opt?: { query?: Record<string, unknown>; replace?: boolean },
-): Promise<void>
+useNavigate(): (
+  to: NavigationTarget,
+  opt?: { query?: Record<string | number, unknown>; replace?: boolean },
+) => void | Promise<void>
 ```
 
-Not a hook - call it from an event handler, an effect, or after an await.
-[Details&nbsp;›](/frontend/link-navigation#navigating-from-code)
+```tsx
+import { useNavigate } from "_/use";
+
+export default function OpenPosts() {
+  const navigate = useNavigate();
+  return (
+    <button
+      onClick={() =>
+        navigate(["users/[id]", 123], { query: { tab: "posts" } })
+      }
+    >
+      Open Posts
+    </button>
+  );
+}
+```
+
+Call the hook during render; the returned function can be called anywhere -
+an event handler, an effect, or after an await.
+
+Each framework navigates through its own router. Svelte and MDX resolve once the destination renders;
+Solid navigates synchronously, so the shared return type is `void | Promise<void>`.
+
+The tuple carries the route name and every param in declaration order because `navigate` can target any route.
+The `useParams` setter takes a partial object instead because it stays on the current route
+and may update params selectively.
+[Details&nbsp;›](/frontend/navigation#navigating-from-code)
 
 ## Hooks in a Layout
 
 A client-side navigation keeps shared layouts mounted,
 so a layout must read the route in a way that follows it.
 Whether the page itself is recreated depends on the framework and the route.
-[Details&nbsp;›](/frontend/link-navigation#client-side-navigation)
+[Details&nbsp;›](/frontend/navigation#client-side-navigation)
 
 **Solid** - the first tuple element of `useParams` and `useSearchParams` is a live view:
 read `params.id` or `query.page` in markup or another tracked scope.

@@ -147,7 +147,7 @@ Keep cascading middleware generic. It runs for sibling routes too, so a param li
 
 ## Navigation and framework hooks
 
-The typed [Link](/frontend/link-navigation) takes a tuple of route name then params in path order -
+The typed [Link](/frontend/navigation) takes a tuple of route name then params in path order -
 `to={["users/[id]", 123]}` - plus an optional `query` prop.
 TypeScript enforces the param types, so renaming a route folder surfaces an error at every stale `Link`.
 
@@ -170,8 +170,8 @@ of `useParams()`/`useSearchParams()` - keep the live getter and read it in marku
 so the live route data follows navigation.
 [Details&nbsp;›](/frontend/hooks#hooks-in-a-layout)
 
-Svelte and MDX add `useRoute`, `useParamsEntries`, `navigate`, and MDX adds `useFrontmatter` and
-`usePageError`.
+`useNavigate` is exported in every framework and returns the typed tuple navigation function.
+Svelte and MDX add `useRoute` and `useParamsEntries`, and MDX adds `useFrontmatter` and `usePageError`.
 
 ### Layouts specifics
 

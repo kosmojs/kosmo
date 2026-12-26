@@ -2,6 +2,7 @@ import { type PageValidationSchemas, stringifySearchParams } from "kosmojs";
 import {
   coercePageData,
   mergeSearchParams,
+  type Navigate,
   type NavigationOptions,
   navigateHref,
   type SetParams,
@@ -11,7 +12,10 @@ import { useContext } from "preact/hooks";
 
 import { PageErrorContext, PageSchemaContext, RouterContext } from "./base";
 
-import { type LinkProps, pageRouteMap } from "{{ createImport 'libCore' }}";
+import {
+  type NavigationTarget,
+  pageRouteMap,
+} from "{{ createImport 'libCore' }}";
 import type {
   LoaderDataMap,
   ParamsMap,
@@ -152,20 +156,20 @@ export const useFrontmatter = <
 };
 
 /**
- * Navigate to a route by the same typed tuple `<Link to>` takes.
- * Unlike the hooks, callable anywhere - an event handler, an effect, after an await.
+ * Returns a function that navigates to a route by the same typed tuple `<Link to>` takes.
+ * Call the hook during render; the returned function can be called anywhere -
+ * an event handler, an effect, after an await.
  *
  * Settles once the destination is rendered;
  * a navigation superseded by a newer one settles quietly.
  * */
-export const navigate = (
-  to: LinkProps,
-  opt?: { query?: Record<string | number, unknown>; replace?: boolean },
-): Promise<void> => {
-  const [key, ...params] = to;
-  const href = pageRouteMap[key]?.path(params as never, opt?.query);
-  if (href === undefined) {
-    return Promise.reject(new Error(`Unknown route: ${key}`));
-  }
-  return navigateHref(href, { replace: opt?.replace });
-};
+export function useNavigate(): Navigate<NavigationTarget> {
+  return (to, opt) => {
+    const [key, ...params] = to;
+    const href = pageRouteMap[key]?.path(params as never, opt?.query);
+    if (href === undefined) {
+      return Promise.reject(new Error(`Unknown route: ${key}`));
+    }
+    return navigateHref(href, { replace: opt?.replace });
+  };
+}
