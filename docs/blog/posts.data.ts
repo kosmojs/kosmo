@@ -38,10 +38,13 @@ export default createContentLoader("blog/*/*.md", {
 });
 
 function formatDate(raw: string): Post["date"] {
-  const date = new Date(raw);
-  date.setUTCHours(12);
+  const source = new Date(raw);
+  const date = new Date(source);
+  // keep the calendar day stable across timezones for display,
+  // while retaining the frontmatter time for same-day ordering
+  date.setUTCHours(12, 0, 0, 0);
   return {
-    time: +date,
+    time: +source,
     string: date.toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
