@@ -1,7 +1,7 @@
 {
   "type": "module",
   "name": "@kosmojs/dev",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Vite integration for KosmoJS projects",
   "author": "Slee Woo",
   "license": "MIT",

@@ -1,3 +1,14 @@
+## [0.10.1](https://github.com/kosmojs/kosmo/compare/v0.10.0...v0.10.1) (2026-12-26)
+
+### Features
+
+* provide uniform useParams() and useParamsEntries() hooks for all engines ([d08f0a7](https://github.com/kosmojs/kosmo/commit/d08f0a7e7b6b94dbafe2516ed176bdee0b43ba84))
+* unified navigation via useNavigate() hook from _/use, and Link component ([5e26fe6](https://github.com/kosmojs/kosmo/commit/5e26fe644c367c98d73b00a2dd0b41bcad213cdb))
+
+### Improvements
+
+* rework Link component to a thin wrapper around _/components/Link ([0288bdf](https://github.com/kosmojs/kosmo/commit/0288bdfc5c0d42300d9c0b991508743a86c451bf))
+
 ## [0.10.0](https://github.com/kosmojs/kosmo/compare/v0.9.3...v0.10.0) (2026-12-26)
 
 ### Code Refactoring
