@@ -1,3 +1,13 @@
+## [0.10.0](https://github.com/kosmojs/kosmo/compare/v0.9.3...v0.10.0) (2026-12-26)
+
+### Code Refactoring
+
+* add root error file at pages/error.* ([d19fb7e](https://github.com/kosmojs/kosmo/commit/d19fb7e90d8e469c733fb5e92be9e24ef7005957))
+
+  pages/404.* are now deprecated, the root error file also renders 404
+  errors
+* update useParams() and useSearchParams() to return [getter, setter] tuple ([bb5bb93](https://github.com/kosmojs/kosmo/commit/bb5bb9340d5b3b5cbe8e40048488bf085b44eba4))
+
 ## [0.9.3](https://github.com/kosmojs/kosmo/compare/v0.9.2...v0.9.3) (2026-12-22)
 
 ### Bug Fixes

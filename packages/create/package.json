@@ -1,7 +1,7 @@
 {
   "type": "module",
   "name": "create-kosmo",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "description": "Project scaffolder for KosmoJS - `npm create kosmo`",
   "author": "Slee Woo",
   "license": "MIT",
