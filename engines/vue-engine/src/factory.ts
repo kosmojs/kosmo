@@ -131,6 +131,8 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       // deploy global lib files that does not change on routes updates
       for (const [file, template] of [
         ["base.ts", templates.libBase],
+        ["components/Link.vue", templates.libComponentsLink],
+        ["components/Link.ts", templates.libComponentsLinkModule],
         ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
         ["PageError.ts", templates.libPageError],

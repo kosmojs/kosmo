@@ -16,8 +16,10 @@ head:
 Navigation is unified across every framework:
 `Link` in markup and `useNavigate()` in code share the same typed route tuple.
 
-`Link` is available at `components/Link.{tsx,vue,svelte}` in your source folder.
-In React, SolidJS and Vue it wraps the framework's router link;
+`Link` is wired by each frontend engine at `_/components/Link`,
+with a thin wrapper at `components/Link.{tsx,vue,svelte}` in your source folder for styling and app defaults.
+
+In React, SolidJS and Vue the engine base wraps the framework's router link;
 on Svelte and MDX it renders a plain `<a>` that KosmoJS navigates client-side.
 
 `useNavigate()` is imported from `_/use` and returns a function for navigating from code -
@@ -204,3 +206,16 @@ Selecting a parameterized route requires providing those parameters as subsequen
 
 Renaming a route directory produces TypeScript errors at every `Link` or `useNavigate()` referencing the old name,
 turning refactors into an automated checklist.
+
+`_/components/Link` exports the default `LinkComponent` and `LinkProps`.
+The seeded `components/Link.*` wrapper imports both and forwards its props:
+
+```tsx
+import LinkComponent, { type LinkProps } from "_/components/Link";
+
+export default function Link(props: LinkProps) {
+  return <LinkComponent {...props} />;
+}
+```
+
+Custom wrappers can import the same pair from `_/components/Link`.

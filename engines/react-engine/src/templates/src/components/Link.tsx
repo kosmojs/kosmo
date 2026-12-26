@@ -1,28 +1,11 @@
-import {
-  type LinkProps as RouterLinkProps,
-  Link as RouterLink,
-} from "react-router";
-import type { ReactNode } from "react";
+import LinkComponent, {
+  type LinkProps,
+} from "{{ createImport 'lib' 'components/Link' }}";
 
-import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
-
-export default function Link(
-  props: Omit<RouterLinkProps, "to"> & {
-    to: NavigationTarget;
-    query?: Record<string | number, unknown>;
-    children: ReactNode;
-  },
-) {
-  const { to, query, children, ...restProps } = props;
-
-  const href = () => {
-    const [key, ...params] = to;
-    return pageRouteMap[key]?.path(params as never, query, { prefix: false });
-  };
-
-  return (
-    <RouterLink {...restProps} to={href()}>
-      {children}
-    </RouterLink>
-  );
+/**
+ * Your app's Link wrapper. Add classes, styles, or defaults here;
+ * route resolution and framework wiring live in the engine-owned LinkComponent.
+ * */
+export default function Link(props: LinkProps) {
+  return <LinkComponent {...props} />;
 }

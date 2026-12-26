@@ -1489,7 +1489,7 @@ To read page-shaped params, read them from the page.
 ## Frontend: Navigation (typed Link)
 
 ### How does the typed Link component work?
-Just import it from `@/components/Link.{tsx,vue,svelte}`.
+Just import it from `@/components/Link.{tsx,vue,svelte}` - a thin styling wrapper over the engine-owned `_/components/Link`.
 The `to` prop takes a typed tuple `[routeName, ...params]` (e.g. `["users/[id]", 123]`), plus an optional `query` prop.
 Typing the route name triggers IntelliSense; parameterized routes require their params.
 [Details&nbsp;›](/frontend/navigation)

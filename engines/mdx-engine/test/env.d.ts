@@ -41,6 +41,11 @@ declare module "{{ createImport 'lib' 'use' }}" {
   export * from "#/templates/lib/use.ts";
 }
 
+declare module "{{ createImport 'lib' 'components/Link' }}" {
+  export * from "#/templates/lib/components/Link";
+  export { default } from "#/templates/lib/components/Link";
+}
+
 declare module "{{ createImport 'libPages' 'base' }}" {
 }
 

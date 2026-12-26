@@ -112,7 +112,7 @@ const frontendSeeds: Record<Frontend, Array<SeededFilePattern>> = {
     stack: "react",
     ext: "tsx",
     app: [/AppProvider/, /Outlet/],
-    link: [/pageRouteMap/, /RouterLink/],
+    link: [/import LinkComponent/, /LinkProps/, /_\/components\/Link/],
     welcome: [/export \{ default \} from "_\/samples\/welcome\.tsx"/],
     page: [
       /import PageSample from "_\/samples\/page\.tsx"/,
@@ -138,7 +138,7 @@ const frontendSeeds: Record<Frontend, Array<SeededFilePattern>> = {
     stack: "solid",
     ext: "tsx",
     app: [/AppProvider/, /ParentComponent/],
-    link: [/pageRouteMap/, /props\.children/],
+    link: [/import LinkComponent/, /LinkProps/, /_\/components\/Link/],
     welcome: [/export \{ default \} from "_\/samples\/welcome\.tsx"/],
     page: [
       /import PageSample from "_\/samples\/page\.tsx"/,
@@ -161,7 +161,7 @@ const frontendSeeds: Record<Frontend, Array<SeededFilePattern>> = {
     stack: "vue",
     ext: "vue",
     app: [/AppProvider/, /RouterView/],
-    link: [/pageRouteMap/, /RouterLink/],
+    link: [/import LinkComponent/, /LinkProps/, /_\/components\/Link/],
     welcome: [/import WelcomePage from "_\/samples\/welcome\.vue"/],
     page: [
       /import PageSample from "_\/samples\/page\.vue"/,
@@ -184,7 +184,7 @@ const frontendSeeds: Record<Frontend, Array<SeededFilePattern>> = {
     stack: "svelte",
     ext: "svelte",
     app: [/AppProvider/, /\{@render children\(\)\}/],
-    link: [/pageRouteMap/, /\{@render children\?\.\(\)\}/],
+    link: [/import LinkComponent/, /LinkProps/, /_\/components\/Link/],
     welcome: [/import WelcomePage from "_\/samples\/welcome\.svelte"/],
     page: [
       /import PageSample from "_\/samples\/page\.svelte"/,
@@ -204,7 +204,7 @@ const frontendSeeds: Record<Frontend, Array<SeededFilePattern>> = {
     ext: "mdx",
     linkExt: "tsx",
     app: [/AppProvider/, /\{props\.children\}/],
-    link: [/pageRouteMap/, /h\("a"/],
+    link: [/import LinkComponent/, /LinkProps/, /_\/components\/Link/],
     welcome: [/import WelcomePage from "_\/samples\/welcome\.tsx"/],
     page: [
       /import PageSample from "_\/samples\/page\.tsx"/,

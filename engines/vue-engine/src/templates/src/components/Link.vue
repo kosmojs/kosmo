@@ -1,33 +1,15 @@
-<script setup lang="ts" generic="T extends NavigationTarget">
-import { computed } from "vue";
-import { RouterLink } from "vue-router";
+<script setup lang="ts" generic="T extends LinkProps['to']">
+import LinkComponent, { type LinkProps } from "{{ createImport 'lib' 'components/Link' }}";
 
-import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
-
-type Props = {
-  to: T;
-  query?: Record<string | number, unknown>;
-  replace?: boolean;
-  activeClass?: string;
-  exactActiveClass?: string;
-}
-
-const props = defineProps<Props>();
-
-const href = computed(() => {
-  const [key, ...params] = props.to;
-  return pageRouteMap[key]?.path(params as never, props.query, { prefix: false });
-})
-
-const linkProps = computed(() => ({
-  ...(props.replace !== undefined ? { replace: props.replace } : {}),
-  ...(props.activeClass !== undefined ? { activeClass: props.activeClass } : {}),
-  ...(props.exactActiveClass !== undefined ? { exactActiveClass: props.exactActiveClass } : {}),
-}))
+/**
+ * Your app's Link wrapper. Add classes, styles, or defaults here;
+ * route resolution and framework wiring live in the engine-owned LinkComponent.
+ * */
+const props = defineProps<LinkProps<T>>();
 </script>
 
 <template>
-  <RouterLink :to="href" v-bind="linkProps">
+  <LinkComponent v-bind="props as LinkProps<T>">
     <slot />
-  </RouterLink>
+  </LinkComponent>
 </template>

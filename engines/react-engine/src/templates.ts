@@ -1,6 +1,7 @@
 export { default as libApp } from "#templates/lib/app";
 export { default as libAppTsq } from "#templates/lib/app-tsq";
 export { default as libBase } from "#templates/lib/base";
+export { default as libComponentsLink } from "#templates/lib/components/Link";
 export { default as libCsr } from "#templates/lib/csr/index";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryRoutePartial } from "#templates/lib/entry/routePartial.hbs";

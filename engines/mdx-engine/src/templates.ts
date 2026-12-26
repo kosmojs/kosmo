@@ -1,5 +1,6 @@
 export { default as libApp } from "#templates/lib/app";
 export { default as libBase } from "#templates/lib/base";
+export { default as libComponentsLink } from "#templates/lib/components/Link";
 export { default as libCsr } from "#templates/lib/csr/index";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";

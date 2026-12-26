@@ -169,6 +169,7 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
       for (const [file, template] of [
         ["app.ts", templates.libApp],
         ["base.ts", templates.libBase],
+        ["components/Link.tsx", templates.libComponentsLink],
         ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
         ["csr/index.ts", templates.libCsr],

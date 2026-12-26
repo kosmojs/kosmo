@@ -55,7 +55,7 @@ const httpClient = got.extend({
 });
 
 // Vue's SFC compiler with TypeScript 7 cannot resolve imported props types yet;
-// tests override the seeded root error page with a locally typed component.
+// tests override the seeded root error page and Link wrapper with locally typed components.
 export const vueErrorPageOverride = `<script setup lang="ts">
 type PageErrorProps = {
   kind: "validation" | "fetch" | "http";
@@ -80,6 +80,29 @@ const props = defineProps<PageErrorProps>();
       Try again
     </button>
   </main>
+</template>
+`;
+
+export const vueLinkOverride = `<script setup lang="ts" generic="T extends NavigationTarget">
+import LinkComponent from "_/components/Link";
+import type { NavigationTarget } from "_/core";
+
+type Props = {
+  to: T;
+  query?: Record<string | number, unknown>;
+  replace?: boolean;
+  activeClass?: string;
+  exactActiveClass?: string;
+};
+
+const props = defineProps<Props>();
+const linkProps = props as Props;
+</script>
+
+<template>
+  <LinkComponent v-bind="linkProps">
+    <slot />
+  </LinkComponent>
 </template>
 `;
 
@@ -293,6 +316,11 @@ export const setupTestProject = async (
       await writeFile(
         createPath.pages("error.vue"),
         vueErrorPageOverride,
+        "utf8",
+      );
+      await writeFile(
+        createPath.src("components/Link.vue"),
+        vueLinkOverride,
         "utf8",
       );
     }

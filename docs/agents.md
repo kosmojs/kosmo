@@ -150,6 +150,8 @@ Keep cascading middleware generic. It runs for sibling routes too, so a param li
 The typed [Link](/frontend/navigation) takes a tuple of route name then params in path order -
 `to={["users/[id]", 123]}` - plus an optional `query` prop.
 TypeScript enforces the param types, so renaming a route folder surfaces an error at every stale `Link`.
+The seeded `components/Link.*` is a thin wrapper over the engine-owned `_/components/Link`; style it there.
+It imports `LinkComponent` and `LinkProps` from `_/components/Link`, and custom wrappers can do the same.
 
 ### Every frontend engine provides `_/use`.
 

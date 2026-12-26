@@ -15,6 +15,11 @@ declare module "{{ createImport 'lib' 'router' }}" {
   export { default } from "#/templates/lib/router";
 }
 
+declare module "{{ createImport 'lib' 'components/Link' }}" {
+  export * from "#/templates/lib/components/Link";
+  export { default } from "#/templates/lib/components/Link";
+}
+
 declare module "{{ createImport 'libPages' 'base' }}" {
 }
 

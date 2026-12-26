@@ -1,6 +1,8 @@
 export { default as libApp } from "#templates/lib/app/app.svelte";
 export { default as libAppTsq } from "#templates/lib/app/app-tsq.svelte";
 export { default as libBase } from "#templates/lib/base";
+export { default as libComponentsLink } from "#templates/lib/components/Link.svelte";
+export { default as libComponentsLinkModule } from "#templates/lib/components/Link.ts";
 export { default as libCsr } from "#templates/lib/csr/index";
 export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";

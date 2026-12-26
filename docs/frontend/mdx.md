@@ -360,7 +360,7 @@ so it uses the loader context (`params`, `query`, `signal`) instead.
 
 ## Navigation with `Link`
 
-There is `Link` component at `components/Link.tsx` for your convenience:
+A thin `Link.tsx` wrapper over the engine-owned `_/components/Link` is seeded at `components/Link.tsx` for your convenience:
 
 ```mdx
 import Link from "@/components/Link"

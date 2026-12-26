@@ -1,24 +1,13 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
-  import type { HTMLAnchorAttributes } from "svelte/elements";
+  import LinkComponent, {
+    type LinkProps,
+  } from "{{ createImport 'lib' 'components/Link' }}";
 
-  import { pageRouteMap, type NavigationTarget } from "{{ createImport 'libCore' }}";
-
-  let {
-    to,
-    query,
-    children,
-    ...rest
-  }: Omit<HTMLAnchorAttributes, "href"> & {
-    to: NavigationTarget;
-    query?: Record<string | number, unknown>;
-    children?: Snippet;
-  } = $props();
-
-  const href = $derived.by(() => {
-    const [key, ...params] = to;
-    return pageRouteMap[key]?.path(params as never, query);
-  });
+  /**
+   * Your app's Link wrapper. Add classes, styles, or defaults here;
+   * route resolution and framework wiring live in the engine-owned LinkComponent.
+   * */
+  let props: LinkProps = $props();
 </script>
 
-<a {href} {...rest}>{@render children?.()}</a>
+<LinkComponent {...props} />
