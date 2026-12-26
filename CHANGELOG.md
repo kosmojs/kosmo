@@ -1,3 +1,9 @@
+## [0.10.2](https://github.com/kosmojs/kosmo/compare/v0.10.1...v0.10.2) (2026-12-26)
+
+### Bug Fixes
+
+* **solid:** fix Link component to keep the href computation in a tracked scope ([3c1f5ca](https://github.com/kosmojs/kosmo/commit/3c1f5ca5d8c9874d3cfbe16bf2faa26a229b4ab2))
+
 ## [0.10.1](https://github.com/kosmojs/kosmo/compare/v0.10.0...v0.10.1) (2026-12-26)
 
 ### Features
