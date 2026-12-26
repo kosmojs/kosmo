@@ -156,10 +156,10 @@ const props = defineProps<PageErrorProps>();
 ```svelte
 <!-- Svelte: pages/error.svelte -->
 <script lang="ts">
-    import type { PageErrorProps } from "kosmojs";
+import type { PageErrorProps } from "kosmojs";
 
-  let { error, reset }: PageErrorProps = $props();
-  const message = $derived(error.message || "Unknown error occurred");
+let { error, reset }: PageErrorProps = $props();
+const message = $derived(error.message || "Unknown error occurred");
 </script>
 
 {#if error.status === 404}
@@ -180,18 +180,8 @@ const props = defineProps<PageErrorProps>();
 == MDX
 ```mdx
 {/* MDX: pages/error.mdx */}
-import { usePageError } from "_/use";
-
-export default function PageError() {
-  const pageError = usePageError();
-
-  if (!pageError) {
-    return <p>Something went wrong.</p>;
-  }
-
-  const { error, reset } = pageError;
-
-  if (error.status === 404) {
+export default function PageError(props) {
+  if (props.error.status === 404) {
     return (
       <main>
         <h1>404 - Not Found</h1>
@@ -203,9 +193,9 @@ export default function PageError() {
   return (
     <main>
       <h1>Something went wrong</h1>
-      <p>{error.message || "Unknown error occurred"}</p>
-      {reset ? (
-        <button type="button" onClick={reset}>
+      <p>{props.error.message || "Unknown error occurred"}</p>
+      {props.reset ? (
+        <button type="button" onClick={props.reset}>
           Try again
         </button>
       ) : null}

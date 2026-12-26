@@ -34,6 +34,14 @@ export type Navigate<To> = (
   options?: NavigationOptions,
 ) => void | Promise<void>;
 
+export type RouteContext = {
+  name: string;
+  params: Record<string, string | Array<string>>;
+  paramsEntries: [keys: Array<string>, values: Array<unknown>];
+  searchParams: Record<string, unknown>;
+  loaderData: Record<string, unknown>;
+};
+
 export const mergeSearchParams = (
   current: Record<string, unknown>,
   next: Record<string, unknown>,

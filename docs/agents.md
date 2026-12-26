@@ -151,7 +151,7 @@ The typed [Link](/frontend/navigation) takes a tuple of route name then params i
 `to={["users/[id]", 123]}` - plus an optional `query` prop.
 TypeScript enforces the param types, so renaming a route folder surfaces an error at every stale `Link`.
 
-### `_/use` exists in **all supported frameworks**.
+### Every frontend engine provides `_/use`.
 
 `useLoaderData()`, `useParams()` and `useSearchParams()` from `_/use` are the unified readers:
 
@@ -170,8 +170,8 @@ of `useParams()`/`useSearchParams()` - keep the live getter and read it in marku
 so the live route data follows navigation.
 [Details&nbsp;›](/frontend/hooks#hooks-in-a-layout)
 
-`useNavigate` is exported in every framework and returns the typed tuple navigation function.
-Svelte and MDX add `useRoute` and `useParamsEntries`, and MDX adds `useFrontmatter` and `usePageError`.
+Every frontend engine also exports `useRoute`, `useParamsEntries`, and `useNavigate`.
+Only the MDX engine adds `useFrontmatter`.
 
 ### Layouts specifics
 
@@ -182,7 +182,7 @@ and have no route loader data - never call `useLoaderData()` in them.
 giving it loader data would force it to re-render and refetch on every change.
 
 If a layout deliberately needs live params/location,
-use the framework's native hooks directly - an explicit escape hatch.
+use `useRoute()` from `_/use` or the framework's native hooks directly - an explicit escape hatch.
 If it genuinely needs data, fetch clients are possible but an anti-pattern.
 
 If some part of a layout should render based on a param,

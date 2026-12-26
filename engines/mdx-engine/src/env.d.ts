@@ -18,6 +18,7 @@ declare module "{{ createImport 'libPages' 'errors' }}" {
 
 declare module "{{ createImport 'libPages' 'types' }}" {
   export type ParamsMap = Record<string, unknown>;
+  export type StaticParamsMap = Record<string, unknown>;
   export type QueryMap = Record<string, unknown>;
   export type LoaderDataMap = Record<string, unknown>;
 }

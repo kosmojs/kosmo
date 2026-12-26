@@ -1,9 +1,5 @@
-import { usePageError } from "_/use";
-
-export const ErrorDetails = () => {
-  const pageError = usePageError();
-  if (!pageError) return null;
-  const { kind, error } = pageError;
+export const ErrorDetails = (props) => {
+  const { kind, error } = props;
   const e = error;
 
   return (
@@ -16,4 +12,4 @@ export const ErrorDetails = () => {
   );
 };
 
-<ErrorDetails />
+<ErrorDetails {...props} />

@@ -212,12 +212,16 @@ const frontendSeeds: Record<Frontend, Array<SeededFilePattern>> = {
     ],
     layout: [/\{props\.children\}/],
     rootError: [
-      /usePageError/,
+      /PageError\(props\)/,
       /error\.status === 404/,
       /404 - Not Found/,
       /Something went wrong/,
     ],
-    routeError: [/usePageError/, /error\.message/, /Something went wrong/],
+    routeError: [
+      /PageError\(props\)/,
+      /error\.message/,
+      /Something went wrong/,
+    ],
     extra: [
       {
         path: /^components\/mdx\.ts$/,

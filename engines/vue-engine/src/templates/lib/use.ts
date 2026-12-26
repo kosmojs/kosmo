@@ -8,8 +8,9 @@ import {
   type SetSearchParams,
 } from "kosmojs/pages";
 import { inject } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter, useRoute as useRouterRoute } from "vue-router";
 
+import type { Route } from "./base";
 import { usePageSchema } from "./PageSchema";
 import { LoaderStateKey } from "./router";
 
@@ -21,7 +22,65 @@ import type {
   LoaderDataMap,
   ParamsMap,
   QueryMap,
+  StaticParamsMap,
 } from "{{ createImport 'libPages' 'types' }}";
+
+const live = <T extends object>(read: () => T): T => {
+  return new Proxy({} as T, {
+    get: (_, key) => Reflect.get(read(), key),
+    has: (_, key) => Reflect.has(read(), key),
+    ownKeys: () => Reflect.ownKeys(read()),
+    getOwnPropertyDescriptor(_, key) {
+      const descriptor = Reflect.getOwnPropertyDescriptor(read(), key);
+      return descriptor ? { ...descriptor, configurable: true } : undefined;
+    },
+    set: () => false,
+    deleteProperty: () => false,
+    defineProperty: () => false,
+  });
+};
+
+const useRouteReader = () => {
+  const route = useRouterRoute();
+  const state = inject(LoaderStateKey);
+
+  return (): Route => {
+    const meta = route.matched.at(-1)?.meta as { name?: unknown } | undefined;
+    const name = (meta?.name ?? route.name ?? "NotFound") as string;
+    const routeData = pageRouteMap[name as keyof typeof pageRouteMap];
+    const params = { ...route.params } as Route["params"];
+
+    const paramsEntries: [keys: Array<string>, values: Array<unknown>] =
+      routeData
+        ? routeData.createParamsEntries(params)
+        : [Object.keys(params), Object.values(params)];
+
+    return {
+      name,
+      params,
+      paramsEntries,
+      searchParams: parseSearchParams(route.fullPath),
+      loaderData: state ? { [name]: state.loaderData[name] } : {},
+    };
+  };
+};
+
+/**
+ * The current route's raw context: name, params, paramsEntries, searchParams and loaderData.
+ * Reads are live, so a layout follows client-side navigations.
+ * */
+export function useRoute(): Route {
+  return live(useRouteReader());
+}
+
+/**
+ * Returns `[keys, values]` - both in the order the route declares its parameters.
+ * */
+export function useParamsEntries<
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): [Array<keyof ParamsMap[T]>, StaticParamsMap[T]] {
+  return useRoute().paramsEntries as never;
+}
 
 /**
  * The current route's loader data, from the loader in its `index.ts`.
@@ -34,14 +93,14 @@ export const useLoaderData = <
   if (!state) {
     throw new Error("useLoaderData must be used inside a route component");
   }
-  const route = useRoute();
+  const route = useRouterRoute();
   const data = state.loaderData[route.name as string];
   return (data === null ? undefined : data) as LoaderDataMap[T];
 };
 
 const usePageValues = () => {
   const page = usePageSchema();
-  const route = useRoute();
+  const route = useRouterRoute();
 
   const meta = route.matched.at(-1)?.meta as { name?: unknown } | undefined;
   const routeName = (page?.name ?? meta?.name) as string | undefined;
@@ -78,7 +137,7 @@ export const useParams = <T extends keyof ParamsMap = keyof ParamsMap>(): [
   SetParams<ParamsMap[T]>,
 ] => {
   const values = usePageValues();
-  const route = useRoute();
+  const route = useRouterRoute();
   const router = useRouter();
 
   const setParams: SetParams<ParamsMap[T]> = (
@@ -128,7 +187,7 @@ export const useSearchParams = <T extends keyof QueryMap = keyof QueryMap>(): [
   SetSearchParams<QueryMap[T]>,
 ] => {
   const values = usePageValues();
-  const route = useRoute();
+  const route = useRouterRoute();
   const router = useRouter();
 
   const setSearchParams: SetSearchParams<QueryMap[T]> = (next, opt) => {

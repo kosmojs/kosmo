@@ -1,7 +1,7 @@
 ---
 title: Framework Support Matrix
 description: >-
-    What each backend and frontend framework supports in KosmoJS - mixed segments,
+    What each KosmoJS backend and frontend engine supports - mixed segments,
     power syntax, streaming SSR, SSG, TanStack Query, layouts, data loading and hooks - in one table.
 head:
   - - meta
@@ -38,6 +38,9 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 
 ## Frontends
 
+The seam modules and hooks below (`_/use`, `useLoaderData`, and the rest)
+are wired by each frontend engine for the framework in its column.
+
 | | React | Solid | Vue | Svelte | MDX |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Page extension | `.tsx` | `.tsx` | `.vue` | `.svelte` | `.mdx` |
@@ -62,7 +65,7 @@ Koa for a mature Node ecosystem - and it is the only backend with complete mixed
 ### Reading the exceptions
 
 - **SolidJS is the only frontend that needs a `<Loading>` boundary** in the common case.
-Its `useLoaderData` returns a reactive accessor, so it suspends;
+The Solid engine's `useLoaderData` returns a reactive accessor, so it suspends;
 the other frameworks' loaders resolve before render.
 KosmoJS ships no boundary for you - scoping it is your call.
 [Why&nbsp;›](/frontend/data-loaders#solid-and-loading)

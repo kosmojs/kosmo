@@ -87,7 +87,7 @@ The *values* may be aliases or imported types - it is the outer `{ ... }` that m
 
 ## Reading the values
 
-Read validated query values with `useSearchParams()` from `_/use` in every framework.
+Every frontend engine provides `useSearchParams()` to read validated query values.
 It returns `[query, setQuery]`: the getter returns coerced numbers and booleans for the keys
 declared in the page's `index.ts`, and the setter navigates to the same route with updated query values,
 using the framework's router.
@@ -104,12 +104,11 @@ const [query, setQuery] = useSearchParams<"users">();
 
 A layout can wrap multiple pages with different query contracts,
 so there is no single page contract to validate or coerce at the layout level.
-`useSearchParams()` from `_/use` would only pass raw router values through, which hides that fact.
-Use the router's native hook in a layout instead:
 
-- **React** - `useSearchParams()` from `react-router`
-- **Solid** - `useSearchParams()` from `@solidjs/router`
-- **Vue, Svelte, MDX** - `useRoute().query`
+`useSearchParams()` would only pass raw router values through, which hides that fact.
+
+Use the unified `useRoute()` hook from `_/use` in a layout instead -
+every frontend engine provides it, and it returns raw `useRoute().searchParams`.
 
 Query values stay as the router provides them: no `number` or `boolean` coercion.
 [Details&nbsp;›](/frontend/hooks#usesearchparams)

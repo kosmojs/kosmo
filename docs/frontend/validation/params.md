@@ -121,7 +121,7 @@ This is the same structural rule the backend applies.
 
 ## Reading the values
 
-Read validated params with `useParams()` from `_/use` in every framework.
+Every frontend engine provides `useParams()` from `_/use` to read validated params.
 It returns `[params, setParams]`: the getter returns coerced values from the page's contract -
 a `[number]` param comes back as a number - and the setter navigates to the same route
 with updated params, using the framework's router.
@@ -150,13 +150,14 @@ const [params] = useParams<"docs/{...path}">();
 A layout can wrap multiple pages with different contracts,
 so there is no single page contract to validate or coerce at the layout level.
 `useParams()` from `_/use` would only pass raw router values through, which hides that fact.
-Use the router's native hook in a layout instead:
 
-- **React** - `useParams()` from `react-router`
-- **Solid** - `useParams()` from `@solidjs/router`
-- **Vue, Svelte, MDX** - `useRoute().params`
+Use the unified `useRoute()` hook from `_/use` in a layout instead -
+every frontend engine provides it, and it returns raw route context:
+`useRoute().params` and `useRoute().paramsEntries`.
 
-Those are raw router values: strings are not coerced to numbers,
-and React exposes a splat under its native key `params["*"]`,
-not the declared name (`params.path`) that a page sees.
+Those are raw router values: strings are not coerced to numbers.
+`useRoute().params` uses the route's declared names, including splat names like `params.path`.
+
+The framework's native router hooks also remain available -
+React Router's native `useParams()` exposes a splat under `params["*"]`.
 [Details&nbsp;›](/frontend/hooks#useparams)

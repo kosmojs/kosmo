@@ -152,7 +152,7 @@ The three syntaxes - required `[id]`, optional `{id}`, splat `{...path}` - are t
 | `{...path}` | `pages/docs/{...path}/` | `/docs/any/depth` |
 
 What differs is how a component **reads** them.
-Every framework can use the unified `useParams()` and `useSearchParams()` from [`_/use`](/frontend/hooks) -
+Every frontend engine provides the unified `useParams()` and `useSearchParams()` from [`_/use`](/frontend/hooks) -
 they return `[getter, setter]` tuples: the getter coerces the values the page loader already validated from `index.ts`,
 and the setter navigates to the same route with updated params or query values.
 
@@ -160,18 +160,19 @@ and the setter navigates to the same route with updated params or query values.
 A layout can wrap multiple pages with different contracts,
 so it has no single page contract to validate or coerce.
 There, the hooks return the router's raw values.
-In React that also means the native splat key: a layout reads `params["*"]`,
-while a page reads the name declared by `{...path}`.
+Every frontend engine provides `useRoute()` from `_/use`,
+so `useRoute().params` gives declared-name raw params on any framework;
+React Router's own `useParams()` uses `params["*"]` for splats.
 :::
 
 Each framework's own router hooks remain available when raw values are wanted.
 
 | | Validated params | Raw router params |
 |---|---|---|
-| React | `useParams()` from `_/use` | `useParams()` from `react-router` |
-| SolidJS | `useParams()` from `_/use` | `useParams()` from `@solidjs/router` |
-| Vue | `useParams()` from `_/use` | `useRoute().params` |
-| Svelte, MDX | `useParams()` from `_/use` | `useRoute().params` |
+| React | `useParams()` from `_/use` | `useRoute().params` from `_/use` / `useParams()` from `react-router` |
+| SolidJS | `useParams()` from `_/use` | `useRoute().params` from `_/use` / `useParams()` from `@solidjs/router` |
+| Vue | `useParams()` from `_/use` | `useRoute().params` from `_/use` / `vue-router` |
+| Svelte, MDX | `useParams()` from `_/use` | `useRoute().params` from `_/use` |
 [Details&nbsp;›](/frontend/hooks#useparams)
 
 ### Matching rules
@@ -238,7 +239,7 @@ There is nothing to configure.
 
 ## Data loading on navigation
 
-Every framework defines a route loader the same way -
+Every frontend engine provides a route loader the same way -
 with `defineRoute`'s `load` option in `index.ts` -
 and reads its typed result with `useLoaderData` from `_/use`.
 `load` can name a compatible GET API route or be a function.

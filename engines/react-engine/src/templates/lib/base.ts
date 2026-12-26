@@ -10,6 +10,7 @@ import {
 import {
   getRedirectResponse,
   maybeRedirect,
+  type RouteContext,
   resolveModule,
   validatePage,
 } from "kosmojs/pages";
@@ -26,6 +27,8 @@ import { normalizeParams } from "./use";
 
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 import RootErrorPage from "{{ createImport 'pages' 'error.tsx' }}";
+
+export type Route = RouteContext;
 
 export const loaderFactory = () => {
   return (name: string, assetsLoader: MaybeLoader<PageAssets>) => {

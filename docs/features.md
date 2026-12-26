@@ -240,7 +240,7 @@ Combine with slots to override globals for entire route subtrees.
 
 ## Unified Navigation
 
-Every frontend uses the same typed route tuple for navigation:
+Every frontend engine provides the same typed route tuple for navigation:
 `Link` in markup and `useNavigate()` from `_/use` in code.
 
 ```tsx
@@ -265,7 +265,7 @@ export default function Menu() {
 }
 ```
 
-Route names and params are checked at compile time on every framework.
+Route names and params are checked at compile time by every engine.
 
 [Details&nbsp;›](/frontend/navigation)
 

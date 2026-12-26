@@ -15,6 +15,7 @@ import {
   useParams as useRouterParams,
 } from "react-router";
 
+import type { Route } from "./base";
 import { usePageSchema } from "./PageSchema";
 
 import {
@@ -25,6 +26,7 @@ import type {
   LoaderDataMap,
   ParamsMap,
   QueryMap,
+  StaticParamsMap,
 } from "{{ createImport 'libPages' 'types' }}";
 
 /**
@@ -85,6 +87,41 @@ const usePageValues = () => {
     routeName,
     location,
   };
+};
+
+/**
+ * The current route's raw context: name, params, paramsEntries, searchParams and loaderData.
+ * */
+export const useRoute = (): Route => {
+  const page = usePageSchema();
+  const params = useRouterParams();
+  const location = useLocation();
+  const match = useMatches().at(-1);
+
+  const handle = match?.handle as { name?: unknown } | undefined;
+  const name = (page?.name ?? handle?.name ?? "NotFound") as string;
+  const routeData = pageRouteMap[name as keyof typeof pageRouteMap];
+  const normalizedParams = normalizeParams(name, { ...params });
+
+  const paramsEntries: [keys: Array<string>, values: Array<unknown>] = routeData
+    ? routeData.createParamsEntries(normalizedParams)
+    : [Object.keys(normalizedParams), Object.values(normalizedParams)];
+
+  return {
+    name,
+    params: normalizedParams as Route["params"],
+    paramsEntries,
+    searchParams: parseSearchParams(location.search),
+    loaderData: match
+      ? { [name]: match.loaderData === null ? undefined : match.loaderData }
+      : {},
+  };
+};
+
+export const useParamsEntries = <
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): [Array<keyof ParamsMap[T]>, StaticParamsMap[T]] => {
+  return useRoute().paramsEntries as never;
 };
 
 /**

@@ -10,7 +10,7 @@ import {
 } from "kosmojs/pages";
 import { useContext } from "preact/hooks";
 
-import { PageErrorContext, PageSchemaContext, RouterContext } from "./base";
+import { PageSchemaContext, type Route, RouterContext } from "./base";
 
 import {
   type NavigationTarget,
@@ -20,6 +20,7 @@ import type {
   LoaderDataMap,
   ParamsMap,
   QueryMap,
+  StaticParamsMap,
 } from "{{ createImport 'libPages' 'types' }}";
 
 /**
@@ -27,15 +28,8 @@ import type {
  * A client-side navigation re-renders the layouts it keeps mounted,
  * so they always see the current route; the page is mounted anew.
  * */
-export function useRoute() {
+export function useRoute(): Route {
   return structuredClone(useContext(RouterContext));
-}
-
-/**
- * The error that made the nearest `error.mdx` render, if any.
- * */
-export function usePageError() {
-  return useContext(PageErrorContext);
 }
 
 const usePageValues = () => {
@@ -97,14 +91,12 @@ export function useParams<T extends keyof ParamsMap = keyof ParamsMap>(): [
   return [values.params as ParamsMap[T], setParams];
 }
 
-type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
-
+/**
+ * Returns `[keys, values]` - both in the order the route declares its parameters.
+ * */
 export function useParamsEntries<
   T extends keyof ParamsMap = keyof ParamsMap,
->(): [
-  ParamsMap[T],
-  SameLengthTuple<ReadonlyArray<keyof ParamsMap[T]>, unknown>,
-] {
+>(): [Array<keyof ParamsMap[T]>, StaticParamsMap[T]] {
   return useRoute().paramsEntries as never;
 }
 

@@ -6,6 +6,7 @@ import { isOperationalError, parseSearchParams } from "kosmojs";
 import {
   getRedirectResponse,
   maybeRedirect,
+  type RouteContext,
   resolveModule,
   validatePage,
 } from "kosmojs/pages";
@@ -16,6 +17,8 @@ import { type Accessor, createContext, useContext } from "solid-js";
  * Hooks read it synchronously to coerce already-validated values.
  * Layouts get no provider, so their hooks see raw router values.
  * */
+export type Route = RouteContext;
+
 export const PageSchemaContext = createContext<PageValidationSchemas | null>(
   null,
 );

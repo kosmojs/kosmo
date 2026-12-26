@@ -408,17 +408,13 @@ inside the route's layouts. Page hooks read the validated values; layouts get ra
 == MDX
 ```mdx
 {/* pages/dashboard/error.mdx */}
-import { usePageError } from "_/use";
-
-export default function DashboardError() {
-  const { error, reset } = usePageError() ?? {};
-
+export default function DashboardError(props) {
   return (
     <section>
       <h1>Dashboard unavailable</h1>
-      <p>{error?.message || "Unknown error occurred"}</p>
-      {reset ? (
-        <button type="button" onClick={reset}>
+      <p>{props.error.message || "Unknown error occurred"}</p>
+      {props.reset ? (
+        <button type="button" onClick={props.reset}>
           Retry
         </button>
       ) : null}
@@ -427,8 +423,9 @@ export default function DashboardError() {
 }
 ```
 
-The error component is the MDX document itself. Read the failure with `usePageError()` from `_/use`;
-the seeded `error.mdx` uses it to show the message and reset button.
+The error component is the MDX document itself and receives the same `PageErrorProps`
+as every other framework on its default export (or as `props` in the document root);
+the seeded `error.mdx` uses them to show the message and reset button.
 :::
 
 ## SSR and CSR

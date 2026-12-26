@@ -146,7 +146,7 @@ pre-rendering goes through every path, and if any of them failed it writes nothi
 - **Types.** The same `ResponseT` and parameter types apply on both sides;
 nothing about the call signature depends on where it runs.
 - **Route loaders and `useLoaderData`.** The loader is defined once in `index.ts`
-and the page reads it through `_/use` in every framework -
+and every frontend engine provides `_/use` for the page to read it -
 the client is a plain promise-returning function underneath.
 [Details&nbsp;›](/fetch/integration)
 

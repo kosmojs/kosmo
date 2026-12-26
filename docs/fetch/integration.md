@@ -119,7 +119,7 @@ export const User = () => {
 :::
 
 Types flow from the API route through the loader into the page automatically.
-The loader is defined once in `index.ts` and read with `useLoaderData` from `_/use` in every framework;
+The loader is defined once in `index.ts`, and every engine provides `useLoaderData` from `_/use`;
 page components hold only UI.
 
 ## Fetching outside loaders

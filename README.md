@@ -162,7 +162,7 @@ Each framework streams through its own native renderer; no rendering layer of Ko
 - **Nested Layouts** - frontend pages support nested layout components that wrap child routes,
 letting you compose shared UI (nav, sidebars, auth shells) at any level of the route hierarchy.
 
-- **Unified Navigation** - the same typed route tuple drives `Link` and `useNavigate()` from `_/use` across all frameworks.
+- **Unified Navigation** - every frontend engine provides the same typed route tuple for `Link` and `useNavigate()` from `_/use`.
 
 - **Composable Middleware (Slots)** - override global middleware per-route or per-subtree using named slots.
 Replace only what needs replacing, inherit everything else.

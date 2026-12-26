@@ -16,12 +16,15 @@ import {
   type AppProvider as TsqAppProvider,
   appProvider as tsqAppProvider,
 } from "#/templates/lib/app/app-tsq";
+import type { Route } from "#/templates/lib/base";
 import { errorPageFactory } from "#/templates/lib/pages";
 import { createQueryClient, getQueryClient } from "#/templates/lib/query";
 import {
   useLoaderData,
   useNavigate,
   useParams,
+  useParamsEntries,
+  useRoute,
   useSearchParams,
 } from "#/templates/lib/use";
 import srcApp from "#/templates/src/app.vue";
@@ -100,6 +103,32 @@ test("use hooks are typed from route maps", () => {
   const [, setSearchParams] = useSearchParams<"users">();
   setSearchParams({ page: 2 });
   setSearchParams({ page: 2 }, { replace: true });
+});
+
+test("useRoute and useParamsEntries are typed from route maps", () => {
+  expectTypeOf(useRoute()).toEqualTypeOf<Route>();
+  expectTypeOf(useRoute().name).toEqualTypeOf<string>();
+  expectTypeOf(useRoute().params).toEqualTypeOf<
+    Record<string, string | Array<string>>
+  >();
+  expectTypeOf(useRoute().paramsEntries).toEqualTypeOf<
+    [keys: Array<string>, values: Array<unknown>]
+  >();
+  expectTypeOf(useRoute().searchParams).toEqualTypeOf<
+    Record<string, unknown>
+  >();
+  expectTypeOf(useRoute().loaderData).toEqualTypeOf<Record<string, unknown>>();
+
+  expectTypeOf(useParamsEntries<"users/[id]">()[0]).toEqualTypeOf<
+    Array<keyof Params["users/[id]"]>
+  >();
+  expectTypeOf(useParamsEntries<"users/[id]">()[1]).toEqualTypeOf<
+    [id: number]
+  >();
+  expectTypeOf(useParamsEntries()[0]).toExtend<ReadonlyArray<string>>();
+  expectTypeOf(useParamsEntries()[1]).toExtend<ReadonlyArray<unknown>>();
+  // @ts-expect-error unknown route name
+  useParamsEntries<"missing">();
 });
 
 test("useNavigate is typed from route tuples", () => {

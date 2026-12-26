@@ -1,5 +1,5 @@
 declare module "{{ createImport 'libCore' }}" {
-  import type { PageRouteSerialized, RoutePathMethods } from "#/templates/lib/base";
+  import type { PageRouteSerialized, RoutePathMethods } from "kosmojs";
   export type NavigationTarget = [""];
   export const base: string;
   export const pageRouteMap: Record<string, PageRouteSerialized & RoutePathMethods<[]>>;
@@ -24,6 +24,7 @@ declare module "{{ createImport 'libPages' 'errors' }}" {
 
 declare module "{{ createImport 'libPages' 'types' }}" {
   export type ParamsMap = Record<string, unknown>;
+  export type StaticParamsMap = Record<string, unknown>;
   export type QueryMap = Record<string, unknown>;
   export type LoaderDataMap = Record<string, unknown>;
 }

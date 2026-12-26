@@ -16,6 +16,7 @@ import {
 import {
   getNavigationScope,
   maybeRedirect,
+  type RouteContext,
   resolveModule,
   validatePage,
 } from "kosmojs/pages";
@@ -68,12 +69,7 @@ export type RouteComponent = {
   props: LayoutsProps;
 };
 
-export type Route = {
-  name: string;
-  params: Record<string, string | Array<string>>;
-  paramsEntries: [keys: Array<string>, values: Array<unknown>];
-  searchParams: Record<string, unknown>;
-  loaderData: Record<string, unknown>;
+export type Route = RouteContext & {
   schema?: PageValidationSchemas | undefined;
 };
 
@@ -151,19 +147,12 @@ export const createRouter = (
 
       const name = matchedRoute.name as keyof typeof pageRouteMap;
 
-      const paramNames = pageRouteMap[name]
-        ? pageRouteMap[name].params.map(({ name }) => name)
-        : [];
+      const routeData = pageRouteMap[name];
 
-      const paramsEntries = (
-        Array.isArray(paramNames)
-          ? [paramNames, paramNames.map((key) => params[key])]
-          : [
-              // fallback
-              Object.keys(params),
-              Object.values(params),
-            ]
-      ) as never;
+      const paramsEntries: [keys: Array<string>, values: Array<unknown>] =
+        routeData
+          ? routeData.createParamsEntries(params)
+          : [Object.keys(params), Object.values(params)];
 
       let pageError: PageErrorProps | undefined =
         matchedRoute === catchallRoute
@@ -174,6 +163,7 @@ export const createRouter = (
               query: {},
             }
           : undefined;
+
       let pageSchema: PageValidationSchemas | undefined;
       let pageComponent!: AnyComponent;
 

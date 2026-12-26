@@ -307,6 +307,10 @@ export type RoutePathMethods<ParamsT extends readonly unknown[]> = {
     opt?: { coerceNumbers?: boolean },
   ) => Record<string, unknown>;
 
+  createParamsEntries: (
+    params: Record<string, unknown>,
+  ) => [keys: Array<string>, values: Array<unknown>];
+
   // untyped params, internal use only
   pathFromParamsMap: (paramsMap: RouteCreatePathArgs[0]) => string;
   pathFromParamsTuple: (params: ParamsT) => string;

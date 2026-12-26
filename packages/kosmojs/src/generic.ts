@@ -118,6 +118,12 @@ export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
       : {};
   };
 
+  const createParamsEntries: RoutePathMethods<ParamsT>["createParamsEntries"] =
+    (params) => {
+      const keys = route.params.map(({ name }) => name);
+      return [keys, keys.map((key) => params[key])];
+    };
+
   const pathFromParamsMap = (paramsMap: Record<string, unknown>) => {
     try {
       /**
@@ -190,6 +196,7 @@ export const createRoutePathMethods = <ParamsT extends readonly unknown[]>(
 
   return {
     paramsMapper,
+    createParamsEntries,
     pathFromParamsMap,
     pathFromParamsTuple,
     createPath,

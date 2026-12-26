@@ -1379,8 +1379,8 @@ So the response below yields `User | { queued: 1 }`:
 ## Frontend
 
 ### Which frontend frameworks are supported?
-React, SolidJS, Vue, Svelte, and MDX - directory routing bridges to each framework's
-native router and reactive model.
+React, SolidJS, Vue, Svelte, and MDX - each has a KosmoJS engine
+that bridges directory routing to the framework's native router and reactive model.
 [Details&nbsp;›](/essentials/frameworks)
 
 ### How do I add a frontend or backend to an existing folder?
@@ -1495,7 +1495,7 @@ Typing the route name triggers IntelliSense; parameterized routes require their 
 [Details&nbsp;›](/frontend/navigation)
 
 ### Is navigation unified across frameworks?
-Yes. Every framework uses the same typed `Link` tuple and `useNavigate()` from `_/use`.
+Yes. Every frontend engine provides the same typed `Link` tuple and `useNavigate()` from `_/use`.
 React, SolidJS and Vue navigate through their own routers;
 Svelte and MDX use the browser's Navigation API through one KosmoJS listener.
 Links, back and forward, and GET forms render in place, with shared layouts kept mounted.
@@ -1625,15 +1625,15 @@ primarily interactive with occasional content -> a framework.
 Import Preact components directly.
 [Details&nbsp;›](/frontend/mdx#writing-pages)
 
-### Is `_/use` available in my framework?
-Yes - every frontend folder gets a `_/use` module, with the same hooks in every framework.
-All frameworks export `useLoaderData<RouteName>()` - typed from the route's `load` declaration in `index.ts` -
+### Is `_/use` available for my framework?
+Yes - every frontend engine seeds a `_/use` module for its folder, with the same hooks across frameworks.
+Every frontend engine exports `useLoaderData<RouteName>()` - typed from the route's `load` declaration in `index.ts` -
 and the unified `useParams()` and `useSearchParams()`, which return `[getter, setter]` tuples:
 the getter holds validated, coerced page values, the setter navigates to the same route with updated params or query.
-Solid's `useLoaderData` returns a reactive accessor.
+The Solid engine's `useLoaderData` returns a reactive accessor.
 
-Every framework also exports `useNavigate`, which returns the typed tuple navigation function.
-Svelte and MDX add `useRoute` and `useParamsEntries`, and MDX adds `useFrontmatter` and `usePageError`.
+Every frontend engine also exports `useRoute`, `useParamsEntries`, and `useNavigate`.
+Only the MDX engine adds `useFrontmatter`.
 
 This is purely additive: every framework keeps its native router, reactive model, components, and hooks in full -
 nothing is overridden, patched, or otherwise touched.
@@ -1643,11 +1643,11 @@ The framework's native router hooks remain available directly for raw values.
 [Details&nbsp;›](/frontend/hooks)
 
 ### How do I access the current route inside a component?
-Call the `useRoute()` hook from `_/use`. It returns the route `name`, the validated `params`,
-and the page's `frontmatter` together, so a shared component (a breadcrumb, a title bar) can
-read where it is without receiving props from the page. This is distinct from a framework's
-own `useParams` - `useRoute()` also carries the route name and frontmatter, not just params.
-[Details&nbsp;›](/frontend/mdx#route-parameters)
+Call `useRoute()` from `_/use` - provided by every frontend engine.
+It returns the raw route context: `name`, `params`, `paramsEntries`, `searchParams`, and `loaderData`, plus `frontmatter` on MDX.
+A shared component (a breadcrumb, a title bar) can read where it is without receiving props from the page,
+and it carries the route name and raw params beyond a framework's own `useParams`.
+[Details&nbsp;›](/frontend/hooks#useroute)
 
 ### How do I fetch data in MDX?
 Define the loader with `defineRoute`'s `load` option in the route's sibling `index.ts`,

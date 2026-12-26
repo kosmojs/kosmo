@@ -1,5 +1,5 @@
 declare module "{{ createImport 'libCore' }}" {
-  import type { PageRouteSerialized, RoutePathMethods } from "#/templates/lib/base";
+  import type { PageRouteSerialized, RoutePathMethods } from "kosmojs";
   export type ParamsMap = {
     index: {};
     users: {};

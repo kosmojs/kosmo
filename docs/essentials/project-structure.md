@@ -151,7 +151,7 @@ var/lib/
     ├── app.tsx           -> _/app          the AppProvider seam
     ├── router.tsx        -> _/router       routerFactory, createRouters
     ├── query.ts          -> _/query        TanStack client (when enabled)
-    ├── use.ts            -> _/use          useLoaderData + validated hooks, all frameworks
+    ├── use.ts            -> _/use          useLoaderData + validated hooks, all frontend engines
     ├── typebox.ts        -> validation schema factory
     ├── unwrap.ts         -> MaybeWrapped unwrapping
     ├── ssr/              -> server rendering helpers

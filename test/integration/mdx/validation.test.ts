@@ -2,12 +2,8 @@ import { describe, test } from "vitest";
 
 import { createTestGroups } from "../validation-factory";
 
-const richError = (name: string) => `import { usePageError } from "_/use";
-
-export const ErrorDetails = () => {
-  const pageError = usePageError();
-  if (!pageError) return null;
-  const { kind, error, params, query } = pageError;
+const richError = (name: string) => `export const ErrorDetails = (props) => {
+  const { kind, error, params, query } = props;
   const e = error;
 
   return (
@@ -24,7 +20,7 @@ export const ErrorDetails = () => {
   );
 };
 
-<ErrorDetails />
+<ErrorDetails {...props} />
 `;
 
 const testGroups = createTestGroups("mdx", {

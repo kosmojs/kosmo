@@ -23,6 +23,7 @@ export const createRoutes = (): Array<RouteObject> => {
     // catch-all 404 - always last
     {
       path: "*",
+      handle: { name: "NotFound" },
       Component: NotFound,
     },
   ];

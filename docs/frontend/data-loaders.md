@@ -3,7 +3,7 @@ title: Data Loaders
 description: >-
     Loaders are part of a page route's contract in index.ts -
     defineRoute's load option names an API route or provides a function,
-    and every framework reads its typed result with useLoaderData from _/use in the page.
+    and every frontend engine provides useLoaderData from _/use to read it in the page.
 head:
   - - meta
     - name: keywords
@@ -159,7 +159,7 @@ export const Users = () => {
 ```
 :::
 
-`useLoaderData` is imported from `_/use` in every framework.
+Every frontend engine provides `useLoaderData` from `_/use`.
 In React, Vue, Svelte and MDX it returns the typed loader result directly;
 in Solid it returns a reactive accessor.
 
@@ -239,7 +239,7 @@ supply `[]` in the params slot.
 
 Keeping the loader in `index.ts` alongside the schema:
 
-- gives every framework one definition and one consumption hook;
+- gives every frontend engine one definition and one consumption hook;
 - lets the loader read validated, typed params and query;
 - keeps `page.*` and `layout.*` component-only, so React Fast Refresh works;
 - makes `index.ts` the route on the frontend as it already is on the backend.

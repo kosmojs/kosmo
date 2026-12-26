@@ -20,6 +20,7 @@ import type {
   LoaderDataMap,
   ParamsMap,
   QueryMap,
+  StaticParamsMap,
 } from "{{ createImport 'libPages' 'types' }}";
 
 /**
@@ -125,18 +126,14 @@ export function useParams<T extends keyof ParamsMap = keyof ParamsMap>(): [
   return [live(() => values().params) as ParamsMap[T], setParams];
 }
 
-type SameLengthTuple<T extends readonly unknown[], U> = { [K in keyof T]: U };
-
 /**
+ * Returns `[keys, values]` - both in the order the route declares its parameters.
  * A snapshot taken at init - read it in a page,
  * or through `useRoute().paramsEntries` in a layout.
  * */
 export function useParamsEntries<
   T extends keyof ParamsMap = keyof ParamsMap,
->(): [
-  ParamsMap[T],
-  SameLengthTuple<ReadonlyArray<keyof ParamsMap[T]>, unknown>,
-] {
+>(): [Array<keyof ParamsMap[T]>, StaticParamsMap[T]] {
   const read = getRouteContext();
   return read().paramsEntries as never;
 }

@@ -2,8 +2,8 @@
 title: The _/use Hooks
 description: >-
     Reference for the derived _/use module - useLoaderData, useParams, useRoute,
-    useParamsEntries, useSearchParams, useFrontmatter, usePageError and useNavigate -
-    available across React, SolidJS, Vue, Svelte and MDX.
+    useParamsEntries, useSearchParams, useFrontmatter and useNavigate -
+    provided by every frontend engine for React, SolidJS, Vue, Svelte and MDX.
 head:
   - - meta
     - name: keywords
@@ -14,7 +14,7 @@ head:
 ---
 
 `_/use` is a small derived module holding the hooks a page and its layouts need.
-Every frontend folder gets one, and the same hooks are exported for every framework.
+Every frontend engine seeds one for its folder, exporting the same hooks across frameworks.
 
 The unified `useParams` and `useSearchParams` hooks return a `[getter, setter]` tuple.
 - The getter is the coerced value from the page's route contract when used in a page;
@@ -36,15 +36,15 @@ Each framework's own router hooks remain available directly when raw values are 
 A layout with loader data would have to re-render and refetch on every change.
 
 If a layout deliberately needs live route params/location,
-wire the framework's native hooks directly - an intentional escape hatch, not architecture.
+use `useRoute()` from `_/use` or the framework's native hooks directly -
+an intentional escape hatch, not architecture.
 
 If some part of a layout should render based on a param,
 move that part into the page - keep layouts lean and stable.
 [Details&nbsp;›](#hooks-in-a-layout)
 :::
 
-
-## What each framework provides
+## What each engine provides
 
 | | React | SolidJS | Vue | Svelte | MDX |
 |---|:---:|:---:|:---:|:---:|:---:|
@@ -52,18 +52,17 @@ move that part into the page - keep layouts lean and stable.
 | `useLoaderData` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `useParams` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `useSearchParams` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `useRoute` | – | – | – | ✅ | ✅ |
-| `useParamsEntries` | – | – | – | ✅ | ✅ |
+| `useRoute` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `useParamsEntries` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `useFrontmatter` | – | – | – | – | ✅ |
-| `usePageError` | – | – | – | – | ✅ |
 | `useNavigate` | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 Raw router access is still one import away:
 
 | Need | React | SolidJS | Vue |
 |---|---|---|---|
-| raw route params | `useParams` from `react-router` | `useParams` from `@solidjs/router` | `useRoute().params` |
-| raw search params | `useSearchParams` from `react-router` | `useSearchParams` from `@solidjs/router` | `useRoute().query` |
+| raw route params | `useParams` from `react-router` | `useParams` from `@solidjs/router` | `useRoute().params` from `vue-router` |
+| raw search params | `useSearchParams` from `react-router` | `useSearchParams` from `@solidjs/router` | `useRoute().query` from `vue-router` |
 
 ## `useLoaderData`
 
@@ -286,8 +285,8 @@ The framework's native search-param hook still returns raw router values.
 
 ## `useRoute`
 
-Returns the whole route context in one object - `name`, `params`, `paramsEntries`,
-`searchParams`, `loaderData`, and on MDX also `frontmatter`.
+Provided by every frontend engine. Returns the whole route context in one object -
+`name`, raw `params`, `paramsEntries`, `searchParams`, `loaderData`, and on MDX also `frontmatter`.
 
 Useful in a shared component (a breadcrumb, a title bar) that needs to know where it is
 without being handed props:
@@ -303,7 +302,8 @@ export default function Breadcrumb() {
 
 ## `useParamsEntries`
 
-Returns `[keys, values]` - both arrays in the order the route declares its parameters,
+Provided by every frontend engine. Returns `[keys, values]` -
+both arrays in the order the route declares its parameters,
 which is exactly the order a fetch client expects:
 
 ```ts
@@ -321,21 +321,9 @@ but it is not tied to how the route declares its parameters -
 
 Route loaders don't need it: their context already contains the typed `params` map.
 
-## `usePageError`
-
-```ts
-usePageError(): PageErrorProps | undefined
-```
-
-MDX only. Reads the error that made the nearest [`error.mdx`](/frontend/validation/errors) render:
-`{ error, reset, params, query }`. Undefined outside an error render.
-
-Like error-file props in every framework, `params` and `query` are raw router values,
-not coerced by the page contract.
-
 ## `useFrontmatter`
 
-MDX only. Reads the current page's YAML frontmatter,
+Provided by the MDX engine only. Reads the current page's YAML frontmatter,
 for dynamic head content or conditional rendering in a layout:
 
 ```mdx
@@ -351,7 +339,7 @@ export const Header = () => {
 
 ## `useNavigate`
 
-Available in every framework.
+Provided by every frontend engine.
 Returns a function that navigates to a route by the same typed tuple `Link` takes:
 
 ```ts
@@ -396,8 +384,15 @@ so a layout must read the route in a way that follows it.
 Whether the page itself is recreated depends on the framework and the route.
 [Details&nbsp;›](/frontend/navigation#client-side-navigation)
 
-**Solid** - the first tuple element of `useParams` and `useSearchParams` is a live view:
-read `params.id` or `query.page` in markup or another tracked scope.
+**React** - hooks run on every render, and the router updates the mounted layout,
+so `useRoute` and the tuple getters read the current route.
+
+**Vue** - `useRoute()` from `_/use` is a live view: read `route.name`, `route.params`,
+and `route.searchParams` in a template or computed. The tuple getters of `useParams` and
+`useSearchParams`, and `useParamsEntries`, are snapshots read during setup.
+
+**Solid** - `useRoute` and the first tuple element of `useParams` and `useSearchParams`
+are live views: read `route.params.id`, `params.id`, or `query.page` in markup or another tracked scope.
 Destructuring the value takes a snapshot at setup.
 Solid also reuses the page component for same-route navigation (`/users/1` -> `/users/2`),
 so read the property at render time even in a page.
@@ -435,14 +430,15 @@ coerce, or rename anything in a layout.
 They return the router's raw values.
 `useLoaderData()` is page-only and has no value in a layout or error page.
 
-Prefer the router's native hooks in a layout:
-
-- **React** - `useParams()` / `useSearchParams()` from `react-router`
-- **Solid** - `useParams()` / `useSearchParams()` from `@solidjs/router`
-- **Vue, Svelte, MDX** - `useRoute().params` / `useRoute().query`
+In a layout, use `useRoute()` from `_/use` for raw route context -
+every frontend engine provides it, with `route.name`, `route.params`,
+`route.paramsEntries`, and `route.searchParams`.
+The framework's native router hooks also remain available when preferred.
 
 Raw params stay strings, query values are not coerced to `number` or `boolean`,
-and a React splat appears as `params["*"]`, not the declared name a page sees.
+and `params` use the route's declared names.
+A React splat is `params["*"]` only on the native React Router hook;
+`useRoute().params` uses the declared name.
 
 [Params](/frontend/validation/params#layouts) · [Query](/frontend/validation/query#layouts)
 

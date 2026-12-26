@@ -142,7 +142,7 @@ up to the same five hops the fetch spec allows.
 - **Native `fetch` is not patched.** Only the fetch clients switch transports;
 every other fetch in your app behaves exactly as it always did.
 - **Nothing about the call site changes.** A route loader in `index.ts` uses `GET(...)`;
-the page reads the result with `useLoaderData` from `_/use` in every framework.
+every frontend engine provides `useLoaderData` from `_/use` to read the result.
 [Details&nbsp;›](/fetch/isomorphic-clients)
 
 So the trade the industry seems to be posing - *keep the architecture and pay a round trip, or drop the architecture and get the speed* -

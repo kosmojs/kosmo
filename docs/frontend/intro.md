@@ -26,7 +26,7 @@ you keep its router, its reactive model and its ecosystem, exactly as documented
 These are the files that make the folder an application.
 Every one is a real source file you own: seeded when the folder is created, and never overwritten behind your back.
 
-What you import through `_/` is the opposite: derived into `var/lib/<folder>/`,
+What you import through `_/` is the opposite: derived by the folder's engine into `var/lib/<folder>/`,
 regenerated on every change, [never&nbsp;edited](/essentials/project-structure#path-mappings).
 
 ```text

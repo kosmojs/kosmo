@@ -5,7 +5,7 @@ import {
   type PageAssets,
   type PageErrorProps,
 } from "kosmojs";
-import { resolveModule } from "kosmojs/pages";
+import { type RouteContext, resolveModule } from "kosmojs/pages";
 import { type Component, defineComponent, h } from "vue";
 
 import { withOperationalErrorGuard } from "./PageError";
@@ -43,6 +43,8 @@ export const createPageComponent = (options: PageComponentOptions) => {
 /**
  * The catch-all route: renders the root `pages/error.*` with a synthetic 404.
  * */
+export type Route = RouteContext;
+
 export const NotFound = defineComponent({
   name: "NotFound",
   setup() {

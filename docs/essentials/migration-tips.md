@@ -201,7 +201,7 @@ so you get the API boundary without the round-trip cost.
 ### Loaders, and `loaderDeps` / staleness
 
 Loaders and `staticParams` are defined once in the route's `index.ts` as options of `defineRoute`,
-the same in every framework, and read with `useLoaderData` from `_/use`.
+the same in every framework, and every frontend engine provides `useLoaderData` from `_/use` to read it.
 `load` can name a compatible GET API route or be a function with an explicit return type;
 function loaders receive validated, typed `params`, `query` and an optional abort `signal`
 where the framework's router exposes one.

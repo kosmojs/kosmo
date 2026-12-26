@@ -274,7 +274,8 @@ export const Filters = () => {
 
 Note the call sits **inside a component**, not at module scope - see the warning below.
 
-`useRoute()` provides the full route context including name, params, frontmatter, and loader data:
+Every frontend engine provides `useRoute()` for the full route context including name, params,
+and loader data - plus frontmatter on MDX:
 
 ```tsx
 import { useRoute } from "_/use";

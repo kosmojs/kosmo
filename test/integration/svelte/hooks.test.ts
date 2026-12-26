@@ -6,10 +6,18 @@ describe("hooks", async ({ afterAll }) => {
   const { tests, teardown } = await createHooksTests("svelte", {
     template: ({ route }) => `
       <script lang="ts">
-        import { useNavigate, useParams, useSearchParams } from "_/use";
+        import {
+          useNavigate,
+          useParams,
+          useParamsEntries,
+          useRoute,
+          useSearchParams,
+        } from "_/use";
 
         const [params, setParams] = useParams<"${route}">();
         const [query, setQuery] = useSearchParams<"${route}">();
+        const route = useRoute();
+        const [entryKeys, entryValues] = useParamsEntries<"${route}">();
         const navigate = useNavigate();
 
         const setParam = () => setParams({ id: 2 });
@@ -59,6 +67,19 @@ describe("hooks", async ({ afterAll }) => {
         <button data-testid="navigate-replace" onclick={navigateReplace}>
           navigate replace
         </button>
+        <div
+          data-testid="route"
+          data-name={route.name}
+          data-id={String(route.params.id)}
+          data-id-type={typeof route.params.id}
+          data-page={String(route.searchParams.page)}
+          data-active={String(route.searchParams.active)}
+          data-extra={String(route.searchParams.extra)}
+          data-route-keys={route.paramsEntries[0].join(",")}
+          data-route-values={route.paramsEntries[1].map(String).join(",")}
+          data-entry-keys={entryKeys.join(",")}
+          data-entry-values={entryValues.map(String).join(",")}
+        >route</div>
       </div>
     `,
   });

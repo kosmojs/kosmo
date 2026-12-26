@@ -15,6 +15,7 @@ import {
 import {
   getNavigationScope,
   maybeRedirect,
+  type RouteContext,
   resolveModule,
   validatePage,
 } from "kosmojs/pages";
@@ -43,13 +44,8 @@ export type RawRoute = {
 
 export type RouteComponent = VNode<{ value: Route }>;
 
-export type Route = {
-  name: string;
-  params: Record<string, string | Array<string>>;
-  paramsEntries: [keys: Array<string>, values: Array<unknown>];
-  searchParams: Record<string, unknown>;
+export type Route = RouteContext & {
   frontmatter: Record<string, unknown>;
-  loaderData: Record<string, unknown>;
 };
 
 export const RouterContext = createContext<Route>({
@@ -62,12 +58,6 @@ export const RouterContext = createContext<Route>({
 });
 
 export const RouterProvider = RouterContext.Provider;
-
-export const PageErrorContext = createContext<PageErrorProps | undefined>(
-  undefined,
-);
-
-export const PageErrorProvider = PageErrorContext.Provider;
 
 /**
  * The page's validation schema, provided only around the page.
@@ -145,19 +135,12 @@ export const createRouter = (
 
       const name = matchedRoute.name as keyof typeof pageRouteMap;
 
-      const paramNames = pageRouteMap[name]
-        ? pageRouteMap[name].params.map(({ name }) => name)
-        : [];
+      const routeData = pageRouteMap[name];
 
-      const paramsEntries = (
-        Array.isArray(paramNames)
-          ? [paramNames, paramNames.map((key) => params[key])]
-          : [
-              // fallback
-              Object.keys(params),
-              Object.values(params),
-            ]
-      ) as never;
+      const paramsEntries: [keys: Array<string>, values: Array<unknown>] =
+        routeData
+          ? routeData.createParamsEntries(params)
+          : [Object.keys(params), Object.values(params)];
 
       let pageError: PageErrorProps | undefined =
         matchedRoute === catchallRoute
@@ -300,11 +283,11 @@ export const createRouter = (
         ...(pageError ?? {}),
       } as never);
 
-      const pageWithSchema = h(PageSchemaProvider, { value: pageSchema }, page);
-
-      const tree: VNode<any> = pageError
-        ? h(PageErrorProvider, { value: pageError }, pageWithSchema)
-        : pageWithSchema;
+      const tree: VNode<any> = h(
+        PageSchemaProvider,
+        { value: pageSchema },
+        page,
+      );
 
       const component = [app, ...layouts].reduce((children, component) => {
         return h(component, { children } as never);

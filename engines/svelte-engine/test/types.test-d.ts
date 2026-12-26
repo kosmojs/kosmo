@@ -99,16 +99,23 @@ test("use hooks are typed from route maps", () => {
   setSearchParams({ page: 2 }, { replace: true });
 
   expectTypeOf(useParamsEntries<"users/[id]">()[0]).toEqualTypeOf<
-    Params["users/[id]"]
+    Array<keyof Params["users/[id]"]>
   >();
-  expectTypeOf(useParamsEntries<"users/[id]">()[1]).toExtend<
-    ReadonlyArray<unknown>
+  expectTypeOf(useParamsEntries<"users/[id]">()[1]).toEqualTypeOf<
+    [id: number]
   >();
-  expectTypeOf(useParamsEntries()[0]).toEqualTypeOf<Params[keyof Params]>();
+  expectTypeOf(useParamsEntries()[0]).toExtend<ReadonlyArray<string>>();
+  expectTypeOf(useParamsEntries()[1]).toExtend<ReadonlyArray<unknown>>();
+  // @ts-expect-error unknown route name
+  useParamsEntries<"missing">();
 });
 
 test("useRoute and useNavigate are typed", () => {
   expectTypeOf(useRoute()).toEqualTypeOf<Route>();
+  expectTypeOf(useRoute().name).toEqualTypeOf<string>();
+  expectTypeOf(useRoute().paramsEntries).toEqualTypeOf<
+    [keys: Array<string>, values: Array<unknown>]
+  >();
   expectTypeOf(useNavigate()).toEqualTypeOf<Navigate<NavigationTarget>>();
 
   const navigate = useNavigate();

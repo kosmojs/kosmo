@@ -13,9 +13,9 @@ import {
   type SetParams,
   type SetSearchParams,
 } from "kosmojs/pages";
-import { type Accessor, createMemo, useContext } from "solid-js";
+import { type Accessor, createMemo, untrack, useContext } from "solid-js";
 
-import { LoaderDataContext, usePageSchema } from "./base";
+import { LoaderDataContext, type Route, usePageSchema } from "./base";
 
 import {
   type NavigationTarget,
@@ -25,6 +25,7 @@ import type {
   LoaderDataMap,
   ParamsMap,
   QueryMap,
+  StaticParamsMap,
 } from "{{ createImport 'libPages' 'types' }}";
 
 const live = <T extends object>(read: () => T): T => {
@@ -67,6 +68,50 @@ const usePageValues = () => {
       routeName: typeof name === "string" ? name : undefined,
     };
   });
+};
+
+const useRouteValues = () => {
+  const params = useRouterParams();
+  const location = useLocation();
+  const matches = useRouteMatches();
+  const data = useContext(LoaderDataContext);
+
+  return createMemo<Route>(() => {
+    const match = matches().at(-1);
+    const info = match?.route.info as { name?: unknown } | undefined;
+    const name = typeof info?.name === "string" ? info.name : "NotFound";
+    const routeData = pageRouteMap[name as keyof typeof pageRouteMap];
+    const routeParams = { ...params };
+
+    const paramsEntries: [keys: Array<string>, values: Array<unknown>] =
+      routeData
+        ? routeData.createParamsEntries(routeParams)
+        : [Object.keys(routeParams), Object.values(routeParams)];
+
+    return {
+      name,
+      params: routeParams as Route["params"],
+      paramsEntries,
+      searchParams: parseSearchParams(location.search),
+      loaderData: data ? { [name]: data() } : {},
+    };
+  });
+};
+
+/**
+ * The current route's raw context: name, params, paramsEntries, searchParams and loaderData.
+ * */
+export const useRoute = (): Route => {
+  return live(useRouteValues());
+};
+
+/**
+ * Returns `[keys, values]` - both in the order the route declares its parameters.
+ * */
+export const useParamsEntries = <
+  T extends keyof ParamsMap = keyof ParamsMap,
+>(): [Array<keyof ParamsMap[T]>, StaticParamsMap[T]] => {
+  return untrack(() => useRoute().paramsEntries) as never;
 };
 
 export const useLoaderData = <
