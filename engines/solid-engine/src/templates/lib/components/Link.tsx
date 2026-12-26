@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { omit } from "solid-js";
+import { createMemo, omit } from "solid-js";
 
 import {
   type NavigationTarget,
@@ -15,11 +15,13 @@ export type LinkProps = Omit<AnchorProps, "href"> & {
 };
 
 export default function Link(props: LinkProps) {
-  const [key, ...params] = props.to;
-  const href = pageRouteMap[key]?.path(params as never, props.query);
+  const href = createMemo(() => {
+    const [key, ...params] = props.to;
+    return pageRouteMap[key]?.path(params as never, props.query);
+  });
 
   return (
-    <a {...omit(props, "to", "query", "children")} href={href}>
+    <a {...omit(props, "to", "query", "children")} href={href()}>
       {props.children}
     </a>
   );
