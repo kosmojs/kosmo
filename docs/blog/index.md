@@ -12,6 +12,8 @@ for (const post of posts) {
 }
 </script>
 
+![KosmoJS Blog](/images/blog-hero.png)
+
 # Blog
 
 <h3 class="lede">Notes on building with KosmoJS.</h3>
