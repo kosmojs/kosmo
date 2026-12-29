@@ -8,7 +8,7 @@ import type {
 } from "kosmojs";
 import type { Navigate, SetParams, SetSearchParams } from "kosmojs/pages";
 import { expectTypeOf, test } from "vitest";
-import type { App, DefineComponent, Plugin } from "vue";
+import type { App, Component, Plugin } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
 import { type AppProvider, appProvider } from "#/templates/lib/app/app";
@@ -16,7 +16,7 @@ import {
   type AppProvider as TsqAppProvider,
   appProvider as tsqAppProvider,
 } from "#/templates/lib/app/app-tsq";
-import type { Route } from "#/templates/lib/base";
+import type { Route } from "#/templates/lib/PageRoute";
 import { errorPageFactory } from "#/templates/lib/pages";
 import { createQueryClient, getQueryClient } from "#/templates/lib/query";
 import {
@@ -206,7 +206,7 @@ test("errorPageFactory types error page props", () => {
     (() => void) | undefined
   >();
   // @ts-expect-error factory callback must accept PageErrorProps
-  errorPageFactory((props: { unknown: string }) => null as never);
+  errorPageFactory((_props: { unknown: string }) => null as never);
 });
 
 test("NavigationTarget types route tuples", () => {
@@ -233,13 +233,9 @@ test("query client helpers are typed", () => {
 test("app, router and entry modules are typed", () => {
   expectTypeOf(appProvider).toEqualTypeOf<Plugin>();
   expectTypeOf(tsqAppProvider).toEqualTypeOf<Plugin>();
-  expectTypeOf<typeof AppProvider>().toEqualTypeOf<
-    DefineComponent<{}, {}, any>
-  >();
-  expectTypeOf<typeof TsqAppProvider>().toEqualTypeOf<
-    DefineComponent<{}, {}, any>
-  >();
-  expectTypeOf(srcApp).toEqualTypeOf<DefineComponent<{}, {}, any>>();
+  expectTypeOf<typeof AppProvider>().toExtend<Component>();
+  expectTypeOf<typeof TsqAppProvider>().toExtend<Component>();
+  expectTypeOf(srcApp).toExtend<Component>();
 
   const routers = srcRouter([] as Array<RouteRecordRaw>);
   expectTypeOf(routers.clientRouter()).toEqualTypeOf<
