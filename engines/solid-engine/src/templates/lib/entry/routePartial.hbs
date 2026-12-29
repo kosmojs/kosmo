@@ -8,20 +8,18 @@
     {{/unless}}
   },
   {{#if layout}}
-  component: withOperationalErrorBoundary(
-    "{{errorKey}}",
-    {{component}}_component,
-  ),
+  component: createPageRoute({
+    errorKey: "{{errorKey}}",
+    Page: {{component}}_component,
+  }),
   {{else}}
-  component: withPageData(
-    "{{component}}",
-    withOperationalErrorBoundary(
-      "{{errorKey}}",
-      withPageSchema({{component}}_component),
-    ),
-    {{component}}_assets as never,
-  ),
-  preload: pageLoader({{component}}_assets as never, "{{errorKey}}"),
+  component: createPageRoute({
+    routeId: "{{component}}",
+    errorKey: "{{errorKey}}",
+    Page: {{component}}_component,
+    assetsLoader: {{component}}_assets as never,
+  }),
+  preload: pageLoader({{component}}_assets as never),
   {{/if}}
   {{/if}}
   {{#if children.length}}

@@ -1,11 +1,6 @@
 import { lazy } from "solid-js";
 
-import { withPageData } from "../PageData";
-import {
-  NotFound,
-  withOperationalErrorBoundary,
-} from "../PageError";
-import { withPageSchema } from "../PageSchema";
+import { createPageRoute, NotFound } from "../PageRoute";
 import { loaderFactory } from "../base";
 
 {{#each pageEntries}}

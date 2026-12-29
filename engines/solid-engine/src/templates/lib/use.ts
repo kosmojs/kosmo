@@ -13,9 +13,9 @@ import {
   type SetParams,
   type SetSearchParams,
 } from "kosmojs/pages";
-import { type Accessor, createMemo, untrack, useContext } from "solid-js";
+import { type Accessor, createMemo, untrack } from "solid-js";
 
-import { LoaderDataContext, type Route, usePageSchema } from "./base";
+import { type Route, usePageData } from "./base";
 
 import {
   type NavigationTarget,
@@ -50,7 +50,7 @@ type PageValues = ReturnType<typeof coercePageData> & {
 const usePageValues = () => {
   const params = useRouterParams();
   const location = useLocation();
-  const schema = usePageSchema();
+  const page = usePageData();
   const matches = useRouteMatches();
 
   /**
@@ -61,7 +61,7 @@ const usePageValues = () => {
   return createMemo<PageValues>(() => {
     const name = matches().at(-1)?.route.info?.name;
     return {
-      ...coercePageData(schema ?? undefined, {
+      ...coercePageData(page?.schema() ?? undefined, {
         params: { ...params },
         query: parseSearchParams(location.search),
       }),
@@ -74,7 +74,7 @@ const useRouteValues = () => {
   const params = useRouterParams();
   const location = useLocation();
   const matches = useRouteMatches();
-  const data = useContext(LoaderDataContext);
+  const page = usePageData();
 
   return createMemo<Route>(() => {
     const match = matches().at(-1);
@@ -93,7 +93,7 @@ const useRouteValues = () => {
       params: routeParams as Route["params"],
       paramsEntries,
       searchParams: parseSearchParams(location.search),
-      loaderData: data ? { [name]: data() } : {},
+      loaderData: page ? { [name]: page.data() } : {},
     };
   });
 };
@@ -117,11 +117,11 @@ export const useParamsEntries = <
 export const useLoaderData = <
   T extends keyof LoaderDataMap = keyof LoaderDataMap,
 >(): Accessor<LoaderDataMap[T] | undefined> => {
-  const data = useContext(LoaderDataContext);
-  if (!data) {
+  const page = usePageData();
+  if (!page) {
     throw new Error("useLoaderData must be used inside a route component");
   }
-  return data as Accessor<LoaderDataMap[T] | undefined>;
+  return page.data as Accessor<LoaderDataMap[T] | undefined>;
 };
 
 /**

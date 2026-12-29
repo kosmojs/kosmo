@@ -12,37 +12,23 @@ import {
 } from "kosmojs/pages";
 import { type Accessor, createContext, useContext } from "solid-js";
 
-/**
- * The page's validation schema, provided by the page wrapper.
- * Hooks read it synchronously to coerce already-validated values.
- * Layouts get no provider, so their hooks see raw router values.
- * */
 export type Route = RouteContext;
 
-export const PageSchemaContext = createContext<PageValidationSchemas | null>(
-  null,
-);
-
-export const usePageSchema = () => {
-  return useContext(PageSchemaContext);
+/**
+ * The current page route's data and validation schema.
+ * `data` is read by `useLoaderData` and `useRoute`;
+ * `schema` is read by the route hooks for coercion.
+ * Layouts get no provider, so their hooks see raw router values.
+ * */
+export type PageDataContextValue = {
+  data: Accessor<unknown>;
+  schema: Accessor<PageValidationSchemas | undefined>;
 };
 
-/**
- * The current route's loader data source, provided by the route wrapper.
- * `useLoaderData` returns it as a reactive accessor.
- * */
-export const LoaderDataContext = createContext<Accessor<unknown> | null>(null);
+export const PageDataContext = createContext<PageDataContextValue | null>(null);
 
-/**
- * The current route's validation schema source, provided by the page data handler.
- * PageSchema reads it to provide the schema context for hook coercion.
- * */
-export const RouteDataSchemaContext = createContext<Accessor<
-  PageValidationSchemas | undefined
-> | null>(null);
-
-export const useRouteDataSchema = () => {
-  return useContext(RouteDataSchemaContext);
+export const usePageData = () => {
+  return useContext(PageDataContext);
 };
 
 /**
@@ -119,7 +105,7 @@ export const loadRouteData = async (
  * and returns its result as the route data.
  * */
 export const loaderFactory = () => {
-  return (assetsLoader: MaybeLoader<PageAssets>, errorKey: string) => {
+  return (assetsLoader: MaybeLoader<PageAssets>) => {
     return (args: RoutePreloadFuncArgs) => {
       const result = loadRouteData(assetsLoader, args);
 
