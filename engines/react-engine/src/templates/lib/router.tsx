@@ -1,6 +1,6 @@
 import type { RouterFactoryReturn } from "kosmojs";
 import { createRouterFactory } from "kosmojs/pages";
-import type { ComponentType, JSX } from "react";
+import { type ComponentType, createElement, type JSX, Suspense } from "react";
 import {
   createBrowserRouter,
   createStaticHandler,
@@ -43,10 +43,20 @@ export const createRouters = (
   clientRouter: () => RouterFactoryReturn<Promise<JSX.Element>>;
   serverRouter: (url: URL) => RouterFactoryReturn<Promise<JSX.Element>>;
 } => {
+  /**
+   * Root Suspense boundary for apps that provide no `<Suspense>` of their own.
+   * A user boundary inside the app is nearer to page suspension and wins over it.
+   * It wraps the app component route, not the router provider,
+   * so server/client boundaries line up without catching the hydration script.
+   * */
+  const Root = () => {
+    return createElement(Suspense, { fallback: null }, createElement(app));
+  };
+
   const routeStack = [
     {
       path: "/",
-      Component: app,
+      Component: Root,
       children: routes,
     },
   ];

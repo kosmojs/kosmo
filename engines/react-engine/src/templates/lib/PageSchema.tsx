@@ -4,10 +4,8 @@ import {
   type ComponentProps,
   type ComponentType,
   createContext,
-  Suspense,
   use,
   useContext,
-  useState,
 } from "react";
 
 type PageComponent = ComponentType<Record<string, unknown>>;
@@ -62,52 +60,6 @@ const PageSchemaAsync = ({ promise, ...props }: PageSchemaAsyncProps) => {
   return <PageSchemaValue {...props} schema={assets.validationSchemas} />;
 };
 
-type PageSchemaProviderProps = {
-  Page: PageComponent;
-  name: string;
-  load: MaybeLoader<PageAssets>;
-  pageProps: PageProps;
-};
-
-const PageSchemaProvider = ({
-  Page,
-  name,
-  load,
-  pageProps,
-}: PageSchemaProviderProps) => {
-  /**
-   * The schema loader is called once per mount:
-   * the server loader returns it synchronously,
-   * while the client loader returns the per-route asset import.
-   * No cross-route cache is kept; the dynamic import itself is cached by ESM.
-   * */
-  const [loaded] = useState(() => resolveModule(load));
-
-  if (loaded instanceof Promise) {
-    return (
-      <Suspense fallback={null}>
-        <PageSchemaAsync
-          Page={Page}
-          name={name}
-          pageProps={pageProps}
-          promise={loaded}
-        />
-      </Suspense>
-    );
-  }
-
-  return (
-    <Suspense fallback={null}>
-      <PageSchemaValue
-        Page={Page}
-        name={name}
-        pageProps={pageProps}
-        schema={loaded.validationSchemas}
-      />
-    </Suspense>
-  );
-};
-
 /**
  * Provides the leaf page's schema to hooks through context.
  *
@@ -117,19 +69,70 @@ const PageSchemaProvider = ({
  * for coercion inside the page.
  * Only page routes are wrapped; a layout renders its raw component
  * and keeps the router's raw params and query.
+ *
+ * Neither branch adds its own Suspense:
+ * schema and page-chunk suspension propagates to the nearest user `<Suspense>` boundary,
+ * or to the root app-level Suspense boundary when the app provides none.
  * */
 export const withPageSchema = (
   name: string,
   Page: PageComponent,
   load: MaybeLoader<PageAssets>,
 ): ComponentType<PageProps> => {
+  /**
+   * Cached per route: when this component suspends to a Suspense boundary,
+   * React retries it from scratch, so the promise must be the same one
+   * or every retry would create a fresh pending import.
+   * The import starts only when the route first renders, not at route-table creation.
+   * */
+  let loaded: PageAssets | Promise<PageAssets> | undefined;
+
+  const loadAssets = () => {
+    if (loaded !== undefined) {
+      return loaded;
+    }
+
+    const result = resolveModule(load);
+
+    if (result instanceof Promise) {
+      const pending = result.then(
+        (assets) => {
+          loaded = assets;
+          return assets;
+        },
+        (error) => {
+          loaded = undefined;
+          throw error;
+        },
+      );
+      loaded = pending;
+      return pending;
+    }
+
+    loaded = result;
+    return result;
+  };
+
   return function PageWithSchema(props: PageProps) {
+    const assets = loadAssets();
+
+    if (assets instanceof Promise) {
+      return (
+        <PageSchemaAsync
+          Page={Page}
+          name={name}
+          pageProps={props}
+          promise={assets}
+        />
+      );
+    }
+
     return (
-      <PageSchemaProvider
+      <PageSchemaValue
         Page={Page}
         name={name}
-        load={load}
         pageProps={props}
+        schema={assets.validationSchemas}
       />
     );
   };
