@@ -1,11 +1,22 @@
 import { reportHandledError } from "virtual:kosmo/ssr-errors";
-import { isOperationalError, type MaybeLoader, type PageAssets } from "kosmojs";
+import {
+  HTTPError,
+  isOperationalError,
+  type LazyLoader,
+  type MaybeLoader,
+  type PageAssets,
+  type PageErrorProps,
+  type PageValidationSchemas,
+} from "kosmojs";
+import { type RouteContext, resolveModule } from "kosmojs/pages";
 import {
   type Component,
   defineComponent,
   h,
+  type InjectionKey,
   inject,
   onErrorCaptured,
+  provide,
   ref,
   watch,
 } from "vue";
@@ -16,11 +27,53 @@ import {
   useRoute,
 } from "vue-router";
 
-import { providePageSchema } from "./PageSchema";
-import { LoaderStateKey } from "./router";
-
 import { errorPages } from "{{ createImport 'libPages' 'errors' }}";
 import RootErrorPage from "{{ createImport 'pages' 'error.vue' }}";
+
+export type Route = RouteContext;
+
+export type LoaderState = {
+  loaderData: Record<string, unknown>;
+  pageError: Record<string, unknown>;
+  pageSchemas: Record<string, PageValidationSchemas | undefined>;
+};
+
+export const LoaderStateKey: InjectionKey<LoaderState> = Symbol(
+  // unique per module
+  "kosmo-loader-state",
+);
+
+export const createLoaderState = (): LoaderState => {
+  return { loaderData: {}, pageError: {}, pageSchemas: {} };
+};
+
+type PageSchemaContextValue = {
+  name: string;
+  schema: PageValidationSchemas | undefined;
+};
+
+const PageSchemaKey: InjectionKey<PageSchemaContextValue> = Symbol(
+  // unique per module
+  "kosmo-page-schema",
+);
+
+/**
+ * The page wrapper provides the schema it validated through.
+ * A layout has no page schema and provides nothing,
+ * so the hooks fall back to the router's raw values there.
+ * */
+const providePageSchema = (value: PageSchemaContextValue) => {
+  provide(PageSchemaKey, value);
+};
+
+export const usePageSchema = () => {
+  return inject(PageSchemaKey, undefined);
+};
+
+type RouteComponentOptions = {
+  beforeRouteUpdate?: NavigationGuard;
+  beforeRouteLeave?: NavigationGuard;
+};
 
 /**
  * A route-level error boundary that renders the nearest `error.<ext>`.
@@ -33,12 +86,7 @@ import RootErrorPage from "{{ createImport 'pages' 'error.vue' }}";
  * This wrapper also provides the validated page schema to the hooks through context;
  * layouts pass no schema loader, so they keep the router's raw values.
  * */
-type RouteComponentOptions = {
-  beforeRouteUpdate?: NavigationGuard;
-  beforeRouteLeave?: NavigationGuard;
-};
-
-export const withOperationalErrorGuard = (
+const withOperationalErrorGuard = (
   name: string,
   key: string,
   Page: Component,
@@ -150,3 +198,48 @@ export const withOperationalErrorGuard = (
     },
   });
 };
+
+type PageComponentOptions = {
+  name: string;
+  key: string;
+  assetsLoader?: MaybeLoader<PageAssets>;
+} & (
+  | {
+      lazy: true;
+      component: LazyLoader<Component>;
+    }
+  | {
+      lazy: false;
+      component: Component;
+    }
+);
+
+export const createPageComponent = (options: PageComponentOptions) => {
+  const { name, key, assetsLoader } = options;
+
+  if (options.lazy) {
+    return async () => {
+      const page = await resolveModule(options.component);
+      return withOperationalErrorGuard(name, key, page, assetsLoader);
+    };
+  }
+
+  return withOperationalErrorGuard(name, key, options.component, assetsLoader);
+};
+
+/**
+ * The catch-all route: renders the root `pages/error.*` with a synthetic 404.
+ * */
+export const NotFound = defineComponent({
+  name: "NotFound",
+  setup() {
+    return () => {
+      return h(RootErrorPage, {
+        kind: "http",
+        error: new HTTPError([404, "Not Found"]),
+        params: {},
+        query: {},
+      } satisfies PageErrorProps);
+    };
+  },
+});

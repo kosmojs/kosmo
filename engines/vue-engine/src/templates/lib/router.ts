@@ -3,7 +3,6 @@ import {
   isOperationalError,
   type MaybeLoader,
   type PageAssets,
-  type PageValidationSchemas,
   type RouterFactoryReturn,
 } from "kosmojs";
 import {
@@ -18,7 +17,6 @@ import {
   type Component,
   createApp,
   createSSRApp,
-  type InjectionKey,
   type Plugin,
 } from "vue";
 import {
@@ -29,22 +27,13 @@ import {
   type Router,
 } from "vue-router";
 
+import {
+  createLoaderState,
+  type LoaderState,
+  LoaderStateKey,
+} from "./PageRoute";
+
 import { base } from "{{ createImport 'libCore' }}";
-
-export type LoaderState = {
-  loaderData: Record<string, unknown>;
-  pageError: Record<string, unknown>;
-  pageSchemas: Record<string, PageValidationSchemas | undefined>;
-};
-
-export const LoaderStateKey: InjectionKey<LoaderState> = Symbol(
-  // unique per module
-  "kosmo-loader-state",
-);
-
-const createLoaderState = (): LoaderState => {
-  return { loaderData: {}, pageError: {}, pageSchemas: {} };
-};
 
 const runLoader = async (key: string, fetcher: () => unknown) => {
   if (typeof window === "undefined" || !window.__KOSMO_HYDRATION_DATA__) {

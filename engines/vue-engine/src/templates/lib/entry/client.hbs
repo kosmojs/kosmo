@@ -1,4 +1,4 @@
-import { createPageComponent, NotFound } from "../base";
+import { createPageComponent, NotFound } from "../PageRoute";
 
 {{#each pageEntries}}
 const {{id}}_component = () => import("{{ createImport 'pages' file }}");

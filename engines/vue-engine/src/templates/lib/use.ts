@@ -10,9 +10,7 @@ import {
 import { inject } from "vue";
 import { useRouter, useRoute as useRouterRoute } from "vue-router";
 
-import type { Route } from "./base";
-import { usePageSchema } from "./PageSchema";
-import { LoaderStateKey } from "./router";
+import { LoaderStateKey, type Route, usePageSchema } from "./PageRoute";
 
 import {
   type NavigationTarget,

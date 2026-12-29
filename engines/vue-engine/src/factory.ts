@@ -130,13 +130,11 @@ export default defineEngineFactory((projectSettings, sourceFolder) => {
     async seed() {
       // deploy global lib files that does not change on routes updates
       for (const [file, template] of [
-        ["base.ts", templates.libBase],
         ["components/Link.vue", templates.libComponentsLink],
         ["components/Link.ts", templates.libComponentsLinkModule],
         ["router.ts", templates.libRouter],
         ["env.d.ts", templates.libEnvD],
-        ["PageError.ts", templates.libPageError],
-        ["PageSchema.ts", templates.libPageSchema],
+        ["PageRoute.ts", templates.libPageRoute],
         ["unwrap.ts", templates.libUnwrap],
         ["use.ts", templates.libUse],
         ["csr/index.ts", templates.libCsr],

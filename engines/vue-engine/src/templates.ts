@@ -1,7 +1,6 @@
 export { default as libApp } from "#templates/lib/app/app";
 export { default as libAppTsq } from "#templates/lib/app/app-tsq";
 export { default as libAppProvider } from "#templates/lib/app/provider.vue";
-export { default as libBase } from "#templates/lib/base";
 export { default as libComponentsLinkModule } from "#templates/lib/components/Link.ts";
 export { default as libComponentsLink } from "#templates/lib/components/Link.vue";
 export { default as libCsr } from "#templates/lib/csr/index";
@@ -9,8 +8,7 @@ export { default as libEntryClient } from "#templates/lib/entry/client.hbs";
 export { default as libEntryRoutePartial } from "#templates/lib/entry/routePartial.hbs";
 export { default as libEntryServer } from "#templates/lib/entry/server.hbs";
 export { default as libEnvD } from "#templates/lib/env.d";
-export { default as libPageError } from "#templates/lib/PageError.ts";
-export { default as libPageSchema } from "#templates/lib/PageSchema.ts";
+export { default as libPageRoute } from "#templates/lib/PageRoute.ts";
 export { default as libPagesIndex } from "#templates/lib/pages/index";
 export { default as libQuery } from "#templates/lib/query";
 export { default as libQueryCSR } from "#templates/lib/query-csr.js";
