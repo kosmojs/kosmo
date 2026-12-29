@@ -1,3 +1,11 @@
+## [0.10.3](https://github.com/kosmojs/kosmo/compare/v0.10.2...v0.10.3) (2026-12-29)
+
+### Code Refactoring
+
+* **react:** remove inner null Suspense wrappers ([cf9251b](https://github.com/kosmojs/kosmo/commit/cf9251b9e144375be068fbaaca0e5ad5a0b2e5c5))
+* **solid:** consolidate route wrappers into a single component ([b6b221b](https://github.com/kosmojs/kosmo/commit/b6b221b6d1b2a718eb1c96f172fede1a9989bac1))
+* **vue:** consolidate route wrappers into a single component ([47aa4d6](https://github.com/kosmojs/kosmo/commit/47aa4d65e49a52fd28227755d77935fc841f78c9))
+
 ## [0.10.2](https://github.com/kosmojs/kosmo/compare/v0.10.1...v0.10.2) (2026-12-26)
 
 ### Bug Fixes
