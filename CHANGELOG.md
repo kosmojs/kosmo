@@ -1,3 +1,11 @@
+## [0.10.4](https://github.com/kosmojs/kosmo/compare/v0.10.3...v0.10.4) (2026-12-30)
+
+### Improvements
+
+* **solid:** forward the wrapped component's preload() onto the returned PageRoute ([180ba2e](https://github.com/kosmojs/kosmo/commit/180ba2ec5e2dac2586d19b20c9c94ce1d1c3eb19))
+
+  now Solid Router's existing link preloading warms page chunks
+
 ## [0.10.3](https://github.com/kosmojs/kosmo/compare/v0.10.2...v0.10.3) (2026-12-29)
 
 ### Code Refactoring
