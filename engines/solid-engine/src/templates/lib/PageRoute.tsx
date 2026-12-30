@@ -48,7 +48,9 @@ const DataProbe = (props: { data: Accessor<unknown> }) => {
 type CreatePageRouteOptions = {
   routeId?: string | undefined;
   errorKey: string;
-  Page: Component<RouteSectionProps>;
+  Page: Component<RouteSectionProps> & {
+    preload?: Function | undefined;
+  };
   assetsLoader?: MaybeLoader<PageAssets> | undefined;
 };
 
@@ -72,7 +74,14 @@ export const createPageRoute = ({
   Page,
   assetsLoader,
 }: CreatePageRouteOptions) => {
-  return function PageRoute(props: RouteSectionProps) {
+  /**
+   * Forward the lazy page component's preload hook
+   * so Solid Router's link preloading warms the page chunk,
+   * not just the route data.
+   * */
+  const preload = Page.preload;
+
+  function PageRoute(props: RouteSectionProps) {
     const params = useParams();
     const location = useLocation();
 
@@ -214,7 +223,13 @@ export const createPageRoute = ({
         </PageDataContext>
       </Errored>
     );
-  };
+  }
+
+  return preload
+    ? Object.assign(PageRoute, {
+        preload: () => preload.call(Page),
+      })
+    : PageRoute;
 };
 
 /**
